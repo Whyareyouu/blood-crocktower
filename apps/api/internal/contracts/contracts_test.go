@@ -47,7 +47,7 @@ func TestImplementedHTTPMatchesDTO(t *testing.T) {
 					t.Fatalf("неожиданный status %s", value.Status)
 				}
 			case *contracts.Status:
-				if value.Service != "blood-api" || value.Stage != "accounts" {
+				if value.Service != "blood-api" || value.Stage != "lobby" {
 					t.Fatalf("неожиданный статус API: %#v", value)
 				}
 			}

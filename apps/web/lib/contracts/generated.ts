@@ -5,7 +5,7 @@ export interface Health {
 
 export interface Status {
   service: "blood-api";
-  stage: "accounts";
+  stage: "lobby";
 }
 
 export type ErrorCode = "invalid_request" | "unauthenticated" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unsupported_version" | "internal_error";
@@ -73,6 +73,7 @@ export interface RoomView {
   room: RoomSummary;
   participants: Array<Participant>;
   storytellerId?: string;
+  travellerRequests: Array<TravellerApplication>;
 }
 
 export interface SelfView {
@@ -275,8 +276,49 @@ export interface Pong {
 
 export type ClientMessage = SubscribeRooms | SubscribeRoom | SubscribeConversation | SetReady | SetSeat | SendRoomMessage | SendPrivateMessage | Ping;
 
-export type ServerMessage = Ack | Error | RoomsSnapshot | RoomSnapshot | SelfSnapshot | ConversationSnapshot | Pong;
+export type ServerMessage = Ack | Error | RoomsSnapshot | RoomSnapshot | SelfSnapshot | ConversationSnapshot | Pong | RoomMessagesSnapshot | ConversationListSnapshot;
 
 export interface CSRFToken {
   csrfToken: string;
+}
+
+export interface TravellerApplication {
+  user: User;
+  requestedAt: string;
+}
+
+export interface TravellerRequestList {
+  roomIds: Array<string>;
+}
+
+export interface ReadyChange {
+  ready: boolean;
+}
+
+export interface SeatChange {
+  seat: number;
+}
+
+export interface RoomMessagesSnapshotPayload {
+  roomId: string;
+  viewRevision: string;
+  view: MessageList;
+}
+
+export interface RoomMessagesSnapshot {
+  version: 1;
+  type: "room.messages.snapshot";
+  payload: RoomMessagesSnapshotPayload;
+}
+
+export interface ConversationListSnapshotPayload {
+  roomId: string;
+  viewRevision: string;
+  view: ConversationList;
+}
+
+export interface ConversationListSnapshot {
+  version: 1;
+  type: "room.conversations.snapshot";
+  payload: ConversationListSnapshotPayload;
 }

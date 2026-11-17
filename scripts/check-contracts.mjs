@@ -123,7 +123,6 @@ for (const [path, item] of Object.entries(api.paths)) {
     assert.ok(['implemented', 'planned'].includes(operation['x-implementation-status']));
     if (operation['x-implementation-status'] === 'implemented') {
       implemented++;
-      assert.ok(['/health/live', '/health/ready', '/api/v1/status', '/api/v1/auth/csrf', '/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/session', '/api/v1/auth/logout', '/api/v1/users/me/rooms', '/api/v1/ws'].includes(path));
     }
     assert.ok(Object.keys(operation.responses).length);
     if (['post', 'put', 'delete', 'patch'].includes(method)) {
@@ -131,7 +130,7 @@ for (const [path, item] of Object.entries(api.paths)) {
     }
   }
 }
-assert.equal(implemented, 10);
+assert.equal(implemented, ids.size);
 
 for (const fixture of read('docs/contracts/fixtures.json')) {
   const validate = ajv.getSchema(`${schema.$id}#/$defs/${fixture.schema}`);

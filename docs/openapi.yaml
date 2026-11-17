@@ -3,7 +3,7 @@
   "info": {
     "title": "Кровь на часовой башне — REST API",
     "version": "1.0.0-draft",
-    "description": "Реализованы диагностика, аккаунты, CSRF, собственное членство в комнатах и защищённый WebSocket с ping/pong. Управление комнатами, подписки и чаты остаются planned. После входа CSRF-токен связан с сессией."
+    "description": "Реализованы аккаунты, каталог комнат, ожидание, общий чат, приватные беседы и заявки Странников. Игровое ядро относится к следующим этапам."
   },
   "servers": [
     {
@@ -404,7 +404,7 @@
       "get": {
         "operationId": "listRooms",
         "summary": "Получить список публичных комнат",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -431,12 +431,63 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "script",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "trouble_brewing",
+                "bad_moon_rising",
+                "sects_and_violets"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "human_storyteller",
+                "program_storyteller"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "running",
+                "paused"
+              ]
+            }
+          },
+          {
+            "name": "joinable",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ]
       },
       "post": {
         "operationId": "createRoom",
         "summary": "Создать публичную комнату без пароля",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -488,7 +539,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -501,7 +552,7 @@
       "get": {
         "operationId": "getRoom",
         "summary": "Получить разрешённое представление комнаты",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -548,7 +599,7 @@
       "put": {
         "operationId": "joinRoom",
         "summary": "Войти в ожидающую комнату",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -590,7 +641,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -601,7 +652,7 @@
       "delete": {
         "operationId": "leaveRoom",
         "summary": "Выйти из комнаты",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -636,7 +687,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -662,7 +713,7 @@
       "get": {
         "operationId": "listRoomMessages",
         "summary": "Получить общий чат комнаты",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -714,7 +765,7 @@
       "post": {
         "operationId": "sendRoomMessage",
         "summary": "Отправить сообщение общего чата",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -766,7 +817,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -792,7 +843,7 @@
       "get": {
         "operationId": "listConversations",
         "summary": "Получить только собственные приватные беседы",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -824,7 +875,7 @@
       "post": {
         "operationId": "createConversation",
         "summary": "Открыть приватную беседу с участником",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -876,7 +927,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -902,7 +953,7 @@
       "get": {
         "operationId": "listPrivateMessages",
         "summary": "Получить сообщения только своей беседы",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -954,7 +1005,7 @@
       "post": {
         "operationId": "sendPrivateMessage",
         "summary": "Отправить приватное сообщение",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "sessionCookie": []
@@ -1006,7 +1057,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -1222,6 +1273,390 @@
           }
         }
       }
+    },
+    "/api/v1/rooms/{roomId}/ready": {
+      "put": {
+        "operationId": "setReady",
+        "summary": "Изменить готовность",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/ReadyChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Изменить готовность"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/members/{userId}/seat": {
+      "put": {
+        "operationId": "setSeat",
+        "summary": "Занять свободное место",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/SeatChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Занять свободное место"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/members/{userId}": {
+      "delete": {
+        "operationId": "removeMember",
+        "summary": "Исключить участника до старта",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Исключить участника до старта"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/storyteller": {
+      "put": {
+        "operationId": "setStoryteller",
+        "summary": "Назначить человека-Рассказчика",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/CreateConversation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Назначить человека-Рассказчика"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/traveller-requests/me": {
+      "put": {
+        "operationId": "applyTraveller",
+        "summary": "Подать заявку Странником",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Подать заявку Странником"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelTraveller",
+        "summary": "Отменить заявку Странником",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Отменить заявку Странником"
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/users/me/traveller-requests": {
+      "get": {
+        "operationId": "myTravellerRequests",
+        "summary": "Получить свои заявки Странником",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Получить свои заявки Странником",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/TravellerRequestList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": []
     }
   },
   "components": {

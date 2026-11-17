@@ -40,7 +40,7 @@ func isolatedDatabase(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := db.WithContext(ctx).Migrator().DropTable(&access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
+		if err := db.WithContext(ctx).Migrator().DropTable(&access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
 			t.Errorf("не удалось удалить временную таблицу: %v", err)
 		}
 		pool, err := db.DB()
@@ -147,6 +147,46 @@ func TestUpgradeFromStageOnePreservesJournal(t *testing.T) {
 		t.Fatal("обновление потеряло журнал или не создало таблицы")
 	}
 	if err := Ready(db)(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUpgradeFromStageTwoPreservesMembership(t *testing.T) {
+	db := isolatedDatabase(t)
+	ctx := context.Background()
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	user := auth.User{ID: "saved", Login: "saved", PasswordHash: "fixture"}
+	room := access.Room{ID: "saved-room", Name: "Сохранённая комната", CreatorID: user.ID, Mode: "program_storyteller", Script: "trouble_brewing", Capacity: 5, State: "waiting"}
+	for _, record := range []any{&user, &room, &access.Membership{RoomID: room.ID, UserID: user.ID, Player: true}} {
+		if err := db.Create(record).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Возвращаем только изолированные таблицы к форме схемы второго этапа.
+	for _, column := range []string{"Seat", "Ready"} {
+		if err := db.Migrator().DropColumn(&access.Membership{}, column); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.Migrator().DropTable(&access.ChatMessage{}, &access.TravellerRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 3}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	var saved access.Membership
+	if err := db.Where(&access.Membership{RoomID: room.ID, UserID: user.ID}).Take(&saved).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !saved.Player || saved.Ready || saved.Seat != nil {
+		t.Fatal("миграция изменила сохранённое членство")
+	}
+	if err := Ready(db)(ctx); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -12,7 +12,7 @@
     "schema": "Status",
     "value": {
       "service": "blood-api",
-      "stage": "accounts"
+      "stage": "lobby"
     },
     "valid": true
   },
@@ -54,7 +54,8 @@
           "connected": true,
           "publicAlive": true
         }
-      ]
+      ],
+      "travellerRequests": []
     },
     "valid": true
   },
@@ -252,7 +253,8 @@
               "connected": true,
               "publicAlive": true
             }
-          ]
+          ],
+          "travellerRequests": []
         }
       }
     },
@@ -360,7 +362,8 @@
           "publicAlive": true,
           "actualRoleId": "imp"
         }
-      ]
+      ],
+      "travellerRequests": []
     },
     "valid": false
   },
@@ -396,7 +399,8 @@
       ],
       "grimoire": {
         "players": []
-      }
+      },
+      "travellerRequests": []
     },
     "valid": false
   },

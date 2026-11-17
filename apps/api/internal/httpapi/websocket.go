@@ -3,7 +3,6 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"strings"
 	"sync"
@@ -16,7 +15,10 @@ import (
 	"github.com/coder/websocket/wsjson"
 )
 
-type socketOwner struct{ hash, userID string }
+type socketOwner struct {
+	hash, userID string
+	events       chan struct{}
+}
 type socketHub struct {
 	mu          sync.Mutex
 	connections map[*websocket.Conn]socketOwner
@@ -37,14 +39,41 @@ func (h *socketHub) add(c *websocket.Conn, id auth.Identity) bool {
 	if count >= 4 || len(h.connections) >= 256 {
 		return false
 	}
-	h.connections[c] = socketOwner{id.TokenHash, id.User.Id}
+	h.connections[c] = socketOwner{id.TokenHash, id.User.Id, make(chan struct{}, 1)}
 	return true
 }
 
 func (h *socketHub) remove(c *websocket.Conn) {
 	h.mu.Lock()
-	defer h.mu.Unlock()
 	delete(h.connections, c)
+	h.mu.Unlock()
+	h.changed()
+}
+
+func (h *socketHub) changed() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, owner := range h.connections {
+		select {
+		case owner.events <- struct{}{}:
+		default:
+		}
+	}
+}
+func (h *socketHub) events(c *websocket.Conn) <-chan struct{} {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.connections[c].events
+}
+func (h *socketHub) connected(userID string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, owner := range h.connections {
+		if owner.userID == userID {
+			return true
+		}
+	}
+	return false
 }
 func (h *socketHub) revoke(hash string) {
 	h.mu.Lock()
@@ -105,6 +134,7 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.sockets.remove(c)
+	s.sockets.changed()
 	c.SetReadLimit(64 * 1024)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -129,10 +159,44 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}()
+	views := socketViews{cache: map[string]string{}, revisions: map[string]uint64{}}
+	type incoming struct {
+		kind websocket.MessageType
+		data []byte
+		err  error
+	}
+	reads := make(chan incoming)
+	go func() {
+		for {
+			readCtx, stop := context.WithTimeout(ctx, 60*time.Second)
+			kind, data, err := c.Read(readCtx)
+			stop()
+			select {
+			case reads <- incoming{kind, data, err}:
+			case <-ctx.Done():
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
 	for {
-		readCtx, stop := context.WithTimeout(ctx, 60*time.Second)
-		kind, data, err := c.Read(readCtx)
-		stop()
+		var frame incoming
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.sockets.events(c):
+			update, stop := context.WithTimeout(ctx, 5*time.Second)
+			err := s.sendViews(update, c, token, id.User.Id, &views)
+			stop()
+			if err != nil {
+				return
+			}
+			continue
+		case frame = <-reads:
+		}
+		kind, data, err := frame.kind, frame.data, frame.err
 		if err != nil {
 			return
 		}
@@ -159,6 +223,9 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 			Payload   struct {
 				RoomID         string `json:"roomId"`
 				ConversationID string `json:"conversationId"`
+				Ready          bool   `json:"ready"`
+				Seat           int    `json:"seat"`
+				Text           string `json:"text"`
 			} `json:"payload"`
 		}
 		if contracts.Validate("ClientMessage", data) != nil || json.Unmarshal(data, &message) != nil {
@@ -178,25 +245,52 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 				switch message.Type {
 				case "rooms.subscribe":
 					permissionErr = nil
-				case "room.subscribe", "room.ready", "room.seat", "room.message.send":
+					views.roomID = ""
+					views.conversationID = ""
+					views.rooms = true
+					delete(views.cache, "rooms")
+				case "room.subscribe":
 					permissionErr = s.options.Access.Room(commandCtx, identity.User.Id, message.Payload.RoomID, access.Participate)
-				case "conversation.subscribe", "conversation.message.send":
+					if permissionErr == nil {
+						views.roomID = message.Payload.RoomID
+						views.conversationID = ""
+						delete(views.cache, "room")
+						delete(views.cache, "messages")
+						delete(views.cache, "conversations")
+					}
+				case "conversation.subscribe":
 					permissionErr = s.options.Access.Conversation(commandCtx, identity.User.Id, message.Payload.ConversationID)
+					if permissionErr == nil {
+						views.conversationID = message.Payload.ConversationID
+						delete(views.cache, "private")
+					}
+				case "room.ready":
+					permissionErr = s.options.Access.Ready(commandCtx, identity.User.Id, message.Payload.RoomID, message.Payload.Ready)
+				case "room.seat":
+					permissionErr = s.options.Access.Seat(commandCtx, identity.User.Id, message.Payload.RoomID, identity.User.Id, message.Payload.Seat)
+				case "room.message.send":
+					_, permissionErr = s.options.Access.Send(commandCtx, identity.User.Id, message.Payload.RoomID, "", message.Payload.Text, message.RequestID)
+				case "conversation.message.send":
+					_, permissionErr = s.options.Access.Send(commandCtx, identity.User.Id, "", message.Payload.ConversationID, message.Payload.Text, message.RequestID)
 				}
 			}
-			code, text := contracts.ErrorCodeInvalidRequest, "Операция будет доступна на этапе комнат и общения."
-			if errors.Is(permissionErr, access.ErrDenied) {
-				code, text = contracts.ErrorCodeForbidden, "Нет доступа к операции."
-			} else if permissionErr != nil {
-				code, text = contracts.ErrorCodeInternalError, "Сервис временно недоступен."
+			if permissionErr == nil {
+				response = contracts.Ack{Version: 1, Type: "ack", RequestID: message.RequestID, Payload: contracts.AckPayload{}}
+				if !strings.HasSuffix(message.Type, "subscribe") {
+					s.sockets.changed()
+				}
+			} else {
+				response = contracts.Error{Version: 1, Type: "error", RequestID: &message.RequestID, Payload: lobbyError(permissionErr)}
 			}
-			response = contracts.Error{Version: 1, Type: "error", RequestID: &message.RequestID, Payload: contracts.APIError{Code: code, Message: text}}
 		}
 		// Перед выдачей ответа повторно проверяем сессию; закрытие отзыва также
 		// прерывает запись. Секретных проекций на этом этапе нет.
 		_, err = s.options.Auth.Resolve(commandCtx, token)
 		if err == nil {
 			err = wsjson.Write(commandCtx, c, response)
+		}
+		if err == nil {
+			err = s.sendViews(commandCtx, c, token, identity.User.Id, &views)
 		}
 		done()
 		if err != nil {

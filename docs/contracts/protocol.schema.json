@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blood.local/contracts/protocol-v1.schema.json",
   "title": "Сетевые DTO и WebSocket v1",
-  "description": "Замкнутые проекции без Гримуара. На этапе 2 реализованы аккаунты, собственное членство и защищённый WebSocket с ping/pong; комнаты и чаты запланированы.",
+  "description": "Каталог комнат, ожидание и общение. Закрытые проекции без игровых секретов.",
   "oneOf": [
     {
       "$ref": "#/$defs/ClientMessage"
@@ -42,7 +42,7 @@
         },
         "stage": {
           "type": "string",
-          "const": "accounts"
+          "const": "lobby"
         }
       }
     },
@@ -301,7 +301,8 @@
       "additionalProperties": false,
       "required": [
         "room",
-        "participants"
+        "participants",
+        "travellerRequests"
       ],
       "properties": {
         "room": {
@@ -318,6 +319,12 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "travellerRequests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TravellerApplication"
+          }
         }
       }
     },
@@ -1141,6 +1148,12 @@
         },
         {
           "$ref": "#/$defs/Pong"
+        },
+        {
+          "$ref": "#/$defs/RoomMessagesSnapshot"
+        },
+        {
+          "$ref": "#/$defs/ConversationListSnapshot"
         }
       ]
     },
@@ -1155,6 +1168,159 @@
           "type": "string",
           "minLength": 32,
           "maxLength": 256
+        }
+      }
+    },
+    "TravellerApplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "requestedAt"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "TravellerRequestList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomIds"
+      ],
+      "properties": {
+        "roomIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      }
+    },
+    "ReadyChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ready"
+      ],
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SeatChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seat"
+      ],
+      "properties": {
+        "seat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        }
+      }
+    },
+    "RoomMessagesSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/MessageList"
+        }
+      }
+    },
+    "RoomMessagesSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.messages.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/RoomMessagesSnapshotPayload"
+        }
+      }
+    },
+    "ConversationListSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/ConversationList"
+        }
+      }
+    },
+    "ConversationListSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.conversations.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/ConversationListSnapshotPayload"
         }
       }
     }
