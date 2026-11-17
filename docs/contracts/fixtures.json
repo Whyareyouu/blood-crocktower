@@ -12,7 +12,7 @@
     "schema": "Status",
     "value": {
       "service": "blood-api",
-      "stage": "lobby"
+      "stage": "game"
     },
     "valid": true
   },
@@ -551,5 +551,114 @@
       }
     },
     "valid": false
+  },
+  {
+    "name": "Игровая команда требует явного типа действия",
+    "schema": "ClientMessage",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "kind": "claim",
+          "text": "Я Монах"
+        }
+      }
+    }
+  },
+  {
+    "name": "Игровая команда без kind запрещена",
+    "schema": "ClientMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "text": "Я Монах"
+        }
+      }
+    }
+  },
+  {
+    "name": "Игровая команда не принимает полномочия клиента",
+    "schema": "ClientMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "kind": "advance",
+          "storyteller": true
+        }
+      }
+    }
+  },
+  {
+    "name": "Публичная игровая площадка не содержит настоящей роли",
+    "schema": "ServerMessage",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "type": "game.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "1",
+        "view": {
+          "phase": "day",
+          "day": 1,
+          "players": [
+            {
+              "id": "player",
+              "name": "Игрок",
+              "seat": 1,
+              "alive": true,
+              "ghostVote": true
+            }
+          ],
+          "history": [],
+          "blockVotes": 0,
+          "tied": false
+        }
+      }
+    }
+  },
+  {
+    "name": "Настоящая роль запрещена в публичном игроке",
+    "schema": "ServerMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "1",
+        "view": {
+          "phase": "day",
+          "day": 1,
+          "players": [
+            {
+              "id": "player",
+              "name": "Игрок",
+              "seat": 1,
+              "alive": true,
+              "ghostVote": true,
+              "role": "imp"
+            }
+          ],
+          "history": [],
+          "blockVotes": 0,
+          "tied": false
+        }
+      }
+    }
   }
 ]

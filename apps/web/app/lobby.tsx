@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, APIError } from "../lib/api";
-import type { Conversation, ConversationList, CSRFToken, Message, MessageList, Mode, RoomList, RoomState, RoomView, Script, ServerMessage, Session, TravellerRequestList } from "../lib/contracts/generated";
+import type { Conversation, ConversationList, CSRFToken, GameView, Message, MessageList, Mode, RoomList, RoomState, RoomView, Script, ServerMessage, Session, TravellerRequestList } from "../lib/contracts/generated";
+import GamePanel from "./game";
 
 const scripts: Record<Script, string> = { trouble_brewing: "Тучи сгущаются", bad_moon_rising: "Восход кровавой луны", sects_and_violets: "Секты и Вистерии" };
 const modes: Record<Mode, string> = { human_storyteller: "Человек-Рассказчик", program_storyteller: "Программный Рассказчик" };
@@ -22,6 +23,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
   const [applications, setApplications] = useState<string[]>([]);
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<RoomView | null>(null);
+  const [game, setGame] = useState<GameView | null | undefined>();
   const [conversations, setConversations] = useState<ConversationList>({ conversations: [] });
   const [conversationId, setConversationId] = useState("");
   const [messages, setMessages] = useState<MessageList | null>(null);
@@ -39,12 +41,14 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
   const [retry, setRetry] = useState(0);
   const [connectionEpoch, setConnectionEpoch] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const gameEpoch = useRef(0);
   const locationRef = useRef({ roomId, conversationId });
   const sender = useRef<((type: string, payload: object) => void) | null>(null);
 
   const selectRoom = useCallback((id: string) => {
     if (id === locationRef.current.roomId) sender.current?.(id ? "room.subscribe" : "rooms.subscribe", id ? { roomId: id } : {});
-    setRoomId(id); setRoom(null); setConversationId(""); setMessages(null); setPublicMessages(null);
+    gameEpoch.current++;
+    setRoomId(id); setRoom(null); setGame(undefined); setConversationId(""); setMessages(null); setPublicMessages(null);
     setConversations({ conversations: [] }); setError("");
     window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
     requestAnimationFrame(() => heading.current?.focus());
@@ -67,6 +71,22 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
     else sender.current?.("rooms.subscribe", {});
     if (conversationId) sender.current?.("conversation.subscribe", { conversationId });
   }, [roomId, conversationId]);
+
+  useEffect(() => {
+    if (!roomId) return;
+    const controller = new AbortController();
+    const epoch = gameEpoch.current;
+    api<GameView | null>(`/rooms/${roomId}/game`, { signal: controller.signal }).then((view) => {
+      // Ответ первоначального GET не затирает более свежий снимок или команду.
+      if (!controller.signal.aborted && epoch === gameEpoch.current) setGame(view);
+    }).catch((err) => {
+      if (!controller.signal.aborted) {
+        if (err instanceof APIError && err.status === 401) onExpired();
+        else setError(err instanceof Error ? err.message : "Не удалось загрузить партию.");
+      }
+    });
+    return () => controller.abort();
+  }, [roomId, connectionEpoch, onExpired]);
 
   useEffect(() => {
     let stopped = false, attempts = 0, socket: WebSocket | null = null;
@@ -116,6 +136,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
             void api<RoomList>("/users/me/rooms").then((list) => setMine(list.rooms.map((r) => r.id))).catch(() => {});
             break;
           case "room.snapshot": if (message.payload.roomId === current.roomId) setRoom(message.payload.view); break;
+          case "game.snapshot": if (message.payload.roomId === current.roomId) { gameEpoch.current++; setGame(message.payload.view); } break;
           case "room.messages.snapshot": if (message.payload.roomId === current.roomId) setPublicMessages((previous) => mergeMessages(previous, message.payload.view)); break;
           case "room.conversations.snapshot": if (message.payload.roomId === current.roomId) setConversations(message.payload.view); break;
           case "conversation.snapshot": if (message.payload.conversationId === current.conversationId) setMessages((previous) => mergeMessages(previous, message.payload.view)); break;
@@ -197,7 +218,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
         <label>Сценарий<select name="script">{Object.entries(scripts).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Ведение<select name="mode">{Object.entries(modes).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Мест для игроков<input type="number" name="capacity" required min={5} max={20} defaultValue={15} /></label>
-        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. Запуск партии и автоматическое ведение появятся на следующих этапах.</p>
+        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. Доступна ручная партия «Тучи сгущаются». Автоматическое ведение появится на этапе 6.</p>
         <button disabled={blocked}>Создать комнату</button>
       </form></details>
     </section>
@@ -205,8 +226,8 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
       <div className="toolbar"><h2 id="room-title" ref={heading} tabIndex={-1}>{room?.room.name ?? "Загружаем комнату…"}</h2><button onClick={() => selectRoom("")}>К списку комнат</button></div>
       {room && <>
         <p>{scripts[room.room.script]} · {modes[room.room.mode]} · {states[room.room.state]}</p>
-        <h3>Участники и рассадка</h3>
-        <p className="field-help">Изменение состава, мест или Рассказчика сбрасывает готовность. Место сохраняется при отключении.</p>
+        <h3>Участники{waiting ? " и рассадка ожидания" : " комнаты"}</h3>
+        <p className="field-help">{waiting ? "Изменение состава, мест или Рассказчика сбрасывает готовность. При начале партии сервер назначит случайные места." : "Игровые места сохраняются при отключении. Личные беседы доступны во время партии."}</p>
         <ul className="participants">{room.participants.map((p) => <li key={p.user.id}>
           <div><strong>{p.user.login}</strong>{p.user.id === session.user.id && " · вы"}<span className="participant-status">{room.storytellerId === p.user.id ? "Рассказчик" : p.seat === undefined ? "Место не выбрано" : `Место ${p.seat + 1}`} · {p.connected ? "на связи" : "не в сети"} · {p.ready ? "готов" : "не готов"}</span></div>
           <div className="toolbar">
@@ -220,7 +241,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
           {waiting && me && room.storytellerId !== me.user.id && <button disabled={blocked || me.seat === undefined} onClick={() => void action(async () => { await change(`/rooms/${roomId}/ready`, "PUT", { ready: !me.ready }); })}>{me.ready ? "Снять готовность" : "Я готов"}</button>}
           {waiting && <button disabled={blocked} onClick={() => void action(async () => { await change(`/rooms/${roomId}/members/me`, "DELETE"); setMine((list) => list.filter((id) => id !== roomId)); selectRoom(""); })}>{manager ? "Закрыть комнату и выйти" : "Покинуть комнату"}</button>}
         </div>
-        {waiting && <p>Комната готовится к партии. Запуск игры будет доступен после реализации игрового ядра.</p>}
+        <GamePanel key={roomId} room={room} userId={session.user.id} view={game} disabled={blocked} action={action} change={change} onView={(view) => { if (locationRef.current.roomId === roomId) { gameEpoch.current++; setGame(view); } }} />
         {(room.travellerRequests.length > 0) && <><h3>Заявки Странников</h3><ul>{room.travellerRequests.map((request) => <li key={request.user.id}>{request.user.login} · ожидает рассмотрения</li>)}</ul><p className="field-help">Приём и назначение публичной роли появятся вместе с механикой Странников.</p></>}
         <div className="chat-tabs" role="group" aria-label="Выбор беседы"><button aria-pressed={!conversationId} onClick={() => setConversationId("")}>Общий чат</button>{conversations.conversations.map((c) => <button key={c.id} aria-pressed={conversationId === c.id} onClick={() => { if (c.id !== conversationId) setMessages(null); setConversationId(c.id); }}>С {c.members.filter((u) => u.id !== session.user.id).map((u) => u.login).join(", ")}</button>)}</div>
         <Chat key={`${roomId}:${conversationId}:${connectionEpoch}`} title={conversationId ? "Приватная беседа" : "Общий чат"} list={conversationId ? messages : publicMessages} disabled={blocked} path={conversationId ? `/conversations/${conversationId}/messages` : `/rooms/${roomId}/messages`} action={action} change={change} />

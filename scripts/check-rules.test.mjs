@@ -19,6 +19,15 @@ test('Снимки официальных данных подтверждают 
   assert.equal(validateCatalog(catalog, reference).traveller, 15);
 });
 
+test('Готовность роли требует реализации и конкретного поведенческого теста', () => {
+  const copy = structuredClone(catalog);
+  const role = copy.roles.find((item) => item.id === 'imp');
+  role.implementation = { status: 'implemented', path: 'apps/api/internal/game' };
+  role.verification.behaviorStatus = 'verified';
+  role.verification.behaviorTest = null;
+  assert.throws(() => validateCatalog(copy, reference));
+});
+
 for (const [name, mutate] of [
   ['Пропущенный персонаж', (copy) => copy.roles.pop()],
   ['Дубликат вместо другой роли', (copy) => { copy.roles[0] = copy.roles[1]; }],

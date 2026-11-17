@@ -49,3 +49,28 @@ summary { cursor: pointer; min-height: 44px; color: var(--accent); }
 .message-meta { font-size: 13px; margin-bottom: 4px; }
 .message-text { white-space: pre-wrap; margin-top: 0; color: var(--text); }
 @media (max-width: 480px) { main { width: calc(100% - 32px); padding-top: 40px; } section { margin: 32px 0; padding: 20px; } }
+.game-panel { margin-top: 32px; border-top: 1px solid #55504b; padding-top: 20px; }
+.game-panel h4 { margin: 20px 0 8px; }
+.game-panel details { margin: 20px 0; }
+.game-panel form { max-width: 780px; }
+.game-panel form + form { margin-top: 24px; }
+.town-circle { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.town-circle li { border: 1px solid #70615d; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
+.town-circle .dead { border-style: dashed; color: var(--muted); }
+.seat-number { color: var(--accent); font-size: 14px; }
+.town-circle li > span:last-child { font-size: 13px; }
+.private-card, .grimoire, .ballot { padding: 16px; border: 1px solid #70615d; border-radius: 6px; }
+.grimoire { background: #292024; }
+.game-grid, .assignment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
+.game-setup { margin-bottom: 28px; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.grimoire-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.grimoire-table th, .grimoire-table td { border-bottom: 1px solid #70615d; padding: 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.grimoire-table caption { text-align: left; margin: 16px 0 8px; }
+.ballot [aria-current="step"] { color: var(--accent); font-weight: bold; }
+.winner { padding: 16px; border: 1px solid var(--accent); font-size: 22px; }
+.public-history ol { max-height: 360px; overflow-y: auto; }
+.game-panel dt { margin-top: 14px; }
+.game-panel dd { margin: 4px 0 0; }
+a { color: var(--accent); }

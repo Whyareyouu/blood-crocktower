@@ -40,7 +40,7 @@ func isolatedDatabase(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := db.WithContext(ctx).Migrator().DropTable(&access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
+		if err := db.WithContext(ctx).Migrator().DropTable(&access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
 			t.Errorf("не удалось удалить временную таблицу: %v", err)
 		}
 		pool, err := db.DB()
@@ -170,10 +170,13 @@ func TestUpgradeFromStageTwoPreservesMembership(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := db.Migrator().DropTable(&access.ChatMessage{}, &access.TravellerRequest{}); err != nil {
+	if err := db.Migrator().DropTable(&access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Where(&SchemaMigration{Version: 3}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 4}).Delete(&SchemaMigration{}).Error; err != nil {
 		t.Fatal(err)
 	}
 	if err := Migrate(ctx, db); err != nil {
@@ -185,6 +188,53 @@ func TestUpgradeFromStageTwoPreservesMembership(t *testing.T) {
 	}
 	if !saved.Player || saved.Ready || saved.Seat != nil {
 		t.Fatal("миграция изменила сохранённое членство")
+	}
+	if err := Ready(db)(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUpgradeFromStageThreePreservesLobby(t *testing.T) {
+	db := isolatedDatabase(t)
+	ctx := context.Background()
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	user := auth.User{ID: "stage3-player", Login: "stage3-player", PasswordHash: "fixture"}
+	room := access.Room{ID: "stage3-room", Name: "Комната до миграции", CreatorID: user.ID, Mode: "program_storyteller", Script: "trouble_brewing", Capacity: 7, State: "waiting"}
+	seat := 3
+	member := access.Membership{RoomID: room.ID, UserID: user.ID, Player: true, Ready: true, Seat: &seat}
+	message := access.ChatMessage{ID: "stage3-message", RoomID: room.ID, SenderID: user.ID, RequestID: "stage3-request", Text: "Сохранённое сообщение", CreatedAt: time.Now().UTC()}
+	for _, record := range []any{&user, &room, &member, &message} {
+		if err := db.Create(record).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.Migrator().DropTable(&access.GameReceipt{}, &access.GameRecord{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 4}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	var saved access.Membership
+	if err := db.Where(&access.Membership{RoomID: room.ID, UserID: user.ID}).Take(&saved).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !saved.Player || !saved.Ready || saved.Seat == nil || *saved.Seat != seat {
+		t.Fatal("потеряна готовность или место")
+	}
+	var savedMessage access.ChatMessage
+	if err := db.Where(&access.ChatMessage{ID: message.ID}).Take(&savedMessage).Error; err != nil || savedMessage.Text != message.Text {
+		t.Fatal("миграция потеряла сообщение", err)
+	}
+	if !db.Migrator().HasTable(&access.GameRecord{}) || !db.Migrator().HasTable(&access.GameReceipt{}) {
+		t.Fatal("игровые таблицы не созданы")
 	}
 	if err := Ready(db)(ctx); err != nil {
 		t.Fatal(err)

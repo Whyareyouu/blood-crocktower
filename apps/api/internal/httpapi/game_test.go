@@ -1,0 +1,246 @@
+package httpapi
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"blood/apps/api/internal/access"
+	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
+	"github.com/coder/websocket"
+)
+
+func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
+	t.Helper()
+	stamp := time.Now().UnixNano()
+	st := newBrowser()
+	st.signIn(t, h, fmt.Sprintf("st_%d", stamp), true)
+	players := make([]*browser, 7)
+	users := make([]string, 7)
+	for i := range players {
+		players[i] = newBrowser()
+		session := players[i].signIn(t, h, fmt.Sprintf("p%d_%d", i, stamp), true)
+		users[i] = session.User.Id
+	}
+	body := expectLobby(t, st, h, "POST", "/api/v1/rooms", `{"name":"Полная партия","mode":"human_storyteller","script":"trouble_brewing","capacity":7}`, 201, "RoomView")
+	var room contracts.RoomView
+	if err := json.Unmarshal(body, &room); err != nil {
+		t.Fatal(err)
+	}
+	base := "/api/v1/rooms/" + room.Room.Id
+	expectLobby(t, st, h, "POST", base+"/game/start", `{}`, 400, "APIError")
+	for _, b := range players {
+		expectLobby(t, b, h, "PUT", base+"/members/me", "", 200, "RoomView")
+	}
+	for i, id := range users {
+		expectLobby(t, st, h, "PUT", base+"/members/"+id+"/seat", fmt.Sprintf(`{"seat":%d}`, i), 204, "")
+	}
+	for _, b := range players {
+		expectLobby(t, b, h, "PUT", base+"/ready", `{"ready":true}`, 204, "")
+	}
+	if response := expectLobby(t, st, h, "GET", base+"/game", "", 200, ""); strings.TrimSpace(string(response)) != "null" {
+		t.Fatal("до старта появилась партия")
+	}
+	nextID := 0
+	request := func(b *browser, path string, value any, status int) []byte {
+		data, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nextID++
+		key := fmt.Sprintf("123e4567-e89b-42d3-a456-%012d", nextID)
+		withKey := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { r.Header.Set("Idempotency-Key", key); h.ServeHTTP(w, r) })
+		schema := "APIError"
+		if status == 200 {
+			schema = "GameView"
+		}
+		return expectLobby(t, b, withKey, "POST", path, string(data), status, schema)
+	}
+	roles := []string{"imp", "poisoner", "soldier", "slayer", "virgin", "mayor", "ravenkeeper"}
+	start := access.StartGame{Bluffs: []string{"chef", "empath", "monk"}}
+	for i, id := range users {
+		start.Assignments = append(start.Assignments, game.Assignment{PlayerID: id, Role: roles[i]})
+	}
+	request(players[0], base+"/game/start", start, 403)
+	data := request(st, base+"/game/start", start, 200)
+	var view game.View
+	if err := json.Unmarshal(data, &view); err != nil {
+		t.Fatal(err)
+	}
+	if view.Grimoire == nil || view.Self != nil {
+		t.Fatal("неверная роль Рассказчика")
+	}
+	// Новый ключ старта не меняет уже сохранённую жеребьёвку.
+	data = request(st, base+"/game/start", start, 200)
+	var repeated game.View
+	_ = json.Unmarshal(data, &repeated)
+	for i, p := range view.Players {
+		if p != repeated.Players[i] {
+			t.Fatal("повторный старт изменил места")
+		}
+	}
+	connection, _, err := dial(t, wsBase, players[2], testOrigin, []string{"blood.v1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.CloseNow()
+	exchange(t, connection, command("room.subscribe", fmt.Sprintf(`{"roomId":%q}`, room.Room.Id)))
+	projection := readLive(t, connection, func(kind string, payload json.RawMessage) bool { return kind == "game.snapshot" })
+	if strings.Contains(string(projection), `"grimoire"`) || strings.Contains(string(projection), `"poisoned"`) || strings.Contains(string(projection), `"nightQueue"`) {
+		t.Fatal("закрытый Гримуар попал игроку в WebSocket")
+	}
+	apply := func(c game.Command) {
+		data := request(st, base+"/game/commands", c, 200)
+		if err := contracts.Validate("GameView", data); err != nil {
+			t.Fatalf("проекция: %v %s", err, data)
+		}
+		view = game.View{}
+		if err := json.Unmarshal(data, &view); err != nil {
+			t.Fatal(err)
+		}
+	}
+	apply(game.Command{Kind: "advance"})
+	if view.Phase != "first_night" {
+		t.Fatal("не наступила первая ночь")
+	}
+	readLive(t, connection, func(kind string, payload json.RawMessage) bool {
+		return kind == "game.snapshot" && strings.Contains(string(payload), `"phase":"first_night"`)
+	})
+	exchange(t, connection, command("ping", `{}`))
+	chooser, _, err := dial(t, wsBase, players[1], testOrigin, []string{"blood.v1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer chooser.CloseNow()
+	readLive(t, connection, func(kind string, payload json.RawMessage) bool {
+		if kind != "room.snapshot" {
+			return false
+		}
+		var snapshot contracts.RoomSnapshotPayload
+		if json.Unmarshal(payload, &snapshot) != nil {
+			return false
+		}
+		for _, participant := range snapshot.View.Participants {
+			if participant.User.Id == users[1] {
+				return participant.Connected
+			}
+		}
+		return false
+	})
+	exchange(t, connection, command("ping", `{}`))
+	response := exchange(t, chooser, command("game.command", fmt.Sprintf(`{"roomId":%q,"command":{"kind":"night_choice","role":"monk","targets":[%q]}}`, room.Room.Id, users[0])))
+	if !strings.Contains(string(response), `"type":"ack"`) {
+		t.Fatalf("ночной выбор: %s", response)
+	}
+	// Чужой скрытый выбор не создаёт кадра или видимой ревизии.
+	pingCtx, cancelPing := context.WithTimeout(context.Background(), 5*time.Second)
+	if err := connection.Write(pingCtx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
+		cancelPing()
+		t.Fatal(err)
+	}
+	_, nextFrame, err := connection.Read(pingCtx)
+	cancelPing()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(nextFrame), `"type":"pong"`) {
+		t.Fatalf("чужой выбор изменил публичную проекцию: %s", nextFrame)
+	}
+	for view.Grimoire.NightIndex < len(view.Grimoire.NightQueue) {
+		step := view.Grimoire.NightQueue[view.Grimoire.NightIndex]
+		apply(game.Command{Kind: "night_resolve", PlayerID: step.PlayerID, Targets: []string{users[2]}})
+	}
+	apply(game.Command{Kind: "advance"})
+	if view.Phase != "dawn" {
+		t.Fatal("нет рассвета")
+	}
+	apply(game.Command{Kind: "advance"})
+	apply(game.Command{Kind: "advance"})
+	request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+	apply(game.Command{Kind: "resolve_nomination"})
+	if view.Phase != "voting" || view.Ballot == nil {
+		t.Fatal("голосование не началось")
+	}
+	for _, b := range players {
+		request(b, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+	}
+	for view.Ballot != nil {
+		apply(game.Command{Kind: "count_vote"})
+	}
+	if view.BlockID != users[0] || view.BlockVotes != 7 {
+		t.Fatal("не подсчитаны голоса по кругу")
+	}
+	apply(game.Command{Kind: "advance"})
+	apply(game.Command{Kind: "advance"})
+	if view.Winner != "good" || view.Phase != "finished" {
+		t.Fatal("казнь Беса не завершила партию")
+	}
+	data = expectLobby(t, players[2], h, "GET", base, "", 200, "RoomView")
+	var finished contracts.RoomView
+	_ = json.Unmarshal(data, &finished)
+	if finished.Room.State != contracts.RoomStateFinished {
+		t.Fatal("каталог не завершил комнату")
+	}
+	for _, p := range finished.Participants {
+		if p.User.Id == users[0] && p.PublicAlive {
+			t.Fatal("казнённый публично жив")
+		}
+	}
+	final := readLive(t, connection, func(kind string, payload json.RawMessage) bool {
+		return kind == "game.snapshot" && strings.Contains(string(payload), `"winner":"good"`)
+	})
+	if strings.Contains(string(final), `"grimoire"`) {
+		t.Fatal("завершение раскрыло Гримуар")
+	}
+}
+
+func TestGameFullMatchHTTPAndWebSocket(t *testing.T) {
+	h, _ := setup(t)
+	defer h.(*Handler).Close()
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	gameMatchScenario(t, h, srv.URL)
+}
+
+func TestGameFullMatchThroughProxy(t *testing.T) {
+	base := os.Getenv("SMOKE_WEB_URL")
+	if base == "" {
+		t.Skip("задайте SMOKE_WEB_URL для проверки запущенного стека")
+	}
+	upstream, err := url.Parse(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	forward := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		request := r.Clone(r.Context())
+		request.RequestURI = ""
+		request.URL.Scheme = upstream.Scheme
+		request.URL.Host = upstream.Host
+		request.Host = upstream.Host
+		response, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		for key, values := range response.Header {
+			for _, value := range values {
+				w.Header().Add(key, value)
+			}
+		}
+		w.WriteHeader(response.StatusCode)
+		if _, err := io.Copy(w, response.Body); err != nil {
+			t.Fatal(err)
+		}
+	})
+	gameMatchScenario(t, forward, base)
+}

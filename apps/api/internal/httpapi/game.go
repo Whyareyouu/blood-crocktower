@@ -1,0 +1,62 @@
+package httpapi
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"regexp"
+	"time"
+
+	"blood/apps/api/internal/access"
+	"blood/apps/api/internal/auth"
+	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
+)
+
+var gameRequestID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+
+func (s *server) gameRoutes(mux *http.ServeMux) {
+	register := func(pattern string, handler func(http.ResponseWriter, *http.Request, auth.Identity)) {
+		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+			id, ok := s.identity(w, r)
+			if !ok {
+				return
+			}
+			if s.options.Access == nil {
+				s.lobbyResult(w, r, 0, nil, errors.New("сервис недоступен"))
+				return
+			}
+			if r.Method != "GET" && !s.limits.allow("game:"+id.User.Id, time.Second/5, 30) {
+				limited(w)
+				return
+			}
+			if r.Method != "GET" && !gameRequestID.MatchString(r.Header.Get("Idempotency-Key")) {
+				apiError(w, 400, contracts.ErrorCodeInvalidRequest, "Для команды нужен Idempotency-Key в формате UUID.")
+				return
+			}
+			ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+			defer cancel()
+			handler(w, r.WithContext(ctx), id)
+		})
+	}
+	register("GET /api/v1/rooms/{roomId}/game", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		view, err := s.options.Access.GameView(r.Context(), id.User.Id, r.PathValue("roomId"))
+		s.lobbyResult(w, r, 200, view, err)
+	})
+	register("POST /api/v1/rooms/{roomId}/game/start", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		var c access.StartGame
+		if !decodeJSON(w, r, "StartGame", &c) {
+			return
+		}
+		view, err := s.options.Access.StartGame(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
+		s.lobbyResult(w, r, 200, view, err)
+	})
+	register("POST /api/v1/rooms/{roomId}/game/commands", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		var c game.Command
+		if !decodeJSON(w, r, "GameCommand", &c) {
+			return
+		}
+		view, err := s.options.Access.GameCommand(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
+		s.lobbyResult(w, r, 200, view, err)
+	})
+}

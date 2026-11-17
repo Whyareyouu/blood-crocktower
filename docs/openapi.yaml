@@ -3,7 +3,7 @@
   "info": {
     "title": "Кровь на часовой башне — REST API",
     "version": "1.0.0-draft",
-    "description": "Реализованы аккаунты, каталог комнат, ожидание, общий чат, приватные беседы и заявки Странников. Игровое ядро относится к следующим этапам."
+    "description": "Реализованы аккаунты, комнаты, общение, игровое ядро и ручной режим «Туч сгущаются». Автоматическое ведение относится к этапу 6."
   },
   "servers": [
     {
@@ -1657,6 +1657,213 @@
         }
       },
       "parameters": []
+    },
+    "/api/v1/rooms/{roomId}/game": {
+      "get": {
+        "operationId": "getGame",
+        "summary": "Получить персональное состояние партии",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Получить персональное состояние партии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./contracts/protocol.schema.json#/$defs/GameView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/game/start": {
+      "post": {
+        "operationId": "startGame",
+        "summary": "Сохранить игровую рассадку и начать подготовку",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Сохранить игровую рассадку и начать подготовку",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/GameView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/StartGame"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
+    },
+    "/api/v1/rooms/{roomId}/game/commands": {
+      "post": {
+        "operationId": "gameCommand",
+        "summary": "Выполнить игровую команду",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Выполнить игровую команду",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/GameView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/GameCommand"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "roomId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ]
     }
   },
   "components": {

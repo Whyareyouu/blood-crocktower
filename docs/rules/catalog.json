@@ -152,13 +152,13 @@
       },
       "requirementId": "ROLE-chef",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -185,13 +185,13 @@
       },
       "requirementId": "ROLE-empath",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -223,13 +223,13 @@
       },
       "requirementId": "ROLE-fortuneteller",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -265,13 +265,13 @@
       },
       "requirementId": "ROLE-investigator",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -307,13 +307,13 @@
       },
       "requirementId": "ROLE-librarian",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -340,13 +340,13 @@
       },
       "requirementId": "ROLE-mayor",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestMayorRedirectionAndWin"
       }
     },
     {
@@ -378,13 +378,13 @@
       },
       "requirementId": "ROLE-monk",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestPoisonDrunkSoldierMonk"
       }
     },
     {
@@ -411,13 +411,13 @@
       },
       "requirementId": "ROLE-ravenkeeper",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestRavenkeeperSpyAndButler"
       }
     },
     {
@@ -449,13 +449,13 @@
       },
       "requirementId": "ROLE-slayer",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestVirginSlayerAndBluffs"
       }
     },
     {
@@ -482,13 +482,13 @@
       },
       "requirementId": "ROLE-soldier",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestPoisonDrunkSoldierMonk"
       }
     },
     {
@@ -520,13 +520,13 @@
       },
       "requirementId": "ROLE-undertaker",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -558,13 +558,13 @@
       },
       "requirementId": "ROLE-virgin",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestVirginSlayerAndBluffs"
       }
     },
     {
@@ -600,13 +600,13 @@
       },
       "requirementId": "ROLE-washerwoman",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestInformationRolesAndRegistration"
       }
     },
     {
@@ -638,13 +638,13 @@
       },
       "requirementId": "ROLE-butler",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestRavenkeeperSpyAndButler"
       }
     },
     {
@@ -671,13 +671,13 @@
       },
       "requirementId": "ROLE-drunk",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestPoisonDrunkSoldierMonk"
       }
     },
     {
@@ -704,13 +704,13 @@
       },
       "requirementId": "ROLE-recluse",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestRecluseSlayerAndSaintPoison"
       }
     },
     {
@@ -737,13 +737,13 @@
       },
       "requirementId": "ROLE-saint",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestImpScarletWomanAndVictory"
       }
     },
     {
@@ -770,13 +770,13 @@
       },
       "requirementId": "ROLE-baron",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestSetupAndBaronDrunk"
       }
     },
     {
@@ -808,13 +808,13 @@
       },
       "requirementId": "ROLE-poisoner",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestPoisonDrunkSoldierMonk"
       }
     },
     {
@@ -846,13 +846,13 @@
       },
       "requirementId": "ROLE-scarletwoman",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestImpScarletWomanAndVictory"
       }
     },
     {
@@ -879,13 +879,13 @@
       },
       "requirementId": "ROLE-spy",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestRavenkeeperSpyAndButler"
       }
     },
     {
@@ -917,13 +917,13 @@
       },
       "requirementId": "ROLE-imp",
       "implementation": {
-        "status": "not_implemented",
-        "path": null
+        "status": "implemented",
+        "path": "apps/api/internal/game"
       },
       "verification": {
         "catalog": "node scripts/check-rules.mjs",
-        "behaviorStatus": "pending",
-        "behaviorTest": null
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/game_test.go#TestImpScarletWomanAndVictory"
       }
     },
     {
