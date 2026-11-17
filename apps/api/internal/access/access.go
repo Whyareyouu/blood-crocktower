@@ -12,8 +12,7 @@ import (
 
 var ErrDenied = errors.New("нет доступа")
 
-// Эти записи задают членство и полномочия. Управление комнатами добавляется
-// на этапе 3; идентификаторы владельца и Рассказчика клиент изменить не может.
+// Эти записи задают членство и полномочия; изменения проходят серверную проверку.
 type Room struct {
 	ID            string           `gorm:"primaryKey;size:128"`
 	Name          string           `gorm:"size:80;not null"`
@@ -34,6 +33,8 @@ type Membership struct {
 	User   auth.User `gorm:"constraint:OnDelete:CASCADE"`
 	// У Рассказчика нет игровой роли. Создатель в программном режиме — игрок.
 	Player bool `gorm:"not null"`
+	Seat   *int
+	Ready  bool `gorm:"not null;default:false"`
 }
 
 type Conversation struct {
@@ -122,10 +123,7 @@ func (p *Policy) MyRooms(ctx context.Context, userID string) (contracts.RoomList
 		if err := p.db.WithContext(ctx).Model(&Membership{}).Where(&Membership{RoomID: m.RoomID}).Where(map[string]any{"player": true}).Count(&count).Error; err != nil {
 			return result, err
 		}
-		r := m.Room
-		result.Rooms = append(result.Rooms, contracts.RoomSummary{Id: r.ID, Name: r.Name, Script: r.Script, Mode: r.Mode,
-			Creator: contracts.User{Id: r.Creator.ID, Login: r.Creator.Login}, Capacity: r.Capacity, PlayerCount: int(count), State: r.State,
-			Joinable: r.State == contracts.RoomStateWaiting && count < int64(r.Capacity)})
+		result.Rooms = append(result.Rooms, summary(m.Room, int(count)))
 	}
 	return result, nil
 }

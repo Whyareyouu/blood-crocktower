@@ -54,7 +54,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 		writeJSON(w, http.StatusOK, contracts.Health{Status: "ok"})
 	})
 	mux.HandleFunc("GET /api/v1/status", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, contracts.Status{Service: "blood-api", Stage: "accounts"})
+		writeJSON(w, http.StatusOK, contracts.Status{Service: "blood-api", Stage: "lobby"})
 	})
 	mux.HandleFunc("GET /api/v1/auth/csrf", s.csrf)
 	mux.HandleFunc("POST /api/v1/auth/register", s.authenticate)
@@ -97,6 +97,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 		writeJSON(w, 200, rooms)
 	})
 	mux.HandleFunc("GET /api/v1/ws", s.websocket)
+	s.lobbyRoutes(mux)
 	// Даже ещё не реализованные операции находятся за общей границей входа.
 	mux.HandleFunc("/api/v1/", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := s.identity(w, r); !ok {

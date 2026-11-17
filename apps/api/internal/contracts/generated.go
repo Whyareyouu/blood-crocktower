@@ -101,9 +101,10 @@ type Participant struct {
 }
 
 type RoomView struct {
-	Room          RoomSummary   `json:"room"`
-	Participants  []Participant `json:"participants"`
-	StorytellerID *string       `json:"storytellerId,omitempty"`
+	Room              RoomSummary            `json:"room"`
+	Participants      []Participant          `json:"participants"`
+	StorytellerID     *string                `json:"storytellerId,omitempty"`
+	TravellerRequests []TravellerApplication `json:"travellerRequests"`
 }
 
 type SelfView struct {
@@ -352,14 +353,61 @@ func (Ping) isClientMessage()                  {}
 // ServerMessage объединяет допустимые направления сообщения. Декодирование и проверка констант обязательны в будущем транспорте.
 type ServerMessage interface{ isServerMessage() }
 
-func (Ack) isServerMessage()                  {}
-func (Error) isServerMessage()                {}
-func (RoomsSnapshot) isServerMessage()        {}
-func (RoomSnapshot) isServerMessage()         {}
-func (SelfSnapshot) isServerMessage()         {}
-func (ConversationSnapshot) isServerMessage() {}
-func (Pong) isServerMessage()                 {}
+func (Ack) isServerMessage()                      {}
+func (Error) isServerMessage()                    {}
+func (RoomsSnapshot) isServerMessage()            {}
+func (RoomSnapshot) isServerMessage()             {}
+func (SelfSnapshot) isServerMessage()             {}
+func (ConversationSnapshot) isServerMessage()     {}
+func (Pong) isServerMessage()                     {}
+func (RoomMessagesSnapshot) isServerMessage()     {}
+func (ConversationListSnapshot) isServerMessage() {}
 
 type CSRFToken struct {
 	CsrfToken string `json:"csrfToken"`
 }
+
+type TravellerApplication struct {
+	User        User   `json:"user"`
+	RequestedAt string `json:"requestedAt"`
+}
+
+type TravellerRequestList struct {
+	RoomIds []string `json:"roomIds"`
+}
+
+type ReadyChange struct {
+	Ready bool `json:"ready"`
+}
+
+type SeatChange struct {
+	Seat int `json:"seat"`
+}
+
+type RoomMessagesSnapshotPayload struct {
+	RoomID       string      `json:"roomId"`
+	ViewRevision string      `json:"viewRevision"`
+	View         MessageList `json:"view"`
+}
+
+type RoomMessagesSnapshot struct {
+	Version int                         `json:"version"`
+	Type    string                      `json:"type"`
+	Payload RoomMessagesSnapshotPayload `json:"payload"`
+}
+
+const RoomMessagesSnapshotType = "room.messages.snapshot"
+
+type ConversationListSnapshotPayload struct {
+	RoomID       string           `json:"roomId"`
+	ViewRevision string           `json:"viewRevision"`
+	View         ConversationList `json:"view"`
+}
+
+type ConversationListSnapshot struct {
+	Version int                             `json:"version"`
+	Type    string                          `json:"type"`
+	Payload ConversationListSnapshotPayload `json:"payload"`
+}
+
+const ConversationListSnapshotType = "room.conversations.snapshot"

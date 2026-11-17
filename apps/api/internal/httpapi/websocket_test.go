@@ -42,14 +42,24 @@ func exchange(t *testing.T, c *websocket.Conn, body string) json.RawMessage {
 	if err := c.Write(ctx, websocket.MessageText, []byte(body)); err != nil {
 		t.Fatal(err)
 	}
-	_, data, err := c.Read(ctx)
-	if err != nil {
-		t.Fatal(err)
+	for {
+		_, data, err := c.Read(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := contracts.Validate("ServerMessage", data); err != nil {
+			t.Fatalf("невалидный ответ: %s %v", data, err)
+		}
+		var envelope struct {
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(data, &envelope); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasSuffix(envelope.Type, "snapshot") {
+			return data
+		}
 	}
-	if err := contracts.Validate("ServerMessage", data); err != nil {
-		t.Fatalf("невалидный ответ: %s %v", data, err)
-	}
-	return data
 }
 
 func command(kind, payload string) string {

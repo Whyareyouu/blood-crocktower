@@ -20,12 +20,12 @@ export default async function Home() {
   return (
     <main>
       <p className="eyebrow">Вранский Лес · Добро пожаловать</p>
-      <h1>Кровь на<br />часовой башне</h1>
+      <h1>Кровь на часовой башне</h1>
       <p className="intro">Каждая история начинается до первого удара часов.</p>
       <Account />
       <section aria-labelledby="status-title">
         <h2 id="status-title">Состояние приложения</h2>
-        <p>Вход и регистрация доступны. Комнаты и игровые механики появятся на следующих этапах.</p>
+        <p>Комнаты ожидания и общение доступны после входа. Игровое ядро находится в разработке.</p>
         <p className="status"><span aria-hidden="true">{ready ? "●" : "○"}</span> {ready ? "API и база данных готовы" : "API или база данных пока недоступны"}</p>
         <form action="/" method="get">
           <button type="submit">Обновить состояние <span aria-hidden="true">↗</span></button>

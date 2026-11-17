@@ -14,7 +14,7 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-const CurrentVersion = 2
+const CurrentVersion = 3
 
 type SchemaMigration struct {
 	Version   uint `gorm:"primaryKey;autoIncrement:false"`
@@ -62,6 +62,11 @@ func Migrate(ctx context.Context, db *gorm.DB) error {
 			}
 			if version == 2 {
 				if err := tx.AutoMigrate(&auth.User{}, &auth.Session{}, &access.Room{}, &access.Membership{}, &access.Conversation{}, &access.ConversationMember{}); err != nil {
+					return err
+				}
+			}
+			if version == 3 {
+				if err := tx.AutoMigrate(&access.Membership{}, &access.ChatMessage{}, &access.TravellerRequest{}); err != nil {
 					return err
 				}
 			}
