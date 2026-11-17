@@ -26,6 +26,11 @@ function typeOf(node, language) {
     case "integer": return language === "ts" ? "number" : "int";
     case "boolean": return language === "ts" ? "boolean" : "bool";
     case "array": return language === "ts" ? `Array<${typeOf(node.items, language)}>` : `[]${typeOf(node.items, language)}`;
+    case "object": {
+      if (!node.additionalProperties || typeof node.additionalProperties !== "object") throw new Error("Для словаря нужна схема значений");
+      const value = typeOf(node.additionalProperties, language);
+      return language === "ts" ? `Record<string, ${value}>` : `map[string]${value}`;
+    }
     default: throw new Error(`Неподдерживаемая форма DTO: ${JSON.stringify(node)}`);
   }
 }

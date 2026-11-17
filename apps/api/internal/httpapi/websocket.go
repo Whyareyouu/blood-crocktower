@@ -11,6 +11,7 @@ import (
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
 	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 )
@@ -221,11 +222,12 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 			Type      string `json:"type"`
 			RequestID string `json:"requestId"`
 			Payload   struct {
-				RoomID         string `json:"roomId"`
-				ConversationID string `json:"conversationId"`
-				Ready          bool   `json:"ready"`
-				Seat           int    `json:"seat"`
-				Text           string `json:"text"`
+				RoomID         string       `json:"roomId"`
+				ConversationID string       `json:"conversationId"`
+				Ready          bool         `json:"ready"`
+				Seat           int          `json:"seat"`
+				Text           string       `json:"text"`
+				Command        game.Command `json:"command"`
 			} `json:"payload"`
 		}
 		if contracts.Validate("ClientMessage", data) != nil || json.Unmarshal(data, &message) != nil {
@@ -257,6 +259,7 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 						delete(views.cache, "room")
 						delete(views.cache, "messages")
 						delete(views.cache, "conversations")
+						delete(views.cache, "game")
 					}
 				case "conversation.subscribe":
 					permissionErr = s.options.Access.Conversation(commandCtx, identity.User.Id, message.Payload.ConversationID)
@@ -266,6 +269,8 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 					}
 				case "room.ready":
 					permissionErr = s.options.Access.Ready(commandCtx, identity.User.Id, message.Payload.RoomID, message.Payload.Ready)
+				case "game.command":
+					_, permissionErr = s.options.Access.GameCommand(commandCtx, identity.User.Id, message.Payload.RoomID, message.RequestID, message.Payload.Command)
 				case "room.seat":
 					permissionErr = s.options.Access.Seat(commandCtx, identity.User.Id, message.Payload.RoomID, identity.User.Id, message.Payload.Seat)
 				case "room.message.send":
@@ -283,8 +288,8 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 				response = contracts.Error{Version: 1, Type: "error", RequestID: &message.RequestID, Payload: lobbyError(permissionErr)}
 			}
 		}
-		// Перед выдачей ответа повторно проверяем сессию; закрытие отзыва также
-		// прерывает запись. Секретных проекций на этом этапе нет.
+		// Перед ответом повторно проверяем сессию; отзыв прерывает запись.
+		// sendViews отдельно формирует разрешённую персональную проекцию.
 		_, err = s.options.Auth.Resolve(commandCtx, token)
 		if err == nil {
 			err = wsjson.Write(commandCtx, c, response)

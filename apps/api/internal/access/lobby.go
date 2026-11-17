@@ -9,6 +9,7 @@ import (
 
 	"blood/apps/api/internal/auth"
 	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -83,6 +84,23 @@ func roomView(db *gorm.DB, r Room) (contracts.RoomView, error) {
 			count++
 		}
 		result.Participants = append(result.Participants, contracts.Participant{User: contracts.User{Id: m.User.ID, Login: m.User.Login}, Seat: m.Seat, Ready: m.Ready, PublicAlive: true})
+	}
+	{
+		var record GameRecord
+		err := db.Where(&GameRecord{RoomID: r.ID}).Take(&record).Error
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			return result, err
+		}
+		if err == nil {
+			public := game.Project(record.State, "", false)
+			for i := range result.Participants {
+				for _, player := range public.Players {
+					if player.ID == result.Participants[i].User.Id {
+						result.Participants[i].PublicAlive = player.Alive
+					}
+				}
+			}
+		}
 	}
 	result.Room = summary(r, count)
 	var requests []TravellerRequest

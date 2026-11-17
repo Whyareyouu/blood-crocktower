@@ -25,7 +25,7 @@ export default async function Home() {
       <Account />
       <section aria-labelledby="status-title">
         <h2 id="status-title">Состояние приложения</h2>
-        <p>Комнаты ожидания и общение доступны после входа. Игровое ядро находится в разработке.</p>
+        <p>После входа доступны комнаты, общение и ручная партия «Тучи сгущаются» с отдельным Рассказчиком.</p>
         <p className="status"><span aria-hidden="true">{ready ? "●" : "○"}</span> {ready ? "API и база данных готовы" : "API или база данных пока недоступны"}</p>
         <form action="/" method="get">
           <button type="submit">Обновить состояние <span aria-hidden="true">↗</span></button>

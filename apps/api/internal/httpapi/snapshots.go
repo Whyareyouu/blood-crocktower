@@ -75,6 +75,25 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 		}); err != nil {
 			return err
 		}
+		gameView, err := s.options.Access.GameView(ctx, userID, v.roomID)
+		if err != nil {
+			return denied(err)
+		}
+		if gameView != nil {
+			if err := emit("game", gameView, func(rev string) any {
+				return struct {
+					Version int    `json:"version"`
+					Type    string `json:"type"`
+					Payload any    `json:"payload"`
+				}{Version: 1, Type: "game.snapshot", Payload: struct {
+					RoomID       string `json:"roomId"`
+					ViewRevision string `json:"viewRevision"`
+					View         any    `json:"view"`
+				}{RoomID: v.roomID, ViewRevision: rev, View: gameView}}
+			}); err != nil {
+				return err
+			}
+		}
 		messages, err := s.options.Access.Messages(ctx, userID, v.roomID, "", "")
 		if err != nil {
 			return denied(err)

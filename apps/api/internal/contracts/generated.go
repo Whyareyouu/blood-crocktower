@@ -349,6 +349,7 @@ func (SetSeat) isClientMessage()               {}
 func (SendRoomMessage) isClientMessage()       {}
 func (SendPrivateMessage) isClientMessage()    {}
 func (Ping) isClientMessage()                  {}
+func (GameCommandMessage) isClientMessage()    {}
 
 // ServerMessage объединяет допустимые направления сообщения. Декодирование и проверка констант обязательны в будущем транспорте.
 type ServerMessage interface{ isServerMessage() }
@@ -362,6 +363,7 @@ func (ConversationSnapshot) isServerMessage()     {}
 func (Pong) isServerMessage()                     {}
 func (RoomMessagesSnapshot) isServerMessage()     {}
 func (ConversationListSnapshot) isServerMessage() {}
+func (GameSnapshot) isServerMessage()             {}
 
 type CSRFToken struct {
 	CsrfToken string `json:"csrfToken"`
@@ -411,3 +413,161 @@ type ConversationListSnapshot struct {
 }
 
 const ConversationListSnapshotType = "room.conversations.snapshot"
+
+type GameAssignment struct {
+	PlayerID  string  `json:"playerId"`
+	Role      string  `json:"role"`
+	ShownRole *string `json:"shownRole,omitempty"`
+}
+
+type GamePlayer struct {
+	Id          string  `json:"id"`
+	Name        string  `json:"name"`
+	Seat        int     `json:"seat"`
+	Role        string  `json:"role"`
+	ShownRole   string  `json:"shownRole"`
+	Alignment   string  `json:"alignment"`
+	Alive       bool    `json:"alive"`
+	PublicAlive bool    `json:"publicAlive"`
+	GhostVote   bool    `json:"ghostVote"`
+	Poisoned    bool    `json:"poisoned"`
+	Protected   bool    `json:"protected"`
+	MasterID    *string `json:"masterId,omitempty"`
+	VirginUsed  bool    `json:"virginUsed"`
+	SlayerUsed  bool    `json:"slayerUsed"`
+}
+
+type GameCommand struct {
+	Kind         string             `json:"kind"`
+	PlayerID     *string            `json:"playerId,omitempty"`
+	TargetID     *string            `json:"targetId,omitempty"`
+	SuccessorID  *string            `json:"successorId,omitempty"`
+	Targets      *[]string          `json:"targets,omitempty"`
+	Role         *string            `json:"role,omitempty"`
+	Number       *int               `json:"number,omitempty"`
+	Yes          *bool              `json:"yes,omitempty"`
+	Text         *string            `json:"text,omitempty"`
+	Registration *map[string]string `json:"registration,omitempty"`
+	Assignments  *[]GameAssignment  `json:"assignments,omitempty"`
+	Bluffs       *[]string          `json:"bluffs,omitempty"`
+	RedHerring   *string            `json:"redHerring,omitempty"`
+}
+
+type GameNightStep struct {
+	PlayerID string `json:"playerId"`
+	Role     string `json:"role"`
+}
+
+type GameInformation struct {
+	Day         int           `json:"day"`
+	Role        string        `json:"role"`
+	Text        *string       `json:"text,omitempty"`
+	Targets     *[]string     `json:"targets,omitempty"`
+	LearnedRole *string       `json:"learnedRole,omitempty"`
+	Number      *int          `json:"number,omitempty"`
+	Yes         *bool         `json:"yes,omitempty"`
+	Grimoire    *[]GamePlayer `json:"grimoire,omitempty"`
+	RedHerring  *string       `json:"redHerring,omitempty"`
+	Bluffs      *[]string     `json:"bluffs,omitempty"`
+}
+
+type GamePublicEvent struct {
+	Day      int     `json:"day"`
+	Kind     string  `json:"kind"`
+	PlayerID *string `json:"playerId,omitempty"`
+	TargetID *string `json:"targetId,omitempty"`
+	Text     *string `json:"text,omitempty"`
+	Yes      *bool   `json:"yes,omitempty"`
+	Number   *int    `json:"number,omitempty"`
+}
+
+type GameBallot struct {
+	NominatorID string          `json:"nominatorId"`
+	NomineeID   string          `json:"nomineeId"`
+	Order       []string        `json:"order"`
+	Index       int             `json:"index"`
+	Hands       map[string]bool `json:"hands"`
+	Counted     map[string]bool `json:"counted"`
+	Votes       int             `json:"votes"`
+	Threshold   int             `json:"threshold"`
+}
+
+type GamePublicPlayer struct {
+	Id        string `json:"id"`
+	Name      string `json:"name"`
+	Seat      int    `json:"seat"`
+	Alive     bool   `json:"alive"`
+	GhostVote bool   `json:"ghostVote"`
+}
+
+type GameSelf struct {
+	Role        string            `json:"role"`
+	Alignment   string            `json:"alignment"`
+	Information []GameInformation `json:"information"`
+	Choice      *GameCommand      `json:"choice,omitempty"`
+}
+
+type GameGrimoire struct {
+	Information map[string][]GameInformation `json:"information"`
+	Players     []GamePlayer                 `json:"players"`
+	NightQueue  []GameNightStep              `json:"nightQueue"`
+	NightIndex  int                          `json:"nightIndex"`
+	Choices     map[string]GameCommand       `json:"choices"`
+	Bluffs      []string                     `json:"bluffs"`
+	RedHerring  string                       `json:"redHerring"`
+}
+
+type GameView struct {
+	Phase      string             `json:"phase"`
+	Day        int                `json:"day"`
+	Players    []GamePublicPlayer `json:"players"`
+	History    []GamePublicEvent  `json:"history"`
+	Ballot     *GameBallot        `json:"ballot,omitempty"`
+	Pending    *GamePublicAction  `json:"pending,omitempty"`
+	BlockID    *string            `json:"blockId,omitempty"`
+	BlockVotes int                `json:"blockVotes"`
+	Tied       bool               `json:"tied"`
+	Winner     *string            `json:"winner,omitempty"`
+	Self       *GameSelf          `json:"self,omitempty"`
+	Grimoire   *GameGrimoire      `json:"grimoire,omitempty"`
+}
+
+type StartGame struct {
+	Assignments *[]GameAssignment `json:"assignments,omitempty"`
+	Bluffs      *[]string         `json:"bluffs,omitempty"`
+	RedHerring  *string           `json:"redHerring,omitempty"`
+}
+
+type GameCommandPayload struct {
+	RoomID  string      `json:"roomId"`
+	Command GameCommand `json:"command"`
+}
+
+type GameCommandMessage struct {
+	Version   int                `json:"version"`
+	Type      string             `json:"type"`
+	RequestID string             `json:"requestId"`
+	Payload   GameCommandPayload `json:"payload"`
+}
+
+const GameCommandMessageType = "game.command"
+
+type GameSnapshotPayload struct {
+	RoomID       string   `json:"roomId"`
+	ViewRevision string   `json:"viewRevision"`
+	View         GameView `json:"view"`
+}
+
+type GameSnapshot struct {
+	Version int                 `json:"version"`
+	Type    string              `json:"type"`
+	Payload GameSnapshotPayload `json:"payload"`
+}
+
+const GameSnapshotType = "game.snapshot"
+
+type GamePublicAction struct {
+	Kind     string `json:"kind"`
+	PlayerID string `json:"playerId"`
+	TargetID string `json:"targetId"`
+}

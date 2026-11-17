@@ -2,6 +2,7 @@ package contracts_test
 
 import (
 	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
 	"blood/apps/api/internal/httpapi"
 	"bytes"
 	"context"
@@ -13,6 +14,31 @@ import (
 	"reflect"
 	"testing"
 )
+
+func TestGameProjectionMatchesWireSchema(t *testing.T) {
+	players := []game.Player{}
+	for i := range 5 {
+		players = append(players, game.Player{ID: string(rune('a' + i)), Seat: i, Name: "Игрок"})
+	}
+	state, err := game.New(players, nil, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.Players[0].Role = "spy"
+	state.Players[0].ShownRole = "spy"
+	state.Players[0].Alignment = "evil"
+	state.Information["a"] = []game.Information{{Day: 1, Role: "spy", Grimoire: state.Players}}
+	state.Choices["a"] = game.Command{Kind: "night_choice", Role: "spy", Targets: []string{"b"}}
+	for _, storyteller := range []bool{false, true} {
+		data, err := json.Marshal(game.Project(state, "a", storyteller))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := contracts.Validate("GameView", data); err != nil {
+			t.Fatalf("персональное представление не соответствует контракту: %v\n%s", err, data)
+		}
+	}
+}
 
 func TestImplementedHTTPMatchesDTO(t *testing.T) {
 	for _, tc := range []struct {
@@ -47,7 +73,7 @@ func TestImplementedHTTPMatchesDTO(t *testing.T) {
 					t.Fatalf("неожиданный status %s", value.Status)
 				}
 			case *contracts.Status:
-				if value.Service != "blood-api" || value.Stage != "lobby" {
+				if value.Service != "blood-api" || value.Stage != "game" {
 					t.Fatalf("неожиданный статус API: %#v", value)
 				}
 			}
@@ -83,6 +109,7 @@ func TestWireFixturesRoundTrip(t *testing.T) {
 		contracts.SendRoomMessageType:       func() any { return &contracts.SendRoomMessage{} },
 		contracts.SendPrivateMessageType:    func() any { return &contracts.SendPrivateMessage{} },
 		contracts.PingType:                  func() any { return &contracts.Ping{} },
+		contracts.GameCommandMessageType:    func() any { return &contracts.GameCommandMessage{} },
 	}
 	serverTypes := map[string]func() any{
 		contracts.AckType:                  func() any { return &contracts.Ack{} },
@@ -92,6 +119,7 @@ func TestWireFixturesRoundTrip(t *testing.T) {
 		contracts.SelfSnapshotType:         func() any { return &contracts.SelfSnapshot{} },
 		contracts.ConversationSnapshotType: func() any { return &contracts.ConversationSnapshot{} },
 		contracts.PongType:                 func() any { return &contracts.Pong{} },
+		contracts.GameSnapshotType:         func() any { return &contracts.GameSnapshot{} },
 	}
 	for _, fixture := range fixtures {
 		if !fixture.Valid {

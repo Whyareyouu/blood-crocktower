@@ -1,0 +1,146 @@
+// Package game implements Trouble Brewing on the server. Rule sources and edge
+// cases are recorded in RULES.md. The caller serializes Apply in a transaction.
+package game
+
+import "errors"
+
+var ErrInvalid = errors.New("недопустимая игровая команда")
+var ErrDenied = errors.New("нет доступа к игровому действию")
+
+type Assignment struct {
+	PlayerID  string `json:"playerId"`
+	Role      string `json:"role"`
+	ShownRole string `json:"shownRole,omitempty"`
+}
+type Player struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Seat        int    `json:"seat"`
+	Role        string `json:"role"`
+	ShownRole   string `json:"shownRole"`
+	Alignment   string `json:"alignment"`
+	Alive       bool   `json:"alive"`
+	PublicAlive bool   `json:"publicAlive"`
+	GhostVote   bool   `json:"ghostVote"`
+	Poisoned    bool   `json:"poisoned"`
+	Protected   bool   `json:"protected"`
+	MasterID    string `json:"masterId,omitempty"`
+	VirginUsed  bool   `json:"virginUsed"`
+	SlayerUsed  bool   `json:"slayerUsed"`
+}
+type Command struct {
+	Kind         string            `json:"kind"`
+	PlayerID     string            `json:"playerId,omitempty"`
+	TargetID     string            `json:"targetId,omitempty"`
+	SuccessorID  string            `json:"successorId,omitempty"`
+	Targets      []string          `json:"targets,omitempty"`
+	Role         string            `json:"role,omitempty"`
+	Number       int               `json:"number,omitempty"`
+	Yes          bool              `json:"yes,omitempty"`
+	Text         string            `json:"text,omitempty"`
+	Registration map[string]string `json:"registration,omitempty"`
+	Assignments  []Assignment      `json:"assignments,omitempty"`
+	Bluffs       []string          `json:"bluffs,omitempty"`
+	RedHerring   string            `json:"redHerring,omitempty"`
+}
+type NightStep struct {
+	PlayerID string `json:"playerId"`
+	Role     string `json:"role"`
+}
+type Information struct {
+	Day         int      `json:"day"`
+	Role        string   `json:"role"`
+	Text        string   `json:"text,omitempty"`
+	Targets     []string `json:"targets,omitempty"`
+	LearnedRole string   `json:"learnedRole,omitempty"`
+	Number      *int     `json:"number,omitempty"`
+	Yes         *bool    `json:"yes,omitempty"`
+	Grimoire    []Player `json:"grimoire,omitempty"`
+	RedHerring  string   `json:"redHerring,omitempty"`
+	Bluffs      []string `json:"bluffs,omitempty"`
+}
+type PublicEvent struct {
+	Day      int    `json:"day"`
+	Kind     string `json:"kind"`
+	PlayerID string `json:"playerId,omitempty"`
+	TargetID string `json:"targetId,omitempty"`
+	Text     string `json:"text,omitempty"`
+	Yes      bool   `json:"yes,omitempty"`
+	Number   int    `json:"number,omitempty"`
+}
+type Ballot struct {
+	NominatorID string          `json:"nominatorId"`
+	NomineeID   string          `json:"nomineeId"`
+	Order       []string        `json:"order"`
+	Index       int             `json:"index"`
+	Hands       map[string]bool `json:"hands"`
+	Counted     map[string]bool `json:"counted"`
+	Votes       int             `json:"votes"`
+	Threshold   int             `json:"threshold"`
+}
+type State struct {
+	Phase               string                   `json:"phase"`
+	Day                 int                      `json:"day"`
+	Players             []Player                 `json:"players"`
+	Bluffs              []string                 `json:"bluffs"`
+	RedHerring          string                   `json:"redHerring"`
+	NightQueue          []NightStep              `json:"nightQueue"`
+	NightIndex          int                      `json:"nightIndex"`
+	Choices             map[string]Command       `json:"choices"`
+	Information         map[string][]Information `json:"information"`
+	History             []PublicEvent            `json:"history"`
+	Nominated           map[string]bool          `json:"nominated"`
+	Nominators          map[string]bool          `json:"nominators"`
+	Ballot              *Ballot                  `json:"ballot,omitempty"`
+	Pending             *PublicAction            `json:"pending,omitempty"`
+	BlockID             string                   `json:"blockId,omitempty"`
+	BlockVotes          int                      `json:"blockVotes"`
+	Tied                bool                     `json:"tied"`
+	ExecutedID          string                   `json:"executedId,omitempty"`
+	ExecutedDiedID      string                   `json:"executedDiedId,omitempty"`
+	Winner              string                   `json:"winner,omitempty"`
+	RavenkeeperID       string                   `json:"ravenkeeperId,omitempty"`
+	RavenkeeperImpaired bool                     `json:"ravenkeeperImpaired"`
+}
+type PublicPlayer struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Seat      int    `json:"seat"`
+	Alive     bool   `json:"alive"`
+	GhostVote bool   `json:"ghostVote"`
+}
+type Self struct {
+	Role        string        `json:"role"`
+	Alignment   string        `json:"alignment"`
+	Information []Information `json:"information"`
+	Choice      *Command      `json:"choice,omitempty"`
+}
+type Grimoire struct {
+	Information map[string][]Information `json:"information"`
+	Players     []Player                 `json:"players"`
+	NightQueue  []NightStep              `json:"nightQueue"`
+	NightIndex  int                      `json:"nightIndex"`
+	Choices     map[string]Command       `json:"choices"`
+	Bluffs      []string                 `json:"bluffs"`
+	RedHerring  string                   `json:"redHerring"`
+}
+type View struct {
+	Phase      string         `json:"phase"`
+	Day        int            `json:"day"`
+	Players    []PublicPlayer `json:"players"`
+	History    []PublicEvent  `json:"history"`
+	Ballot     *Ballot        `json:"ballot,omitempty"`
+	Pending    *PublicAction  `json:"pending,omitempty"`
+	BlockID    string         `json:"blockId,omitempty"`
+	BlockVotes int            `json:"blockVotes"`
+	Tied       bool           `json:"tied"`
+	Winner     string         `json:"winner,omitempty"`
+	Self       *Self          `json:"self,omitempty"`
+	Grimoire   *Grimoire      `json:"grimoire,omitempty"`
+}
+
+type PublicAction struct {
+	Kind     string `json:"kind"`
+	PlayerID string `json:"playerId"`
+	TargetID string `json:"targetId"`
+}

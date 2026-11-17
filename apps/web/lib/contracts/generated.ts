@@ -5,7 +5,7 @@ export interface Health {
 
 export interface Status {
   service: "blood-api";
-  stage: "lobby";
+  stage: "game";
 }
 
 export type ErrorCode = "invalid_request" | "unauthenticated" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unsupported_version" | "internal_error";
@@ -274,9 +274,9 @@ export interface Pong {
   payload: PongPayload;
 }
 
-export type ClientMessage = SubscribeRooms | SubscribeRoom | SubscribeConversation | SetReady | SetSeat | SendRoomMessage | SendPrivateMessage | Ping;
+export type ClientMessage = SubscribeRooms | SubscribeRoom | SubscribeConversation | SetReady | SetSeat | SendRoomMessage | SendPrivateMessage | Ping | GameCommandMessage;
 
-export type ServerMessage = Ack | Error | RoomsSnapshot | RoomSnapshot | SelfSnapshot | ConversationSnapshot | Pong | RoomMessagesSnapshot | ConversationListSnapshot;
+export type ServerMessage = Ack | Error | RoomsSnapshot | RoomSnapshot | SelfSnapshot | ConversationSnapshot | Pong | RoomMessagesSnapshot | ConversationListSnapshot | GameSnapshot;
 
 export interface CSRFToken {
   csrfToken: string;
@@ -321,4 +321,158 @@ export interface ConversationListSnapshot {
   version: 1;
   type: "room.conversations.snapshot";
   payload: ConversationListSnapshotPayload;
+}
+
+export interface GameAssignment {
+  playerId: string;
+  role: string;
+  shownRole?: string;
+}
+
+export interface GamePlayer {
+  id: string;
+  name: string;
+  seat: number;
+  role: string;
+  shownRole: string;
+  alignment: string;
+  alive: boolean;
+  publicAlive: boolean;
+  ghostVote: boolean;
+  poisoned: boolean;
+  protected: boolean;
+  masterId?: string;
+  virginUsed: boolean;
+  slayerUsed: boolean;
+}
+
+export interface GameCommand {
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote";
+  playerId?: string;
+  targetId?: string;
+  successorId?: string;
+  targets?: Array<string>;
+  role?: string;
+  number?: number;
+  yes?: boolean;
+  text?: string;
+  registration?: Record<string, string>;
+  assignments?: Array<GameAssignment>;
+  bluffs?: Array<string>;
+  redHerring?: string;
+}
+
+export interface GameNightStep {
+  playerId: string;
+  role: string;
+}
+
+export interface GameInformation {
+  day: number;
+  role: string;
+  text?: string;
+  targets?: Array<string>;
+  learnedRole?: string;
+  number?: number;
+  yes?: boolean;
+  grimoire?: Array<GamePlayer>;
+  redHerring?: string;
+  bluffs?: Array<string>;
+}
+
+export interface GamePublicEvent {
+  day: number;
+  kind: string;
+  playerId?: string;
+  targetId?: string;
+  text?: string;
+  yes?: boolean;
+  number?: number;
+}
+
+export interface GameBallot {
+  nominatorId: string;
+  nomineeId: string;
+  order: Array<string>;
+  index: number;
+  hands: Record<string, boolean>;
+  counted: Record<string, boolean>;
+  votes: number;
+  threshold: number;
+}
+
+export interface GamePublicPlayer {
+  id: string;
+  name: string;
+  seat: number;
+  alive: boolean;
+  ghostVote: boolean;
+}
+
+export interface GameSelf {
+  role: string;
+  alignment: string;
+  information: Array<GameInformation>;
+  choice?: GameCommand;
+}
+
+export interface GameGrimoire {
+  information: Record<string, Array<GameInformation>>;
+  players: Array<GamePlayer>;
+  nightQueue: Array<GameNightStep>;
+  nightIndex: number;
+  choices: Record<string, GameCommand>;
+  bluffs: Array<string>;
+  redHerring: string;
+}
+
+export interface GameView {
+  phase: string;
+  day: number;
+  players: Array<GamePublicPlayer>;
+  history: Array<GamePublicEvent>;
+  ballot?: GameBallot;
+  pending?: GamePublicAction;
+  blockId?: string;
+  blockVotes: number;
+  tied: boolean;
+  winner?: string;
+  self?: GameSelf;
+  grimoire?: GameGrimoire;
+}
+
+export interface StartGame {
+  assignments?: Array<GameAssignment>;
+  bluffs?: Array<string>;
+  redHerring?: string;
+}
+
+export interface GameCommandPayload {
+  roomId: string;
+  command: GameCommand;
+}
+
+export interface GameCommandMessage {
+  version: 1;
+  type: "game.command";
+  requestId: string;
+  payload: GameCommandPayload;
+}
+
+export interface GameSnapshotPayload {
+  roomId: string;
+  viewRevision: string;
+  view: GameView;
+}
+
+export interface GameSnapshot {
+  version: 1;
+  type: "game.snapshot";
+  payload: GameSnapshotPayload;
+}
+
+export interface GamePublicAction {
+  kind: string;
+  playerId: string;
+  targetId: string;
 }
