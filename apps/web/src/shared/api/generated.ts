@@ -440,6 +440,7 @@ export interface GameGrimoire {
 }
 
 export interface GameView {
+  recoveryPaused?: boolean;
   phase: string;
   day: number;
   players: Array<GamePublicPlayer>;

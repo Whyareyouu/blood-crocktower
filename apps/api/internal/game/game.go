@@ -218,6 +218,9 @@ func Apply(s *State, actorID string, storyteller bool, c Command) error {
 	if s.Program != nil {
 		return ErrDenied
 	}
+	if s.RecoveryPaused {
+		return resumeRecovery(s, actorID, storyteller, c)
+	}
 	data, err := json.Marshal(s)
 	if err != nil {
 		return err
@@ -516,7 +519,7 @@ func Project(s *State, userID string, storyteller bool) View {
 	if s.Program != nil {
 		storyteller = false
 	}
-	v := View{Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
 	if s.Program != nil {
 		v.Arbitration = s.programView(userID)
 	}
