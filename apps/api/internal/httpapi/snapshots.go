@@ -8,6 +8,7 @@ import (
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 )
@@ -26,7 +27,17 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 		return nil
 	}
 	emit := func(stream string, body any, envelope func(string) any) error {
-		data, err := json.Marshal(body)
+		cacheBody := body
+		if view, ok := body.(*game.View); ok && view.Arbitration != nil {
+			copy := *view
+			arbitration := *view.Arbitration
+			// Clock synchronization must not turn unrelated private activity into
+			// public snapshots or increment a participant's view revision.
+			arbitration.ServerTime = ""
+			copy.Arbitration = &arbitration
+			cacheBody = &copy
+		}
+		data, err := json.Marshal(cacheBody)
 		if err != nil {
 			return err
 		}
@@ -66,6 +77,13 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 		}
 	}
 	if v.roomID != "" {
+		gameView, expired, err := s.options.Access.GameViewWithExpiry(ctx, userID, v.roomID)
+		if err != nil {
+			return denied(err)
+		}
+		if expired {
+			s.sockets.changed()
+		}
 		view, err := s.roomView(ctx, userID, v.roomID)
 		if err != nil {
 			return denied(err)
@@ -74,10 +92,6 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 			return contracts.RoomSnapshot{Version: 1, Type: "room.snapshot", Payload: contracts.RoomSnapshotPayload{RoomID: v.roomID, ViewRevision: rev, View: view}}
 		}); err != nil {
 			return err
-		}
-		gameView, err := s.options.Access.GameView(ctx, userID, v.roomID)
-		if err != nil {
-			return denied(err)
 		}
 		if gameView != nil {
 			if err := emit("game", gameView, func(rev string) any {

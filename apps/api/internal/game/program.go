@@ -8,6 +8,7 @@ import (
 	random "math/rand/v2"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -28,23 +29,32 @@ type ProgramState struct {
 	Clarifications map[string]string    `json:"clarifications"`
 	Consents       map[string]bool      `json:"consents"`
 	Requests       map[string][]Command `json:"requests"`
+	Correction     *Correction          `json:"correction,omitempty"`
 }
 
 type Proposal struct {
-	Kind   string `json:"kind"`
-	Text   string `json:"text"`
-	Status string `json:"status"`
+	ID        string          `json:"id,omitempty"`
+	Kind      string          `json:"kind"`
+	Text      string          `json:"text"`
+	Reason    string          `json:"reason,omitempty"`
+	Status    string          `json:"status"`
+	Eligible  []string        `json:"eligible,omitempty"`
+	Threshold int             `json:"threshold,omitempty"`
+	Votes     map[string]bool `json:"votes,omitempty"`
+	StartedAt string          `json:"startedAt,omitempty"`
+	ExpiresAt string          `json:"expiresAt,omitempty"`
 }
 
 type ArbitrationView struct {
-	Paused    bool            `json:"paused"`
-	Moderator bool            `json:"moderator"`
-	Ready     bool            `json:"ready"`
-	Message   string          `json:"message"`
-	Proposals []Proposal      `json:"proposals"`
-	Orders    []Command       `json:"orders"`
-	Note      string          `json:"note,omitempty"`
-	Consents  map[string]bool `json:"consents"`
+	ServerTime string          `json:"serverTime"`
+	Paused     bool            `json:"paused"`
+	Moderator  bool            `json:"moderator"`
+	Ready      bool            `json:"ready"`
+	Message    string          `json:"message"`
+	Proposals  []Proposal      `json:"proposals"`
+	Orders     []Command       `json:"orders"`
+	Note       string          `json:"note,omitempty"`
+	Consents   map[string]bool `json:"consents"`
 }
 
 const blindPause = "Партия на паузе. Проверьте формулировки и свои заявки. Скрытые обстоятельства не раскрываются. Неразрешимый вопрос требует согласованного исправления."
@@ -62,7 +72,7 @@ func (s *State) programView(id string) *ArbitrationView {
 			consents[q.ID] = yes
 		}
 	}
-	return &ArbitrationView{Paused: p.Paused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
+	return &ArbitrationView{ServerTime: time.Now().UTC().Format(time.RFC3339Nano), Paused: p.Paused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
 }
 
 func NewProgram(script string, players []Player, moderatorID string) (*State, error) {
@@ -221,6 +231,11 @@ func (s *State) programSetup() error {
 // ApplyProgram uses the same atomic copy boundary as the manual engine. Client
 // commands can never invoke a Storyteller resolver or supply its secret inputs.
 func ApplyProgram(s *State, actorID string, c Command) error {
+	return ApplyProgramAt(s, actorID, c, time.Now())
+}
+
+// ApplyProgramAt accepts server time only; no timestamp from a command is used.
+func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	if s == nil || s.Program == nil {
 		return ErrDenied
 	}
@@ -232,7 +247,7 @@ func ApplyProgram(s *State, actorID string, c Command) error {
 	if err = json.Unmarshal(data, &next); err != nil {
 		return err
 	}
-	if err = next.programCommand(actorID, c); err != nil {
+	if err = next.programCommandAt(actorID, c, now); err != nil {
 		return err
 	}
 	next.fabledAfterCommand()
@@ -262,11 +277,24 @@ func (s *State) recordRequest(id string, c Command) {
 }
 
 func (s *State) programCommand(id string, c Command) error {
+	return s.programCommandAt(id, c, time.Now())
+}
+
+func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	p := s.Program
 	actor := s.player(id)
 	moderator := id == p.ModeratorID
 	if actor == nil || (actor.Exiled && !moderator) {
 		return ErrDenied
+	}
+	if s.activeProposal() != nil {
+		switch c.Kind {
+		case "proposal_vote":
+			return s.voteCorrection(id, c, now)
+		case "rule_query", "voice_claim", "pause":
+		default:
+			return ErrInvalid
+		}
 	}
 	if actor.Exiled {
 		switch c.Kind {
@@ -332,6 +360,9 @@ func (s *State) programCommand(id string, c Command) error {
 			return ErrDenied
 		}
 		p.Paused = true
+		if p.Correction != nil {
+			p.Correction.WasPaused = true
+		}
 		s.event("technical_pause", id, "", "Объявлена техническая пауза.")
 		return nil
 	case "resume":
@@ -348,17 +379,9 @@ func (s *State) programCommand(id string, c Command) error {
 		if !moderator {
 			return ErrDenied
 		}
-		if strings.TrimSpace(c.Text) == "" || len(p.Proposals) >= 100 {
-			return ErrInvalid
-		}
-		switch c.Ability {
-		case "review", "rule_amendment", "retry", "cancel":
-		default:
-			return ErrInvalid
-		}
-		p.Proposals = append(p.Proposals, Proposal{Kind: c.Ability, Text: c.Text, Status: "pending"})
-		s.event("correction_proposed", id, "", c.Text)
-		return nil
+		return s.proposeCorrection(id, c, now)
+	case "proposal_vote":
+		return ErrInvalid
 	case "cancel_pending":
 		if s.Pending == nil || s.Pending.PlayerID != id {
 			return ErrInvalid

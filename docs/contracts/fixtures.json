@@ -731,5 +731,112 @@
       "targetId": "player",
       "yes": true
     }
+  },
+  {
+    "name": "Голос за исправление",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "proposal_vote",
+      "proposalId": "proposal",
+      "yes": true
+    }
+  },
+  {
+    "name": "Публичное голосование за исправление",
+    "schema": "GameProposal",
+    "valid": true,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z"
+    }
+  },
+  {
+    "name": "Закрытый контекст отсутствует в предложении",
+    "schema": "GameProposal",
+    "valid": false,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z",
+      "nightIndex": 3
+    }
+  },
+  {
+    "name": "Недопустимый срок голосования",
+    "schema": "GameProposal",
+    "valid": false,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "tomorrow"
+    }
+  },
+  {
+    "name": "Завершённое голосование",
+    "schema": "GameProposal",
+    "valid": true,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "rejected",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z"
+    }
   }
 ]

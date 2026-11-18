@@ -350,7 +350,7 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -365,6 +365,8 @@ export interface GameCommand {
   redHerring?: string;
   ability?: string;
   statements?: Array<GameStatement>;
+  proposalId?: string;
+  reason?: string;
 }
 
 export interface GameNightStep {
@@ -595,7 +597,14 @@ export interface GameStatement {
 export interface GameProposal {
   kind: "review" | "rule_amendment" | "retry" | "cancel";
   text: string;
-  status: "pending";
+  status: "pending" | "accepted" | "rejected" | "failed";
+  id?: string;
+  reason?: string;
+  eligible?: Array<string>;
+  threshold?: number;
+  votes?: Record<string, boolean>;
+  startedAt?: string;
+  expiresAt?: string;
 }
 
 export interface GameArbitration {
@@ -607,6 +616,7 @@ export interface GameArbitration {
   orders: Array<GameCommand>;
   consents: Record<string, boolean>;
   note?: string;
+  serverTime?: string;
 }
 
 export interface CatalogNight {

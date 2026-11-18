@@ -21,7 +21,7 @@ const GamePanel = ({
   room,
   userId,
   view,
-  disabled,
+  disabled: networkDisabled,
   action,
   change,
   onView,
@@ -39,6 +39,9 @@ const GamePanel = ({
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
+  const disabled =
+    networkDisabled ||
+    !!view?.arbitration?.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
 
   const send: Send = (command) =>
     void action(async () => {
@@ -91,7 +94,13 @@ const GamePanel = ({
         </Text>
       )}
       {room.room.mode === 'program_storyteller' && (
-        <ProgramTools room={room} view={view} disabled={disabled} send={send} />
+        <ProgramTools
+          room={room}
+          view={view}
+          disabled={networkDisabled}
+          send={send}
+          userId={userId}
+        />
       )}
       <ol className={styles['town-circle']} aria-label="Игроки по часовой стрелке">
         {view.players.map((p) => (
