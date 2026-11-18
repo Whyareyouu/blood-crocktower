@@ -327,6 +327,7 @@ export interface GameAssignment {
   playerId: string;
   role: string;
   shownRole?: string;
+  alignment?: "good" | "evil";
 }
 
 export interface GamePlayer {
@@ -344,10 +345,12 @@ export interface GamePlayer {
   masterId?: string;
   virginUsed: boolean;
   slayerUsed: boolean;
+  exiled?: boolean;
+  drunk?: boolean;
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -399,6 +402,7 @@ export interface GameBallot {
   counted: Record<string, boolean>;
   votes: number;
   threshold: number;
+  kind?: string;
 }
 
 export interface GamePublicPlayer {
@@ -407,6 +411,8 @@ export interface GamePublicPlayer {
   seat: number;
   alive: boolean;
   ghostVote: boolean;
+  travelerRole?: string;
+  exiled?: boolean;
 }
 
 export interface GameSelf {
@@ -424,6 +430,9 @@ export interface GameGrimoire {
   choices: Record<string, GameCommand>;
   bluffs: Array<string>;
   redHerring: string;
+  bmr?: BMRState;
+  snv?: SNVState;
+  extra?: ExtraState;
 }
 
 export interface GameView {
@@ -439,6 +448,8 @@ export interface GameView {
   winner?: string;
   self?: GameSelf;
   grimoire?: GameGrimoire;
+  fabled?: Array<string>;
+  fiddler?: Array<string>;
 }
 
 export interface StartGame {
@@ -475,4 +486,98 @@ export interface GamePublicAction {
   kind: string;
   playerId: string;
   targetId: string;
+}
+
+export interface BMRState {
+  effects?: Array<BMREffect>;
+  used?: Record<string, boolean>;
+  last?: Record<string, string>;
+  grandchildren?: Record<string, string>;
+  poCharged?: Record<string, boolean>;
+  shabaloth?: Record<string, Array<string>>;
+  pukka?: Record<string, string>;
+  woke?: Record<string, boolean>;
+  goonChosen?: Record<string, boolean>;
+  zombuulDead?: Record<string, boolean>;
+  dayDeath: boolean;
+  outsiderDayDeath: boolean;
+  previousDayDeath: boolean;
+  previousOutsiderDeath: boolean;
+  moonchild?: Record<string, string>;
+  moonchildGood?: Record<string, boolean>;
+  moonchildPending?: Record<string, boolean>;
+  gossip?: Record<string, boolean>;
+  pacifistSaved?: Record<string, boolean>;
+  mastermindId?: string;
+  mastermindDay?: number;
+}
+
+export interface BMREffect {
+  source: string;
+  sourceRole: string;
+  target: string;
+  kind: string;
+  untilDusk: number;
+}
+
+export interface SNVState {
+  abilities: Record<string, string>;
+  used: Record<string, boolean>;
+  firstDay: Record<string, number>;
+  curses: Record<string, SNVSelection>;
+  madness: Record<string, SNVSelection>;
+  twins: Record<string, string>;
+  sweetheart: Record<string, string>;
+  snakePoison: Record<string, boolean>;
+  vigormortis: Record<string, SNVSelection>;
+  reactions: Record<string, string>;
+  deathImpaired: Record<string, boolean>;
+  guesses: Record<string, Array<GameAssignment>>;
+  guessDay: Record<string, number>;
+  abnormal: Record<string, boolean>;
+  abnormalDay: number;
+  votes: Array<SNVSelection>;
+  nominations: Array<SNVSelection>;
+  fangGuJumped: boolean;
+  arbitraryNight: number;
+}
+
+export interface SNVSelection {
+  target: string;
+  role?: string;
+  source?: string;
+  day: number;
+}
+
+export interface ExtraState {
+  fabled?: Array<string>;
+  used: Record<string, boolean>;
+  daily: Record<string, number>;
+  targets: Record<string, string>;
+  abilities: Record<string, string>;
+  tokens: Record<string, number>;
+  sober?: string;
+  double?: string;
+  bone?: string;
+  funny?: string;
+  duchess?: Array<string>;
+  duchessLiar?: string;
+  revolutionary?: Array<string>;
+  fiddler?: Array<string>;
+  toymakerSkipped: boolean;
+  fabledState?: FabledState;
+  initialEvil?: Record<string, boolean>;
+  exileReturnPhase?: string;
+}
+
+export interface FabledState {
+  duchessDay: number;
+  duchessResolvedDay: number;
+  fibbinTarget?: string;
+  fibbinKind?: string;
+  fibbinAnswer?: GameInformation;
+  revolutionaryAlignment?: string;
+  registrationUsed: boolean;
+  registrationPlayerId?: string;
+  fiddlerVotes?: Record<string, Record<string, boolean>>;
 }

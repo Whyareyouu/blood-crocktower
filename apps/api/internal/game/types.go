@@ -1,4 +1,4 @@
-// Package game implements Trouble Brewing on the server. Rule sources and edge
+// Package game implements the base-box manual game on the server. Rule sources and edge
 // cases are recorded in RULES.md. The caller serializes Apply in a transaction.
 package game
 
@@ -8,11 +8,14 @@ var ErrInvalid = errors.New("недопустимая игровая коман�
 var ErrDenied = errors.New("нет доступа к игровому действию")
 
 type Assignment struct {
+	Alignment string `json:"alignment,omitempty"`
 	PlayerID  string `json:"playerId"`
 	Role      string `json:"role"`
 	ShownRole string `json:"shownRole,omitempty"`
 }
 type Player struct {
+	Exiled      bool   `json:"exiled,omitempty"`
+	Drunk       bool   `json:"drunk,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Seat        int    `json:"seat"`
@@ -69,6 +72,7 @@ type PublicEvent struct {
 	Number   int    `json:"number,omitempty"`
 }
 type Ballot struct {
+	Kind        string          `json:"kind,omitempty"`
 	NominatorID string          `json:"nominatorId"`
 	NomineeID   string          `json:"nomineeId"`
 	Order       []string        `json:"order"`
@@ -79,6 +83,10 @@ type Ballot struct {
 	Threshold   int             `json:"threshold"`
 }
 type State struct {
+	Script              string                   `json:"script,omitempty"`
+	BMR                 *BMRState                `json:"bmr,omitempty"`
+	SNV                 *SNVState                `json:"snv,omitempty"`
+	Extra               *ExtraState              `json:"extra,omitempty"`
 	Phase               string                   `json:"phase"`
 	Day                 int                      `json:"day"`
 	Players             []Player                 `json:"players"`
@@ -103,11 +111,13 @@ type State struct {
 	RavenkeeperImpaired bool                     `json:"ravenkeeperImpaired"`
 }
 type PublicPlayer struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Seat      int    `json:"seat"`
-	Alive     bool   `json:"alive"`
-	GhostVote bool   `json:"ghostVote"`
+	TravelerRole string `json:"travelerRole,omitempty"`
+	Exiled       bool   `json:"exiled,omitempty"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Seat         int    `json:"seat"`
+	Alive        bool   `json:"alive"`
+	GhostVote    bool   `json:"ghostVote"`
 }
 type Self struct {
 	Role        string        `json:"role"`
@@ -116,6 +126,9 @@ type Self struct {
 	Choice      *Command      `json:"choice,omitempty"`
 }
 type Grimoire struct {
+	BMR         *BMRState                `json:"bmr,omitempty"`
+	SNV         *SNVState                `json:"snv,omitempty"`
+	Extra       *ExtraState              `json:"extra,omitempty"`
 	Information map[string][]Information `json:"information"`
 	Players     []Player                 `json:"players"`
 	NightQueue  []NightStep              `json:"nightQueue"`
@@ -125,6 +138,8 @@ type Grimoire struct {
 	RedHerring  string                   `json:"redHerring"`
 }
 type View struct {
+	Fiddler    []string       `json:"fiddler,omitempty"`
+	Fabled     []string       `json:"fabled,omitempty"`
 	Phase      string         `json:"phase"`
 	Day        int            `json:"day"`
 	Players    []PublicPlayer `json:"players"`

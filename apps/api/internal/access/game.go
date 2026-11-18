@@ -141,7 +141,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 			}
 			return saveGameReceipt(tx, roomID, userID, requestID, digest)
 		}
-		if r.State != contracts.RoomStateWaiting || r.Script != contracts.ScriptTroubleBrewing {
+		if r.State != contracts.RoomStateWaiting {
 			return ErrConflict
 		}
 		if r.Mode == contracts.ModeProgramStoryteller && (len(c.Assignments) > 0 || len(c.Bluffs) > 0 || c.RedHerring != "") {
@@ -161,7 +161,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 			}
 			players = append(players, game.Player{ID: m.UserID, Name: m.User.Login})
 		}
-		if len(players) < 5 || len(players) > 15 {
+		if len(players) < 5 || len(players) > 20 || (len(players) > 15 && len(c.Assignments) == 0) {
 			return ErrConflict
 		}
 		for i := len(players) - 1; i > 0; i-- {
@@ -175,7 +175,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		for i := range players {
 			players[i].Seat = i
 		}
-		state, err := game.New(players, c.Assignments, c.Bluffs, c.RedHerring)
+		state, err := game.NewForScript(string(r.Script), players, c.Assignments, c.Bluffs, c.RedHerring)
 		if err != nil {
 			return ErrInvalid
 		}
@@ -229,11 +229,53 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			}
 			return err
 		}
+		// Заявка, членство и игровая роль Странника меняются атомарно под
+		// общей блокировкой комнаты. Имя берётся из БД, а не из команды клиента.
+		var application TravellerRequest
+		if c.Kind == "admit_traveler" {
+			if !isStoryteller(r, member) {
+				return ErrDenied
+			}
+			if err := tx.Preload("User").Where(&TravellerRequest{RoomID: roomID, UserID: c.PlayerID}).Take(&application).Error; err != nil {
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					return ErrConflict
+				}
+				return err
+			}
+			if _, err := membership(tx, c.PlayerID, roomID); err == nil {
+				return ErrConflict
+			} else if !errors.Is(err, ErrDenied) {
+				return err
+			}
+			if len(record.State.Players) >= r.Capacity {
+				return ErrConflict
+			}
+			c.Text = application.User.Login
+		}
 		if err := game.Apply(record.State, userID, isStoryteller(r, member), c); err != nil {
 			if errors.Is(err, game.ErrDenied) {
 				return ErrDenied
 			}
 			return ErrConflict
+		}
+		if c.Kind == "admit_traveler" {
+			var seat *int
+			for _, player := range record.State.Players {
+				if player.ID == c.PlayerID {
+					value := player.Seat
+					seat = &value
+					break
+				}
+			}
+			if seat == nil {
+				return ErrConflict
+			}
+			if err := tx.Create(&Membership{RoomID: roomID, UserID: c.PlayerID, Player: true, Seat: seat, Ready: true}).Error; err != nil {
+				return err
+			}
+			if err := tx.Where(&TravellerRequest{RoomID: roomID, UserID: c.PlayerID}).Delete(&TravellerRequest{}).Error; err != nil {
+				return err
+			}
 		}
 		if err := tx.Save(&record).Error; err != nil {
 			return err

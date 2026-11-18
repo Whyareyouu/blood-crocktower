@@ -8,20 +8,6 @@ import (
 	"unicode/utf8"
 )
 
-// RoleType uses the stable IDs from the existing official catalog.
-func RoleType(role string) string {
-	switch role {
-	case "washerwoman", "librarian", "investigator", "chef", "empath", "fortuneteller", "undertaker", "monk", "ravenkeeper", "virgin", "slayer", "soldier", "mayor":
-		return "townsfolk"
-	case "butler", "drunk", "recluse", "saint":
-		return "outsider"
-	case "poisoner", "spy", "scarletwoman", "baron":
-		return "minion"
-	case "imp":
-		return "demon"
-	}
-	return ""
-}
 func alignment(role string) string {
 	if t := RoleType(role); t == "minion" || t == "demon" {
 		return "evil"
@@ -32,8 +18,8 @@ func alignment(role string) string {
 // New starts the preparation stage; nil assignments intentionally leave roles
 // unassigned so a human can configure the Grimoire after the seats are saved.
 func New(players []Player, assignments []Assignment, bluffs []string, redHerring string) (*State, error) {
-	if len(players) < 5 || len(players) > 15 {
-		return nil, invalid("Нужно от 5 до 15 обычных игроков.")
+	if len(players) < 5 || len(players) > 20 {
+		return nil, invalid("Нужно от 5 до 20 игроков, включая Странников.")
 	}
 	s := &State{Phase: "preparation", Players: append([]Player{}, players...), Bluffs: []string{}, NightQueue: []NightStep{}, Choices: map[string]Command{}, Information: map[string][]Information{}, History: []PublicEvent{}, Nominated: map[string]bool{}, Nominators: map[string]bool{}}
 	ids, seats := map[string]bool{}, map[int]bool{}
@@ -66,13 +52,13 @@ func (s *State) player(id string) *Player {
 func (s *State) aliveCount() int {
 	n := 0
 	for _, p := range s.Players {
-		if p.Alive {
+		if p.Alive && !p.Exiled && RoleType(p.Role) != "traveller" {
 			n++
 		}
 	}
 	return n
 }
-func healthy(p *Player) bool   { return p != nil && !p.Poisoned && p.Role != "drunk" }
+func healthy(p *Player) bool   { return p != nil && !p.Poisoned && !p.Drunk && p.Role != "drunk" }
 func active(p *Player) bool    { return healthy(p) && p.Alive }
 func (s *State) isNight() bool { return s.Phase == "first_night" || s.Phase == "night" }
 func (s *State) isDay() bool {
@@ -87,6 +73,7 @@ func (s *State) event(kind, player, target, text string) {
 }
 func (s *State) info(id string, info Information) {
 	info.Day = s.Day
+	info = s.fabledInformation(id, info)
 	s.Information[id] = append(s.Information[id], info)
 }
 
@@ -95,10 +82,11 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 		return invalid("Назначьте роль каждому игроку.")
 	}
 	seen, roles, shown := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	lunaticShown := map[string]bool{}
 	counts := map[string]int{}
 	for _, a := range assignments {
 		p := s.player(a.PlayerID)
-		if p == nil || seen[a.PlayerID] || RoleType(a.Role) == "" || roles[a.Role] {
+		if p == nil || seen[a.PlayerID] || RoleType(a.Role) == "" || RoleType(a.Role) == "fabled" || roles[a.Role] || (s.Script != "" && RoleType(a.Role) != "traveller" && roleCatalog[a.Role].Edition != scriptEdition(s.Script)) {
 			return invalid("Состав содержит неизвестную или повторяющуюся роль.")
 		}
 		seen[a.PlayerID] = true
@@ -108,23 +96,42 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 		if display == "" {
 			display = a.Role
 		}
-		if a.Role == "drunk" {
-			if RoleType(display) != "townsfolk" {
+		if a.Role == "drunk" || a.Role == "lunatic" {
+			if !s.roleOnScript(display) {
+				return invalid("Показанная роль должна входить в сценарий.")
+			}
+			if (a.Role == "drunk" && RoleType(display) != "townsfolk") || (a.Role == "lunatic" && RoleType(display) != "demon") {
 				return invalid("Пьянице показывается роль Горожанина.")
 			}
 		} else if display != a.Role {
 			return invalid("Показанная роль отличается только у Пьяницы.")
 		}
-		if shown[display] {
+		if shown[display] && a.Role != "lunatic" && !(RoleType(a.Role) == "demon" && lunaticShown[display]) {
 			return invalid("Показанные роли не должны повторяться.")
+		}
+		if a.Role == "lunatic" {
+			lunaticShown[display] = true
 		}
 		shown[display] = true
 		p.Role = a.Role
 		p.ShownRole = display
 		p.Alignment = alignment(a.Role)
+		if a.Alignment != "" {
+			if a.Alignment != "good" && a.Alignment != "evil" {
+				return invalid("Неизвестная сторона.")
+			}
+			if RoleType(a.Role) == "traveller" {
+				p.Alignment = a.Alignment
+			} else if a.Alignment != p.Alignment {
+				return invalid("Начальная сторона обычной роли определяется правилами.")
+			}
+		}
 	}
 	// Official player-count table; the Baron replaces two Townsfolk with Outsiders.
-	n := len(s.Players)
+	n := len(s.Players) - counts["traveller"]
+	if n < 5 || n > 15 {
+		return invalid("Нужно 5–15 обычных игроков и не более 20 участников со Странниками.")
+	}
 	minions := 1 + (n-7)/3
 	if n < 7 {
 		minions = 1
@@ -137,6 +144,26 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	if roles["baron"] {
 		outsiders += 2
 		townsfolk -= 2
+	}
+	if roles["fanggu"] {
+		outsiders++
+		townsfolk--
+	}
+	if roles["vigormortis"] && outsiders > 0 {
+		outsiders--
+		townsfolk++
+	}
+	adjust := counts["outsider"] - outsiders
+	if roles["godfather"] {
+		if adjust != -1 && adjust != 1 {
+			return invalid("Крёстный отец изменяет число Изгоев на один.")
+		}
+		outsiders += adjust
+		townsfolk -= adjust
+	}
+	if s.hasFabled("sentinel") && !roles["godfather"] && adjust >= -1 && adjust <= 1 {
+		outsiders += adjust
+		townsfolk -= adjust
 	}
 	if counts["demon"] != 1 || counts["minion"] != minions || counts["outsider"] != outsiders || counts["townsfolk"] != townsfolk {
 		return invalid("Состав не соответствует числу игроков и Барону.")
@@ -154,6 +181,9 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	safe := map[string]bool{}
 	for _, role := range bluffs {
 		t := RoleType(role)
+		if !s.roleOnScript(role) {
+			return invalid("Роль для блефа должна входить в сценарий.")
+		}
 		if (t != "townsfolk" && t != "outsider") || roles[role] || shown[role] || safe[role] {
 			return invalid("Роли для блефа должны быть разными и отсутствовать в игре.")
 		}
@@ -175,6 +205,7 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	}
 	s.Bluffs = append([]string{}, bluffs...)
 	s.RedHerring = redHerring
+	s.captureInitialEvil()
 	return nil
 }
 
@@ -207,12 +238,13 @@ func Apply(s *State, actorID string, storyteller bool, c Command) error {
 	if err = next.apply(actorID, storyteller, c); err != nil {
 		return err
 	}
+	next.fabledAfterCommand()
 	*s = next
 	return nil
 }
 func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	actor := s.player(actorID)
-	if !storyteller && actor == nil {
+	if !storyteller && (actor == nil || actor.Exiled) {
 		return ErrDenied
 	}
 	if c.Kind == "claim" {
@@ -225,6 +257,18 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	}
 	if s.Winner != "" {
 		return invalid("Партия завершена.")
+	}
+	if handled, err := s.fabledContestCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.extraCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.bmrCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.snvCommand(actor, storyteller, c); handled {
+		return err
 	}
 	switch c.Kind {
 	case "configure":
@@ -244,8 +288,8 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		if actor == nil || !s.isNight() {
 			return invalid("Ночной выбор сейчас недоступен.")
 		}
-		if RoleType(c.Role) == "" || len(c.Targets) > 2 {
-			return invalid("Укажите роль и не более двух целей.")
+		if RoleType(c.Role) == "" || len(c.Targets) > 5 {
+			return invalid("Укажите роль и не более пяти целей.")
 		}
 		if err := s.targets(c.Targets, -1, false, ""); err != nil {
 			return err
@@ -259,9 +303,16 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		}
 		return s.resolveNight(c)
 	case "nominate":
+		if err := s.extraNomination(actor, storyteller, c); err != nil {
+			return err
+		}
 		if actor == nil || s.Phase != "nominations" || s.Pending != nil || !actor.PublicAlive || s.Nominators[actorID] || s.Nominated[c.TargetID] || s.player(c.TargetID) == nil {
 			return invalid("Номинация сейчас недоступна.")
 		}
+		if err := s.snvBeforeNominate(actor); err != nil {
+			return err
+		}
+		s.snvRecordNomination(actor)
 		s.Nominators[actorID] = true
 		s.Nominated[c.TargetID] = true
 		s.Pending = &PublicAction{Kind: "nomination", PlayerID: actorID, TargetID: c.TargetID}
@@ -289,10 +340,16 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 			return invalid("Голосование сейчас недоступно.")
 		}
 		b := s.Ballot
+		if c.Yes && b.Kind != "exile" && s.voudonActive() && actor.PublicAlive && actor.Role != "voudon" {
+			return invalid("При Вудуисте живые держат руки опущенными.")
+		}
+		if c.Yes && b.Kind != "exile" && actor.Role == "beggar" && !s.voudonActive() && s.extras().Tokens[actor.ID] < 1 {
+			return invalid("Нищему нужен жетон голоса.")
+		}
 		if _, ok := b.Counted[actorID]; ok {
 			return invalid("Голос уже подсчитан.")
 		}
-		if c.Yes && !actor.PublicAlive && !actor.GhostVote {
+		if c.Yes && s.Ballot.Kind != "exile" && !s.voudonActive() && !actor.PublicAlive && !actor.GhostVote {
 			return invalid("Посмертный голос уже использован.")
 		}
 		b.Hands[actorID] = c.Yes
@@ -320,6 +377,15 @@ func (s *State) targets(ids []string, n int, distinct bool, exclude string) erro
 	return nil
 }
 func (s *State) advance() error {
+	if err := s.extraBeforeAdvance(); err != nil {
+		return err
+	}
+	if err := s.fabledBeforeAdvance(); err != nil {
+		return err
+	}
+	if s.extraPending() || s.snvPending() {
+		return invalid("Сначала разрешите немедленные последствия способностей.")
+	}
 	if s.Pending != nil {
 		return invalid("Сначала разрешите публичное действие.")
 	}
@@ -327,7 +393,7 @@ func (s *State) advance() error {
 	case "preparation":
 		a := []Assignment{}
 		for _, p := range s.Players {
-			a = append(a, Assignment{PlayerID: p.ID, Role: p.Role, ShownRole: p.ShownRole})
+			a = append(a, Assignment{PlayerID: p.ID, Role: p.Role, ShownRole: p.ShownRole, Alignment: p.Alignment})
 		}
 		if err := s.configure(a, s.Bluffs, s.RedHerring); err != nil {
 			return err
@@ -340,6 +406,7 @@ func (s *State) advance() error {
 		if s.NightIndex < len(s.NightQueue) {
 			return invalid("Ночные действия ещё не разрешены.")
 		}
+		s.bmrDawn()
 		s.Phase = "dawn"
 		for i := range s.Players {
 			p := &s.Players[i]
@@ -366,15 +433,28 @@ func (s *State) advance() error {
 			s.Phase = "dusk"
 		}
 	case "dusk":
+		if err := s.bmrDusk(); err != nil {
+			return err
+		}
+		if s.Winner != "" {
+			return nil
+		}
+		if err := s.snvDusk(); err != nil {
+			return err
+		}
+		if s.Winner != "" {
+			return nil
+		}
 		if s.ExecutedID == "" && s.aliveCount() == 3 {
 			for _, p := range s.Players {
-				if p.Role == "mayor" && active(&p) {
+				if s.ability(&p) == "mayor" && s.active(&p) {
 					s.finish(p.Alignment)
 					return nil
 				}
 			}
 		}
 		s.Day++
+		s.extraDusk()
 		s.Phase = "night"
 		s.BlockID = ""
 		s.BlockVotes = 0
@@ -411,13 +491,16 @@ func (s *State) checkVictory() {
 	if s.Winner != "" {
 		return
 	}
+	if s.bmrVictory() {
+		return
+	}
 	demon := false
 	for _, p := range s.Players {
-		if p.Alive && p.Role == "imp" {
+		if p.Alive && !p.Exiled && RoleType(p.Role) == "demon" {
 			demon = true
 		}
 	}
-	if !demon {
+	if !demon && !s.snvBlocksGoodWin() {
 		s.finish("good")
 	} else if s.aliveCount() <= 2 {
 		s.finish("evil")
@@ -429,10 +512,21 @@ func (s *State) checkVictory() {
 func Project(s *State, userID string, storyteller bool) View {
 	v := View{Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
 	for _, p := range s.Players {
-		v.Players = append(v.Players, PublicPlayer{ID: p.ID, Name: p.Name, Seat: p.Seat, Alive: p.PublicAlive, GhostVote: p.GhostVote})
+		role := ""
+		if RoleType(p.Role) == "traveller" {
+			role = p.Role
+		}
+		v.Players = append(v.Players, PublicPlayer{ID: p.ID, Name: p.Name, Seat: p.Seat, Alive: p.PublicAlive, GhostVote: p.GhostVote, TravelerRole: role, Exiled: p.Exiled})
+	}
+	if s.Extra != nil {
+		v.Fabled = append([]string{}, s.Extra.Fabled...)
+		v.Fiddler = append([]string{}, s.Extra.Fiddler...)
 	}
 	if p := s.player(userID); p != nil && p.Role != "" {
 		v.Self = &Self{Role: p.ShownRole, Alignment: p.Alignment, Information: append([]Information{}, s.Information[userID]...)}
+		if p.Role == "lunatic" {
+			v.Self.Alignment = "evil"
+		}
 		if c, ok := s.Choices[userID]; ok {
 			cc := c
 			v.Self.Choice = &cc
@@ -440,6 +534,9 @@ func Project(s *State, userID string, storyteller bool) View {
 	}
 	if storyteller {
 		v.Grimoire = &Grimoire{Players: s.Players, NightQueue: s.NightQueue, NightIndex: s.NightIndex, Choices: s.Choices, Bluffs: s.Bluffs, RedHerring: s.RedHerring, Information: s.Information}
+		v.Grimoire.BMR = s.BMR
+		v.Grimoire.SNV = s.SNV
+		v.Grimoire.Extra = s.Extra
 	}
 	// Detach nested maps and slices: a view cannot mutate authoritative state.
 	data, _ := json.Marshal(v)

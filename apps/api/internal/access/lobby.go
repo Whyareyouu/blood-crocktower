@@ -419,6 +419,9 @@ func (p *Policy) CreateConversation(ctx context.Context, userID, roomID, target 
 		if _, err := membership(tx, target, roomID); err != nil {
 			return err
 		}
+		if err := privateWhisperAccess(tx, roomID, userID, target); err != nil {
+			return err
+		}
 		list, err := conversationList(tx, userID, roomID)
 		if err != nil {
 			return err
@@ -564,6 +567,19 @@ func (p *Policy) Send(ctx context.Context, userID, roomID, conversationID, text,
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
 		}
+		if conversationID != "" {
+			var members []ConversationMember
+			if err := tx.Where(&ConversationMember{ConversationID: conversationID}).Find(&members).Error; err != nil {
+				return err
+			}
+			for _, recipient := range members {
+				if recipient.UserID != userID {
+					if err := privateWhisperAccess(tx, roomID, userID, recipient.UserID); err != nil {
+						return err
+					}
+				}
+			}
+		}
 		m := ChatMessage{ID: auth.RandomToken(), RoomID: roomID, ConversationID: conversationID, SenderID: userID, RequestID: key, Text: text}
 		if err := tx.Create(&m).Error; err != nil {
 			return err
@@ -575,4 +591,22 @@ func (p *Policy) Send(ctx context.Context, userID, roomID, conversationID, text,
 		return nil
 	})
 	return result, err
+}
+
+// Матрона ограничивает новые приватные разговоры соседними местами, но не
+// стирает ранее полученные сообщения. Проверка выполняется под блокировкой
+// комнаты вместе с отправкой и использует фактические способности движка.
+// Источник: https://wiki.bloodontheclocktower.com/Matron (How to Run).
+func privateWhisperAccess(tx *gorm.DB, roomID, first, second string) error {
+	var record GameRecord
+	if err := tx.Where(&GameRecord{RoomID: roomID}).Take(&record).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
+		return err
+	}
+	if !game.PrivateChatAllowed(record.State, first, second) {
+		return ErrConflict
+	}
+	return nil
 }

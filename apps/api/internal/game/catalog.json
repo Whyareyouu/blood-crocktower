@@ -1,0 +1,995 @@
+{
+  "roles": [
+    {
+      "id": "chef",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 26,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "empath",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 27,
+        "otherNight": 44
+      }
+    },
+    {
+      "id": "fortuneteller",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 28,
+        "otherNight": 45
+      }
+    },
+    {
+      "id": "investigator",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 25,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "librarian",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 24,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "mayor",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "monk",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": 16
+      }
+    },
+    {
+      "id": "ravenkeeper",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": 43
+      }
+    },
+    {
+      "id": "slayer",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "soldier",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "undertaker",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": 46
+      }
+    },
+    {
+      "id": "virgin",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "washerwoman",
+      "team": "townsfolk",
+      "edition": "tb",
+      "night": {
+        "firstNight": 23,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "butler",
+      "team": "outsider",
+      "edition": "tb",
+      "night": {
+        "firstNight": 29,
+        "otherNight": 53
+      }
+    },
+    {
+      "id": "drunk",
+      "team": "outsider",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "recluse",
+      "team": "outsider",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "saint",
+      "team": "outsider",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "baron",
+      "team": "minion",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "poisoner",
+      "team": "minion",
+      "edition": "tb",
+      "night": {
+        "firstNight": 14,
+        "otherNight": 11
+      }
+    },
+    {
+      "id": "scarletwoman",
+      "team": "minion",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": 21
+      }
+    },
+    {
+      "id": "spy",
+      "team": "minion",
+      "edition": "tb",
+      "night": {
+        "firstNight": 34,
+        "otherNight": 54
+      }
+    },
+    {
+      "id": "imp",
+      "team": "demon",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": 24
+      }
+    },
+    {
+      "id": "beggar",
+      "team": "traveller",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "bureaucrat",
+      "team": "traveller",
+      "edition": "tb",
+      "night": {
+        "firstNight": 7,
+        "otherNight": 5
+      }
+    },
+    {
+      "id": "gunslinger",
+      "team": "traveller",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "scapegoat",
+      "team": "traveller",
+      "edition": "tb",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "thief",
+      "team": "traveller",
+      "edition": "tb",
+      "night": {
+        "firstNight": 8,
+        "otherNight": 6
+      }
+    },
+    {
+      "id": "chambermaid",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 35,
+        "otherNight": 55
+      }
+    },
+    {
+      "id": "courtier",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 15,
+        "otherNight": 12
+      }
+    },
+    {
+      "id": "exorcist",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 23
+      }
+    },
+    {
+      "id": "fool",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "gambler",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 14
+      }
+    },
+    {
+      "id": "gossip",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 35
+      }
+    },
+    {
+      "id": "grandmother",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 30,
+        "otherNight": 42
+      }
+    },
+    {
+      "id": "innkeeper",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 13
+      }
+    },
+    {
+      "id": "minstrel",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "pacifist",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "professor",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 39
+      }
+    },
+    {
+      "id": "sailor",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 13,
+        "otherNight": 10
+      }
+    },
+    {
+      "id": "tealady",
+      "team": "townsfolk",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "goon",
+      "team": "outsider",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "lunatic",
+      "team": "outsider",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 11,
+        "otherNight": 22
+      }
+    },
+    {
+      "id": "moonchild",
+      "team": "outsider",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 41
+      }
+    },
+    {
+      "id": "tinker",
+      "team": "outsider",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 40
+      }
+    },
+    {
+      "id": "assassin",
+      "team": "minion",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 33
+      }
+    },
+    {
+      "id": "devilsadvocate",
+      "team": "minion",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 18,
+        "otherNight": 17
+      }
+    },
+    {
+      "id": "godfather",
+      "team": "minion",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 17,
+        "otherNight": 34
+      }
+    },
+    {
+      "id": "mastermind",
+      "team": "minion",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "po",
+      "team": "demon",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 28
+      }
+    },
+    {
+      "id": "pukka",
+      "team": "demon",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 22,
+        "otherNight": 26
+      }
+    },
+    {
+      "id": "shabaloth",
+      "team": "demon",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 27
+      }
+    },
+    {
+      "id": "zombuul",
+      "team": "demon",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": 25
+      }
+    },
+    {
+      "id": "apprentice",
+      "team": "traveller",
+      "edition": "bmr",
+      "night": {
+        "firstNight": 5,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "bishop",
+      "team": "traveller",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "judge",
+      "team": "traveller",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "matron",
+      "team": "traveller",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "voudon",
+      "team": "traveller",
+      "edition": "bmr",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "artist",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "clockmaker",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 31,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "dreamer",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 32,
+        "otherNight": 47
+      }
+    },
+    {
+      "id": "flowergirl",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 48
+      }
+    },
+    {
+      "id": "juggler",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 52
+      }
+    },
+    {
+      "id": "mathematician",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 36,
+        "otherNight": 56
+      }
+    },
+    {
+      "id": "oracle",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 50
+      }
+    },
+    {
+      "id": "philosopher",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 9,
+        "otherNight": 9
+      }
+    },
+    {
+      "id": "sage",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 38
+      }
+    },
+    {
+      "id": "savant",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "seamstress",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 33,
+        "otherNight": 51
+      }
+    },
+    {
+      "id": "snakecharmer",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": 16,
+        "otherNight": 15
+      }
+    },
+    {
+      "id": "towncrier",
+      "team": "townsfolk",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 49
+      }
+    },
+    {
+      "id": "barber",
+      "team": "outsider",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 36
+      }
+    },
+    {
+      "id": "klutz",
+      "team": "outsider",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "mutant",
+      "team": "outsider",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "sweetheart",
+      "team": "outsider",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 37
+      }
+    },
+    {
+      "id": "cerenovus",
+      "team": "minion",
+      "edition": "snv",
+      "night": {
+        "firstNight": 21,
+        "otherNight": 19
+      }
+    },
+    {
+      "id": "eviltwin",
+      "team": "minion",
+      "edition": "snv",
+      "night": {
+        "firstNight": 19,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "pithag",
+      "team": "minion",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 20
+      }
+    },
+    {
+      "id": "witch",
+      "team": "minion",
+      "edition": "snv",
+      "night": {
+        "firstNight": 20,
+        "otherNight": 18
+      }
+    },
+    {
+      "id": "fanggu",
+      "team": "demon",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 29
+      }
+    },
+    {
+      "id": "nodashii",
+      "team": "demon",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 30
+      }
+    },
+    {
+      "id": "vigormortis",
+      "team": "demon",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 32
+      }
+    },
+    {
+      "id": "vortox",
+      "team": "demon",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 31
+      }
+    },
+    {
+      "id": "barista",
+      "team": "traveller",
+      "edition": "snv",
+      "night": {
+        "firstNight": 6,
+        "otherNight": 4
+      }
+    },
+    {
+      "id": "bonecollector",
+      "team": "traveller",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 8
+      }
+    },
+    {
+      "id": "butcher",
+      "team": "traveller",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "deviant",
+      "team": "traveller",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "harlot",
+      "team": "traveller",
+      "edition": "snv",
+      "night": {
+        "firstNight": null,
+        "otherNight": 7
+      }
+    },
+    {
+      "id": "angel",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": 2,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "buddhist",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": 3,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "djinn",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "doomsayer",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "duchess",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": 2
+      }
+    },
+    {
+      "id": "fibbin",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "fiddler",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "hellslibrarian",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "revolutionary",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "sentinel",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "spiritofivory",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    {
+      "id": "toymaker",
+      "team": "fabled",
+      "edition": "fabled",
+      "night": {
+        "firstNight": 4,
+        "otherNight": 3
+      }
+    }
+  ],
+  "nightOrder": {
+    "firstNight": [
+      "dusk",
+      "angel",
+      "buddhist",
+      "toymaker",
+      "apprentice",
+      "barista",
+      "bureaucrat",
+      "thief",
+      "philosopher",
+      "minioninfo",
+      "lunatic",
+      "demoninfo",
+      "sailor",
+      "poisoner",
+      "courtier",
+      "snakecharmer",
+      "godfather",
+      "devilsadvocate",
+      "eviltwin",
+      "witch",
+      "cerenovus",
+      "pukka",
+      "washerwoman",
+      "librarian",
+      "investigator",
+      "chef",
+      "empath",
+      "fortuneteller",
+      "butler",
+      "grandmother",
+      "clockmaker",
+      "dreamer",
+      "seamstress",
+      "spy",
+      "chambermaid",
+      "mathematician",
+      "dawn"
+    ],
+    "otherNight": [
+      "dusk",
+      "duchess",
+      "toymaker",
+      "barista",
+      "bureaucrat",
+      "thief",
+      "harlot",
+      "bonecollector",
+      "philosopher",
+      "sailor",
+      "poisoner",
+      "courtier",
+      "innkeeper",
+      "gambler",
+      "snakecharmer",
+      "monk",
+      "devilsadvocate",
+      "witch",
+      "cerenovus",
+      "pithag",
+      "scarletwoman",
+      "lunatic",
+      "exorcist",
+      "imp",
+      "zombuul",
+      "pukka",
+      "shabaloth",
+      "po",
+      "fanggu",
+      "nodashii",
+      "vortox",
+      "vigormortis",
+      "assassin",
+      "godfather",
+      "gossip",
+      "barber",
+      "sweetheart",
+      "sage",
+      "professor",
+      "tinker",
+      "moonchild",
+      "grandmother",
+      "ravenkeeper",
+      "empath",
+      "fortuneteller",
+      "undertaker",
+      "dreamer",
+      "flowergirl",
+      "towncrier",
+      "oracle",
+      "seamstress",
+      "juggler",
+      "butler",
+      "spy",
+      "chambermaid",
+      "mathematician",
+      "dawn"
+    ]
+  }
+}

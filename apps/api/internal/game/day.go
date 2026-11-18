@@ -9,13 +9,14 @@ func (s *State) resolveNomination(c Command) error {
 		return err
 	}
 	nominator, nominee := s.player(pending.PlayerID), s.player(pending.TargetID)
-	if nominee.Role == "virgin" && !nominee.VirginUsed {
+	if s.ability(nominee) == "virgin" && s.extraOnceAvailable(nominee, "virgin", nominee.VirginUsed) {
 		nominee.VirginUsed = true
+		s.extraAfterOnceUse(nominee, "virgin")
 		r, _, err := s.registered(nominator, c)
 		if err != nil {
 			return err
 		}
-		if active(nominee) && RoleType(r) == "townsfolk" {
+		if s.active(nominee) && RoleType(r) == "townsfolk" {
 			s.Pending = nil
 			s.execute(nominator)
 			if s.Winner == "" {
@@ -32,9 +33,16 @@ func (s *State) resolveNomination(c Command) error {
 		}
 	}
 	for offset := 1; offset <= len(s.Players); offset++ {
-		order = append(order, s.Players[(at+offset)%len(s.Players)].ID)
+		p := s.Players[(at+offset)%len(s.Players)]
+		if !p.Exiled {
+			order = append(order, p.ID)
+		}
 	}
-	s.Ballot = &Ballot{NominatorID: nominator.ID, NomineeID: nominee.ID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: (s.aliveCount() + 1) / 2}
+	threshold := (s.livingVoters() + 1) / 2
+	if s.voudonActive() {
+		threshold = 1
+	}
+	s.Ballot = &Ballot{NominatorID: nominator.ID, NomineeID: nominee.ID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: threshold}
 	s.Pending = nil
 	s.Phase = "voting"
 	return nil
@@ -48,9 +56,13 @@ func (s *State) resolveSlayer(c Command) error {
 		return err
 	}
 	p, target := s.player(pending.PlayerID), s.player(pending.TargetID)
-	works := p.Role == "slayer" && active(p) && !p.SlayerUsed
-	if p.Role == "slayer" && p.Alive {
+	available := s.extraOnceAvailable(p, "slayer", p.SlayerUsed)
+	works := s.ability(p) == "slayer" && s.active(p) && available
+	if s.ability(p) == "slayer" && p.Alive {
 		p.SlayerUsed = true
+		if available {
+			s.extraAfterOnceUse(p, "slayer")
+		}
 	}
 	if works {
 		r, _, err := s.registered(target, c)
@@ -78,21 +90,47 @@ func (s *State) countVote() error {
 	id := b.Order[b.Index]
 	p := s.player(id)
 	yes := b.Hands[id]
-	if yes && !p.PublicAlive && !p.GhostVote {
+	if yes && b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive && !p.GhostVote {
 		return invalid("Посмертный голос уже использован.")
 	}
 	// Butler's illegal vote is still tallied, exactly as the official almanac
 	// requires. Rejecting it would confirm the role and reveal poison/health.
 	if yes {
-		b.Votes++
-		if !p.PublicAlive {
+		weight := 1
+		if b.Kind != "exile" {
+			var err error
+			weight, err = s.extraVote(p)
+			if err != nil {
+				return err
+			}
+		}
+		b.Votes += weight
+		if b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive {
 			p.GhostVote = false
 		}
 	}
 	b.Counted[id] = yes
+	if b.Kind != "exile" {
+		s.snvRecordVote(p, yes)
+	}
 	b.Index++
 	s.History = append(s.History, PublicEvent{Day: s.Day, Kind: "vote", PlayerID: id, TargetID: b.NomineeID, Yes: yes, Number: b.Votes})
 	if b.Index == len(b.Order) {
+		if b.Kind == "exile" {
+			if b.Votes >= b.Threshold {
+				s.exile(s.player(b.NomineeID))
+			}
+			s.event("exile_result", b.NominatorID, b.NomineeID, "")
+			s.Ballot = nil
+			if s.Winner == "" {
+				s.Phase = s.extras().ExileReturnPhase
+				if s.Phase == "" {
+					s.Phase = "nominations"
+				}
+			}
+			s.extras().ExileReturnPhase = ""
+			return nil
+		}
 		if b.Votes >= b.Threshold {
 			if b.Votes > s.BlockVotes {
 				s.BlockID = b.NomineeID
@@ -113,6 +151,7 @@ func (s *State) execute(p *Player) {
 	s.event("execution", p.ID, "", "")
 	wasAlive := p.Alive
 	_ = s.kill(p, "execution", false, "")
+	s.bmrAfterExecute(p)
 	if wasAlive && !p.Alive {
 		s.ExecutedDiedID = p.ID
 	}
