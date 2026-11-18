@@ -23,6 +23,8 @@ type socketOwner struct {
 type socketHub struct {
 	mu          sync.Mutex
 	connections map[*websocket.Conn]socketOwner
+	closing     bool
+	active      sync.WaitGroup
 }
 
 func (h *socketHub) add(c *websocket.Conn, id auth.Identity) bool {
@@ -37,10 +39,11 @@ func (h *socketHub) add(c *websocket.Conn, id auth.Identity) bool {
 			count++
 		}
 	}
-	if count >= 4 || len(h.connections) >= 256 {
+	if h.closing || count >= 4 || len(h.connections) >= 256 {
 		return false
 	}
 	h.connections[c] = socketOwner{id.TokenHash, id.User.Id, make(chan struct{}, 1)}
+	h.active.Add(1)
 	return true
 }
 
@@ -49,6 +52,7 @@ func (h *socketHub) remove(c *websocket.Conn) {
 	delete(h.connections, c)
 	h.mu.Unlock()
 	h.changed()
+	h.active.Done()
 }
 
 func (h *socketHub) changed() {
@@ -92,14 +96,22 @@ func (h *socketHub) revoke(hash string) {
 
 func (h *socketHub) closeAll() {
 	h.mu.Lock()
+	h.closing = true
 	var connections []*websocket.Conn
 	for c := range h.connections {
 		connections = append(connections, c)
 	}
 	h.mu.Unlock()
+	var closing sync.WaitGroup
 	for _, c := range connections {
-		go func() { _ = c.Close(1001, "Сервер остановлен") }()
+		closing.Add(1)
+		go func() {
+			defer closing.Done()
+			_ = c.Close(1001, "Сервер остановлен")
+		}()
 	}
+	closing.Wait()
+	h.active.Wait()
 }
 
 func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
@@ -138,10 +150,17 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 	s.sockets.changed()
 	c.SetReadLimit(64 * 1024)
 	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	var workers sync.WaitGroup
+	defer func() {
+		cancel()
+		_ = c.CloseNow()
+		workers.Wait()
+	}()
 	token := cookieValue(r, sessionCookie)
 	// Проверяет отзыв и срок даже у молчащего соединения и при другом API-процессе.
+	workers.Add(1)
 	go func() {
+		defer workers.Done()
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
 		for {
@@ -167,7 +186,9 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 		err  error
 	}
 	reads := make(chan incoming)
+	workers.Add(1)
 	go func() {
+		defer workers.Done()
 		for {
 			readCtx, stop := context.WithTimeout(ctx, 60*time.Second)
 			kind, data, err := c.Read(readCtx)

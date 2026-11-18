@@ -42,6 +42,7 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			for _, b := range players {
 				expectLobby(t, b, h, "PUT", base+"/ready", `{"ready":true}`, 204, "")
 			}
+			verifyResult := prepareResultPrivacy(t, h, srv.URL, base, actors, owner)
 			sequence := 0
 			request := func(b *browser, path string, c any, status int) game.View {
 				t.Helper()
@@ -171,6 +172,10 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 					t.Fatal("Утечка через WebSocket", secret)
 				}
 			}
+			if !strings.Contains(string(final), `"result"`) {
+				t.Fatal("WebSocket не доставил программный итог")
+			}
+			verifyResult(view)
 		})
 	}
 }

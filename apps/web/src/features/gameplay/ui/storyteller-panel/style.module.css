@@ -5,6 +5,9 @@
 }
 .grimoire {
   background: var(--grimoire);
+  border-top: 3px double var(--accent);
+  box-shadow: 0 8px 24px var(--shadow);
+  min-width: 0;
 }
 .field-help {
   margin: var(--space-sm) 0 var(--space-3);

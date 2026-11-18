@@ -514,12 +514,21 @@ func (s *State) checkVictory() {
 }
 
 // Project builds an allow-list DTO. Actual death remains secret until dawn;
-// hidden role, status, night order, choices and information never enter public.
+// hidden status, night order, choices and information never enter public.
+// Only final roles and sides are declassified in Result after victory.
 func Project(s *State, userID string, storyteller bool) View {
 	if s.Program != nil {
 		storyteller = false
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	// Stage 9: reveal only the final roles and sides to room members after victory.
+	// Keep choices, private information and chat permissions unchanged.
+	if s.Phase == "finished" && s.Winner != "" {
+		v.Result = &Result{Players: []RevealedPlayer{}}
+		for _, p := range s.Players {
+			v.Result.Players = append(v.Result.Players, RevealedPlayer{ID: p.ID, Role: p.Role, ShownRole: p.ShownRole, Alignment: p.Alignment})
+		}
+	}
 	if s.Program != nil {
 		v.Arbitration = s.programView(userID)
 	}

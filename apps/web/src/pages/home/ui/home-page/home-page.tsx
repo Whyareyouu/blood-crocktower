@@ -8,7 +8,7 @@ import { isAPIReady } from '@shared/api/server';
 const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
   const ready = await isAPIReady();
   return (
-    <main className={styles.elementmain}>
+    <main className={styles.elementmain} id="main-content" tabIndex={-1}>
       <Text className={styles['eyebrow']}>Вранский Лес · Добро пожаловать</Text>
       <Title as="h1" variant="main">
         Кровь на часовой башне
@@ -23,8 +23,8 @@ const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
           Состояние приложения
         </Title>
         <Text>
-          После входа доступны комнаты, общение и ручные партии трёх сценариев базовой коробки с
-          отдельным Рассказчиком.
+          Соберите жителей Вранского Леса: три сценария базовой коробки, отдельный Рассказчик или
+          программное ведение. Голосовое общение — в удобном вам приложении.
         </Text>
         <Text className={styles['status']}>
           <span aria-hidden="true">{ready ? '●' : '○'}</span>{' '}
@@ -34,7 +34,9 @@ const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
           Обновить состояние <span aria-hidden="true">↗</span>
         </Link>
       </section>
-      <footer className={styles.elementfooter}>Next.js · Go · PostgreSQL</footer>
+      <footer className={styles.elementfooter}>
+        Храните свои тайны до последнего удара часов.
+      </footer>
     </main>
   );
 };

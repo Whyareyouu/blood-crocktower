@@ -14,14 +14,16 @@
   --space-2xl: 48px;
 
   color-scheme: dark;
-  --background: #151719;
-  --surface: #202225;
+  --background: #151318;
+  --surface: #211d24;
   --text: #ece5d7;
   --muted: #bab6ae;
   --accent: #d28b79;
   --border: #55504b;
   --border-strong: #70615d;
   --grimoire: #292024;
+  --glow: #3b242d;
+  --shadow: #0a090c;
   --error: #ffb5a5;
   --font-ui: system-ui, sans-serif;
   --font-story: Georgia, 'Times New Roman', serif;
@@ -38,7 +40,33 @@
 }
 body {
   margin: 0;
-  background: var(--background);
+  background: radial-gradient(ellipse at top, var(--glow), transparent 70vh), var(--background);
   color: var(--text);
   font-family: var(--font-story);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+:where(button, input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+:where(main, section, form, fieldset) {
+  min-width: 0;
+}
+::selection {
+  background: var(--accent);
+  color: var(--background);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

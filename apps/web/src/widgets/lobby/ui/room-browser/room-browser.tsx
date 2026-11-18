@@ -22,6 +22,7 @@ export const RoomBrowser = () => {
     setOnlyMine,
     rooms,
     filtered,
+    archive,
     blocked,
     create,
   } = useLobbyContext();
@@ -160,6 +161,21 @@ export const RoomBrowser = () => {
           </Text>
           <Button disabled={blocked}>Создать комнату</Button>
         </Form>
+      </details>
+      <details className={styles['create-room']}>
+        <summary className={styles.elementsummary}>
+          Мои завершённые партии ({archive.rooms.length})
+        </summary>
+        <Text>Итоги, публичная история и ваши личные беседы сохраняются после завершения.</Text>
+        {archive.rooms.length ? (
+          <ul className={styles['room-grid']}>
+            {archive.rooms.map((r) => (
+              <RoomCard key={r.id} r={r} />
+            ))}
+          </ul>
+        ) : (
+          <Text>Завершённых партий пока нет.</Text>
+        )}
       </details>
     </section>
   );

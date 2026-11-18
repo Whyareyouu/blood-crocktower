@@ -8,7 +8,6 @@ import type { GameView, RoomView } from '@shared/api';
 import { Anchor, Button, Link, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { phases } from '../../lib/constants';
-import { eventText } from '../../lib/helpers';
 import { Change, Perform, Send } from '../../model/types';
 import { ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
@@ -16,6 +15,8 @@ import { PlayerActions } from '../player-actions';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { StorytellerPanel } from '../storyteller-panel';
+import { GameResult } from '../game-result';
+import { PublicHistory } from '../public-history';
 
 const GamePanel = ({
   room,
@@ -84,17 +85,15 @@ const GamePanel = ({
   return (
     <div className={styles['game-panel']} aria-labelledby="game-title">
       <div className={styles['toolbar']}>
-        <Title as="h3" variant="subsection" id="game-title">
+        <Title as="h3" variant="subsection" id="game-title" tabIndex={-1}>
           Городская площадь
         </Title>
         <Text role="status">
           {phases[view.phase] ?? view.phase} · день {view.day}
         </Text>
       </div>
-      {view.winner && (
-        <Text className={styles['winner']} role="status">
-          Победило {view.winner === 'good' ? 'добро' : 'зло'}.
-        </Text>
+      {view.result && view.winner && (
+        <GameResult result={view.result} winner={view.winner} players={view.players} />
       )}
       {view.recoveryPaused && (
         <div className={styles['ballot']} role="status">
@@ -190,7 +189,7 @@ const GamePanel = ({
         </div>
       )}
       {self && <PrivateCharacter self={self} name={name} />}
-      {ballot && (
+      {ballot && !finished && (
         <GameBallotPanel
           ballot={ballot}
           name={name}
@@ -253,18 +252,7 @@ const GamePanel = ({
           night={night}
         />
       )}
-      <details className={styles['public-history']}>
-        <summary className={styles.elementsummary}>
-          Публичная история партии ({view.history?.length ?? 0})
-        </summary>
-        <ol>
-          {view.history?.map((event, i) => (
-            <li key={i}>
-              День {event.day}: {eventText(event, name, roleName)}
-            </li>
-          ))}
-        </ol>
-      </details>
+      <PublicHistory history={view.history} players={view.players} expanded={finished} />
       <Text>
         <Link href="/rules" target="_blank" rel="noreferrer">
           Справочник всех 99 персонажей и общих механик
