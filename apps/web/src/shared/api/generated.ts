@@ -8,7 +8,7 @@ export interface Status {
   stage: "game";
 }
 
-export type ErrorCode = "invalid_request" | "unauthenticated" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unsupported_version" | "internal_error";
+export type ErrorCode = "invalid_request" | "unauthenticated" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unsupported_version" | "internal_error" | "access_expired";
 
 export interface APIError {
   code: ErrorCode;

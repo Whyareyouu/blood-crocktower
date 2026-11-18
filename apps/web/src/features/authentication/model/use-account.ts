@@ -3,59 +3,74 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useClientState } from '@shared/model';
 import type { Session } from '@shared/api';
 import { APIError } from '@shared/api';
-import { useCallback, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { authenticateAccount, logoutAccount, restoreSession } from '../api/auth';
+
 export type AuthMode = 'login' | 'register';
+
 export const useAccount = (mode: AuthMode) => {
   const client = useQueryClient();
-  const restored = useQuery({
+  const {
+    data: restoredSession,
+    isPending: loading,
+    error: restoreError,
+  } = useQuery({
     queryKey: ['auth', 'session'],
     queryFn: ({ signal }) => restoreSession(signal),
     retry: false,
   });
-  const session = restored.data ?? null;
-  const loading = restored.isPending;
-  const setSession = useCallback(
-    (value: Session | null) => {
-      client.setQueryData(['auth', 'session'], value);
-      if (!value) clearPrivateQueries(client);
-    },
-    [client],
-  );
-  const authentication = useMutation({
+
+  const session = restoredSession ?? null;
+
+  const setSession = (value: Session | null) => {
+    client.setQueryData(['auth', 'session'], value);
+    if (!value) clearPrivateQueries(client);
+  };
+
+  const { mutateAsync: authenticateUser, isPending: authenticating } = useMutation({
     mutationFn: (data: FormData) => authenticateAccount(mode, data),
   });
-  const leaving = useMutation({ mutationFn: logoutAccount });
-  const [busy, setBusy] = useClientState(false);
+  const { mutateAsync: logoutUser, isPending: loggingOut } = useMutation({
+    mutationFn: logoutAccount,
+  });
+
+  const busy = authenticating || loggingOut;
   const [error, setError] = useClientState('');
   const heading = useRef<HTMLHeadingElement>(null);
-  const expire = useCallback(() => {
+
+  const expire = () => {
     setSession(null);
     setError('Сессия завершена. Войдите снова.');
-  }, [setSession, setError]);
+  };
+
+  const sessionExpired = useEffectEvent(expire);
+  useEffect(() => {
+    const listener = () => sessionExpired();
+
+    window.addEventListener('blood:session-expired', listener);
+    return () => window.removeEventListener('blood:session-expired', listener);
+  }, []);
+
   const authenticate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    setBusy(true);
     setError('');
     try {
-      const result = await authentication.mutateAsync(data);
+      const result = await authenticateUser(data);
       form.reset();
       setSession(result);
       requestAnimationFrame(() => heading.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка соединения.');
-    } finally {
-      setBusy(false);
     }
   };
+
   const logout = async () => {
     if (!session) return;
-    setBusy(true);
     setError('');
     try {
-      await leaving.mutateAsync();
+      await logoutUser();
       setSession(null);
       requestAnimationFrame(() => heading.current?.focus());
     } catch (err) {
@@ -64,10 +79,9 @@ export const useAccount = (mode: AuthMode) => {
       } else {
         setError(err instanceof Error ? err.message : 'Ошибка соединения.');
       }
-    } finally {
-      setBusy(false);
     }
   };
+
   return {
     loading,
     busy,
@@ -76,7 +90,7 @@ export const useAccount = (mode: AuthMode) => {
     logout,
     mode,
     authenticate,
-    error: error || (restored.error?.message ?? ''),
+    error: error || (restoreError?.message ?? ''),
     expire,
   };
 };

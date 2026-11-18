@@ -9,12 +9,14 @@ import type { ChangeEvent } from 'react';
 import {} from 'react';
 import { editions, teams } from '../../lib/constants';
 import { RoleCard } from '../role-card';
+
 export const RoleCatalog = () => {
   const { allRoles } = useRoleCatalog();
 
   const [search, setSearch] = useClientState('');
   const [edition, setEdition] = useClientState('');
   const [team, setTeam] = useClientState('');
+
   const needle = search.trim().toLocaleLowerCase('ru');
   const roles = allRoles.filter(
     (role) =>
@@ -22,15 +24,19 @@ export const RoleCatalog = () => {
       (!team || role.team === team) &&
       `${role.nameRu} ${role.nameEn} ${role.abilityRu}`.toLocaleLowerCase('ru').includes(needle),
   );
+
   const handleSearch = (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
     return setSearch(event.target.value);
   };
+
   const handleEdition = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setEdition(event.target.value);
   };
+
   const handleTeam = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setTeam(event.target.value);
   };
+
   return (
     <section className={styles.elementsection} aria-labelledby="roles-title">
       <Title as="h2" variant="section" id="roles-title">

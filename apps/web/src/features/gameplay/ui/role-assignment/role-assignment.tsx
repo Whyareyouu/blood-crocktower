@@ -4,6 +4,7 @@ import type { GameGrimoire, GamePublicPlayer, Script } from '@shared/api';
 import { Select } from '@shared/ui';
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import { RoleOptions } from '../role-options';
+
 export const RoleAssignment = ({
   p,
   roles,
@@ -24,6 +25,7 @@ export const RoleAssignment = ({
   const handleRoles = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setRoles((previous) => ({ ...previous, [p.id]: e.target.value }));
   };
+
   return (
     <div className={styles['assignment']}>
       <label className={styles.elementlabel}>

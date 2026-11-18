@@ -16,6 +16,7 @@ import { PlayerActions } from '../player-actions';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { StorytellerPanel } from '../storyteller-panel';
+
 const GamePanel = ({
   room,
   userId,
@@ -38,10 +39,12 @@ const GamePanel = ({
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
+
   const send: Send = (command) =>
     void action(async () => {
       onView(await change<GameView>(`/rooms/${room.room.id}/game/commands`, 'POST', command));
     });
+
   if (view === undefined) return <Text role="status">Загружаем состояние партии…</Text>;
   if (!view)
     return (
@@ -54,7 +57,9 @@ const GamePanel = ({
         onView={onView}
       />
     );
+
   const name = (id?: string) => view.players.find((p) => p.id === id)?.name ?? '—';
+
   const playing = view.players.some((p) => p.id === userId && !p.exiled);
   const finished = !!view.winner;
   const night = view.phase === 'night' || view.phase === 'first_night';
@@ -64,10 +69,12 @@ const GamePanel = ({
   );
   const ballot = view.ballot;
   const self = view.self;
+
   const handleExile = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     send({ kind: 'exile', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
+
   return (
     <div className={styles['game-panel']} aria-labelledby="game-title">
       <div className={styles['toolbar']}>
@@ -139,9 +146,11 @@ const GamePanel = ({
                   event.playerId === userId &&
                   event.targetId === id,
               )?.yes ?? false;
+
             const handleFiddlerVote = () => {
               return send({ kind: 'fiddler_vote', targetId: id, yes: !supported });
             };
+
             return (
               <Button
                 key={id}
@@ -254,4 +263,5 @@ const GamePanel = ({
     </div>
   );
 };
+
 export default GamePanel;

@@ -5,6 +5,7 @@ import type { TravellerApplication } from '@shared/api';
 import { Button, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
+
 export const ModeratorAdmission = ({
   request,
   send,
@@ -24,6 +25,7 @@ export const ModeratorAdmission = ({
       role: String(new FormData(event.currentTarget).get('role')),
     });
   };
+
   return (
     <Form onSubmit={handleAdmitTraveler}>
       <label className={styles.elementlabel}>

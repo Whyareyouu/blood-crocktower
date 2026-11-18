@@ -8,29 +8,35 @@ import type { RulesCatalog, Script } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 
 const CatalogContext = createContext<RulesCatalog | null>(null);
+
 export const CatalogProvider = ({ children }: { children: ReactNode }) => {
-  const query = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['catalog'],
     queryFn: ({ signal }) => api<RulesCatalog>('/catalog', { signal }),
     staleTime: 300000,
   });
+
   const handleRetry = () => {
-    void query.refetch();
+    void refetch();
   };
-  if (query.isPending) return <Text role="status">Загружаем справочник с сервера…</Text>;
-  if (query.isError)
+
+  if (isPending) return <Text role="status">Загружаем справочник с сервера…</Text>;
+  if (isError)
     return (
       <div>
         <Text role="alert">Справочник временно недоступен.</Text>
         <Button onClick={handleRetry}>Повторить загрузку справочника</Button>
       </div>
     );
-  return <CatalogContext value={query.data}>{children}</CatalogContext>;
+  return <CatalogContext value={data}>{children}</CatalogContext>;
 };
+
 export const useRoleCatalog = () => {
   const catalog = useContext(CatalogContext);
+
   if (!catalog) throw new Error('Каталог должен быть загружен с сервера.');
   const allRoles = catalog.roles;
+
   const scriptRoles = (script: Script) =>
     allRoles.filter(
       (role) =>
@@ -38,6 +44,7 @@ export const useRoleCatalog = () => {
           { trouble_brewing: 'tb', bad_moon_rising: 'bmr', sects_and_violets: 'snv' }[script] &&
         role.team !== 'traveller',
     );
+
   const roleName = (id?: string) =>
     allRoles.find((role) => role.id === id)?.nameRu ??
     {
@@ -48,7 +55,9 @@ export const useRoleCatalog = () => {
     }[id ?? ''] ??
     id ??
     '—';
+
   const roleDescription = (id?: string) => allRoles.find((role) => role.id === id)?.abilityRu ?? '';
+
   return {
     allRoles,
     mechanics: catalog.mechanics,

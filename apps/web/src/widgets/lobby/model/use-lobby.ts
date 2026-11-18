@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useServerState } from '@shared/model';
 import { useClientState } from '@shared/model';
 import type {
@@ -12,7 +13,8 @@ import type {
   TravellerRequestList,
 } from '@shared/api';
 import { api, APIError, change } from '@shared/api';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
+
 const mergeMessages = (previous: MessageList | null, latest: MessageList): MessageList => {
   if (!previous) return latest;
   const known = new Set(previous.messages.map((message) => message.id));
@@ -24,6 +26,7 @@ const mergeMessages = (previous: MessageList | null, latest: MessageList): Messa
     nextCursor: previous.nextCursor,
   };
 };
+
 export const useLobby = ({ session, onExpired }: { session: Session; onExpired: () => void }) => {
   const [rooms, setRooms] = useServerState<RoomList | null>(
     ['lobby', session.user.id, 'rooms'],
@@ -56,7 +59,9 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const [connection, setConnection] = useClientState('Подключаемся…');
   const [online, setOnline] = useClientState(false);
   const [error, setError] = useClientState('');
-  const [busy, setBusy] = useClientState(false);
+  const { mutateAsync: runAction, isPending: busy } = useMutation({
+    mutationFn: (task: () => Promise<void>) => task(),
+  });
   const [search, setSearch] = useClientState('');
   const [script, setScript] = useClientState('');
   const [mode, setMode] = useClientState('');
@@ -69,40 +74,31 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const gameEpochRef = useRef(0);
   const locationRef = useRef({ roomId, conversationId });
   const sender = useRef<((type: string, payload: object) => void) | null>(null);
-  const selectRoom = useCallback(
-    (id: string) => {
-      if (id === locationRef.current.roomId)
-        sender.current?.(id ? 'room.subscribe' : 'rooms.subscribe', id ? { roomId: id } : {});
-      gameEpochRef.current++;
-      setRoomId(id);
-      setRoom(null);
-      setGame(undefined);
-      setConversationId('');
-      setMessages(null);
-      setPublicMessages(null);
-      setConversations({ conversations: [] });
-      setError('');
-      window.history.replaceState(null, '', id ? `#${id}` : window.location.pathname);
-      requestAnimationFrame(() => heading.current?.focus());
-    },
-    [
-      setRoomId,
-      setRoom,
-      setGame,
-      setConversationId,
-      setMessages,
-      setPublicMessages,
-      setConversations,
-      setError,
-    ],
-  );
+
+  const selectRoom = (id: string) => {
+    if (id === locationRef.current.roomId)
+      sender.current?.(id ? 'room.subscribe' : 'rooms.subscribe', id ? { roomId: id } : {});
+    gameEpochRef.current++;
+    setRoomId(id);
+    setRoom(null);
+    setGame(undefined);
+    setConversationId('');
+    setMessages(null);
+    setPublicMessages(null);
+    setConversations({ conversations: [] });
+    setError('');
+    window.history.replaceState(null, '', id ? `#${id}` : window.location.pathname);
+    requestAnimationFrame(() => heading.current?.focus());
+  };
+
+  const selectRoomInEffect = useEffectEvent(selectRoom);
   useEffect(() => {
     const controller = new AbortController();
     api<RoomList>('/users/me/rooms', { signal: controller.signal })
       .then((list) => {
         setMine(list.rooms.map((r) => r.id));
         const id = window.location.hash.slice(1);
-        if (list.rooms.some((r) => r.id === id)) selectRoom(id);
+        if (list.rooms.some((r) => r.id === id)) selectRoomInEffect(id);
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
@@ -114,7 +110,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       .then((list) => setApplications(list.roomIds))
       .catch(() => {});
     return () => controller.abort();
-  }, [session.user.id, onExpired, selectRoom, retry, setMine, setError, setApplications]);
+  }, [session.user.id, onExpired, retry, setMine, setError, setApplications]);
   useEffect(() => {
     locationRef.current = { roomId, conversationId };
     if (roomId) sender.current?.('room.subscribe', { roomId });
@@ -144,11 +140,14 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       socket: WebSocket | null = null;
     let timer: ReturnType<typeof setTimeout>;
     let heartbeat: ReturnType<typeof setInterval>;
+
     const send = (type: string, payload: object) => {
       if (socket?.readyState === WebSocket.OPEN)
         socket.send(JSON.stringify({ version: 1, type, requestId: crypto.randomUUID(), payload }));
     };
+
     sender.current = send;
+
     const connect = () => {
       if (stopped) return;
       setConnection(attempts ? 'Восстанавливаем соединение…' : 'Подключаемся…');
@@ -189,7 +188,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
           return;
         }
         if (message.type === 'error') {
-          if (!message.requestId && message.payload.code === 'forbidden') selectRoom('');
+          if (!message.requestId && message.payload.code === 'forbidden') selectRoomInEffect('');
           setError(message.payload.message);
           return;
         }
@@ -239,7 +238,13 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
         setOnline(false);
         if (stopped) return;
         if (event.code === 4401) {
-          onExpired();
+          void api('/auth/session')
+            .then(() => {
+              if (!stopped) connect();
+            })
+            .catch(() => {
+              if (!stopped) onExpired();
+            });
           return;
         }
         setConnection('Связь потеряна. Восстанавливаем соединение…');
@@ -250,6 +255,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       };
       socket.onerror = () => socket?.close();
     };
+
     connect();
     return () => {
       stopped = true;
@@ -261,7 +267,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   }, [
     session.user.id,
     onExpired,
-    selectRoom,
     retry,
     setConnection,
     setOnline,
@@ -275,18 +280,17 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     setGame,
     setConversations,
   ]);
+
   const action = async (task: () => Promise<void>) => {
-    setBusy(true);
     setError('');
     try {
-      await task();
+      await runAction(task);
     } catch (err) {
       if (err instanceof APIError && err.status === 401) onExpired();
       else setError(err instanceof Error ? err.message : 'Ошибка соединения. Повторите действие.');
-    } finally {
-      setBusy(false);
     }
   };
+
   const join = async (id: string) => {
     await action(async () => {
       await change(`/rooms/${id}/members/me`);
@@ -294,6 +298,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       selectRoom(id);
     });
   };
+
   const create = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -310,6 +315,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       form.reset();
     });
   };
+
   const privateChat = async (userId: string) => {
     await action(async () => {
       const c = await change<Conversation>(`/rooms/${roomId}/conversations`, 'POST', {
@@ -322,6 +328,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       setConversationId(c.id);
     });
   };
+
   const me = room?.participants.find((p) => p.user.id === session.user.id);
   const manager = room?.room.creator.id === session.user.id;
   const waiting = room?.room.state === 'waiting';
@@ -335,9 +342,11 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       (!onlyMine || mine.includes(r.id)) &&
       r.name.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru')),
   );
+
   const handleReconnect = () => {
     return setRetry((v) => v + 1);
   };
+
   return {
     connection,
     online,

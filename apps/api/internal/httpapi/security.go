@@ -3,6 +3,7 @@ package httpapi
 import (
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"io"
 	"mime"
 	"net"
@@ -16,7 +17,8 @@ import (
 	"golang.org/x/time/rate"
 )
 
-const sessionCookie = "blood_session"
+const sessionCookie = "blood_access"
+const refreshCookie = "blood_refresh"
 const csrfCookie = "blood_csrf"
 
 type bucket struct {
@@ -107,12 +109,20 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, schema string, value any
 }
 
 func (s *server) identity(w http.ResponseWriter, r *http.Request) (auth.Identity, bool) {
+	w.Header().Set("X-Auth-Refresh", "unavailable")
+	if len(cookieValue(r, refreshCookie)) == 43 {
+		w.Header().Set("X-Auth-Refresh", "available")
+	}
 	if s.options.Auth == nil {
 		apiError(w, 401, contracts.ErrorCodeUnauthenticated, "Войдите в аккаунт.")
 		return auth.Identity{}, false
 	}
 	id, err := s.options.Auth.Resolve(r.Context(), cookieValue(r, sessionCookie))
-	if err == auth.ErrSession {
+	if errors.Is(err, auth.ErrAccessExpired) {
+		apiError(w, 401, contracts.ErrorCodeAccessExpired, "Срок access-токена истёк.")
+		return id, false
+	}
+	if errors.Is(err, auth.ErrSession) {
 		apiError(w, 401, contracts.ErrorCodeUnauthenticated, "Войдите в аккаунт.")
 		return id, false
 	}
@@ -144,10 +154,7 @@ func (s *server) security(next http.Handler) http.Handler {
 				apiError(w, 403, contracts.ErrorCodeForbidden, "Запрос с другого сайта запрещён.")
 				return
 			}
-			expected := cookieValue(r, csrfCookie)
-			if token := cookieValue(r, sessionCookie); token != "" {
-				expected = auth.CSRFToken(token)
-			}
+			expected := csrfFor(r)
 			provided := r.Header.Get("X-CSRF-Token")
 			if len(expected) != 43 || subtle.ConstantTimeCompare([]byte(expected), []byte(provided)) != 1 {
 				apiError(w, 403, contracts.ErrorCodeForbidden, "Обновите страницу и повторите запрос.")

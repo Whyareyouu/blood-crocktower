@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "oxlint . --deny-warnings",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check ."
+    "format": "oxfmt --write . && node ../../scripts/format-web-layout.mjs --write && oxfmt --write .",
+    "format:check": "oxfmt --check . && node ../../scripts/format-web-layout.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.0",
@@ -23,6 +23,7 @@
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "babel-plugin-react-compiler": "1.0.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
     "typescript": "5.9.3"

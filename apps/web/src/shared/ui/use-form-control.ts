@@ -1,6 +1,7 @@
 'use client';
 import { useFormContext } from 'react-hook-form';
 import type { ChangeEvent, FocusEvent, Ref } from 'react';
+
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 type ControlProps = {
   name?: string;
@@ -14,8 +15,10 @@ type ControlProps = {
   onBlur?: (event: FocusEvent<Control>) => void;
   ref?: Ref<Control>;
 };
+
 export const useFormControl = (props: ControlProps) => {
   const form = useFormContext();
+
   if (!form || !props.name) return props;
   const field = form.register(props.name, {
     required: props.required ? 'Заполните поле.' : false,
@@ -34,14 +37,17 @@ export const useFormControl = (props: ControlProps) => {
         }
       : {}),
   });
+
   const onChange = (event: ChangeEvent<Control>) => {
     void field.onChange(event);
     props.onChange?.(event);
   };
+
   const onBlur = (event: FocusEvent<Control>) => {
     void field.onBlur(event);
     props.onBlur?.(event);
   };
+
   const ref = (element: Control | null) => {
     field.ref(element);
     if (typeof props.ref === 'function') props.ref(element);
@@ -50,5 +56,6 @@ export const useFormControl = (props: ControlProps) => {
       props.ref.current = element;
     }
   };
+
   return { ...props, ...field, onChange, onBlur, ref };
 };

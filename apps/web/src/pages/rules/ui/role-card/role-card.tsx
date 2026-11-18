@@ -2,6 +2,7 @@ import styles from './style.module.css';
 import type { Role } from '@entities/role';
 import { Anchor, Text } from '@shared/ui';
 import { editions, teams } from '../../lib/constants';
+
 export const RoleCard = ({ role }: { role: Role }) => {
   return (
     <details>

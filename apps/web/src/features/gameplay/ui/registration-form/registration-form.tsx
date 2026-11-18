@@ -6,6 +6,7 @@ import type { SubmitEvent } from 'react';
 import { registration } from '../../lib/helpers';
 import { Send } from '../../model/types';
 import { RegistrationFields } from '../registration-fields';
+
 export const RegistrationForm = ({
   view,
   grimoire,
@@ -25,6 +26,7 @@ export const RegistrationForm = ({
     e.preventDefault();
     send({ kind, registration: registration(new FormData(e.currentTarget)) });
   };
+
   return (
     <Form onSubmit={handleSubmit}>
       <Title as="h4" variant="subtitle">

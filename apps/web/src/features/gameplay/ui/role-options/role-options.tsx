@@ -1,5 +1,6 @@
 import { useRoleCatalog } from '@entities/role';
 import type { Script } from '@shared/api';
+
 export const RoleOptions = ({
   optional = false,
   townsfolk = false,

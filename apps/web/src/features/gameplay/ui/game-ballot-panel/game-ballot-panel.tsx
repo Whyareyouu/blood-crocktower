@@ -3,6 +3,7 @@ import { Title } from '@shared/ui';
 import type { GameBallot, GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { Send } from '../../model/types';
+
 export const GameBallotPanel = ({
   ballot,
   name,
@@ -29,9 +30,11 @@ export const GameBallotPanel = ({
   const handleVote = () => {
     return send({ kind: 'vote', yes: !ballot.hands[userId] });
   };
+
   const handleCountVote = () => {
     return send({ kind: 'count_vote' });
   };
+
   return (
     <div className={styles['ballot']} aria-labelledby="ballot-title">
       <Title as="h4" variant="subtitle" id="ballot-title">

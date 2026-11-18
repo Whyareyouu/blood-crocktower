@@ -12,6 +12,7 @@ import { Send } from '../../model/types';
 import { PlayerOptions } from '../player-options';
 import { RoleAssignment } from '../role-assignment';
 import { RoleOptions } from '../role-options';
+
 export const Setup = ({
   view,
   grimoire,
@@ -34,11 +35,13 @@ export const Setup = ({
     defaultValues: { roles: Object.fromEntries(grimoire.players.map((p) => [p.id, p.role])) },
   });
   const roles = useWatch({ control: methods.control, name: 'roles' });
+
   const setRoles = (update: SetStateAction<Record<string, string>>) =>
     methods.setValue(
       'roles',
       typeof update === 'function' ? update(methods.getValues('roles')) : update,
     );
+
   const configure = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -59,6 +62,7 @@ export const Setup = ({
       redHerring: String(data.get('redHerring')),
     });
   };
+
   return (
     <Form methods={methods} className={styles['game-setup']} onSubmit={configure}>
       <Title as="h4" variant="subtitle">

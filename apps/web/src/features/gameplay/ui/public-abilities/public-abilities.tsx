@@ -7,6 +7,7 @@ import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
 import { PlayerOptions } from '../player-options';
 import { RoleOptions } from '../role-options';
+
 export const PublicAbilities = ({
   view,
   disabled,
@@ -23,26 +24,32 @@ export const PublicAbilities = ({
       targetId: String(new FormData(event.currentTarget).get('target')),
     });
   };
+
   const handleDuchessVisit = () => {
     return send({ kind: 'duchess_visit', yes: true });
   };
+
   const handleCancelDuchessVisit = () => {
     return send({ kind: 'duchess_visit', yes: false });
   };
+
   const handleGossip = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     send({ kind: 'gossip', text: String(data.get('text')) });
   };
+
   const handleMoonchild = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     send({ kind: 'moonchild', targetId: String(new FormData(event.currentTarget).get('target')) });
   };
+
   const handleAbility = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     send({ kind: 'ability', role: String(data.get('role')), text: String(data.get('text')) });
   };
+
   const handleJuggle = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -53,6 +60,7 @@ export const PublicAbilities = ({
     });
     send({ kind: 'juggle', assignments });
   };
+
   return (
     <details>
       <summary className={styles.elementsummary}>Заявления и особые дневные действия</summary>

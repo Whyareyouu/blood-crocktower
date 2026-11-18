@@ -7,8 +7,10 @@ import { useLobby } from '../../model/use-lobby';
 import { LobbyContext, useLobbyContext } from '../../model/context';
 import { ActiveRoom } from '../active-room';
 import { RoomBrowser } from '../room-browser';
+
 const LobbyContent = () => {
   const { connection, online, handleReconnect, error, roomId } = useLobbyContext();
+
   return (
     <div className={styles['lobby']}>
       <div className={styles['connection']}>
@@ -25,12 +27,15 @@ const LobbyContent = () => {
     </div>
   );
 };
+
 const Lobby = ({ session, onExpired }: { session: Session; onExpired: () => void }) => {
   const model = useLobby({ session, onExpired });
+
   return (
     <LobbyContext value={{ ...model, session }}>
       <LobbyContent />
     </LobbyContext>
   );
 };
+
 export default Lobby;

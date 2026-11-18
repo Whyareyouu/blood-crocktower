@@ -1,4 +1,5 @@
 import type { GameView } from '@shared/api';
+
 export const PlayerOptions = ({
   view,
   optional = false,

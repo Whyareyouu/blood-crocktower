@@ -21,6 +21,7 @@ const (
 	ErrorCodeRateLimited        ErrorCode = "rate_limited"
 	ErrorCodeUnsupportedVersion ErrorCode = "unsupported_version"
 	ErrorCodeInternalError      ErrorCode = "internal_error"
+	ErrorCodeAccessExpired      ErrorCode = "access_expired"
 )
 
 type APIError struct {

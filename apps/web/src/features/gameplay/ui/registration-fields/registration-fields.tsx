@@ -2,6 +2,7 @@ import styles from './style.module.css';
 import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GamePlayer } from '@shared/api';
 import { Select } from '@shared/ui';
+
 export const RegistrationFields = ({
   grimoire,
   chef = false,
@@ -12,12 +13,14 @@ export const RegistrationFields = ({
   const { playableRoles } = useRoleCatalog();
 
   const players = grimoire.players;
+
   const ability = (p: GamePlayer) =>
     (p.role === 'apprentice'
       ? grimoire.extra?.abilities?.[p.id]
       : p.role === 'philosopher'
         ? grimoire.snv?.abilities?.[p.id]
         : undefined) || p.role;
+
   return (
     <>
       {players

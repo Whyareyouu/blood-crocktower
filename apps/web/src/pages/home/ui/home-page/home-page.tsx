@@ -4,6 +4,7 @@ import { Title } from '@shared/ui';
 import { Link, Text } from '@shared/ui';
 import AccountWorkspace from '../account-workspace';
 import { isAPIReady } from '@shared/api/server';
+
 const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
   const ready = await isAPIReady();
   return (
@@ -37,4 +38,5 @@ const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
     </main>
   );
 };
+
 export default Home;

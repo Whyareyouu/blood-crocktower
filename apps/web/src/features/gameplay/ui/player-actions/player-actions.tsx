@@ -11,6 +11,7 @@ import { Change, Perform, Send } from '../../model/types';
 import { PlayerOptions } from '../player-options';
 import { PublicAbilities } from '../public-abilities';
 import { RoleOptions } from '../role-options';
+
 export const PlayerActions = ({
   day,
   view,
@@ -39,15 +40,19 @@ export const PlayerActions = ({
     defaultValues: { nightRole: 'fortuneteller' },
   });
   const nightRole = useWatch({ control: methods.control, name: 'nightRole' });
+
   const setNightRole = (role: string) => methods.setValue('nightRole', role);
+
   const handleNominate = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     send({ kind: 'nominate', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
+
   const handleSlayer = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     send({ kind: 'slayer', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
+
   const handleNightChoice = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -58,9 +63,11 @@ export const PlayerActions = ({
       text: String(data.get('text') ?? ''),
     });
   };
+
   const handleNightRole = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setNightRole(e.target.value);
   };
+
   const handleClaim = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -75,6 +82,7 @@ export const PlayerActions = ({
       form.reset();
     });
   };
+
   return (
     <div className={styles['game-actions']}>
       {day && <PublicAbilities view={view} disabled={disabled} send={send} />}

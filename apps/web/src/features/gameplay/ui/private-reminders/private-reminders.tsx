@@ -2,6 +2,7 @@ import styles from './style.module.css';
 import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire } from '@shared/api';
 import { Text } from '@shared/ui';
+
 export const PrivateReminders = ({
   grimoire,
   name,

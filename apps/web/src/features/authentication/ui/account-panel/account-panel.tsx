@@ -5,6 +5,7 @@ import type { Session } from '@shared/api';
 import { Button, Link, Text } from '@shared/ui';
 import type { FormEvent, RefObject } from 'react';
 import { AuthenticationForm } from '../authentication-form';
+
 export const AccountPanel = ({
   loading,
   busy,

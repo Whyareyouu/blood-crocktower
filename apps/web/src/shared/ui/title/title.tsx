@@ -1,10 +1,12 @@
 import styles from './style.module.css';
 import type { ComponentProps } from 'react';
+
 type Props = ComponentProps<'h2'> & {
   as?: 'h1' | 'h2' | 'h3' | 'h4';
   variant?: 'main' | 'section' | 'subsection' | 'subtitle';
   size?: 'sm' | 'md' | 'lg' | 'xl';
 };
+
 export const Title = ({
   as: Tag = 'h2',
   variant = 'section',

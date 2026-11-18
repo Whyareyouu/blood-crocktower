@@ -62,27 +62,15 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 	mux.HandleFunc("GET /api/v1/auth/csrf", s.csrf)
 	mux.HandleFunc("POST /api/v1/auth/register", s.authenticate)
 	mux.HandleFunc("POST /api/v1/auth/login", s.authenticate)
+	mux.HandleFunc("POST /api/v1/auth/refresh", s.refresh)
 	mux.HandleFunc("GET /api/v1/auth/session", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := s.identity(w, r)
 		if !ok {
 			return
 		}
-		writeJSON(w, 200, contracts.Session{User: id.User, CsrfToken: auth.CSRFToken(cookieValue(r, sessionCookie))})
+		writeJSON(w, 200, contracts.Session{User: id.User, CsrfToken: csrfFor(r)})
 	})
-	mux.HandleFunc("POST /api/v1/auth/logout", func(w http.ResponseWriter, r *http.Request) {
-		id, ok := s.identity(w, r)
-		if !ok {
-			return
-		}
-		if err := s.options.Auth.Logout(r.Context(), cookieValue(r, sessionCookie)); err != nil {
-			apiError(w, 503, contracts.ErrorCodeInternalError, "Сервис временно недоступен.")
-			return
-		}
-		s.sockets.revoke(id.TokenHash)
-		s.setCookie(w, sessionCookie, "", -1)
-		s.setCookie(w, csrfCookie, "", -1)
-		w.WriteHeader(http.StatusNoContent)
-	})
+	mux.HandleFunc("POST /api/v1/auth/logout", s.logout)
 	mux.HandleFunc("GET /api/v1/users/me/rooms", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := s.identity(w, r)
 		if !ok {
@@ -113,17 +101,9 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 }
 
 func (s *server) csrf(w http.ResponseWriter, r *http.Request) {
-	if token := cookieValue(r, sessionCookie); token != "" && s.options.Auth != nil {
-		_, err := s.options.Auth.Resolve(r.Context(), token)
-		if err == nil {
-			writeJSON(w, 200, contracts.CSRFToken{CsrfToken: auth.CSRFToken(token)})
-			return
-		}
-		if !errors.Is(err, auth.ErrSession) {
-			apiError(w, 503, contracts.ErrorCodeInternalError, "Сервис временно недоступен.")
-			return
-		}
-		s.setCookie(w, sessionCookie, "", -1)
+	if cookieValue(r, refreshCookie) != "" || cookieValue(r, sessionCookie) != "" {
+		writeJSON(w, 200, contracts.CSRFToken{CsrfToken: csrfFor(r)})
+		return
 	}
 	token := cookieValue(r, csrfCookie)
 	if len(token) != 43 {
@@ -158,7 +138,7 @@ func (s *server) authenticate(w http.ResponseWriter, r *http.Request) {
 	register := r.URL.Path == "/api/v1/auth/register"
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
-	session, token, err := s.options.Auth.Authenticate(ctx, c, register, oldToken)
+	session, pair, err := s.options.Auth.AuthenticateTokens(ctx, c, register, oldToken, cookieValue(r, refreshCookie))
 	switch {
 	case errors.Is(err, auth.ErrCredentials):
 		apiError(w, 401, contracts.ErrorCodeUnauthenticated, "Неверный логин или пароль.")
@@ -173,8 +153,7 @@ func (s *server) authenticate(w http.ResponseWriter, r *http.Request) {
 	if oldToken != "" {
 		s.sockets.revoke(auth.Digest(oldToken))
 	}
-	s.setCookie(w, sessionCookie, token, int(auth.SessionLifetime.Seconds()))
-	s.setCookie(w, csrfCookie, "", -1)
+	s.setTokens(w, pair)
 	status := http.StatusOK
 	if register {
 		status = http.StatusCreated

@@ -9,14 +9,17 @@ import { ModeratorProposal } from '../moderator-proposal';
 import { NightOrders } from '../night-orders';
 import { PublicReactions } from '../public-reactions';
 import { StatementForm } from '../statement-form';
+
 const ProgramTools = ({ view, disabled, send, room }: Props) => {
   const arbitration = view.arbitration;
   if (!arbitration || view.winner) return null;
   const night = ['first_night', 'night'].includes(view.phase);
   const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
+
   const handleCancelPending = () => {
     return send({ kind: 'cancel_pending' });
   };
+
   return (
     <section className={styles.elementsection} aria-label="Программный Рассказчик">
       <Text role="status">{arbitration.message}</Text>
@@ -51,4 +54,5 @@ const ProgramTools = ({ view, disabled, send, room }: Props) => {
     </section>
   );
 };
+
 export default ProgramTools;

@@ -6,6 +6,7 @@ import type { TravellerApplication } from '@shared/api';
 import { Button, Input, Select } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
+
 export const TravellerAdmission = ({
   request,
   send,
@@ -27,6 +28,7 @@ export const TravellerAdmission = ({
       yes: data.get('evil') === 'on',
     });
   };
+
   return (
     <Form onSubmit={handleAdmitTraveler}>
       <Title as="h4" variant="subtitle">

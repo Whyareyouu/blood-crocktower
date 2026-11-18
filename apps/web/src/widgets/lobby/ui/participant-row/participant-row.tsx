@@ -3,10 +3,13 @@ import type { Participant } from '@shared/api';
 import { Button, Select } from '@shared/ui';
 import type { ChangeEvent } from 'react';
 import { useLobbyContext } from '../../model/context';
+
 export const ParticipantRow = ({ p }: { p: Participant }) => {
   const { session, room, waiting, manager, blocked, action, change, roomId, privateChat } =
     useLobbyContext();
+
   if (!room) return null;
+
   const handleSeatChange = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return void action(async () => {
       await change(`/rooms/${roomId}/members/${p.user.id}/seat`, 'PUT', {
@@ -14,19 +17,23 @@ export const ParticipantRow = ({ p }: { p: Participant }) => {
       });
     });
   };
+
   const handlePrivateChat = () => {
     return void privateChat(p.user.id);
   };
+
   const handleRemoveParticipant = () => {
     return void action(async () => {
       await change(`/rooms/${roomId}/members/${p.user.id}`, 'DELETE');
     });
   };
+
   const handleAssignStoryteller = () => {
     return void action(async () => {
       await change(`/rooms/${roomId}/storyteller`, 'PUT', { participantId: p.user.id });
     });
   };
+
   return (
     <li>
       <div>

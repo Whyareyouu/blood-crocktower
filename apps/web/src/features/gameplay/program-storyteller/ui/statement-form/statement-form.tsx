@@ -8,6 +8,7 @@ import type { ChangeEvent, SubmitEvent } from 'react';
 import {} from 'react';
 import { Send } from '../../model/types';
 import { PlayerSelect } from '../player-select';
+
 export const StatementForm = ({
   send,
   disabled,
@@ -27,8 +28,11 @@ export const StatementForm = ({
   });
   const kind = useWatch({ control: methods.control, name: 'kind' });
   const purpose = useWatch({ control: methods.control, name: 'purpose' });
+
   const setKind = (value: GameStatement['kind']) => methods.setValue('kind', value);
+
   const setPurpose = (value: string) => methods.setValue('purpose', value);
+
   const handleVoiceClaim = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -52,15 +56,19 @@ export const StatementForm = ({
             },
     );
   };
+
   const handlePurpose = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setPurpose(event.target.value);
   };
+
   const handleKind = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setKind(event.target.value as GameStatement['kind']);
   };
+
   const handleRuleQuery = () => {
     return send({ kind: 'rule_query' });
   };
+
   return (
     <details>
       <summary className={styles.elementsummary}>

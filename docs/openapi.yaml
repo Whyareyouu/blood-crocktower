@@ -1894,6 +1894,50 @@
           }
         }
       }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshAccessToken",
+        "summary": "Обновить пару токенов через HttpOnly refresh-cookie",
+        "x-implementation-status": "implemented",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Новая пара токенов в cookies и подтверждённая сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh-токен истёк, отозван или использован повторно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refreshCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1901,8 +1945,14 @@
       "sessionCookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "blood_session",
-        "description": "HttpOnly; Secure при HTTPS (обязателен для публичного сайта); SameSite=Strict; Path=/; 30 суток. В БД хранится SHA-256 токена. Токен запрещён в query и WebSocket-командах."
+        "name": "blood_access",
+        "description": "Access: HttpOnly; Secure при HTTPS; SameSite=Strict; Path=/; 15 минут. В БД хранится SHA-256. Проверяется на каждом запросе."
+      },
+      "refreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "blood_refresh",
+        "description": "Refresh: HttpOnly; Secure при HTTPS; SameSite=Strict; Path=/; семейство до 30 суток. Ротация при обновлении, повторное использование отзывает семейство устройства."
       }
     }
   }

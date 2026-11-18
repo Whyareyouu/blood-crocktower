@@ -4,6 +4,7 @@ import type { GameCommand, GameGrimoire, GamePlayer, GameView, RoomView } from '
 import { Button, Text } from '@shared/ui';
 import { Change, Perform } from '../../model/types';
 import { Setup } from '../setup';
+
 export const StartPreparation = ({
   room,
   canStart,
@@ -53,10 +54,12 @@ export const StartPreparation = ({
     blockVotes: 0,
     tied: false,
   };
+
   const start = (body: object) =>
     void action(async () => {
       onView(await change<GameView>(`/rooms/${room.room.id}/game/start`, 'POST', body));
     });
+
   const handleStartWithAssignments = (command: GameCommand) => {
     return start({
       assignments: command.assignments,
@@ -64,9 +67,11 @@ export const StartPreparation = ({
       redHerring: command.redHerring,
     });
   };
+
   const handleStart = () => {
     return start({});
   };
+
   return (
     <div className={styles['game-panel']}>
       <Title as="h3" variant="subsection">

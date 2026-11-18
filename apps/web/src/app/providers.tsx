@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+
 export const Providers = ({ children }: { children: ReactNode }) => {
   const [client] = useState(
     () =>
@@ -13,5 +14,6 @@ export const Providers = ({ children }: { children: ReactNode }) => {
         },
       }),
   );
+
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 };

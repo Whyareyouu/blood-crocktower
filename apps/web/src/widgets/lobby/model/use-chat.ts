@@ -5,6 +5,7 @@ import type { Message, MessageList } from '@shared/api';
 import { api } from '@shared/api';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import { useEffect, useRef } from 'react';
+
 export const useChat = ({
   list,
   path,
@@ -18,11 +19,14 @@ export const useChat = ({
 }) => {
   const methods = useForm({ shouldUseNativeValidation: true, defaultValues: { text: '' } });
   const text = useWatch({ control: methods.control, name: 'text' });
+
   const setText = (value: string) => methods.setValue('text', value);
+
   const [history, setHistory] = useServerState<Message[]>(['chat', path, 'history'], []);
   const [cursor, setCursor] = useClientState<string | undefined>();
   const [loadedHistory, setLoadedHistory] = useClientState(false);
   const end = useRef<HTMLDivElement>(null);
+
   const cursorValue = loadedHistory ? cursor : list?.nextCursor;
   const displayed = [...history, ...(list?.messages ?? [])].filter(
     (message, i, all) => all.findIndex((other) => other.id === message.id) === i,
@@ -31,6 +35,7 @@ export const useChat = ({
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
   }, [lastMessageId]);
+
   const handleLoadHistory = () => {
     if (!cursorValue) return;
     return void action(async () => {
@@ -40,6 +45,7 @@ export const useChat = ({
       setLoadedHistory(true);
     });
   };
+
   const handleSendMessage = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!text.trim()) return;
@@ -48,9 +54,11 @@ export const useChat = ({
       setText('');
     });
   };
+
   const handleTextChange = (e: ChangeEvent<HTMLTextAreaElement, HTMLTextAreaElement>) => {
     return setText(e.target.value);
   };
+
   return {
     methods,
     cursorValue,

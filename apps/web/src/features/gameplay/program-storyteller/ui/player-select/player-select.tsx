@@ -1,5 +1,6 @@
 import type { GameView } from '@shared/api';
 import { Select } from '@shared/ui';
+
 export const PlayerSelect = ({
   view,
   name,

@@ -29,7 +29,7 @@
     "check:web-architecture": "node scripts/check-web-architecture.mjs",
     "format:web": "pnpm --filter @blood/web format",
     "format:check:web": "pnpm --filter @blood/web format:check",
-    "test:web": "node --test scripts/web-state.test.mjs"
+    "test:web": "node --test scripts/web-state.test.mjs scripts/api-refresh.test.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

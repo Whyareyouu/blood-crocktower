@@ -3,6 +3,7 @@ import { Title } from '@shared/ui';
 import type { MessageList } from '@shared/api';
 import { Button, Form, Text, Textarea } from '@shared/ui';
 import { useChat } from '../../model/use-chat';
+
 export const Chat = ({
   title,
   list,
@@ -28,6 +29,7 @@ export const Chat = ({
     text,
     handleTextChange,
   } = useChat({ list, path, action, change });
+
   return (
     <div className={styles['chat']}>
       <Title as="h3" variant="subsection">

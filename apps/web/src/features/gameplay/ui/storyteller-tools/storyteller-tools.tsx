@@ -13,6 +13,7 @@ import { PlayerOptions } from '../player-options';
 import { RegistrationFields } from '../registration-fields';
 import { RoleOptions } from '../role-options';
 import { TravellerAdmission } from '../traveller-admission';
+
 export const StorytellerTools = ({
   room,
   view,
@@ -28,6 +29,7 @@ export const StorytellerTools = ({
 
   const [kind, setKind] = useClientState<GameCommand['kind']>('traveler_action');
   const [role, setRole] = useClientState('');
+
   const actions: [GameCommand['kind'], string][] = [
     ['traveler_action', 'Способность Странника'],
     ['fabled_action', 'Способность Сказочника'],
@@ -44,9 +46,11 @@ export const StorytellerTools = ({
       : kind === 'fabled_action'
         ? fabledRoles
         : playableRoles;
+
   const handleFiddlerResolve = () => {
     return send({ kind: 'fiddler_resolve' });
   };
+
   if (view.phase === 'fiddler')
     return (
       <div className={styles['storyteller-tools']}>
@@ -56,6 +60,7 @@ export const StorytellerTools = ({
         </Button>
       </div>
     );
+
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -88,13 +93,16 @@ export const StorytellerTools = ({
             : registration(data),
     });
   };
+
   const handleKind = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     setKind(event.target.value as GameCommand['kind']);
     setRole('');
   };
+
   const handleRole = (event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setRole(event.target.value);
   };
+
   return (
     <div className={styles['storyteller-tools']}>
       {room.travellerRequests.length > 0 && (

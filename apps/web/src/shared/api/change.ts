@@ -1,5 +1,6 @@
 import { api } from './client';
 import type { CSRFToken } from './generated';
+
 export const change = async <T>(path: string, method = 'PUT', body?: object): Promise<T> => {
   // Учитывает замену cookie при входе в соседней вкладке.
   const csrf = await api<CSRFToken>('/auth/csrf');

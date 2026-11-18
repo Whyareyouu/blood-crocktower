@@ -1,6 +1,7 @@
 import styles from './style.module.css';
 import { alignmentName, useRoleCatalog } from '@entities/role';
 import type { GamePlayer } from '@shared/api';
+
 export const GrimoirePlayers = ({ players }: { players: GamePlayer[] }) => {
   const { roleName } = useRoleCatalog();
 

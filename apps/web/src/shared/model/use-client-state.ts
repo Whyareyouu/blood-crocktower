@@ -3,10 +3,13 @@ import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
+
 export const useClientState = <T>(initial?: T | (() => T)): [T, Dispatch<SetStateAction<T>>] => {
   const [model] = useState(() => createClientStore(initial));
+
   return [useStore(model, (state) => state.value), model.getState().set];
 };
+
 export const createClientStore = <T>(initial?: T | (() => T)) =>
   createStore<{
     value: T;

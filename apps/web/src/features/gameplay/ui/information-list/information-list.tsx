@@ -3,6 +3,7 @@ import { useRoleCatalog } from '@entities/role';
 import type { GameInformation } from '@shared/api';
 import { Text } from '@shared/ui';
 import { GrimoirePlayers } from '../grimoire-players';
+
 export const InformationList = ({
   information,
   name,

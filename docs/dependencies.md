@@ -167,3 +167,15 @@ react-hook-form/react-hook-form, TanStack/query, pmndrs/zustand.
 Все пакеты совместимы с Node.js 24. Возможности сверены с официальными
 документациями Oxc, React Hook Form, TanStack Query и Zustand.
 По уточнению пользователя вместо Effector используется Zustand.
+
+## React Compiler — 18 ноября 2026 года
+
+Добавлен официальный `babel-plugin-react-compiler` версии `1.0.0` в devDependencies.
+Назначение — автоматическая мемоизация через `reactCompiler: true` в Next.js 16.
+Пакет совместим с установленным React 19; отдельный runtime не требуется.
+Официальный npm Downloads API за 11–17 ноября 2026 года: **29 744 170** скачиваний.
+Источник: https://api.npmjs.org/downloads/point/last-week/babel-plugin-react-compiler.
+Метаданные: https://registry.npmjs.org/babel-plugin-react-compiler/latest.
+Репозиторий: https://github.com/facebook/react/tree/main/compiler/packages/babel-plugin-react-compiler.
+Возможности сверены с https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler
+и https://react.dev/learn/react-compiler/installation. Ручные useCallback/useMemo удалены.

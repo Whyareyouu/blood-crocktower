@@ -5,6 +5,7 @@ import { CatalogProvider } from '@entities/role';
 
 import { Lobby } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
+
 const AccountWorkspace = ({ mode }: { mode: AuthMode }) => {
   const {
     loading,
@@ -17,6 +18,7 @@ const AccountWorkspace = ({ mode }: { mode: AuthMode }) => {
     error,
     expire,
   } = useAccount(mode);
+
   return (
     <>
       <AccountPanel
@@ -37,4 +39,5 @@ const AccountWorkspace = ({ mode }: { mode: AuthMode }) => {
     </>
   );
 };
+
 export default AccountWorkspace;

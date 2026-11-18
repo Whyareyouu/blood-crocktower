@@ -8,6 +8,7 @@ import { useLobbyContext } from '../../model/context';
 import { Chat } from '../chat';
 import { ConversationTab } from '../conversation-tab';
 import { ParticipantRow } from '../participant-row';
+
 export const ActiveRoom = () => {
   const {
     room,
@@ -33,15 +34,18 @@ export const ActiveRoom = () => {
     messages,
     publicMessages,
   } = useLobbyContext();
+
   const handleBackToRooms = () => {
     return selectRoom('');
   };
+
   const handleToggleReady = () => {
     if (!me) return;
     return void action(async () => {
       await change(`/rooms/${roomId}/ready`, 'PUT', { ready: !me.ready });
     });
   };
+
   const handleLeaveRoom = () => {
     return void action(async () => {
       await change(`/rooms/${roomId}/members/me`, 'DELETE');
@@ -49,15 +53,18 @@ export const ActiveRoom = () => {
       selectRoom('');
     });
   };
+
   const handleGameView = (view: GameView | null) => {
     if (locationRef.current.roomId === roomId) {
       gameEpochRef.current++;
       setGame(view);
     }
   };
+
   const handlePublicChat = () => {
     return setConversationId('');
   };
+
   return (
     <section className={styles.elementsection} aria-labelledby="room-title" aria-busy={!room}>
       <div className={styles['toolbar']}>

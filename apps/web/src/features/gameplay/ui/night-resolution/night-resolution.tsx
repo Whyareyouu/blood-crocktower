@@ -10,6 +10,7 @@ import { Send } from '../../model/types';
 import { PlayerOptions } from '../player-options';
 import { RegistrationFields } from '../registration-fields';
 import { RoleOptions } from '../role-options';
+
 export const NightResolution = ({
   view,
   grimoire,
@@ -27,6 +28,7 @@ export const NightResolution = ({
   if (!step) return <Text>Ночной порядок завершён. Можно перейти к рассвету.</Text>;
   const player = view.players.find((p) => p.id === step.playerId);
   const choice = grimoire.choices?.[step.playerId];
+
   const handleNightResolve = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -44,6 +46,7 @@ export const NightResolution = ({
       registration: registration(data),
     });
   };
+
   return (
     <Form className={styles['night-resolution']} onSubmit={handleNightResolve}>
       <Title as="h4" variant="subtitle">

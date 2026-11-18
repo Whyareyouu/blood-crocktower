@@ -2,6 +2,7 @@ import type { Role } from '@entities/role';
 import type { GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { Send } from '../../model/types';
+
 export const FabledControl = ({
   r,
   disabled,
@@ -16,6 +17,7 @@ export const FabledControl = ({
   const handleFabled = () => {
     return send({ kind: 'fabled', role: r.id, yes: !view.fabled?.includes(r.id) });
   };
+
   return (
     <div>
       <Text>

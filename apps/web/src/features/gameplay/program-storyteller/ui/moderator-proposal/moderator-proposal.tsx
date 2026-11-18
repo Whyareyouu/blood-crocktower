@@ -5,6 +5,7 @@ import { Button, Select, Text, Textarea } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
 import { ModeratorAdmission } from '../moderator-admission';
+
 export const ModeratorProposal = ({
   send,
   disabled,
@@ -23,6 +24,7 @@ export const ModeratorProposal = ({
       text: String(data.get('text')),
     });
   };
+
   return (
     <details>
       <summary className={styles.elementsummary}>Безопасное предложение модератора</summary>

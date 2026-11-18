@@ -5,8 +5,10 @@ import { Title } from '@shared/ui';
 import { Anchor, Link, Text } from '@shared/ui';
 import { CatalogProvider, useRoleCatalog } from '@entities/role';
 import { RoleCatalog } from '../role-catalog';
+
 const RulesContent = () => {
   const { mechanics } = useRoleCatalog();
+
   return (
     <main className={styles.elementmain}>
       <Text>
@@ -39,9 +41,11 @@ const RulesContent = () => {
     </main>
   );
 };
+
 const RulesReference = () => (
   <CatalogProvider>
     <RulesContent />
   </CatalogProvider>
 );
+
 export default RulesReference;

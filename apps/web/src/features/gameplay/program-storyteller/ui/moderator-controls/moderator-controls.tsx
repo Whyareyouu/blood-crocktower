@@ -2,6 +2,7 @@ import styles from './style.module.css';
 import type { GameArbitration, GameView } from '@shared/api';
 import { Button } from '@shared/ui';
 import { Send } from '../../model/types';
+
 export const ModeratorControls = ({
   disabled,
   arbitration,
@@ -18,15 +19,19 @@ export const ModeratorControls = ({
   const handleAdvance = () => {
     return send({ kind: 'advance' });
   };
+
   const handlePause = () => {
     return send({ kind: 'pause' });
   };
+
   const handleResume = () => {
     return send({ kind: 'resume' });
   };
+
   const handleRetryStep = () => {
     return send({ kind: 'retry_step' });
   };
+
   return (
     <div className={styles['toolbar']}>
       <Button disabled={disabled || arbitration.paused} onClick={handleAdvance}>

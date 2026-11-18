@@ -4,15 +4,19 @@ import type { RoomSummary } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { modes, scripts, states } from '../../lib/constants';
 import { useLobbyContext } from '../../model/context';
+
 export const RoomCard = ({ r }: { r: RoomSummary }) => {
   const { mine, blocked, selectRoom, join, action, applications, change, setApplications } =
     useLobbyContext();
+
   const handleOpenRoom = () => {
     return selectRoom(r.id);
   };
+
   const handleJoinRoom = () => {
     return void join(r.id);
   };
+
   const handleTravellerApplication = () => {
     return void action(async () => {
       const cancel = applications.includes(r.id);
@@ -20,6 +24,7 @@ export const RoomCard = ({ r }: { r: RoomSummary }) => {
       setApplications((list) => (cancel ? list.filter((id) => id !== r.id) : [...list, r.id]));
     });
   };
+
   return (
     <li className={styles['room-card']}>
       <Title as="h3" variant="subsection">

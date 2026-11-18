@@ -5,6 +5,7 @@ import type { ChangeEvent } from 'react';
 import { modes, scripts, states } from '../../lib/constants';
 import { useLobbyContext } from '../../model/context';
 import { RoomCard } from '../room-card';
+
 export const RoomBrowser = () => {
   const {
     search,
@@ -24,24 +25,31 @@ export const RoomBrowser = () => {
     blocked,
     create,
   } = useLobbyContext();
+
   const handleSearch = (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
     return setSearch(e.target.value);
   };
+
   const handleScript = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setScript(e.target.value);
   };
+
   const handleMode = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setMode(e.target.value);
   };
+
   const handleState = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setState(e.target.value);
   };
+
   const handleAvailable = (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
     return setAvailable(e.target.checked);
   };
+
   const handleOnlyMine = (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
     return setOnlyMine(e.target.checked);
   };
+
   return (
     <section className={styles.elementsection} aria-labelledby="rooms-title">
       <Title as="h2" variant="section" id="rooms-title">

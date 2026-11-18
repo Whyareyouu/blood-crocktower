@@ -28,6 +28,15 @@ for (const file of sources) {
   const ast = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   const current = location(file);
   const inspect = (node) => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText(ast);
+      if (/^(?:React\.)?use(?:Memo|Callback)$/.test(callee)) {
+        errors.push(`${name}: используйте React Compiler вместо ручной мемоизации`);
+      }
+      if (['useQuery','useMutation','useInfiniteQuery'].includes(callee) && ts.isVariableDeclaration(node.parent) && !ts.isObjectBindingPattern(node.parent.name)) {
+        errors.push(`${name}: результат TanStack Query нужно деструктурировать`);
+      }
+    }
     if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
       errors.push(`${name}: функции объявляются стрелочными`);
     }

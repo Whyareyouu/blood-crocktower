@@ -5,6 +5,7 @@ import { Button, Input, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
 import { PlayerSelect } from '../player-select';
+
 export const PublicReactions = ({
   send,
   view,
@@ -19,6 +20,7 @@ export const PublicReactions = ({
     const data = new FormData(event.currentTarget);
     send({ kind: 'reaction_choice', ability: 'klutz', targets: [String(data.get('target'))] });
   };
+
   const handleTravelerAction = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -29,6 +31,7 @@ export const PublicReactions = ({
       yes: data.get('yes') === 'on',
     });
   };
+
   return (
     <details>
       <summary className={styles.elementsummary}>Публичные и отложенные способности</summary>

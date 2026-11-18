@@ -1,4 +1,5 @@
 import type { Mode, RoomState, Script } from '@shared/api';
+
 export const scripts: Record<Script, string> = {
   trouble_brewing: 'Тучи сгущаются',
   bad_moon_rising: 'Восход кровавой луны',

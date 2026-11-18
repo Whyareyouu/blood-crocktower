@@ -6,6 +6,7 @@ import { Button, Input, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
 import { PlayerSelect } from '../player-select';
+
 export const NightOrders = ({
   arbitration,
   view,
@@ -32,12 +33,15 @@ export const NightOrders = ({
       yes: data.get('yes') === 'on',
     });
   };
+
   const handleClearOrders = () => {
     return send({ kind: 'clear_orders' });
   };
+
   const handleNightReady = () => {
     return send({ kind: 'night_ready', yes: !arbitration.ready });
   };
+
   const handleVisitConsent = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -47,6 +51,7 @@ export const NightOrders = ({
       yes: data.get('yes') === 'on',
     });
   };
+
   return (
     <details open>
       <summary className={styles.elementsummary}>Личные ночные заявки</summary>

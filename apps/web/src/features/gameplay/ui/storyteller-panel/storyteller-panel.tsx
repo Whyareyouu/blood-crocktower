@@ -12,6 +12,7 @@ import { PrivateReminders } from '../private-reminders';
 import { RegistrationForm } from '../registration-form';
 import { Setup } from '../setup';
 import { StorytellerTools } from '../storyteller-tools';
+
 export const StorytellerPanel = ({
   view,
   room,
@@ -34,6 +35,7 @@ export const StorytellerPanel = ({
   const handleAdvance = () => {
     return send({ kind: 'advance' });
   };
+
   const grimoire = view.grimoire;
   if (!grimoire) return null;
   return (

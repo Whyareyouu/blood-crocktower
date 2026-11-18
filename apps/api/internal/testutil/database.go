@@ -36,7 +36,7 @@ func Database(t *testing.T) *gorm.DB {
 		t.Fatal("не удалось открыть тестовую БД")
 	}
 	t.Cleanup(func() {
-		if err := db.Migrator().DropTable(&catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &database.SchemaMigration{}); err != nil {
+		if err := db.Migrator().DropTable(&auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &database.SchemaMigration{}); err != nil {
 			t.Error(err)
 		}
 		pool, err := db.DB()

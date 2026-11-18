@@ -3,6 +3,7 @@ import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { Button, Input, Text } from '@shared/ui';
 import type { FormEvent } from 'react';
+
 export const AuthenticationForm = ({
   authenticate,
   busy,

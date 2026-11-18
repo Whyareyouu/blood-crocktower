@@ -4,6 +4,7 @@ import { alignmentName, useRoleCatalog } from '@entities/role';
 import type { GameSelf } from '@shared/api';
 import { Text } from '@shared/ui';
 import { InformationList } from '../information-list';
+
 export const PrivateCharacter = ({
   self,
   name,
