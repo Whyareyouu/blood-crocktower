@@ -25,7 +25,8 @@
     "test:rules": "node --test scripts/check-rules.test.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:auth": "node scripts/smoke-auth.mjs",
-    "check": "pnpm test:conventions && pnpm check:rules && pnpm test:rules && pnpm check:contracts && pnpm lint && pnpm typecheck && pnpm test:api && pnpm vet:api"
+    "check": "pnpm test:conventions && pnpm check:rules && pnpm test:rules && pnpm check:contracts && pnpm check:web-architecture && pnpm lint && pnpm typecheck && pnpm test:api && pnpm vet:api",
+    "check:web-architecture": "node scripts/check-web-architecture.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

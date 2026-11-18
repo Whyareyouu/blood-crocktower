@@ -77,7 +77,7 @@ for (const [name, node] of Object.entries(definitions)) {
 ts = ts.trimEnd() + "\n";
 const formatted = spawnSync("gofmt", [], { input: go, encoding: "utf8", windowsHide: true });
 assert.equal(formatted.status, 0, formatted.stderr || "Не удалось запустить gofmt");
-for (const [path, content] of [["apps/web/lib/contracts/generated.ts", ts], ["apps/api/internal/contracts/generated.go", formatted.stdout], ["apps/api/internal/contracts/protocol.schema.json", JSON.stringify(schema, null, 2) + "\n"]]) {
+for (const [path, content] of [["apps/web/src/shared/api/generated.ts", ts], ["apps/api/internal/contracts/generated.go", formatted.stdout], ["apps/api/internal/contracts/protocol.schema.json", JSON.stringify(schema, null, 2) + "\n"]]) {
   const location = new URL(path, root);
   if (process.argv.includes("--write")) {
     mkdirSync(dirname(fileURLToPath(location)), { recursive: true });
@@ -154,7 +154,7 @@ const typeErrors = new Set([
   'Числовая ревизия запрещена',
   'Примитив вместо пустого payload',
 ]);
-const tsPath = fileURLToPath(new URL('apps/web/lib/contracts/generated.ts', root)).replaceAll('\\', '/');
+const tsPath = fileURLToPath(new URL('apps/web/src/shared/api/generated.ts', root)).replaceAll('\\', '/');
 const fixturePath = fileURLToPath(new URL('.cache/contracts-fixtures.ts', root));
 mkdirSync(dirname(fixturePath), { recursive: true });
 writeFileSync(fixturePath, fixtures.filter((f) => f.valid || typeErrors.has(f.name)).map((f) =>

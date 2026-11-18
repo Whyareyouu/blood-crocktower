@@ -34,6 +34,7 @@ jobs:
       - run: pnpm check:rules
       - run: pnpm test:rules
       - run: pnpm check:contracts
+      - run: pnpm check:web-architecture
       - if: github.event_name == 'pull_request'
         run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
       - run: pnpm lint

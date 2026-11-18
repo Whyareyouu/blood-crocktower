@@ -1,8 +1,9 @@
-import catalog from "../../../docs/rules/catalog.json";
-import type { Script } from "./contracts/generated";
+import catalog from "../../../../../../docs/rules/catalog.json";
+import type { Script } from "@/shared/api";
 
 // Общий проверяемый каталог — единственный источник названий и способностей.
 export const allRoles = catalog.roles;
+export type Role = (typeof allRoles)[number];
 export const playableRoles = allRoles.filter((role) => role.team !== "fabled");
 export const travelerRoles = allRoles.filter((role) => role.team === "traveller");
 export const fabledRoles = allRoles.filter((role) => role.team === "fabled");
