@@ -1892,6 +1892,9 @@
         "tied"
       ],
       "properties": {
+        "recoveryPaused": {
+          "type": "boolean"
+        },
         "phase": {
           "type": "string",
           "maxLength": 4000

@@ -1,0 +1,24 @@
+package game
+
+// PauseForRecovery не продвигает фазу и не меняет роли, готовность, решения
+// и сроки. Это политика приложения из этапа 8, а не способность персонажа.
+func PauseForRecovery(s *State) bool {
+	if s == nil || s.Winner != "" || s.RecoveryPaused {
+		return false
+	}
+	s.RecoveryPaused = true
+	s.event("recovery_pause", "", "", "Партия восстановлена после перезапуска сервера и ожидает возобновления ведущим.")
+	return true
+}
+
+func resumeRecovery(s *State, actorID string, allowed bool, c Command) error {
+	if !allowed {
+		return ErrDenied
+	}
+	if c.Kind != "resume" {
+		return ErrInvalid
+	}
+	s.RecoveryPaused = false
+	s.event("recovery_resume", actorID, "", "Ведущий возобновил восстановленную партию. Сохранённые действия не исполнялись повторно.")
+	return nil
+}

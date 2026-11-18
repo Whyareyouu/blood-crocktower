@@ -41,6 +41,7 @@ const GamePanel = ({
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
   const disabled =
     networkDisabled ||
+    !!view?.recoveryPaused ||
     !!view?.arbitration?.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
 
   const send: Send = (command) =>
@@ -78,6 +79,8 @@ const GamePanel = ({
     send({ kind: 'exile', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
 
+  const handleResumeRecovery = () => send({ kind: 'resume' });
+
   return (
     <div className={styles['game-panel']} aria-labelledby="game-title">
       <div className={styles['toolbar']}>
@@ -93,11 +96,24 @@ const GamePanel = ({
           Победило {view.winner === 'good' ? 'добро' : 'зло'}.
         </Text>
       )}
+      {view.recoveryPaused && (
+        <div className={styles['ballot']} role="status">
+          <Text>
+            Партия восстановлена после перезапуска сервера и находится на паузе. Места, персонажи,
+            сообщения и сохранённые выборы сохранены. Ведущий может продолжить с прежнего момента.
+          </Text>
+          {canStart && (
+            <Button disabled={networkDisabled} onClick={handleResumeRecovery}>
+              Продолжить восстановленную партию
+            </Button>
+          )}
+        </div>
+      )}
       {room.room.mode === 'program_storyteller' && (
         <ProgramTools
           room={room}
           view={view}
-          disabled={networkDisabled}
+          disabled={networkDisabled || !!view.recoveryPaused}
           send={send}
           userId={userId}
         />

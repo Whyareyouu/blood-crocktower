@@ -14,14 +14,10 @@ func expireCorrection(tx *gorm.DB, r Room, record *GameRecord, now time.Time) (b
 	if !game.ExpireCorrection(record.State, now) {
 		return false, nil
 	}
-	if err := tx.Save(record).Error; err != nil {
+	if err := saveGameTransition(tx, record, "correction_timeout", "", "", nil); err != nil {
 		return false, err
 	}
-	state := contracts.RoomStateRunning
-	if record.State.Program.Paused {
-		state = contracts.RoomStatePaused
-	}
-	return true, tx.Model(&r).Update("state", state).Error
+	return true, syncGameRoom(tx, r, record.State)
 }
 
 // ExpireCorrections also runs without connected clients. Locking each room

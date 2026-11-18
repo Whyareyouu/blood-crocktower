@@ -56,7 +56,14 @@ func run() error {
 	if err != nil {
 		return errors.New("не удалось инициализировать авторизацию")
 	}
-	handler := httpapi.New(database.Ready(db), httpapi.Options{Auth: authService, Access: access.New(db), Catalog: catalog.New(db), PublicOrigin: cfg.PublicOrigin, CookieSecure: cfg.CookieSecure})
+	policy := access.New(db)
+	recoveryContext, cancelRecovery := context.WithTimeout(context.Background(), 30*time.Second)
+	err = policy.RecoverGames(recoveryContext)
+	cancelRecovery()
+	if err != nil {
+		return errors.New("не удалось восстановить партии; API не запущен")
+	}
+	handler := httpapi.New(database.Ready(db), httpapi.Options{Auth: authService, Access: policy, Catalog: catalog.New(db), PublicOrigin: cfg.PublicOrigin, CookieSecure: cfg.CookieSecure})
 	defer handler.Close()
 	server := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.APIPort), Handler: handler,

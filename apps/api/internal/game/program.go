@@ -63,7 +63,7 @@ const blindRule = "Общая трактовка: способность дей�
 func (s *State) programView(id string) *ArbitrationView {
 	p := s.Program
 	message := "Программа ведёт партию. Ночью все участники сохраняют заявки и подтверждают готовность; модератор завершает общий шаг."
-	if p.Paused {
+	if p.Paused || s.RecoveryPaused {
 		message = blindPause
 	}
 	consents := map[string]bool{}
@@ -72,7 +72,7 @@ func (s *State) programView(id string) *ArbitrationView {
 			consents[q.ID] = yes
 		}
 	}
-	return &ArbitrationView{ServerTime: time.Now().UTC().Format(time.RFC3339Nano), Paused: p.Paused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
+	return &ArbitrationView{ServerTime: time.Now().UTC().Format(time.RFC3339Nano), Paused: p.Paused || s.RecoveryPaused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
 }
 
 func NewProgram(script string, players []Player, moderatorID string) (*State, error) {
@@ -238,6 +238,9 @@ func ApplyProgram(s *State, actorID string, c Command) error {
 func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	if s == nil || s.Program == nil {
 		return ErrDenied
+	}
+	if s.RecoveryPaused {
+		return resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c)
 	}
 	data, err := json.Marshal(s)
 	if err != nil {

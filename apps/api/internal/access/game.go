@@ -20,6 +20,7 @@ import (
 type GameRecord struct {
 	RoomID    string      `gorm:"primaryKey;size:128"`
 	Room      Room        `gorm:"constraint:OnDelete:CASCADE"`
+	Version   uint64      `gorm:"not null;default:0"`
 	State     *game.State `gorm:"serializer:json;type:jsonb;not null"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -165,7 +166,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 						return ErrInvalid
 					}
 					existing.State = state
-					if err := tx.Save(&existing).Error; err != nil {
+					if err := saveGameTransition(tx, &existing, "program_upgrade", userID, requestID, c); err != nil {
 						return err
 					}
 				}
@@ -222,7 +223,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 				return err
 			}
 		}
-		if err := tx.Create(&GameRecord{RoomID: roomID, State: state}).Error; err != nil {
+		if err := saveGameTransition(tx, &GameRecord{RoomID: roomID, State: state}, "start", userID, requestID, c); err != nil {
 			return err
 		}
 		if err := tx.Model(&r).Update("state", contracts.RoomStateRunning).Error; err != nil {
@@ -331,21 +332,11 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 				return err
 			}
 		}
-		if err := tx.Save(&record).Error; err != nil {
+		if err := saveGameTransition(tx, &record, c.Kind, userID, requestID, c); err != nil {
 			return err
 		}
-		if record.State.Winner != "" {
-			if err := tx.Model(&r).Update("state", contracts.RoomStateFinished).Error; err != nil {
-				return err
-			}
-		} else if record.State.Program != nil {
-			state := contracts.RoomStateRunning
-			if record.State.Program.Paused {
-				state = contracts.RoomStatePaused
-			}
-			if err := tx.Model(&r).Update("state", state).Error; err != nil {
-				return err
-			}
+		if err := syncGameRoom(tx, r, record.State); err != nil {
+			return err
 		}
 		if err := saveGameReceipt(tx, roomID, userID, requestID, digest); err != nil {
 			return err

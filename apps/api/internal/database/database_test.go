@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"blood/apps/api/internal/auth"
 	"blood/apps/api/internal/catalog"
 	"blood/apps/api/internal/config"
+	"blood/apps/api/internal/game"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -41,7 +43,7 @@ func isolatedDatabase(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := db.WithContext(ctx).Migrator().DropTable(&catalog.SourceSnapshot{}, &auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
+		if err := db.WithContext(ctx).Migrator().DropTable(&catalog.SourceSnapshot{}, &auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameEvent{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
 			t.Errorf("не удалось удалить временную таблицу: %v", err)
 		}
 		pool, err := db.DB()
@@ -309,5 +311,61 @@ func TestUpgradeFromVersionFiveAddsRefreshTokens(t *testing.T) {
 	var saved auth.User
 	if err := db.Where(&auth.User{ID: user.ID}).Take(&saved).Error; err != nil || saved.PasswordHash != user.PasswordHash {
 		t.Fatal("миграция изменила аккаунт", err)
+	}
+}
+
+func TestUpgradeFromVersionSevenPreservesGameAndStartsJournal(t *testing.T) {
+	db := isolatedDatabase(t)
+	ctx := context.Background()
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	user := auth.User{ID: "journal-user", Login: "journal-user", PasswordHash: "saved-hash"}
+	room := access.Room{ID: "journal-room", Name: "Сохранённая партия", CreatorID: user.ID, Mode: "program_storyteller", Script: "trouble_brewing", Capacity: 5, State: "running"}
+	state := &game.State{Phase: "night", Day: 3, NightIndex: 2, Players: []game.Player{{ID: user.ID, Seat: 4, Role: "imp", ShownRole: "imp", Alive: true}}, Choices: map[string]game.Command{user.ID: {Kind: "night_choice", Targets: []string{user.ID}}}, Program: &game.ProgramState{ModeratorID: user.ID, Orders: map[string][]game.Command{user.ID: {{Ability: "imp", Targets: []string{user.ID}}}}}}
+	for _, record := range []any{&user, &room, &access.GameRecord{RoomID: room.ID, State: state}, &access.GameReceipt{RoomID: room.ID, UserID: user.ID, RequestID: "saved-command", Digest: "saved-digest"}} {
+		if err := db.Create(record).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Восстанавливаем точную форму таблиц версии 7.
+	if err := db.Migrator().DropTable(&access.GameEvent{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrator().DropColumn(&access.GameRecord{}, "Version"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 8}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	// Настоящее обновление запускается новым процессом, без подготовленных
+	// запросов к искусственно удалённому столбцу прежней тестовой схемы.
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool.SetMaxIdleConns(0)
+	for range 2 {
+		if err := Migrate(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var record access.GameRecord
+	if err := db.Where(&access.GameRecord{RoomID: room.ID}).Take(&record).Error; err != nil {
+		t.Fatal(err)
+	}
+	var events []access.GameEvent
+	if err := db.Where(&access.GameEvent{RoomID: room.ID}).Find(&events).Error; err != nil {
+		t.Fatal(err)
+	}
+	var receipt access.GameReceipt
+	if err := db.Where(&access.GameReceipt{RoomID: room.ID, RequestID: "saved-command"}).Take(&receipt).Error; err != nil {
+		t.Fatal(err)
+	}
+	if record.Version != 1 || len(events) != 1 || events[0].Kind != "baseline" || events[0].Sequence != 1 || !reflect.DeepEqual(record.State, events[0].State) || record.State.NightIndex != 2 || record.State.Players[0].Role != "imp" || record.State.Players[0].Seat != 4 || receipt.Digest != "saved-digest" {
+		t.Fatal("Миграция потеряла состояние, квитанцию или продублировала исходный снимок")
+	}
+	if err := Ready(db)(ctx); err != nil {
+		t.Fatal(err)
 	}
 }
