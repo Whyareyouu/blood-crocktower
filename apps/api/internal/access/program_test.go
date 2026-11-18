@@ -74,7 +74,7 @@ func TestProgramPersistencePermissionsAndReceipts(t *testing.T) {
 	if !restored.Arbitration.Paused || restored.Grimoire != nil {
 		t.Fatal("Перезапуск утратил паузу или приватность")
 	}
-	_, err = p.GameCommand(ctx, "owner", r.Room.Id, "proposal", game.Command{Kind: "propose", Ability: "rule_amendment", Text: "Предложено уточнение публичного правила"})
+	_, err = p.GameCommand(ctx, "owner", r.Room.Id, "proposal", game.Command{Kind: "propose", Ability: "rule_amendment", Text: "Предложено уточнение публичного правила", Reason: "Обсуждение участников"})
 	must(t, err)
 	one, err := access.New(db).GameView(ctx, "p1", r.Room.Id)
 	must(t, err)
@@ -83,6 +83,10 @@ func TestProgramPersistencePermissionsAndReceipts(t *testing.T) {
 	}
 	if !reflect.DeepEqual(restored.Players, one.Players) {
 		t.Fatal("Изменились места при предложении")
+	}
+	for _, id := range ids[1:4] {
+		_, err = p.GameCommand(ctx, id, r.Room.Id, "approve", game.Command{Kind: "proposal_vote", ProposalID: one.Arbitration.Proposals[0].ID, Yes: true})
+		must(t, err)
 	}
 	_, err = p.GameCommand(ctx, "owner", r.Room.Id, "resume", game.Command{Kind: "resume"})
 	must(t, err)

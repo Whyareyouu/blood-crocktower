@@ -271,6 +271,10 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 					permissionErr = s.options.Access.Ready(commandCtx, identity.User.Id, message.Payload.RoomID, message.Payload.Ready)
 				case "game.command":
 					_, permissionErr = s.options.Access.GameCommand(commandCtx, identity.User.Id, message.Payload.RoomID, message.RequestID, message.Payload.Command)
+					if message.Payload.Command.Kind == "proposal_vote" {
+						// A rejected late vote may have committed the timeout.
+						s.sockets.changed()
+					}
 				case "room.seat":
 					permissionErr = s.options.Access.Seat(commandCtx, identity.User.Id, message.Payload.RoomID, identity.User.Id, message.Payload.Seat)
 				case "room.message.send":

@@ -1487,7 +1487,8 @@
             "clear_orders",
             "reaction_choice",
             "retry_step",
-            "visit_consent"
+            "visit_consent",
+            "proposal_vote"
           ]
         },
         "playerId": {
@@ -1561,6 +1562,14 @@
             "$ref": "#/$defs/GameStatement"
           },
           "maxItems": 2
+        },
+        "proposalId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 2000
         }
       }
     },
@@ -2629,8 +2638,48 @@
         "status": {
           "type": "string",
           "enum": [
-            "pending"
+            "pending",
+            "accepted",
+            "rejected",
+            "failed"
           ]
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "eligible": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "votes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "maxProperties": 20
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
@@ -2683,6 +2732,10 @@
         "note": {
           "type": "string",
           "maxLength": 4000
+        },
+        "serverTime": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },

@@ -457,6 +457,8 @@ type GameCommand struct {
 	RedHerring   *string            `json:"redHerring,omitempty"`
 	Ability      *string            `json:"ability,omitempty"`
 	Statements   *[]GameStatement   `json:"statements,omitempty"`
+	ProposalID   *string            `json:"proposalId,omitempty"`
+	Reason       *string            `json:"reason,omitempty"`
 }
 
 type GameNightStep struct {
@@ -689,20 +691,28 @@ type GameStatement struct {
 }
 
 type GameProposal struct {
-	Kind   string `json:"kind"`
-	Text   string `json:"text"`
-	Status string `json:"status"`
+	Kind      string           `json:"kind"`
+	Text      string           `json:"text"`
+	Status    string           `json:"status"`
+	Id        *string          `json:"id,omitempty"`
+	Reason    *string          `json:"reason,omitempty"`
+	Eligible  *[]string        `json:"eligible,omitempty"`
+	Threshold *int             `json:"threshold,omitempty"`
+	Votes     *map[string]bool `json:"votes,omitempty"`
+	StartedAt *string          `json:"startedAt,omitempty"`
+	ExpiresAt *string          `json:"expiresAt,omitempty"`
 }
 
 type GameArbitration struct {
-	Paused    bool            `json:"paused"`
-	Moderator bool            `json:"moderator"`
-	Ready     bool            `json:"ready"`
-	Message   string          `json:"message"`
-	Proposals []GameProposal  `json:"proposals"`
-	Orders    []GameCommand   `json:"orders"`
-	Consents  map[string]bool `json:"consents"`
-	Note      *string         `json:"note,omitempty"`
+	Paused     bool            `json:"paused"`
+	Moderator  bool            `json:"moderator"`
+	Ready      bool            `json:"ready"`
+	Message    string          `json:"message"`
+	Proposals  []GameProposal  `json:"proposals"`
+	Orders     []GameCommand   `json:"orders"`
+	Consents   map[string]bool `json:"consents"`
+	Note       *string         `json:"note,omitempty"`
+	ServerTime *string         `json:"serverTime,omitempty"`
 }
 
 type CatalogNight struct {

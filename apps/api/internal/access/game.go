@@ -46,29 +46,46 @@ func isStoryteller(r Room, member Membership) bool {
 }
 
 func (p *Policy) GameView(ctx context.Context, userID, roomID string) (*game.View, error) {
+	view, _, err := p.GameViewWithExpiry(ctx, userID, roomID)
+	return view, err
+}
+
+// GameViewWithExpiry reports a committed timeout so transports can notify
+// other subscribers even when expiration was triggered by a read.
+func (p *Policy) GameViewWithExpiry(ctx context.Context, userID, roomID string) (*game.View, bool, error) {
 	var result *game.View
+	var expired bool
 	err := p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
 		member, err := membership(tx, userID, roomID)
 		if err != nil {
 			return err
 		}
-		result, err = gameView(tx, r, member)
+		result, expired, err = gameViewExpiring(tx, r, member)
 		return err
 	})
-	return result, err
+	return result, expired && err == nil, err
 }
 
 func gameView(tx *gorm.DB, r Room, member Membership) (*game.View, error) {
+	view, _, err := gameViewExpiring(tx, r, member)
+	return view, err
+}
+
+func gameViewExpiring(tx *gorm.DB, r Room, member Membership) (*game.View, bool, error) {
 	var record GameRecord
 	err := tx.Where(&GameRecord{RoomID: r.ID}).Take(&record).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, nil
+		return nil, false, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, false, err
+	}
+	expired, err := expireCorrection(tx, r, &record, time.Now())
+	if err != nil {
+		return nil, false, err
 	}
 	view := game.Project(record.State, member.UserID, isStoryteller(r, member))
-	return &view, nil
+	return &view, expired, nil
 }
 
 func gameDigest(kind string, command any) (string, error) {
@@ -223,6 +240,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 
 func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command) (*game.View, error) {
 	var result *game.View
+	var rejected error
 	digest, err := gameDigest("command", c)
 	if err != nil {
 		return nil, err
@@ -249,6 +267,15 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 				return ErrConflict
 			}
 			return err
+		}
+		expired, err := expireCorrection(tx, r, &record, time.Now())
+		if err != nil {
+			return err
+		}
+		if expired && c.Kind == "proposal_vote" {
+			// Commit the timeout even when rejecting a late vote.
+			rejected = ErrConflict
+			return nil
 		}
 		// Заявка, членство и игровая роль Странника меняются атомарно под
 		// общей блокировкой комнаты. Имя берётся из БД, а не из команды клиента.
@@ -327,5 +354,8 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		result = &view
 		return nil
 	})
+	if err == nil && rejected != nil {
+		err = rejected
+	}
 	return result, err
 }

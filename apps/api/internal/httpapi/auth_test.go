@@ -56,7 +56,9 @@ func setup(t *testing.T) (http.Handler, *gorm.DB) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return New(database.Ready(db), Options{Auth: a, Access: access.New(db), PublicOrigin: testOrigin, CookieSecure: true}), db
+	h := New(database.Ready(db), Options{Auth: a, Access: access.New(db), PublicOrigin: testOrigin, CookieSecure: true})
+	t.Cleanup(h.Close)
+	return h, db
 }
 
 func (b *browser) prepare(t *testing.T, h http.Handler) {

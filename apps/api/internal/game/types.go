@@ -32,6 +32,8 @@ type Player struct {
 	SlayerUsed  bool   `json:"slayerUsed"`
 }
 type Command struct {
+	ProposalID   string            `json:"proposalId,omitempty"`
+	Reason       string            `json:"reason,omitempty"`
 	Ability      string            `json:"ability,omitempty"`
 	Statements   []Statement       `json:"statements,omitempty"`
 	Kind         string            `json:"kind"`

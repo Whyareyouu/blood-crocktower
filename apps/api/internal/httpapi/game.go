@@ -40,7 +40,10 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 		})
 	}
 	register("GET /api/v1/rooms/{roomId}/game", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
-		view, err := s.options.Access.GameView(r.Context(), id.User.Id, r.PathValue("roomId"))
+		view, expired, err := s.options.Access.GameViewWithExpiry(r.Context(), id.User.Id, r.PathValue("roomId"))
+		if expired {
+			s.sockets.changed()
+		}
 		s.lobbyResult(w, r, 200, view, err)
 	})
 	register("POST /api/v1/rooms/{roomId}/game/start", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
@@ -57,6 +60,9 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 			return
 		}
 		view, err := s.options.Access.GameCommand(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
+		if errors.Is(err, access.ErrConflict) && c.Kind == "proposal_vote" {
+			s.sockets.changed()
+		}
 		s.lobbyResult(w, r, 200, view, err)
 	})
 }

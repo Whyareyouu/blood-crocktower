@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"blood/apps/api/internal/access"
@@ -24,9 +26,12 @@ type Options struct {
 }
 
 type server struct {
-	options Options
-	limits  limits
-	sockets socketHub
+	options         Options
+	limits          limits
+	sockets         socketHub
+	stopCorrections context.CancelFunc
+	correctionsDone chan struct{}
+	closeOnce       sync.Once
 }
 
 type Handler struct {
@@ -35,7 +40,45 @@ type Handler struct {
 }
 
 // Close завершает также WebSocket, которые http.Server.Shutdown не закрывает.
-func (h *Handler) Close() { h.server.sockets.closeAll() }
+func (h *Handler) Close() {
+	h.server.closeOnce.Do(func() {
+		if h.server.stopCorrections != nil {
+			h.server.stopCorrections()
+			<-h.server.correctionsDone
+		}
+		h.server.sockets.closeAll()
+	})
+}
+
+func (s *server) startCorrectionTimer() {
+	if s.options.Access == nil {
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	s.stopCorrections = cancel
+	s.correctionsDone = make(chan struct{})
+	go func() {
+		defer close(s.correctionsDone)
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				check, stop := context.WithTimeout(ctx, 5*time.Second)
+				changed, err := s.options.Access.ExpireCorrections(check)
+				stop()
+				if err != nil && ctx.Err() == nil {
+					slog.Error("Не удалось проверить срок голосований за исправления")
+				}
+				if changed {
+					s.sockets.changed()
+				}
+			}
+		}
+	}()
+}
 
 func New(checkReady func(context.Context) error, options ...Options) *Handler {
 	s := &server{options: Options{PublicOrigin: "http://localhost:3000"}}
@@ -90,6 +133,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 	mux.HandleFunc("GET /api/v1/ws", s.websocket)
 	s.lobbyRoutes(mux)
 	s.gameRoutes(mux)
+	s.startCorrectionTimer()
 	// Даже ещё не реализованные операции находятся за общей границей входа.
 	mux.HandleFunc("/api/v1/", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := s.identity(w, r); !ok {

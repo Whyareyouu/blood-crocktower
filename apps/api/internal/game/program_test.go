@@ -175,9 +175,13 @@ func TestProgramChoicePauseRefinementAndCorrectionLog(t *testing.T) {
 		t.Fatal("Обязательный выбор сделан за игрока")
 	}
 	before := programCopy(s)
-	programOK(t, s, "0", Command{Kind: "propose", Ability: "rule_amendment", Text: "Уточнить правило после согласования"})
+	programOK(t, s, "0", Command{Kind: "propose", Ability: "rule_amendment", Text: "Уточнить правило после согласования", Reason: "Разбор правила"})
 	if s.Phase != before.Phase || s.NightIndex != before.NightIndex || !s.Program.Paused {
 		t.Fatal("Предложение изменило механику")
+	}
+	proposalID := s.Program.Proposals[0].ID
+	for _, id := range []string{"1", "2"} {
+		programOK(t, s, id, Command{Kind: "proposal_vote", ProposalID: proposalID, Yes: true})
 	}
 	programOK(t, s, "1", Command{Kind: "night_ready", Yes: false})
 	programOK(t, s, "1", Command{Kind: "night_choice", Ability: "poisoner", Targets: []string{"4"}})
