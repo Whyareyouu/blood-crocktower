@@ -531,7 +531,19 @@ type GameGrimoire struct {
 	Extra       *ExtraState                  `json:"extra,omitempty"`
 }
 
+type GameRevealedPlayer struct {
+	Id        string `json:"id"`
+	Role      string `json:"role"`
+	ShownRole string `json:"shownRole"`
+	Alignment string `json:"alignment"`
+}
+
+type GameResult struct {
+	Players []GameRevealedPlayer `json:"players"`
+}
+
 type GameView struct {
+	Result         *GameResult        `json:"result,omitempty"`
 	RecoveryPaused *bool              `json:"recoveryPaused,omitempty"`
 	Phase          string             `json:"phase"`
 	Day            int                `json:"day"`

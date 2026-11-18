@@ -33,6 +33,9 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     null,
   );
   const [mine, setMine] = useServerState<string[]>(['lobby', session.user.id, 'mine'], []);
+  const [archive, setArchive] = useServerState<RoomList>(['lobby', session.user.id, 'archive'], {
+    rooms: [],
+  });
   const [applications, setApplications] = useServerState<string[]>(
     ['lobby', session.user.id, 'applications'],
     [],
@@ -91,26 +94,41 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     requestAnimationFrame(() => heading.current?.focus());
   };
 
+  // Query dispatchers may change identity; subscriptions depend on account and location.
+  const setMineInEffect = useEffectEvent(setMine);
+  const setArchiveInEffect = useEffectEvent(setArchive);
+  const setApplicationsInEffect = useEffectEvent(setApplications);
+  const setRoomInEffect = useEffectEvent(setRoom);
+  const setGameInEffect = useEffectEvent(setGame);
+  const setConversationsInEffect = useEffectEvent(setConversations);
+  const setMessagesInEffect = useEffectEvent(setMessages);
+  const setPublicMessagesInEffect = useEffectEvent(setPublicMessages);
+  const setRoomsInEffect = useEffectEvent(setRooms);
+  const onExpiredInEffect = useEffectEvent(onExpired);
   const selectRoomInEffect = useEffectEvent(selectRoom);
   useEffect(() => {
     const controller = new AbortController();
     api<RoomList>('/users/me/rooms', { signal: controller.signal })
       .then((list) => {
-        setMine(list.rooms.map((r) => r.id));
+        if (controller.signal.aborted) return;
+        setMineInEffect(list.rooms.map((r) => r.id));
+        setArchiveInEffect({ rooms: list.rooms.filter((r) => r.state === 'finished') });
         const id = window.location.hash.slice(1);
         if (list.rooms.some((r) => r.id === id)) selectRoomInEffect(id);
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
-          if (err instanceof APIError && err.status === 401) onExpired();
+          if (err instanceof APIError && err.status === 401) onExpiredInEffect();
           else setError('Не удалось восстановить ваши комнаты. Повторите подключение.');
         }
       });
     api<TravellerRequestList>('/users/me/traveller-requests', { signal: controller.signal })
-      .then((list) => setApplications(list.roomIds))
+      .then((list) => {
+        if (!controller.signal.aborted) setApplicationsInEffect(list.roomIds);
+      })
       .catch(() => {});
     return () => controller.abort();
-  }, [session.user.id, onExpired, retry, setMine, setError, setApplications]);
+  }, [session.user.id, retry, setError]);
   useEffect(() => {
     locationRef.current = { roomId, conversationId };
     if (roomId) sender.current?.('room.subscribe', { roomId });
@@ -124,16 +142,16 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     api<GameView | null>(`/rooms/${roomId}/game`, { signal: controller.signal })
       .then((view) => {
         // Ответ первоначального GET не затирает более свежий снимок или команду.
-        if (!controller.signal.aborted && epoch === gameEpochRef.current) setGame(view);
+        if (!controller.signal.aborted && epoch === gameEpochRef.current) setGameInEffect(view);
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
-          if (err instanceof APIError && err.status === 401) onExpired();
+          if (err instanceof APIError && err.status === 401) onExpiredInEffect();
           else setError(err instanceof Error ? err.message : 'Не удалось загрузить партию.');
         }
       });
     return () => controller.abort();
-  }, [roomId, connectionEpoch, onExpired, setGame, setError]);
+  }, [roomId, connectionEpoch, setError]);
   useEffect(() => {
     let stopped = false,
       attempts = 0,
@@ -161,8 +179,8 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
         attempts = 0;
         setOnline(true);
         setConnection('Соединение установлено');
-        setPublicMessages(null);
-        setMessages(null);
+        setPublicMessagesInEffect(null);
+        setMessagesInEffect(null);
         setConnectionEpoch((value) => value + 1);
         send('rooms.subscribe', {});
         const current = locationRef.current;
@@ -206,30 +224,37 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
         const current = locationRef.current;
         switch (message.type) {
           case 'rooms.snapshot':
-            setRooms(message.payload.view);
+            setRoomsInEffect(message.payload.view);
             void api<RoomList>('/users/me/rooms')
-              .then((list) => setMine(list.rooms.map((r) => r.id)))
+              .then((list) => {
+                if (stopped) return;
+                setMineInEffect(list.rooms.map((r) => r.id));
+                setArchiveInEffect({ rooms: list.rooms.filter((r) => r.state === 'finished') });
+              })
               .catch(() => {});
             break;
           case 'room.snapshot':
-            if (message.payload.roomId === current.roomId) setRoom(message.payload.view);
+            if (message.payload.roomId === current.roomId) setRoomInEffect(message.payload.view);
             break;
           case 'game.snapshot':
             if (message.payload.roomId === current.roomId) {
               gameEpochRef.current++;
-              setGame(message.payload.view);
+              setGameInEffect(message.payload.view);
             }
             break;
           case 'room.messages.snapshot':
             if (message.payload.roomId === current.roomId)
-              setPublicMessages((previous) => mergeMessages(previous, message.payload.view));
+              setPublicMessagesInEffect((previous) =>
+                mergeMessages(previous, message.payload.view),
+              );
             break;
           case 'room.conversations.snapshot':
-            if (message.payload.roomId === current.roomId) setConversations(message.payload.view);
+            if (message.payload.roomId === current.roomId)
+              setConversationsInEffect(message.payload.view);
             break;
           case 'conversation.snapshot':
             if (message.payload.conversationId === current.conversationId)
-              setMessages((previous) => mergeMessages(previous, message.payload.view));
+              setMessagesInEffect((previous) => mergeMessages(previous, message.payload.view));
             break;
         }
       };
@@ -243,7 +268,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
               if (!stopped) connect();
             })
             .catch(() => {
-              if (!stopped) onExpired();
+              if (!stopped) onExpiredInEffect();
             });
           return;
         }
@@ -264,30 +289,25 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       clearInterval(heartbeat);
       socket?.close();
     };
-  }, [
-    session.user.id,
-    onExpired,
-    retry,
-    setConnection,
-    setOnline,
-    setPublicMessages,
-    setMessages,
-    setConnectionEpoch,
-    setError,
-    setRooms,
-    setMine,
-    setRoom,
-    setGame,
-    setConversations,
-  ]);
+  }, [session.user.id, retry, setConnection, setOnline, setConnectionEpoch, setError]);
 
   const action = async (task: () => Promise<void>) => {
+    const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setError('');
     try {
       await runAction(task);
     } catch (err) {
       if (err instanceof APIError && err.status === 401) onExpired();
       else setError(err instanceof Error ? err.message : 'Ошибка соединения. Повторите действие.');
+    } finally {
+      // Native disabled controls can lose focus while a command is pending.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        const destination = focused?.isConnected
+          ? focused
+          : (document.getElementById('game-title') ?? heading.current);
+        destination?.focus({ preventScroll: true });
+      });
     }
   };
 
@@ -366,6 +386,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     setOnlyMine,
     rooms,
     filtered,
+    archive,
     mine,
     blocked,
     selectRoom,

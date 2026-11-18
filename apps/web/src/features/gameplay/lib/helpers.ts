@@ -21,6 +21,7 @@ export const eventText = (
     target = name(event.targetId);
   switch (event.kind) {
     case 'claim':
+    case 'voice_claim':
       return `${actor}: ${event.text}`;
     case 'nominate':
     case 'nomination':
@@ -31,6 +32,21 @@ export const eventText = (
       return `${actor} вступает Странником: ${roleName(event.text)}.`;
     case 'exile':
       return `${target !== '—' ? target : actor} получает решение об изгнании.`;
+    case 'exile_proposal':
+      return `${actor} предлагает изгнать ${target}.`;
+    case 'exile_result':
+      return `Голосование об изгнании ${target} завершено.`;
+    case 'fabled':
+      return `В игру добавлен Сказочник: ${roleName(event.text)}.`;
+    case 'seat_swap':
+      return `${actor} и ${target} меняются местами.`;
+    case 'gossip':
+      return `${actor} сплетничает: ${event.text}`;
+    case 'moonchild':
+    case 'klutz':
+      return `${actor} выбирает ${target} способностью «${roleName(event.kind)}».`;
+    case 'doomsayer':
+      return `${actor} применяет способность «${roleName('doomsayer')}» к ${target}.`;
     case 'resurrection':
       return `${actor} воскрешён.`;
     case 'death':
@@ -50,7 +66,7 @@ export const eventText = (
     default:
       return (
         event.text ||
-        `${actor}${event.targetId ? ` → ${target}` : ''}${event.number ? ` · ${event.number}` : ''}`
+        `Публичное событие${event.playerId ? `: ${actor}` : ''}${event.targetId ? ` → ${target}` : ''}${event.number ? ` · ${event.number}` : ''}.`
       );
   }
 };

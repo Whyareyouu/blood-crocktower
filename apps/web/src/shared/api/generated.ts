@@ -439,7 +439,19 @@ export interface GameGrimoire {
   extra?: ExtraState;
 }
 
+export interface GameRevealedPlayer {
+  id: string;
+  role: string;
+  shownRole: string;
+  alignment: "good" | "evil";
+}
+
+export interface GameResult {
+  players: Array<GameRevealedPlayer>;
+}
+
 export interface GameView {
+  result?: GameResult;
   recoveryPaused?: boolean;
   phase: string;
   day: number;

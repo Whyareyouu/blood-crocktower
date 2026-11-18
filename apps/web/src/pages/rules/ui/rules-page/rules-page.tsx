@@ -10,7 +10,7 @@ const RulesContent = () => {
   const { mechanics } = useRoleCatalog();
 
   return (
-    <main className={styles.elementmain}>
+    <main className={styles.elementmain} id="main-content" tabIndex={-1}>
       <Text>
         <Link href="/">← К игре</Link>
       </Text>

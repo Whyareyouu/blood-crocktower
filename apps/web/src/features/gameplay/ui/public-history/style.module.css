@@ -1,0 +1,25 @@
+.root {
+  border-block: 1px solid var(--border-strong);
+  padding-block: var(--space-3);
+}
+.root summary {
+  cursor: pointer;
+  min-height: var(--control-height);
+  color: var(--accent);
+}
+.history {
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.history ol {
+  padding-inline-start: var(--space-lg);
+}
+.history li {
+  padding: var(--space-sm) var(--space-xs);
+}
+.day {
+  color: var(--muted);
+  display: block;
+  font-size: var(--text-caption);
+}

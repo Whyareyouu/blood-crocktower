@@ -143,7 +143,21 @@ type Grimoire struct {
 	Bluffs      []string                 `json:"bluffs"`
 	RedHerring  string                   `json:"redHerring"`
 }
+
+// Result discloses the final composition, never the closed game journal or messages.
+type Result struct {
+	Players []RevealedPlayer `json:"players"`
+}
+
+type RevealedPlayer struct {
+	ID        string `json:"id"`
+	Role      string `json:"role"`
+	ShownRole string `json:"shownRole"`
+	Alignment string `json:"alignment"`
+}
+
 type View struct {
+	Result         *Result          `json:"result,omitempty"`
 	RecoveryPaused bool             `json:"recoveryPaused,omitempty"`
 	Arbitration    *ArbitrationView `json:"arbitration,omitempty"`
 	Fiddler        []string         `json:"fiddler,omitempty"`

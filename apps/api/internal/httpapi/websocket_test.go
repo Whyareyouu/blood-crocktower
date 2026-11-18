@@ -252,10 +252,17 @@ func TestWebSocketConnectionLimitAndShutdown(t *testing.T) {
 	if websocket.CloseStatus(err) != 1008 {
 		t.Fatalf("нет ограничения соединений: %v", err)
 	}
+	// Close now waits for the workers. Clients must read concurrently to
+	// acknowledge the close handshake, as an active browser does.
+	closed := make(chan error, len(connections))
+	for _, c := range connections {
+		go func() { _, _, err := c.Read(ctx); closed <- err }()
+	}
 	h.(*Handler).Close()
-	_, _, err = connections[0].Read(ctx)
-	if websocket.CloseStatus(err) != 1001 {
-		t.Fatalf("остановка не закрыла соединения: %v", err)
+	for range connections {
+		if err := <-closed; websocket.CloseStatus(err) != 1001 {
+			t.Fatalf("остановка не закрыла соединения: %v", err)
+		}
 	}
 }
 

@@ -1880,6 +1880,30 @@
         }
       }
     },
+    "GameRevealedPlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "shownRole", "alignment"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "maxLength": 40 },
+        "shownRole": { "type": "string", "maxLength": 40 },
+        "alignment": { "type": "string", "enum": ["good", "evil"] }
+      }
+    },
+    "GameResult": {
+      "description": "Итог для участников после победы: только окончательные роли и стороны. Закрытый журнал и переписки не раскрываются.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["players"],
+      "properties": {
+        "players": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GameRevealedPlayer" },
+          "maxItems": 20
+        }
+      }
+    },
     "GameView": {
       "type": "object",
       "additionalProperties": false,
@@ -1892,6 +1916,7 @@
         "tied"
       ],
       "properties": {
+		"result": { "$ref": "#/$defs/GameResult" },
 		"recoveryPaused": {
 		  "type": "boolean"
 		},

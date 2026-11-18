@@ -71,6 +71,7 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	for _, b := range players {
 		expectLobby(t, b, h, "PUT", base+"/ready", `{"ready":true}`, 204, "")
 	}
+	verifyResult := prepareResultPrivacy(t, h, wsBase, base, actors, st)
 	if response := expectLobby(t, st, h, "GET", base+"/game", "", 200, ""); strings.TrimSpace(string(response)) != "null" {
 		t.Fatal("до старта появилась партия")
 	}
@@ -292,6 +293,10 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	if strings.Contains(string(final), `"grimoire"`) {
 		t.Fatal("завершение раскрыло Гримуар")
 	}
+	if !strings.Contains(string(final), `"result"`) {
+		t.Fatal("WebSocket не доставил итог партии")
+	}
+	verifyResult(view)
 }
 
 func TestGameFullMatchHTTPAndWebSocket(t *testing.T) {
@@ -316,9 +321,9 @@ func TestGameFullMatchThroughProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := &http.Client{Timeout: 5 * time.Second}
-	// Оставляем запас для WebSocket upgrade и соблюдаем общий production-лимит
-	// HTTP при трёх партиях на одном процессе API, не меняя защиту приложения.
-	requests := rate.NewLimiter(rate.Every(time.Second/2), 80)
+	// За production-прокси HTTP, WebSocket и браузер могут иметь общий IP.
+	// Оставляем запас к лимиту API 2 запроса/с, не отключая защиту приложения.
+	requests := rate.NewLimiter(rate.Every(time.Second), 20)
 	forward := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := requests.Wait(r.Context()); err != nil {
 			t.Fatal(err)
