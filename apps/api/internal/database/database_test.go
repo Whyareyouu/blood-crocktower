@@ -10,6 +10,7 @@ import (
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
+	"blood/apps/api/internal/catalog"
 	"blood/apps/api/internal/config"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -40,7 +41,7 @@ func isolatedDatabase(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := db.WithContext(ctx).Migrator().DropTable(&access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
+		if err := db.WithContext(ctx).Migrator().DropTable(&auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
 			t.Errorf("не удалось удалить временную таблицу: %v", err)
 		}
 		pool, err := db.DB()
@@ -238,5 +239,75 @@ func TestUpgradeFromStageThreePreservesLobby(t *testing.T) {
 	}
 	if err := Ready(db)(ctx); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestUpgradeFromVersionFourSeedsCatalog(t *testing.T) {
+	db := isolatedDatabase(t)
+	ctx := context.Background()
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	user := auth.User{ID: "catalog-upgrade", Login: "catalog-upgrade", PasswordHash: "saved-hash"}
+	if err := db.Create(&user).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrator().DropTable(&catalog.RoleRecord{}, &catalog.Dataset{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 5}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 6}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := Migrate(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var saved auth.User
+	if err := db.Where(&auth.User{ID: user.ID}).Take(&saved).Error; err != nil || saved.PasswordHash != user.PasswordHash {
+		t.Fatalf("миграция изменила аккаунт: %v", err)
+	}
+	var count int64
+	if err := db.Model(&catalog.RoleRecord{}).Count(&count).Error; err != nil || count != 99 {
+		t.Fatalf("каталог: count=%d err=%v", count, err)
+	}
+	if err := Ready(db)(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUpgradeFromVersionFiveAddsRefreshTokens(t *testing.T) {
+	db := isolatedDatabase(t)
+	ctx := context.Background()
+	if err := Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	user := auth.User{ID: "token-upgrade", Login: "token-upgrade", PasswordHash: "saved-hash"}
+	if err := db.Create(&user).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrator().DropTable(&auth.RefreshToken{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrator().DropColumn(&auth.Session{}, "DeviceID"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where(&SchemaMigration{Version: 6}).Delete(&SchemaMigration{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := Migrate(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !db.Migrator().HasTable(&auth.RefreshToken{}) || !db.Migrator().HasColumn(&auth.Session{}, "DeviceID") {
+		t.Fatal("миграция токенов не применена")
+	}
+	var saved auth.User
+	if err := db.Where(&auth.User{ID: user.ID}).Take(&saved).Error; err != nil || saved.PasswordHash != user.PasswordHash {
+		t.Fatal("миграция изменила аккаунт", err)
 	}
 }

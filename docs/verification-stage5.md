@@ -60,7 +60,7 @@
 Полное поведение и источники каждой роли: [правила движка](../apps/api/internal/game/RULES.md),
 [BMR](../apps/api/internal/game/bmr.md), [SNV](../apps/api/internal/game/snv.md),
 [Странники и Сказочники](../apps/api/internal/game/extras.md),
-[каталог](rules/catalog.json) и [таблица соответствия](rules/traceability.md).
+[каталог](../apps/api/internal/catalog/data/catalog.json) и [таблица соответствия](rules/traceability.md).
 
 ## Воспроизведение
 

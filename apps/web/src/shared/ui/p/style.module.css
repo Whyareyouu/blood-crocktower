@@ -1,0 +1,3 @@
+:where(.root) {
+  color: var(--muted);
+}

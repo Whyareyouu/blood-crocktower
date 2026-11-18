@@ -20,7 +20,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-const SessionLifetime = 30 * 24 * time.Hour
+const SessionLifetime = 15 * time.Minute
 
 var (
 	ErrCredentials = errors.New("неверный логин или пароль")
@@ -40,6 +40,7 @@ type User struct {
 }
 
 type Session struct {
+	DeviceID  string    `gorm:"size:64;index"`
 	TokenHash string    `gorm:"primaryKey;size:64" json:"-"`
 	UserID    string    `gorm:"size:64;not null;index"`
 	User      User      `gorm:"constraint:OnDelete:CASCADE"`
@@ -95,27 +96,35 @@ func ValidCredentials(c contracts.Credentials) bool {
 // Authenticate заменяет только текущую сессию устройства. Другие устройства
 // продолжают работать под тем же UserID и сохраняют членство в комнатах.
 func (s *Service) Authenticate(ctx context.Context, c contracts.Credentials, register bool, oldToken string) (contracts.Session, string, error) {
+	view, pair, err := s.AuthenticateTokens(ctx, c, register, oldToken, "")
+	if err == nil {
+		view.CsrfToken = CSRFToken(pair.Access)
+	}
+	return view, pair.Access, err
+}
+
+func (s *Service) AuthenticateTokens(ctx context.Context, c contracts.Credentials, register bool, oldToken, oldRefresh string) (contracts.Session, TokenPair, error) {
 	if !ValidCredentials(c) {
-		return contracts.Session{}, "", ErrInvalid
+		return contracts.Session{}, TokenPair{}, ErrInvalid
 	}
 	select {
 	case s.work <- struct{}{}:
 		defer func() { <-s.work }()
 	case <-ctx.Done():
-		return contracts.Session{}, "", ctx.Err()
+		return contracts.Session{}, TokenPair{}, ctx.Err()
 	}
 	login := strings.ToLower(c.Login)
 	var user User
 	if register {
 		hash, err := argon2id.CreateHash(c.Password, passwordParams)
 		if err != nil {
-			return contracts.Session{}, "", err
+			return contracts.Session{}, TokenPair{}, err
 		}
 		user = User{ID: RandomToken(), Login: login, PasswordHash: hash}
 	} else {
 		err := s.db.WithContext(ctx).Where(&User{Login: login}).Take(&user).Error
 		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-			return contracts.Session{}, "", err
+			return contracts.Session{}, TokenPair{}, err
 		}
 		hash := user.PasswordHash
 		if hash == "" {
@@ -123,13 +132,15 @@ func (s *Service) Authenticate(ctx context.Context, c contracts.Credentials, reg
 		}
 		match, err := argon2id.ComparePasswordAndHash(c.Password, hash)
 		if err != nil {
-			return contracts.Session{}, "", err
+			return contracts.Session{}, TokenPair{}, err
 		}
 		if !match || user.ID == "" {
-			return contracts.Session{}, "", ErrCredentials
+			return contracts.Session{}, TokenPair{}, ErrCredentials
 		}
 	}
 	token := RandomToken()
+	refresh := RandomToken()
+	family := RandomToken()
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if register {
 			result := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&user)
@@ -140,21 +151,28 @@ func (s *Service) Authenticate(ctx context.Context, c contracts.Credentials, reg
 				return ErrConflict
 			}
 		}
-		if oldToken != "" {
-			if err := tx.Where(&Session{TokenHash: Digest(oldToken)}).Delete(&Session{}).Error; err != nil {
-				return err
-			}
+		if err := revokeRefresh(tx, oldRefresh); err != nil {
+			return err
+		}
+		if err := revokeAccess(tx, oldToken); err != nil {
+			return err
 		}
 		// Удаление истёкших записей не затрагивает действующие устройства.
 		if err := tx.Where(clause.Lte{Column: "expires_at", Value: time.Now().UTC()}).Delete(&Session{}).Error; err != nil {
 			return err
 		}
-		return tx.Create(&Session{TokenHash: Digest(token), UserID: user.ID, ExpiresAt: time.Now().UTC().Add(SessionLifetime)}).Error
+		if err := tx.Where(clause.Lte{Column: "expires_at", Value: time.Now().UTC()}).Delete(&RefreshToken{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Create(&Session{TokenHash: Digest(token), DeviceID: family, UserID: user.ID, ExpiresAt: time.Now().UTC().Add(SessionLifetime)}).Error; err != nil {
+			return err
+		}
+		return tx.Create(&RefreshToken{TokenHash: Digest(refresh), FamilyID: family, UserID: user.ID, AccessHash: Digest(token), ExpiresAt: time.Now().UTC().Add(RefreshLifetime)}).Error
 	})
 	if err != nil {
-		return contracts.Session{}, "", err
+		return contracts.Session{}, TokenPair{}, err
 	}
-	return contracts.Session{User: contracts.User{Id: user.ID, Login: user.Login}, CsrfToken: CSRFToken(token)}, token, nil
+	return contracts.Session{User: contracts.User{Id: user.ID, Login: user.Login}, CsrfToken: CSRFToken(refresh)}, TokenPair{Access: token, Refresh: refresh}, nil
 }
 
 func (s *Service) Resolve(ctx context.Context, token string) (Identity, error) {
@@ -163,16 +181,19 @@ func (s *Service) Resolve(ctx context.Context, token string) (Identity, error) {
 	}
 	var session Session
 	err := s.db.WithContext(ctx).Preload("User").Where(&Session{TokenHash: Digest(token)}).
-		Where(clause.Gt{Column: "expires_at", Value: time.Now().UTC()}).Take(&session).Error
+		Take(&session).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return Identity{}, ErrSession
 	}
 	if err != nil {
 		return Identity{}, err
 	}
+	if !session.ExpiresAt.After(time.Now().UTC()) {
+		return Identity{}, ErrAccessExpired
+	}
 	return Identity{User: contracts.User{Id: session.User.ID, Login: session.User.Login}, TokenHash: session.TokenHash, ExpiresAt: session.ExpiresAt}, nil
 }
 
 func (s *Service) Logout(ctx context.Context, token string) error {
-	return s.db.WithContext(ctx).Where(&Session{TokenHash: Digest(token)}).Delete(&Session{}).Error
+	return s.LogoutTokens(ctx, token, "")
 }

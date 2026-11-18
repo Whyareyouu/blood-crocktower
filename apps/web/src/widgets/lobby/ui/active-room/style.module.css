@@ -1,0 +1,44 @@
+.toolbar,
+.chat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+.participants {
+  list-style: none;
+  padding: 0;
+}
+.participants > li {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-4) 0;
+  overflow-wrap: anywhere;
+}
+.chat-tabs {
+  margin-top: var(--space-7);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+.chat-tabs [aria-pressed='true'] {
+  color: var(--text);
+  text-decoration-thickness: 3px;
+}
+.field-help {
+  margin: var(--space-sm) 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+:where(.elementsection) {
+  margin: var(--space-2xl) 0;
+  padding: var(--space-7);
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  font: var(--text-md)/1.7 var(--font-ui);
+}
+
+@media (max-width: 480px) {
+  :where(.elementsection) {
+    margin: var(--space-xl) 0;
+    padding: var(--space-md);
+  }
+}

@@ -134,3 +134,48 @@ Argon2id настроен по второму варианту [RFC 9106, раз
 [JSON-сериализатором GORM](https://gorm.io/docs/serializer.html).
 Собственный генератор случайных чисел, новый ORM и дублирующий движок правил
 не создавались; новый код связывает прежние механики с политикой программы.
+
+## Форматирование web — 18 ноября 2026 года
+
+Добавлен официальный пакет `prettier` версии `3.10.1` в devDependencies клиента.
+Назначение — единое форматирование web по `apps/web/.prettierrc.json`.
+Подключённые ESLint и EditorConfig не предоставляют полноценного форматера.
+
+Проверка 18.11.2026 через [npm Downloads API](https://api.npmjs.org/downloads/point/last-week/prettier):
+190 412 734 скачивания за 11–17 ноября 2026 года, выше порога 100 000.
+[Метаданные npm](https://registry.npmjs.org/prettier/latest) подтвердили версию,
+официальный [репозиторий](https://github.com/prettier/prettier) и Node.js >=14,
+совместимый с Node.js 24 проекта.
+[Документация конфигурации](https://prettier.io/docs/configuration) подтверждает
+поддержку локального JSON-конфига. Сгенерированные DTO исключены из обработки.
+
+## Миграция клиента — 18 ноября 2026 года
+
+Официальный npm Downloads API за 11–17.11.2026 подтвердил:
+
+| Пакет | Точная версия | Скачивания | Назначение |
+| --- | --- | ---: | --- |
+| oxlint | 1.94.0 | 50 463 774 | Линтинг вместо ESLint |
+| oxfmt | 0.79.0 | 31 448 490 | Форматирование вместо Prettier |
+| react-hook-form | 7.92.0 | 66 205 193 | Управление формами |
+| @tanstack/react-query | 5.108.0 | 89 558 516 | Серверное состояние |
+| zustand | 5.1.0 | 94 917 307 | Клиентское состояние |
+
+Источники: https://api.npmjs.org/downloads/point/last-week/<package>,
+https://registry.npmjs.org/<package>/latest. Репозитории: oxc-project/oxc,
+react-hook-form/react-hook-form, TanStack/query, pmndrs/zustand.
+Все пакеты совместимы с Node.js 24. Возможности сверены с официальными
+документациями Oxc, React Hook Form, TanStack Query и Zustand.
+По уточнению пользователя вместо Effector используется Zustand.
+
+## React Compiler — 18 ноября 2026 года
+
+Добавлен официальный `babel-plugin-react-compiler` версии `1.0.0` в devDependencies.
+Назначение — автоматическая мемоизация через `reactCompiler: true` в Next.js 16.
+Пакет совместим с установленным React 19; отдельный runtime не требуется.
+Официальный npm Downloads API за 11–17 ноября 2026 года: **29 744 170** скачиваний.
+Источник: https://api.npmjs.org/downloads/point/last-week/babel-plugin-react-compiler.
+Метаданные: https://registry.npmjs.org/babel-plugin-react-compiler/latest.
+Репозиторий: https://github.com/facebook/react/tree/main/compiler/packages/babel-plugin-react-compiler.
+Возможности сверены с https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler
+и https://react.dev/learn/react-compiler/installation. Ручные useCallback/useMemo удалены.

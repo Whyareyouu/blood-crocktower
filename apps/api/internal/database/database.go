@@ -8,13 +8,14 @@ import (
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
+	"blood/apps/api/internal/catalog"
 	"blood/apps/api/internal/config"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
 
-const CurrentVersion = 4
+const CurrentVersion = 6
 
 type SchemaMigration struct {
 	Version   uint `gorm:"primaryKey;autoIncrement:false"`
@@ -72,6 +73,19 @@ func Migrate(ctx context.Context, db *gorm.DB) error {
 			}
 			if version == 4 {
 				if err := tx.AutoMigrate(&access.GameRecord{}, &access.GameReceipt{}); err != nil {
+					return err
+				}
+			}
+			if version == 6 {
+				if err := tx.AutoMigrate(&auth.Session{}, &auth.RefreshToken{}); err != nil {
+					return err
+				}
+			}
+			if version == 5 {
+				if err := tx.AutoMigrate(&catalog.Dataset{}, &catalog.RoleRecord{}); err != nil {
+					return err
+				}
+				if err := catalog.Seed(tx); err != nil {
 					return err
 				}
 			}

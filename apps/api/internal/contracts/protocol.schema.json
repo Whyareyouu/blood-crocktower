@@ -56,7 +56,8 @@
         "conflict",
         "rate_limited",
         "unsupported_version",
-        "internal_error"
+        "internal_error",
+        "access_expired"
       ]
     },
     "APIError": {
@@ -2682,6 +2683,151 @@
         "note": {
           "type": "string",
           "maxLength": 4000
+        }
+      }
+    },
+    "CatalogNight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "firstNight": {
+          "type": "integer"
+        },
+        "otherNight": {
+          "type": "integer"
+        }
+      }
+    },
+    "CatalogReminder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "labelRu"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "labelRu": {
+          "type": "string"
+        }
+      }
+    },
+    "CatalogSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "CatalogRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nameEn",
+        "nameRu",
+        "edition",
+        "team",
+        "abilityRu",
+        "setup",
+        "night",
+        "reminders",
+        "exceptionsRu",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nameEn": {
+          "type": "string"
+        },
+        "nameRu": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string"
+        },
+        "team": {
+          "type": "string"
+        },
+        "abilityRu": {
+          "type": "string"
+        },
+        "setup": {
+          "type": "boolean"
+        },
+        "night": {
+          "$ref": "#/$defs/CatalogNight"
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogReminder"
+          }
+        },
+        "exceptionsRu": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/CatalogSource"
+        }
+      }
+    },
+    "CatalogMechanic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "RulesCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulesetVersion",
+        "roles",
+        "mechanics"
+      ],
+      "properties": {
+        "rulesetVersion": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogRole"
+          }
+        },
+        "mechanics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogMechanic"
+          }
         }
       }
     }

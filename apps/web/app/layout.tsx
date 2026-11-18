@@ -1,11 +1,24 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import { Providers } from '@app/providers';
+import type { Metadata } from 'next';
+import '@app/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: "Кровь на часовой башне",
-  description: "Веб-версия настольной игры. Подготовка проекта.",
+  title: 'Кровь на часовой башне',
+  description: 'Веб-версия настольной игры. Подготовка проекта.',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body>{children}</body></html>;
-}
+const RootLayout = ({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) => {
+  return (
+    <html lang="ru">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+};
+
+export default RootLayout;

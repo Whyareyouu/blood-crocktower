@@ -4,7 +4,7 @@
 готового движка. Для ролей трёх сценариев и Странников приведены реализация и
 поведенческие тесты; состояние Сказочников указано отдельно в строках каталога. Проверяемое
 поведение состоит из `abilityRu`, `exceptionsRu`, `setup`, `night`, `reminders`
-и применимых `baseJinxes` в [catalog.json](catalog.json).
+и применимых `baseJinxes` в [catalog.json](../../apps/api/internal/catalog/data/catalog.json).
 
 Общие правила этапа 4, решения Рассказчика и сложные взаимодействия:
 [описание движка](../../apps/api/internal/game/RULES.md).

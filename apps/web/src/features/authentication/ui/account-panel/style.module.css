@@ -1,0 +1,27 @@
+.account-modes {
+  display: flex;
+  gap: var(--space-lg);
+  margin-top: var(--space-4);
+}
+.account-modes [aria-current='page'] {
+  color: var(--text);
+  text-decoration-thickness: 3px;
+}
+.error {
+  color: var(--error);
+}
+
+:where(.elementsection) {
+  margin: var(--space-2xl) 0;
+  padding: var(--space-7);
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  font: var(--text-md)/1.7 var(--font-ui);
+}
+
+@media (max-width: 480px) {
+  :where(.elementsection) {
+    margin: var(--space-xl) 0;
+    padding: var(--space-md);
+  }
+}

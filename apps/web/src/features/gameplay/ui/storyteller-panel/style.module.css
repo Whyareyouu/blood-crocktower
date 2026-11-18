@@ -1,0 +1,18 @@
+.grimoire {
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-6);
+}
+.grimoire {
+  background: var(--grimoire);
+}
+.field-help {
+  margin: var(--space-sm) 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+:where(.elementsummary) {
+  cursor: pointer;
+  min-height: var(--control-height);
+  color: var(--accent);
+}
