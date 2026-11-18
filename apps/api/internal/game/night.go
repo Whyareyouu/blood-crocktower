@@ -9,45 +9,72 @@ import (
 func (s *State) buildNight(first bool) {
 	for i := range s.Players {
 		p := &s.Players[i]
-		if p.Role != "drunk" && p.Role != p.ShownRole {
+		if p.Role != "drunk" && p.Role != "lunatic" && p.Role != p.ShownRole {
 			p.ShownRole = p.Role
 			s.info(p.ID, Information{Role: "role_change", LearnedRole: p.Role, Text: "Ваша роль изменилась."})
 		}
 	}
 	s.NightQueue = []NightStep{}
 	s.NightIndex = 0
-	if first && len(s.Players) >= 7 {
+	if first {
+		for _, p := range s.Players {
+			if RoleType(p.Role) == "traveller" && p.Alignment == "evil" {
+				targets := []string{}
+				for _, q := range s.Players {
+					if RoleType(q.Role) == "demon" {
+						targets = append(targets, q.ID)
+					}
+				}
+				s.info(p.ID, Information{Role: p.Role, Targets: targets, Text: "Демон: " + s.names(targets)})
+			}
+		}
+	}
+	ordinary := 0
+	for _, p := range s.Players {
+		if RoleType(p.Role) != "traveller" {
+			ordinary++
+		}
+	}
+	if first && (ordinary >= 7 || s.hasFabled("toymaker")) {
 		for _, p := range s.Players {
 			if RoleType(p.Role) == "minion" {
 				s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: "minioninfo"})
 			}
 		}
 		for _, p := range s.Players {
-			if p.Role == "imp" {
+			if RoleType(p.Role) == "demon" {
 				s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: "demoninfo"})
 			}
 		}
 	}
-	order := []string{"poisoner", "washerwoman", "librarian", "investigator", "chef", "empath", "fortuneteller", "butler", "spy"}
+	order := nightOrder.First
 	if !first {
-		order = []string{"poisoner", "monk", "imp", "ravenkeeper", "empath", "fortuneteller", "undertaker", "butler", "spy"}
+		order = nightOrder.Other
 	}
 	for _, role := range order {
 		for _, p := range s.Players {
-			if p.Alive && p.ShownRole == role && (role != "undertaker" || s.ExecutedDiedID != "") {
+			if !p.Exiled && (p.Alive || s.snvCanActDead(&p) || s.extraCanActDead(&p)) && s.nightRoleMatches(&p, role, first) && (role != "undertaker" || s.ExecutedDiedID != "") {
 				s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: role})
 			}
 		}
 	}
+	s.bmrBuildNight(first)
+	s.extraBuildNight(first)
 	s.skipDeadSteps()
 }
 func (s *State) skipDeadSteps() {
 	for s.NightIndex < len(s.NightQueue) {
 		step := s.NightQueue[s.NightIndex]
 		p := s.player(step.PlayerID)
-		valid := p != nil && p.Alive && (p.ShownRole == step.Role || step.Role == "minioninfo" || step.Role == "demoninfo")
+		valid := p != nil && !p.Exiled && (p.Alive || s.snvCanActDead(p) || s.extraCanActDead(p)) && (s.nightRoleMatches(p, step.Role, s.Phase == "first_night") || step.Role == "minioninfo" || step.Role == "demoninfo")
+		if p != nil && s.bmrValidStep(p, step.Role) {
+			valid = true
+		}
 		if step.Role == "ravenkeeper" {
 			valid = p != nil && !p.Alive && s.RavenkeeperID == p.ID
+		}
+		if p != nil && s.SNV != nil && s.SNV.Reactions[p.ID] == step.Role && (step.Role == "sage" || step.Role == "sweetheart" || step.Role == "barber") {
+			valid = true
 		}
 		if step.Role == "undertaker" && s.ExecutedDiedID == "" {
 			valid = false
@@ -66,20 +93,23 @@ func (s *State) registered(p *Player, c Command) (string, string, error) {
 	if p == nil {
 		return "", "", invalid("Неизвестный игрок.")
 	}
+	if r, a, handled, err := s.fabledRegistration(p, c); handled {
+		return r, a, err
+	}
 	r, ok := c.Registration[p.ID]
 	if !ok || r == "" || r == p.Role || r == p.Alignment {
 		return p.Role, p.Alignment, nil
 	}
-	if !healthy(p) {
+	if !s.healthy(p) {
 		return "", "", invalid("Отравленный персонаж не меняет регистрацию.")
 	}
-	if p.Role == "spy" && (r == "good" || RoleType(r) == "townsfolk" || RoleType(r) == "outsider") {
+	if s.ability(p) == "spy" && (r == "good" || RoleType(r) == "townsfolk" || RoleType(r) == "outsider") {
 		if r == "good" {
 			return p.Role, "good", nil
 		}
 		return r, "good", nil
 	}
-	if p.Role == "recluse" && (r == "evil" || RoleType(r) == "minion" || RoleType(r) == "demon") {
+	if s.ability(p) == "recluse" && (r == "evil" || RoleType(r) == "minion" || RoleType(r) == "demon") {
 		if r == "evil" {
 			return p.Role, "evil", nil
 		}
@@ -139,15 +169,43 @@ func (s *State) resolveNight(c Command) error {
 			c.Targets = append([]string{}, choice.Targets...)
 		}
 	}
+	s.bmrRecordWake(p, step.Role)
 	if err := s.resolveStep(p, step.Role, c); err != nil {
 		return err
+	}
+	if metadata := roleCatalog[step.Role]; metadata.Night.First != nil && metadata.Night.Other == nil {
+		s.extras().Used["first|"+p.ID+"|"+step.Role] = true
 	}
 	s.NightIndex++
 	s.skipDeadSteps()
 	return nil
 }
 func (s *State) resolveStep(p *Player, role string, c Command) error {
-	impaired := !healthy(p)
+	// Only player selections trigger the Goon: Storyteller-chosen information
+	// pairs, gossip victims and passive reactions do not count as selections.
+	playerChoice := map[string]bool{"poisoner": true, "monk": true, "butler": true, "imp": true, "fortuneteller": true, "ravenkeeper": true, "snakecharmer": true, "dreamer": true, "seamstress": true, "witch": true, "cerenovus": true, "pithag": true, "fanggu": true, "nodashii": true, "vortox": true, "vigormortis": true, "bureaucrat": true, "thief": true, "harlot": true, "bonecollector": true}
+	if playerChoice[role] {
+		for _, id := range c.Targets {
+			s.bmrChoose(p, s.player(id))
+		}
+	}
+	if role == "philosopher" && c.Role != "" {
+		for i := range s.Players {
+			if s.Players[i].Role == c.Role {
+				s.bmrChoose(p, &s.Players[i])
+			}
+		}
+	}
+	if handled, err := s.extraNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.bmrNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.snvNight(p, role, c); handled {
+		return err
+	}
+	impaired := !s.healthy(p)
 	if role == "ravenkeeper" {
 		impaired = impaired || s.RavenkeeperImpaired
 	}
@@ -158,6 +216,9 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 		demons := []string{}
 		minions := []string{}
 		for _, other := range s.Players {
+			if RoleType(other.Role) == "traveller" {
+				continue
+			}
 			registered, _, err := s.registered(&other, c)
 			if err != nil {
 				return err
@@ -210,10 +271,10 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			if c.TargetID != "" && s.player(c.TargetID) == nil {
 				return invalid("Неизвестное дополнительное решение.")
 			}
-			if target.Role == "mayor" && active(target) && !target.Protected && c.TargetID != "" {
+			if s.ability(target) == "mayor" && s.active(target) && !target.Protected && c.TargetID != "" {
 				target = s.player(c.TargetID)
 			}
-			if target.Alive && !target.Protected && !(target.Role == "soldier" && active(target)) {
+			if target.Alive && !target.Protected && !(s.ability(target) == "soldier" && s.active(target)) {
 				// The Imp's suicide is based on who actually died, including Mayor bounce.
 				selfKill := target.ID == p.ID
 				successor := c.SuccessorID
@@ -404,15 +465,19 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	if p == nil || !p.Alive {
 		return nil
 	}
+	if s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause) {
+		return nil
+	}
 	aliveBefore := s.aliveCount()
-	wasHealthy := healthy(p)
+	wasHealthy := s.healthy(p)
 	wasRole := p.Role
+	wasAbility := s.ability(p)
 	var successor *Player
 	if wasRole == "imp" {
 		if aliveBefore >= 5 {
 			for i := range s.Players {
 				candidate := &s.Players[i]
-				if candidate.Role == "scarletwoman" && active(candidate) {
+				if candidate.Role == "scarletwoman" && s.active(candidate) {
 					successor = candidate
 					break
 				}
@@ -443,7 +508,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		}
 	}
 	p.Alive = false
-	if s.isNight() && p.ShownRole == "ravenkeeper" {
+	if s.isNight() && (p.ShownRole == "ravenkeeper" || wasAbility == "ravenkeeper") {
 		s.RavenkeeperID = p.ID
 		s.RavenkeeperImpaired = !wasHealthy
 	}
@@ -451,7 +516,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		p.PublicAlive = false
 		s.event("death", p.ID, "", "")
 	}
-	s.endPersistent(wasRole)
+	s.endPersistent(wasAbility)
 	if successor != nil {
 		oldRole := successor.Role
 		successor.Role = "imp"
@@ -465,6 +530,11 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		s.finish("evil")
 		return nil
 	}
+	s.bmrAfterKill(p, cause, wasHealthy)
+	if err := s.snvAfterDeath(p, cause); err != nil {
+		return err
+	}
+	s.extraAfterKill(p, cause)
 	s.checkVictory()
 	return nil
 }

@@ -1349,6 +1349,13 @@
         "shownRole": {
           "type": "string",
           "maxLength": 4000
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
         }
       }
     },
@@ -1418,6 +1425,12 @@
         },
         "slayerUsed": {
           "type": "boolean"
+        },
+        "exiled": {
+          "type": "boolean"
+        },
+        "drunk": {
+          "type": "boolean"
         }
       }
     },
@@ -1443,7 +1456,26 @@
             "slayer",
             "resolve_slayer",
             "vote",
-            "count_vote"
+            "count_vote",
+            "admit_traveler",
+            "exile",
+            "donate_vote",
+            "fabled",
+            "fabled_action",
+            "traveler_action",
+            "gossip",
+            "moonchild",
+            "bmr_resolve",
+            "ability",
+            "resolve_ability",
+            "juggle",
+            "reaction",
+            "madness",
+            "arbitrary_deaths",
+            "abnormal",
+            "fiddler_vote",
+            "fiddler_resolve",
+            "duchess_visit"
           ]
         },
         "playerId": {
@@ -1672,6 +1704,10 @@
         },
         "threshold": {
           "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
         }
       }
     },
@@ -1701,6 +1737,13 @@
           "type": "boolean"
         },
         "ghostVote": {
+          "type": "boolean"
+        },
+        "travelerRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "exiled": {
           "type": "boolean"
         }
       }
@@ -1793,6 +1836,15 @@
         "redHerring": {
           "type": "string",
           "maxLength": 4000
+        },
+        "bmr": {
+          "$ref": "#/$defs/BMRState"
+        },
+        "snv": {
+          "$ref": "#/$defs/SNVState"
+        },
+        "extra": {
+          "$ref": "#/$defs/ExtraState"
         }
       }
     },
@@ -1854,6 +1906,20 @@
         },
         "grimoire": {
           "$ref": "#/$defs/GameGrimoire"
+        },
+        "fabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "fiddler": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
         }
       }
     },
@@ -1867,7 +1933,7 @@
           "items": {
             "$ref": "#/$defs/GameAssignment"
           },
-          "maxItems": 15
+          "maxItems": 20
         },
         "bluffs": {
           "type": "array",
@@ -1995,6 +2061,489 @@
         "targetId": {
           "type": "string",
           "maxLength": 4000
+        }
+      }
+    },
+    "BMRState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dayDeath",
+        "outsiderDayDeath",
+        "previousDayDeath",
+        "previousOutsiderDeath"
+      ],
+      "properties": {
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BMREffect"
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "last": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "grandchildren": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "poCharged": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "shabaloth": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        },
+        "pukka": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "woke": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "goonChosen": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "zombuulDead": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "dayDeath": {
+          "type": "boolean"
+        },
+        "outsiderDayDeath": {
+          "type": "boolean"
+        },
+        "previousDayDeath": {
+          "type": "boolean"
+        },
+        "previousOutsiderDeath": {
+          "type": "boolean"
+        },
+        "moonchild": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "moonchildGood": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "moonchildPending": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "gossip": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "pacifistSaved": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "mastermindId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mastermindDay": {
+          "type": "integer"
+        }
+      }
+    },
+    "BMREffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "sourceRole",
+        "target",
+        "kind",
+        "untilDusk"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sourceRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "untilDusk": {
+          "type": "integer"
+        }
+      }
+    },
+    "SNVState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abilities",
+        "used",
+        "firstDay",
+        "curses",
+        "madness",
+        "twins",
+        "sweetheart",
+        "snakePoison",
+        "vigormortis",
+        "reactions",
+        "deathImpaired",
+        "guesses",
+        "guessDay",
+        "abnormal",
+        "abnormalDay",
+        "votes",
+        "nominations",
+        "fangGuJumped",
+        "arbitraryNight"
+      ],
+      "properties": {
+        "abilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "firstDay": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "curses": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "madness": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "twins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "sweetheart": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "snakePoison": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "vigormortis": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "reactions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "deathImpaired": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "guesses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/GameAssignment"
+            }
+          }
+        },
+        "guessDay": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "abnormal": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "abnormalDay": {
+          "type": "integer"
+        },
+        "votes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "nominations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "fangGuJumped": {
+          "type": "boolean"
+        },
+        "arbitraryNight": {
+          "type": "integer"
+        }
+      }
+    },
+    "SNVSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "day"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "day": {
+          "type": "integer"
+        }
+      }
+    },
+    "ExtraState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "used",
+        "daily",
+        "targets",
+        "abilities",
+        "tokens",
+        "toymakerSkipped"
+      ],
+      "properties": {
+        "fabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "daily": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "abilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "sober": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "double": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "bone": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "funny": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "duchess": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "duchessLiar": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "revolutionary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "fiddler": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "toymakerSkipped": {
+          "type": "boolean"
+        },
+        "fabledState": {
+          "$ref": "#/$defs/FabledState"
+        },
+        "initialEvil": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "exileReturnPhase": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "FabledState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duchessDay",
+        "duchessResolvedDay",
+        "registrationUsed"
+      ],
+      "properties": {
+        "duchessDay": {
+          "type": "integer"
+        },
+        "duchessResolvedDay": {
+          "type": "integer"
+        },
+        "fibbinTarget": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fibbinKind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fibbinAnswer": {
+          "$ref": "#/$defs/GameInformation"
+        },
+        "revolutionaryAlignment": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "registrationUsed": {
+          "type": "boolean"
+        },
+        "registrationPlayerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fiddlerVotes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
         }
       }
     }

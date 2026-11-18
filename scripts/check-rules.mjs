@@ -58,8 +58,6 @@ export function validateCatalog(catalog, reference) {
     assert.equal(role.requirementId, `ROLE-${role.id}`);
     // Готовность подтверждается ссылкой на конкретный поведенческий тест.
     if (role.implementation.status === 'implemented') {
-      assert.equal(role.edition, 'tb', `${role.id}: реализован только сценарий «Тучи сгущаются»`);
-      assert.ok(!['traveller', 'fabled'].includes(role.team), `${role.id}: Странники и Сказочники относятся к следующему этапу`);
       assert.deepEqual(role.implementation, { status: 'implemented', path: 'apps/api/internal/game' });
       assert.equal(role.verification.behaviorStatus, 'verified');
       assert.match(role.verification.behaviorTest ?? '', /^apps\/api\/internal\/game\/[a-z_]+_test\.go#Test[A-Za-z0-9_]+$/u);
@@ -95,6 +93,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const { catalog, reference } = await loadRules();
     validateCatalog(catalog, reference);
     validateTraceability(catalog, await readFile(new URL('traceability.md', rulesRoot), 'utf8'));
+    const embedded = JSON.parse(await readFile(new URL('../../apps/api/internal/game/catalog.json', rulesRoot), 'utf8'));
+    assert.deepEqual(embedded.roles, catalog.roles.map(({ id, team, edition, night }) => ({ id, team, edition, night })), 'Каталог движка устарел');
+    assert.deepEqual(embedded.nightOrder, catalog.nightOrder, 'Ночной порядок движка устарел');
     for (const role of catalog.roles.filter((item) => item.implementation.status === 'implemented')) {
       const [path, name] = role.verification.behaviorTest.split('#');
       const source = await readFile(new URL(`../../${path}`, rulesRoot), 'utf8');

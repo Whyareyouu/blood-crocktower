@@ -218,7 +218,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
         <label>Сценарий<select name="script">{Object.entries(scripts).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Ведение<select name="mode">{Object.entries(modes).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Мест для игроков<input type="number" name="capacity" required min={5} max={20} defaultValue={15} /></label>
-        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. Доступна ручная партия «Тучи сгущаются». Автоматическое ведение появится на этапе 6.</p>
+        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. Доступны ручные партии трёх сценариев, Странники и Сказочники. Автоматическое ведение появится на этапе 6.</p>
         <button disabled={blocked}>Создать комнату</button>
       </form></details>
     </section>
@@ -242,7 +242,8 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
           {waiting && <button disabled={blocked} onClick={() => void action(async () => { await change(`/rooms/${roomId}/members/me`, "DELETE"); setMine((list) => list.filter((id) => id !== roomId)); selectRoom(""); })}>{manager ? "Закрыть комнату и выйти" : "Покинуть комнату"}</button>}
         </div>
         <GamePanel key={roomId} room={room} userId={session.user.id} view={game} disabled={blocked} action={action} change={change} onView={(view) => { if (locationRef.current.roomId === roomId) { gameEpoch.current++; setGame(view); } }} />
-        {(room.travellerRequests.length > 0) && <><h3>Заявки Странников</h3><ul>{room.travellerRequests.map((request) => <li key={request.user.id}>{request.user.login} · ожидает рассмотрения</li>)}</ul><p className="field-help">Приём и назначение публичной роли появятся вместе с механикой Странников.</p></>}
+
+        {game?.players.some((player) => player.travelerRole === "matron" && player.alive) && <p className="field-help">Матрона ограничивает новые приватные разговоры ближайшими соседями по кругу. Ранее полученная история остаётся доступна; с Рассказчиком можно беседовать отдельно.</p>}
         <div className="chat-tabs" role="group" aria-label="Выбор беседы"><button aria-pressed={!conversationId} onClick={() => setConversationId("")}>Общий чат</button>{conversations.conversations.map((c) => <button key={c.id} aria-pressed={conversationId === c.id} onClick={() => { if (c.id !== conversationId) setMessages(null); setConversationId(c.id); }}>С {c.members.filter((u) => u.id !== session.user.id).map((u) => u.login).join(", ")}</button>)}</div>
         <Chat key={`${roomId}:${conversationId}:${connectionEpoch}`} title={conversationId ? "Приватная беседа" : "Общий чат"} list={conversationId ? messages : publicMessages} disabled={blocked} path={conversationId ? `/conversations/${conversationId}/messages` : `/rooms/${roomId}/messages`} action={action} change={change} />
       </>}

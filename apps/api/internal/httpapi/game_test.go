@@ -17,9 +17,24 @@ import (
 	"blood/apps/api/internal/contracts"
 	"blood/apps/api/internal/game"
 	"github.com/coder/websocket"
+	"golang.org/x/time/rate"
 )
 
 func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
+	gameMatchScenarioScript(t, h, wsBase, contracts.ScriptTroubleBrewing)
+}
+
+func gameMatchScenarioScript(t *testing.T, h http.Handler, wsBase string, script contracts.Script) {
+	gameMatchScenarioScriptWithActors(t, h, wsBase, script, nil)
+}
+
+type gameMatchActors struct {
+	storyteller *browser
+	players     []*browser
+	users       []string
+}
+
+func newGameMatchActors(t *testing.T, h http.Handler) *gameMatchActors {
 	t.Helper()
 	stamp := time.Now().UnixNano()
 	st := newBrowser()
@@ -31,7 +46,16 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 		session := players[i].signIn(t, h, fmt.Sprintf("p%d_%d", i, stamp), true)
 		users[i] = session.User.Id
 	}
-	body := expectLobby(t, st, h, "POST", "/api/v1/rooms", `{"name":"Полная партия","mode":"human_storyteller","script":"trouble_brewing","capacity":7}`, 201, "RoomView")
+	return &gameMatchActors{storyteller: st, players: players, users: users}
+}
+
+func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase string, script contracts.Script, actors *gameMatchActors) {
+	t.Helper()
+	if actors == nil {
+		actors = newGameMatchActors(t, h)
+	}
+	st, players, users := actors.storyteller, actors.players, actors.users
+	body := expectLobby(t, st, h, "POST", "/api/v1/rooms", fmt.Sprintf(`{"name":"Полная партия","mode":"human_storyteller","script":%q,"capacity":7}`, script), 201, "RoomView")
 	var room contracts.RoomView
 	if err := json.Unmarshal(body, &room); err != nil {
 		t.Fatal(err)
@@ -52,6 +76,10 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 	}
 	nextID := 0
 	request := func(b *browser, path string, value any, status int) []byte {
+		// В полном двухдневном цикле соблюдаем production-лимит 5 команд/с.
+		if script != contracts.ScriptTroubleBrewing {
+			time.Sleep(210 * time.Millisecond)
+		}
 		data, err := json.Marshal(value)
 		if err != nil {
 			t.Fatal(err)
@@ -67,6 +95,14 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 	}
 	roles := []string{"imp", "poisoner", "soldier", "slayer", "virgin", "mayor", "ravenkeeper"}
 	start := access.StartGame{Bluffs: []string{"chef", "empath", "monk"}}
+	if script == contracts.ScriptBadMoonRising {
+		roles = []string{"po", "assassin", "courtier", "professor", "fool", "pacifist", "chambermaid"}
+		start.Bluffs = []string{"sailor", "innkeeper", "gambler"}
+	}
+	if script == contracts.ScriptSectsAndViolets {
+		roles = []string{"nodashii", "witch", "clockmaker", "dreamer", "seamstress", "artist", "sage"}
+		start.Bluffs = []string{"mathematician", "flowergirl", "towncrier"}
+	}
 	for i, id := range users {
 		start.Assignments = append(start.Assignments, game.Assignment{PlayerID: id, Role: roles[i]})
 	}
@@ -155,9 +191,35 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 	if !strings.Contains(string(nextFrame), `"type":"pong"`) {
 		t.Fatalf("чужой выбор изменил публичную проекцию: %s", nextFrame)
 	}
-	for view.Grimoire.NightIndex < len(view.Grimoire.NightQueue) {
-		step := view.Grimoire.NightQueue[view.Grimoire.NightIndex]
-		apply(game.Command{Kind: "night_resolve", PlayerID: step.PlayerID, Targets: []string{users[2]}})
+	resolveNight := func() {
+		for view.Grimoire.NightIndex < len(view.Grimoire.NightQueue) {
+			step := view.Grimoire.NightQueue[view.Grimoire.NightIndex]
+			c := game.Command{Kind: "night_resolve", PlayerID: step.PlayerID}
+			switch step.Role {
+			case "poisoner":
+				c.Targets = []string{users[2]}
+			case "courtier":
+				c.Yes = view.Day == 1
+				c.Role = "assassin"
+			case "chambermaid":
+				c.Targets = []string{users[0], users[2]}
+			case "witch":
+				c.Targets = []string{users[6]}
+			case "dreamer":
+				c.Targets = []string{users[0]}
+				c.Bluffs = []string{"artist", "nodashii"}
+			case "po", "nodashii":
+				c.Targets = []string{users[3]}
+			}
+			apply(c)
+		}
+	}
+	resolveNight()
+	if script == contracts.ScriptBadMoonRising && (view.Grimoire.BMR == nil || len(view.Grimoire.BMR.Effects) == 0) {
+		t.Fatal("ночное опьянение Придворного не сохранено")
+	}
+	if script == contracts.ScriptSectsAndViolets && (view.Grimoire.SNV == nil || len(view.Grimoire.SNV.Curses) == 0) {
+		t.Fatal("ночное проклятие Ведьмы не сохранено")
 	}
 	apply(game.Command{Kind: "advance"})
 	if view.Phase != "dawn" {
@@ -165,7 +227,11 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 	}
 	apply(game.Command{Kind: "advance"})
 	apply(game.Command{Kind: "advance"})
-	request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+	nominee := users[0]
+	if script != contracts.ScriptTroubleBrewing {
+		nominee = users[1]
+	}
+	request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: nominee}, 200)
 	apply(game.Command{Kind: "resolve_nomination"})
 	if view.Phase != "voting" || view.Ballot == nil {
 		t.Fatal("голосование не началось")
@@ -176,11 +242,36 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 	for view.Ballot != nil {
 		apply(game.Command{Kind: "count_vote"})
 	}
-	if view.BlockID != users[0] || view.BlockVotes != 7 {
+	if view.BlockID != nominee || view.BlockVotes != 7 {
 		t.Fatal("не подсчитаны голоса по кругу")
 	}
 	apply(game.Command{Kind: "advance"})
 	apply(game.Command{Kind: "advance"})
+	if script != contracts.ScriptTroubleBrewing {
+		if view.Winner != "" {
+			t.Fatal("казнь Приспешника преждевременно завершила партию")
+		}
+		apply(game.Command{Kind: "advance"})
+		resolveNight()
+		apply(game.Command{Kind: "advance"})
+		for _, player := range view.Players {
+			if player.ID == users[3] && player.Alive {
+				t.Fatal("ночное убийство Демона не объявлено на рассвете")
+			}
+		}
+		apply(game.Command{Kind: "advance"})
+		apply(game.Command{Kind: "advance"})
+		request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+		apply(game.Command{Kind: "resolve_nomination"})
+		for _, browser := range players {
+			request(browser, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+		}
+		for view.Ballot != nil {
+			apply(game.Command{Kind: "count_vote"})
+		}
+		apply(game.Command{Kind: "advance"})
+		apply(game.Command{Kind: "advance"})
+	}
 	if view.Winner != "good" || view.Phase != "finished" {
 		t.Fatal("казнь Беса не завершила партию")
 	}
@@ -204,11 +295,15 @@ func gameMatchScenario(t *testing.T, h http.Handler, wsBase string) {
 }
 
 func TestGameFullMatchHTTPAndWebSocket(t *testing.T) {
-	h, _ := setup(t)
-	defer h.(*Handler).Close()
-	srv := httptest.NewServer(h)
-	defer srv.Close()
-	gameMatchScenario(t, h, srv.URL)
+	for _, script := range []contracts.Script{contracts.ScriptTroubleBrewing, contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets} {
+		t.Run(string(script), func(t *testing.T) {
+			h, _ := setup(t)
+			defer h.(*Handler).Close()
+			srv := httptest.NewServer(h)
+			defer srv.Close()
+			gameMatchScenarioScript(t, h, srv.URL, script)
+		})
+	}
 }
 
 func TestGameFullMatchThroughProxy(t *testing.T) {
@@ -221,7 +316,13 @@ func TestGameFullMatchThroughProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := &http.Client{Timeout: 5 * time.Second}
+	// Оставляем запас для WebSocket upgrade и соблюдаем общий production-лимит
+	// HTTP при трёх партиях на одном процессе API, не меняя защиту приложения.
+	requests := rate.NewLimiter(rate.Every(time.Second/2), 80)
 	forward := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := requests.Wait(r.Context()); err != nil {
+			t.Fatal(err)
+		}
 		request := r.Clone(r.Context())
 		request.RequestURI = ""
 		request.URL.Scheme = upstream.Scheme
@@ -242,5 +343,10 @@ func TestGameFullMatchThroughProxy(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	gameMatchScenario(t, forward, base)
+	// Одни аккаунты играют три независимые партии. Это сохраняет production-
+	// ограничения регистрации и одновременно проверяет повторное использование сессий.
+	actors := newGameMatchActors(t, forward)
+	for _, script := range []contracts.Script{contracts.ScriptTroubleBrewing, contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets} {
+		t.Run(string(script), func(t *testing.T) { gameMatchScenarioScriptWithActors(t, forward, base, script, actors) })
+	}
 }

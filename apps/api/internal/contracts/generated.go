@@ -418,6 +418,7 @@ type GameAssignment struct {
 	PlayerID  string  `json:"playerId"`
 	Role      string  `json:"role"`
 	ShownRole *string `json:"shownRole,omitempty"`
+	Alignment *string `json:"alignment,omitempty"`
 }
 
 type GamePlayer struct {
@@ -435,6 +436,8 @@ type GamePlayer struct {
 	MasterID    *string `json:"masterId,omitempty"`
 	VirginUsed  bool    `json:"virginUsed"`
 	SlayerUsed  bool    `json:"slayerUsed"`
+	Exiled      *bool   `json:"exiled,omitempty"`
+	Drunk       *bool   `json:"drunk,omitempty"`
 }
 
 type GameCommand struct {
@@ -490,14 +493,17 @@ type GameBallot struct {
 	Counted     map[string]bool `json:"counted"`
 	Votes       int             `json:"votes"`
 	Threshold   int             `json:"threshold"`
+	Kind        *string         `json:"kind,omitempty"`
 }
 
 type GamePublicPlayer struct {
-	Id        string `json:"id"`
-	Name      string `json:"name"`
-	Seat      int    `json:"seat"`
-	Alive     bool   `json:"alive"`
-	GhostVote bool   `json:"ghostVote"`
+	Id           string  `json:"id"`
+	Name         string  `json:"name"`
+	Seat         int     `json:"seat"`
+	Alive        bool    `json:"alive"`
+	GhostVote    bool    `json:"ghostVote"`
+	TravelerRole *string `json:"travelerRole,omitempty"`
+	Exiled       *bool   `json:"exiled,omitempty"`
 }
 
 type GameSelf struct {
@@ -515,6 +521,9 @@ type GameGrimoire struct {
 	Choices     map[string]GameCommand       `json:"choices"`
 	Bluffs      []string                     `json:"bluffs"`
 	RedHerring  string                       `json:"redHerring"`
+	Bmr         *BMRState                    `json:"bmr,omitempty"`
+	Snv         *SNVState                    `json:"snv,omitempty"`
+	Extra       *ExtraState                  `json:"extra,omitempty"`
 }
 
 type GameView struct {
@@ -530,6 +539,8 @@ type GameView struct {
 	Winner     *string            `json:"winner,omitempty"`
 	Self       *GameSelf          `json:"self,omitempty"`
 	Grimoire   *GameGrimoire      `json:"grimoire,omitempty"`
+	Fabled     *[]string          `json:"fabled,omitempty"`
+	Fiddler    *[]string          `json:"fiddler,omitempty"`
 }
 
 type StartGame struct {
@@ -570,4 +581,98 @@ type GamePublicAction struct {
 	Kind     string `json:"kind"`
 	PlayerID string `json:"playerId"`
 	TargetID string `json:"targetId"`
+}
+
+type BMRState struct {
+	Effects               *[]BMREffect         `json:"effects,omitempty"`
+	Used                  *map[string]bool     `json:"used,omitempty"`
+	Last                  *map[string]string   `json:"last,omitempty"`
+	Grandchildren         *map[string]string   `json:"grandchildren,omitempty"`
+	PoCharged             *map[string]bool     `json:"poCharged,omitempty"`
+	Shabaloth             *map[string][]string `json:"shabaloth,omitempty"`
+	Pukka                 *map[string]string   `json:"pukka,omitempty"`
+	Woke                  *map[string]bool     `json:"woke,omitempty"`
+	GoonChosen            *map[string]bool     `json:"goonChosen,omitempty"`
+	ZombuulDead           *map[string]bool     `json:"zombuulDead,omitempty"`
+	DayDeath              bool                 `json:"dayDeath"`
+	OutsiderDayDeath      bool                 `json:"outsiderDayDeath"`
+	PreviousDayDeath      bool                 `json:"previousDayDeath"`
+	PreviousOutsiderDeath bool                 `json:"previousOutsiderDeath"`
+	Moonchild             *map[string]string   `json:"moonchild,omitempty"`
+	MoonchildGood         *map[string]bool     `json:"moonchildGood,omitempty"`
+	MoonchildPending      *map[string]bool     `json:"moonchildPending,omitempty"`
+	Gossip                *map[string]bool     `json:"gossip,omitempty"`
+	PacifistSaved         *map[string]bool     `json:"pacifistSaved,omitempty"`
+	MastermindID          *string              `json:"mastermindId,omitempty"`
+	MastermindDay         *int                 `json:"mastermindDay,omitempty"`
+}
+
+type BMREffect struct {
+	Source     string `json:"source"`
+	SourceRole string `json:"sourceRole"`
+	Target     string `json:"target"`
+	Kind       string `json:"kind"`
+	UntilDusk  int    `json:"untilDusk"`
+}
+
+type SNVState struct {
+	Abilities      map[string]string           `json:"abilities"`
+	Used           map[string]bool             `json:"used"`
+	FirstDay       map[string]int              `json:"firstDay"`
+	Curses         map[string]SNVSelection     `json:"curses"`
+	Madness        map[string]SNVSelection     `json:"madness"`
+	Twins          map[string]string           `json:"twins"`
+	Sweetheart     map[string]string           `json:"sweetheart"`
+	SnakePoison    map[string]bool             `json:"snakePoison"`
+	Vigormortis    map[string]SNVSelection     `json:"vigormortis"`
+	Reactions      map[string]string           `json:"reactions"`
+	DeathImpaired  map[string]bool             `json:"deathImpaired"`
+	Guesses        map[string][]GameAssignment `json:"guesses"`
+	GuessDay       map[string]int              `json:"guessDay"`
+	Abnormal       map[string]bool             `json:"abnormal"`
+	AbnormalDay    int                         `json:"abnormalDay"`
+	Votes          []SNVSelection              `json:"votes"`
+	Nominations    []SNVSelection              `json:"nominations"`
+	FangGuJumped   bool                        `json:"fangGuJumped"`
+	ArbitraryNight int                         `json:"arbitraryNight"`
+}
+
+type SNVSelection struct {
+	Target string  `json:"target"`
+	Role   *string `json:"role,omitempty"`
+	Source *string `json:"source,omitempty"`
+	Day    int     `json:"day"`
+}
+
+type ExtraState struct {
+	Fabled           *[]string         `json:"fabled,omitempty"`
+	Used             map[string]bool   `json:"used"`
+	Daily            map[string]int    `json:"daily"`
+	Targets          map[string]string `json:"targets"`
+	Abilities        map[string]string `json:"abilities"`
+	Tokens           map[string]int    `json:"tokens"`
+	Sober            *string           `json:"sober,omitempty"`
+	Double           *string           `json:"double,omitempty"`
+	Bone             *string           `json:"bone,omitempty"`
+	Funny            *string           `json:"funny,omitempty"`
+	Duchess          *[]string         `json:"duchess,omitempty"`
+	DuchessLiar      *string           `json:"duchessLiar,omitempty"`
+	Revolutionary    *[]string         `json:"revolutionary,omitempty"`
+	Fiddler          *[]string         `json:"fiddler,omitempty"`
+	ToymakerSkipped  bool              `json:"toymakerSkipped"`
+	FabledState      *FabledState      `json:"fabledState,omitempty"`
+	InitialEvil      *map[string]bool  `json:"initialEvil,omitempty"`
+	ExileReturnPhase *string           `json:"exileReturnPhase,omitempty"`
+}
+
+type FabledState struct {
+	DuchessDay             int                         `json:"duchessDay"`
+	DuchessResolvedDay     int                         `json:"duchessResolvedDay"`
+	FibbinTarget           *string                     `json:"fibbinTarget,omitempty"`
+	FibbinKind             *string                     `json:"fibbinKind,omitempty"`
+	FibbinAnswer           *GameInformation            `json:"fibbinAnswer,omitempty"`
+	RevolutionaryAlignment *string                     `json:"revolutionaryAlignment,omitempty"`
+	RegistrationUsed       bool                        `json:"registrationUsed"`
+	RegistrationPlayerID   *string                     `json:"registrationPlayerId,omitempty"`
+	FiddlerVotes           *map[string]map[string]bool `json:"fiddlerVotes,omitempty"`
 }
