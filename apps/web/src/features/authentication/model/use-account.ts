@@ -5,7 +5,8 @@ import type { Session } from '@shared/api';
 import { APIError } from '@shared/api';
 import { useCallback, useRef } from 'react';
 import { authenticateAccount, logoutAccount, restoreSession } from '../api/auth';
-export const useAccount = () => {
+export type AuthMode = 'login' | 'register';
+export const useAccount = (mode: AuthMode) => {
   const client = useQueryClient();
   const restored = useQuery({
     queryKey: ['auth', 'session'],
@@ -22,11 +23,10 @@ export const useAccount = () => {
     [client],
   );
   const authentication = useMutation({
-    mutationFn: (data: FormData) => authenticateAccount(register, data),
+    mutationFn: (data: FormData) => authenticateAccount(mode, data),
   });
   const leaving = useMutation({ mutationFn: logoutAccount });
   const [busy, setBusy] = useClientState(false);
-  const [register, setRegister] = useClientState(false);
   const [error, setError] = useClientState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const expire = useCallback(() => {
@@ -68,23 +68,13 @@ export const useAccount = () => {
       setBusy(false);
     }
   };
-  const handleLoginMode = () => {
-    setRegister(false);
-    setError('');
-  };
-  const handleRegistrationMode = () => {
-    setRegister(true);
-    setError('');
-  };
   return {
     loading,
     busy,
     heading,
     session,
     logout,
-    register,
-    handleLoginMode,
-    handleRegistrationMode,
+    mode,
     authenticate,
     error: error || (restored.error?.message ?? ''),
     expire,

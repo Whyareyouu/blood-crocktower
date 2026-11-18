@@ -1,6 +1,6 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
-import { roleName } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { nextPhase } from '../../lib/constants';
@@ -29,6 +29,8 @@ export const StorytellerPanel = ({
   finished: boolean;
   night: boolean;
 }) => {
+  const { roleName } = useRoleCatalog();
+
   const handleAdvance = () => {
     return send({ kind: 'advance' });
   };

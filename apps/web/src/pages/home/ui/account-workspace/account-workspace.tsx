@@ -1,21 +1,22 @@
 'use client';
+import type { AuthMode } from '@features/authentication';
+
+import { CatalogProvider } from '@entities/role';
 
 import { Lobby } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
-const AccountWorkspace = () => {
+const AccountWorkspace = ({ mode }: { mode: AuthMode }) => {
   const {
     loading,
     busy,
     heading,
     session,
     logout,
-    register,
-    handleLoginMode,
-    handleRegistrationMode,
+
     authenticate,
     error,
     expire,
-  } = useAccount();
+  } = useAccount(mode);
   return (
     <>
       <AccountPanel
@@ -24,13 +25,15 @@ const AccountWorkspace = () => {
         heading={heading}
         session={session}
         logout={logout}
-        register={register}
-        handleLoginMode={handleLoginMode}
-        handleRegistrationMode={handleRegistrationMode}
+        mode={mode}
         authenticate={authenticate}
         error={error}
       />
-      {session && <Lobby session={session} onExpired={expire} />}
+      {session && (
+        <CatalogProvider>
+          <Lobby session={session} onExpired={expire} />
+        </CatalogProvider>
+      )}
     </>
   );
 };

@@ -1,3 +1,4 @@
+import type { AuthMode } from '../../model/use-account';
 import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { Button, Input, Text } from '@shared/ui';
@@ -5,11 +6,11 @@ import type { FormEvent } from 'react';
 export const AuthenticationForm = ({
   authenticate,
   busy,
-  register,
+  mode,
 }: {
   authenticate: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   busy: boolean;
-  register: boolean;
+  mode: AuthMode;
 }) => {
   return (
     <Form method="post" onSubmit={authenticate}>
@@ -39,7 +40,7 @@ export const AuthenticationForm = ({
         id="password"
         name="password"
         type="password"
-        autoComplete={register ? 'new-password' : 'current-password'}
+        autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
         required
         minLength={12}
         maxLength={128}
@@ -50,7 +51,7 @@ export const AuthenticationForm = ({
         От 12 до 128 символов. Можно вставить пароль из менеджера паролей.
       </Text>
       <Button type="submit" disabled={busy}>
-        {busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
+        {busy ? 'Подождите…' : mode === 'register' ? 'Создать аккаунт' : 'Войти'}
       </Button>
     </Form>
   );

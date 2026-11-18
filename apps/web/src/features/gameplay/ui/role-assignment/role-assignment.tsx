@@ -1,5 +1,5 @@
 import styles from './style.module.css';
-import { playableRoles, scriptRoles, travelerRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GamePublicPlayer, Script } from '@shared/api';
 import { Select } from '@shared/ui';
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
@@ -19,6 +19,8 @@ export const RoleAssignment = ({
   script: Script;
   grimoire: GameGrimoire;
 }) => {
+  const { playableRoles, scriptRoles, travelerRoles } = useRoleCatalog();
+
   const handleRoles = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
     return setRoles((previous) => ({ ...previous, [p.id]: e.target.value }));
   };

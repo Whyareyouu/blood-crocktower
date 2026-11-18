@@ -3,13 +3,15 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { useClientState } from '@shared/model';
-import { allRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import { Input, Select, Text } from '@shared/ui';
 import type { ChangeEvent } from 'react';
 import {} from 'react';
 import { editions, teams } from '../../lib/constants';
 import { RoleCard } from '../role-card';
 export const RoleCatalog = () => {
+  const { allRoles } = useRoleCatalog();
+
   const [search, setSearch] = useClientState('');
   const [edition, setEdition] = useClientState('');
   const [team, setTeam] = useClientState('');

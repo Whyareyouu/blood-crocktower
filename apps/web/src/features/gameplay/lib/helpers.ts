@@ -1,4 +1,3 @@
-import { roleName } from '@entities/role';
 import type { GamePublicEvent } from '@shared/api';
 export const values = (data: FormData, keys: string[]) => {
   return keys.map((key) => String(data.get(key) ?? '')).filter(Boolean);
@@ -10,7 +9,11 @@ export const registration = (data: FormData): Record<string, string> => {
       .map(([key, value]) => [key.slice('registration:'.length), String(value)]),
   );
 };
-export const eventText = (event: GamePublicEvent, name: (id?: string) => string): string => {
+export const eventText = (
+  event: GamePublicEvent,
+  name: (id?: string) => string,
+  roleName: (id?: string) => string,
+): string => {
   const actor = name(event.playerId),
     target = name(event.targetId);
   switch (event.kind) {

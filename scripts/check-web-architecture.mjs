@@ -51,6 +51,9 @@ for (const file of sources) {
   for (const node of ast.statements) {
     if (!(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) || !node.moduleSpecifier) continue;
     const specifier = node.moduleSpecifier.text;
+    if (specifier.endsWith('.json') && /(?:catalog|docs\/rules)/i.test(specifier)) {
+      errors.push(`${name}: клиент получает каталог только через серверный API`);
+    }
     if (specifier.startsWith('@/')) errors.push(`${name}: используйте алиас слоя вместо @/`);
     const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule?.resolvedFileName;
     const target = resolved && resolve(resolved);

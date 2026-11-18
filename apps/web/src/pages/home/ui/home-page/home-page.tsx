@@ -1,9 +1,10 @@
+import type { AuthMode } from '@features/authentication';
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Link, Text } from '@shared/ui';
 import AccountWorkspace from '../account-workspace';
 import { isAPIReady } from '@shared/api/server';
-const Home = async () => {
+const Home = async ({ mode = 'login' }: { mode?: AuthMode } = {}) => {
   const ready = await isAPIReady();
   return (
     <main className={styles.elementmain}>
@@ -15,7 +16,7 @@ const Home = async () => {
       <Text>
         <Link href="/rules">Справочник всех 99 персонажей и механик</Link>
       </Text>
-      <AccountWorkspace />
+      <AccountWorkspace mode={mode} />
       <section className={styles.elementsection} aria-labelledby="status-title">
         <Title as="h2" variant="section" id="status-title">
           Состояние приложения

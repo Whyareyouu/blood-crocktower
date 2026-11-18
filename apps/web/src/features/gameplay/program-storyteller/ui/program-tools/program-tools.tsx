@@ -1,4 +1,5 @@
 'use client';
+
 import styles from './style.module.css';
 
 import { Button, Text } from '@shared/ui';

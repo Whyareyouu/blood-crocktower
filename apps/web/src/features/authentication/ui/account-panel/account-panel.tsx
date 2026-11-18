@@ -1,7 +1,8 @@
+import type { AuthMode } from '../../model/use-account';
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import type { Session } from '@shared/api';
-import { Button, Text } from '@shared/ui';
+import { Button, Link, Text } from '@shared/ui';
 import type { FormEvent, RefObject } from 'react';
 import { AuthenticationForm } from '../authentication-form';
 export const AccountPanel = ({
@@ -10,9 +11,7 @@ export const AccountPanel = ({
   heading,
   session,
   logout,
-  register,
-  handleLoginMode,
-  handleRegistrationMode,
+  mode,
   authenticate,
   error,
 }: {
@@ -21,9 +20,7 @@ export const AccountPanel = ({
   heading: RefObject<HTMLHeadingElement | null>;
   session: Session | null;
   logout: () => Promise<void>;
-  register: boolean;
-  handleLoginMode: () => void;
-  handleRegistrationMode: () => void;
+  mode: AuthMode;
   authenticate: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   error: string;
 }) => {
@@ -48,24 +45,14 @@ export const AccountPanel = ({
       ) : (
         <>
           <div className={styles['account-modes']} aria-label="Действие с аккаунтом">
-            <Button
-              type="button"
-              aria-pressed={!register}
-              disabled={busy}
-              onClick={handleLoginMode}
-            >
+            <Link href="/login" aria-current={mode === 'login' ? 'page' : undefined}>
               Вход
-            </Button>
-            <Button
-              type="button"
-              aria-pressed={register}
-              disabled={busy}
-              onClick={handleRegistrationMode}
-            >
+            </Link>
+            <Link href="/register" aria-current={mode === 'register' ? 'page' : undefined}>
               Регистрация
-            </Button>
+            </Link>
           </div>
-          <AuthenticationForm authenticate={authenticate} busy={busy} register={register} />
+          <AuthenticationForm authenticate={authenticate} busy={busy} mode={mode} />
         </>
       )}
       {error && (

@@ -1,7 +1,7 @@
 import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useClientState } from '@shared/model';
-import { fabledRoles, playableRoles, roleDescription, travelerRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameCommand, GameView, RoomView } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
@@ -24,6 +24,8 @@ export const StorytellerTools = ({
   disabled: boolean;
   send: Send;
 }) => {
+  const { fabledRoles, playableRoles, roleDescription, travelerRoles } = useRoleCatalog();
+
   const [kind, setKind] = useClientState<GameCommand['kind']>('traveler_action');
   const [role, setRole] = useClientState('');
   const actions: [GameCommand['kind'], string][] = [

@@ -9,7 +9,7 @@ const systemSteps = new Set(['dusk', 'minioninfo', 'demoninfo', 'dawn']);
 const baseEditions = new Set(['tb', 'bmr', 'snv', 'fabled']);
 
 export async function loadRules() {
-  const catalog = JSON.parse(await readFile(new URL('catalog.json', rulesRoot), 'utf8'));
+  const catalog = JSON.parse(await readFile(new URL('../../apps/api/internal/catalog/data/catalog.json', rulesRoot), 'utf8'));
   const reference = {};
   for (const filename of ['roles.json', 'nightsheet.json', 'jinxes.json']) {
     const raw = await readFile(new URL(`upstream/${filename}`, rulesRoot));

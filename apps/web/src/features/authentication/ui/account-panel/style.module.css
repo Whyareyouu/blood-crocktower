@@ -3,7 +3,7 @@
   gap: var(--space-lg);
   margin-top: var(--space-4);
 }
-.account-modes [aria-pressed='true'] {
+.account-modes [aria-current='page'] {
   color: var(--text);
   text-decoration-thickness: 3px;
 }

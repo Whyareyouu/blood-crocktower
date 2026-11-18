@@ -6,9 +6,9 @@ export const restoreSession = async (signal: AbortSignal): Promise<Session | nul
   if (!response.ok) throw new Error('Не удалось восстановить сессию. Обновите страницу.');
   return response.json();
 };
-export const authenticateAccount = async (register: boolean, data: FormData) => {
+export const authenticateAccount = async (mode: 'login' | 'register', data: FormData) => {
   const csrf = await api<CSRFToken>('/auth/csrf');
-  return api<Session>(register ? '/auth/register' : '/auth/login', {
+  return api<Session>(mode === 'register' ? '/auth/register' : '/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf.csrfToken },
     body: JSON.stringify({ login: data.get('login'), password: data.get('password') }),

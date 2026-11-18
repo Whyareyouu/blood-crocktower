@@ -1,6 +1,6 @@
 import styles from './style.module.css';
 import { Form } from '@shared/ui';
-import { playableRoles, roleName } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameArbitration, GameView } from '@shared/api';
 import { Button, Input, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
@@ -17,6 +17,8 @@ export const NightOrders = ({
   send: Send;
   disabled: boolean;
 }) => {
+  const { playableRoles, roleName } = useRoleCatalog();
+
   const handleNightChoice = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);

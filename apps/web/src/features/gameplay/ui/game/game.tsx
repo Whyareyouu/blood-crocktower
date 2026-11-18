@@ -3,7 +3,7 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
-import { roleName, scriptRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Anchor, Button, Link, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
@@ -33,6 +33,8 @@ const GamePanel = ({
   change: Change;
   onView: (view: GameView | null) => void;
 }) => {
+  const { roleName, scriptRoles } = useRoleCatalog();
+
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
@@ -224,7 +226,7 @@ const GamePanel = ({
         <ol>
           {view.history?.map((event, i) => (
             <li key={i}>
-              День {event.day}: {eventText(event, name)}
+              День {event.day}: {eventText(event, name, roleName)}
             </li>
           ))}
         </ol>

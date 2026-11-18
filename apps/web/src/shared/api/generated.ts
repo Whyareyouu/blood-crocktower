@@ -608,3 +608,43 @@ export interface GameArbitration {
   consents: Record<string, boolean>;
   note?: string;
 }
+
+export interface CatalogNight {
+  firstNight?: number;
+  otherNight?: number;
+}
+
+export interface CatalogReminder {
+  key: string;
+  labelRu: string;
+}
+
+export interface CatalogSource {
+  url: string;
+}
+
+export interface CatalogRole {
+  id: string;
+  nameEn: string;
+  nameRu: string;
+  edition: string;
+  team: string;
+  abilityRu: string;
+  setup: boolean;
+  night: CatalogNight;
+  reminders: Array<CatalogReminder>;
+  exceptionsRu: Array<string>;
+  source: CatalogSource;
+}
+
+export interface CatalogMechanic {
+  title: string;
+  text: string;
+  url: string;
+}
+
+export interface RulesCatalog {
+  rulesetVersion: string;
+  roles: Array<CatalogRole>;
+  mechanics: Array<CatalogMechanic>;
+}

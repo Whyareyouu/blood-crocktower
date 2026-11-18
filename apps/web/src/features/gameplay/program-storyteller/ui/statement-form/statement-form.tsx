@@ -1,7 +1,7 @@
 import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
-import { playableRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameStatement, GameView } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
@@ -19,6 +19,8 @@ export const StatementForm = ({
   day: boolean;
   view: GameView;
 }) => {
+  const { playableRoles } = useRoleCatalog();
+
   const methods = useForm<{ kind: GameStatement['kind']; purpose: string }>({
     shouldUseNativeValidation: true,
     defaultValues: { kind: 'role', purpose: 'voice_claim' },

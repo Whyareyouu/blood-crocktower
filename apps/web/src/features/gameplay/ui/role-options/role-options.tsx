@@ -1,4 +1,4 @@
-import { playableRoles, scriptRoles, travelerRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { Script } from '@shared/api';
 export const RoleOptions = ({
   optional = false,
@@ -11,6 +11,8 @@ export const RoleOptions = ({
   good?: boolean;
   script?: Script;
 }) => {
+  const { playableRoles, scriptRoles, travelerRoles } = useRoleCatalog();
+
   return (
     <>
       {optional && <option value="">Не выбрано</option>}

@@ -1,5 +1,5 @@
 import styles from './style.module.css';
-import { roleName } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire } from '@shared/api';
 import { Text } from '@shared/ui';
 export const PrivateReminders = ({
@@ -9,6 +9,8 @@ export const PrivateReminders = ({
   grimoire: GameGrimoire;
   name: (id?: string) => string;
 }) => {
+  const { roleName } = useRoleCatalog();
+
   const bmr = grimoire.bmr,
     snv = grimoire.snv,
     extra = grimoire.extra;

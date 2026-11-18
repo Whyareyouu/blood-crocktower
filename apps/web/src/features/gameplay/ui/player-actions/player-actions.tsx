@@ -1,7 +1,7 @@
 import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
-import { roleDescription } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Button, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
@@ -32,6 +32,8 @@ export const PlayerActions = ({
   onView: (view: GameView | null) => void;
   change: Change;
 }) => {
+  const { roleDescription } = useRoleCatalog();
+
   const methods = useForm({
     shouldUseNativeValidation: true,
     defaultValues: { nightRole: 'fortuneteller' },

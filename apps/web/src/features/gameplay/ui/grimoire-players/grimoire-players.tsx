@@ -1,7 +1,9 @@
 import styles from './style.module.css';
-import { alignmentName, roleName } from '@entities/role';
+import { alignmentName, useRoleCatalog } from '@entities/role';
 import type { GamePlayer } from '@shared/api';
 export const GrimoirePlayers = ({ players }: { players: GamePlayer[] }) => {
+  const { roleName } = useRoleCatalog();
+
   return (
     <div
       className={styles['table-scroll']}

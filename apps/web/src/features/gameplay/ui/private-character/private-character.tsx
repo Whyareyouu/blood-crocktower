@@ -1,6 +1,6 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
-import { alignmentName, roleDescription, roleName } from '@entities/role';
+import { alignmentName, useRoleCatalog } from '@entities/role';
 import type { GameSelf } from '@shared/api';
 import { Text } from '@shared/ui';
 import { InformationList } from '../information-list';
@@ -11,6 +11,8 @@ export const PrivateCharacter = ({
   self: GameSelf;
   name: (id?: string | undefined) => string;
 }) => {
+  const { roleDescription, roleName } = useRoleCatalog();
+
   return (
     <details className={styles['private-card']}>
       <summary className={styles.elementsummary}>Ваш персонаж и личная информация</summary>

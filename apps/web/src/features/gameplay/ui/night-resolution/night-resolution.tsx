@@ -1,7 +1,7 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
-import { playableRoles, roleDescription, roleName } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GameView } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { SubmitEvent } from 'react';
@@ -21,6 +21,8 @@ export const NightResolution = ({
   disabled: boolean;
   send: Send;
 }) => {
+  const { playableRoles, roleDescription, roleName } = useRoleCatalog();
+
   const step = grimoire.nightQueue?.[grimoire.nightIndex];
   if (!step) return <Text>Ночной порядок завершён. Можно перейти к рассвету.</Text>;
   const player = view.players.find((p) => p.id === step.playerId);

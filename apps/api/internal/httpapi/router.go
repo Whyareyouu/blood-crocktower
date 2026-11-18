@@ -10,11 +10,13 @@ import (
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
+	"blood/apps/api/internal/catalog"
 
 	"blood/apps/api/internal/contracts"
 )
 
 type Options struct {
+	Catalog      *catalog.Service
 	Auth         *auth.Service
 	Access       *access.Policy
 	PublicOrigin string
@@ -41,6 +43,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 		s.options = options[0]
 	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/catalog", s.catalog)
 	mux.HandleFunc("GET /health/live", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, contracts.Health{Status: "ok"})
 	})

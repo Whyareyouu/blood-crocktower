@@ -13,6 +13,7 @@ import (
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
+	"blood/apps/api/internal/catalog"
 	"blood/apps/api/internal/config"
 	"blood/apps/api/internal/database"
 	"blood/apps/api/internal/httpapi"
@@ -34,11 +35,18 @@ func run() error {
 	if err != nil {
 		return errors.New("не удалось подключиться к PostgreSQL; проверьте настройки DB_* и доступность БД")
 	}
+	// Локальный запуск и контейнер одинаково применяют схему и исходный каталог.
+	migrationContext, cancelMigration := context.WithTimeout(context.Background(), 30*time.Second)
+	err = database.Migrate(migrationContext, db)
+	cancelMigration()
+	if err != nil {
+		return fmt.Errorf("не удалось применить миграции: %w", err)
+	}
 	authService, err := auth.New(db)
 	if err != nil {
 		return errors.New("не удалось инициализировать авторизацию")
 	}
-	handler := httpapi.New(database.Ready(db), httpapi.Options{Auth: authService, Access: access.New(db), PublicOrigin: cfg.PublicOrigin, CookieSecure: cfg.CookieSecure})
+	handler := httpapi.New(database.Ready(db), httpapi.Options{Auth: authService, Access: access.New(db), Catalog: catalog.New(db), PublicOrigin: cfg.PublicOrigin, CookieSecure: cfg.CookieSecure})
 	defer handler.Close()
 	server := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.APIPort), Handler: handler,

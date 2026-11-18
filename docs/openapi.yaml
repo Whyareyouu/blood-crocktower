@@ -1864,6 +1864,36 @@
           }
         }
       ]
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "getRulesCatalog",
+        "summary": "Получить публичный каталог персонажей и механик из БД",
+        "x-implementation-status": "implemented",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Публичный каталог",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/RulesCatalog"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Каталог недоступен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

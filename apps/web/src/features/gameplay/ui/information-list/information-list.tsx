@@ -1,5 +1,5 @@
 import styles from './style.module.css';
-import { roleName } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameInformation } from '@shared/api';
 import { Text } from '@shared/ui';
 import { GrimoirePlayers } from '../grimoire-players';
@@ -10,6 +10,8 @@ export const InformationList = ({
   information: GameInformation[];
   name: (id?: string) => string;
 }) => {
+  const { roleName } = useRoleCatalog();
+
   return (
     <>
       {information.length === 0 ? (

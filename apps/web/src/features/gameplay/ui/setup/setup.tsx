@@ -3,7 +3,7 @@ import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import type { SetStateAction } from 'react';
-import { travelerRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameAssignment, GameGrimoire, GameView, Script } from '@shared/api';
 import { Button, Select, Text } from '@shared/ui';
 import { type FormEvent } from 'react';
@@ -27,6 +27,8 @@ export const Setup = ({
   send: Send;
   submitLabel?: string;
 }) => {
+  const { travelerRoles } = useRoleCatalog();
+
   const methods = useForm<{ roles: Record<string, string> }>({
     shouldUseNativeValidation: true,
     defaultValues: { roles: Object.fromEntries(grimoire.players.map((p) => [p.id, p.role])) },

@@ -4,7 +4,7 @@
 проекция Гримуара и транзакции GORM. Новая библиотека не требуется: подключённые
 библиотеки обеспечивают транспорт, проверку JSON и хранение, а способности
 разрешаются существующим серверным движком. Каталог движка проверяется против
-`docs/rules/catalog.json` командой `pnpm check:rules`.
+`apps/api/internal/catalog/data/catalog.json` командой `pnpm check:rules`.
 
 Первоисточники: [русская книга, с. 24–26](https://hobbygames.ru/download/rules/krov-na-chasovoj-bashne-rules.pdf),
 [Странники](https://wiki.bloodontheclocktower.com/Travellers),

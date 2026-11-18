@@ -1,5 +1,5 @@
 import styles from './style.module.css';
-import { playableRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GamePlayer } from '@shared/api';
 import { Select } from '@shared/ui';
 export const RegistrationFields = ({
@@ -9,6 +9,8 @@ export const RegistrationFields = ({
   grimoire: GameGrimoire;
   chef?: boolean;
 }) => {
+  const { playableRoles } = useRoleCatalog();
+
   const players = grimoire.players;
   const ability = (p: GamePlayer) =>
     (p.role === 'apprentice'

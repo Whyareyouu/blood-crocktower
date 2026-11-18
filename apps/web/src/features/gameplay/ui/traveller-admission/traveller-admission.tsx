@@ -1,7 +1,7 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
-import { travelerRoles } from '@entities/role';
+import { useRoleCatalog } from '@entities/role';
 import type { TravellerApplication } from '@shared/api';
 import { Button, Input, Select } from '@shared/ui';
 import type { SubmitEvent } from 'react';
@@ -15,6 +15,8 @@ export const TravellerAdmission = ({
   send: Send;
   disabled: boolean;
 }) => {
+  const { travelerRoles } = useRoleCatalog();
+
   const handleAdmitTraveler = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);

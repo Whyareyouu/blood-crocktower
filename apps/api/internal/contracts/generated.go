@@ -703,3 +703,43 @@ type GameArbitration struct {
 	Consents  map[string]bool `json:"consents"`
 	Note      *string         `json:"note,omitempty"`
 }
+
+type CatalogNight struct {
+	FirstNight *int `json:"firstNight,omitempty"`
+	OtherNight *int `json:"otherNight,omitempty"`
+}
+
+type CatalogReminder struct {
+	Key     string `json:"key"`
+	LabelRu string `json:"labelRu"`
+}
+
+type CatalogSource struct {
+	Url string `json:"url"`
+}
+
+type CatalogRole struct {
+	Id           string            `json:"id"`
+	NameEn       string            `json:"nameEn"`
+	NameRu       string            `json:"nameRu"`
+	Edition      string            `json:"edition"`
+	Team         string            `json:"team"`
+	AbilityRu    string            `json:"abilityRu"`
+	Setup        bool              `json:"setup"`
+	Night        CatalogNight      `json:"night"`
+	Reminders    []CatalogReminder `json:"reminders"`
+	ExceptionsRu []string          `json:"exceptionsRu"`
+	Source       CatalogSource     `json:"source"`
+}
+
+type CatalogMechanic struct {
+	Title string `json:"title"`
+	Text  string `json:"text"`
+	Url   string `json:"url"`
+}
+
+type RulesCatalog struct {
+	RulesetVersion string            `json:"rulesetVersion"`
+	Roles          []CatalogRole     `json:"roles"`
+	Mechanics      []CatalogMechanic `json:"mechanics"`
+}
