@@ -2,6 +2,7 @@
   "roles": [
     {
       "id": "chef",
+      "nameRu": "Повар",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -11,6 +12,7 @@
     },
     {
       "id": "empath",
+      "nameRu": "Эмпат",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -20,6 +22,7 @@
     },
     {
       "id": "fortuneteller",
+      "nameRu": "Гадалка",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -29,6 +32,7 @@
     },
     {
       "id": "investigator",
+      "nameRu": "Сыщик",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -38,6 +42,7 @@
     },
     {
       "id": "librarian",
+      "nameRu": "Библиотекарь",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -47,6 +52,7 @@
     },
     {
       "id": "mayor",
+      "nameRu": "Мэр",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -56,6 +62,7 @@
     },
     {
       "id": "monk",
+      "nameRu": "Монах",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -65,6 +72,7 @@
     },
     {
       "id": "ravenkeeper",
+      "nameRu": "Смотритель воронов",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -74,6 +82,7 @@
     },
     {
       "id": "slayer",
+      "nameRu": "Истребитель",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -83,6 +92,7 @@
     },
     {
       "id": "soldier",
+      "nameRu": "Солдат",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -92,6 +102,7 @@
     },
     {
       "id": "undertaker",
+      "nameRu": "Гробовщик",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -101,6 +112,7 @@
     },
     {
       "id": "virgin",
+      "nameRu": "Девственница",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -110,6 +122,7 @@
     },
     {
       "id": "washerwoman",
+      "nameRu": "Прачка",
       "team": "townsfolk",
       "edition": "tb",
       "night": {
@@ -119,6 +132,7 @@
     },
     {
       "id": "butler",
+      "nameRu": "Дворецкий",
       "team": "outsider",
       "edition": "tb",
       "night": {
@@ -128,6 +142,7 @@
     },
     {
       "id": "drunk",
+      "nameRu": "Пьяница",
       "team": "outsider",
       "edition": "tb",
       "night": {
@@ -137,6 +152,7 @@
     },
     {
       "id": "recluse",
+      "nameRu": "Отшельник",
       "team": "outsider",
       "edition": "tb",
       "night": {
@@ -146,6 +162,7 @@
     },
     {
       "id": "saint",
+      "nameRu": "Святой",
       "team": "outsider",
       "edition": "tb",
       "night": {
@@ -155,6 +172,7 @@
     },
     {
       "id": "baron",
+      "nameRu": "Барон",
       "team": "minion",
       "edition": "tb",
       "night": {
@@ -164,6 +182,7 @@
     },
     {
       "id": "poisoner",
+      "nameRu": "Отравитель",
       "team": "minion",
       "edition": "tb",
       "night": {
@@ -173,6 +192,7 @@
     },
     {
       "id": "scarletwoman",
+      "nameRu": "Блудница",
       "team": "minion",
       "edition": "tb",
       "night": {
@@ -182,6 +202,7 @@
     },
     {
       "id": "spy",
+      "nameRu": "Шпион",
       "team": "minion",
       "edition": "tb",
       "night": {
@@ -191,6 +212,7 @@
     },
     {
       "id": "imp",
+      "nameRu": "Бес",
       "team": "demon",
       "edition": "tb",
       "night": {
@@ -200,6 +222,7 @@
     },
     {
       "id": "beggar",
+      "nameRu": "Нищий",
       "team": "traveller",
       "edition": "tb",
       "night": {
@@ -209,6 +232,7 @@
     },
     {
       "id": "bureaucrat",
+      "nameRu": "Бюрократ",
       "team": "traveller",
       "edition": "tb",
       "night": {
@@ -218,6 +242,7 @@
     },
     {
       "id": "gunslinger",
+      "nameRu": "Стрелок",
       "team": "traveller",
       "edition": "tb",
       "night": {
@@ -227,6 +252,7 @@
     },
     {
       "id": "scapegoat",
+      "nameRu": "Козёл отпущения",
       "team": "traveller",
       "edition": "tb",
       "night": {
@@ -236,6 +262,7 @@
     },
     {
       "id": "thief",
+      "nameRu": "Вор",
       "team": "traveller",
       "edition": "tb",
       "night": {
@@ -245,6 +272,7 @@
     },
     {
       "id": "chambermaid",
+      "nameRu": "Горничная",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -254,6 +282,7 @@
     },
     {
       "id": "courtier",
+      "nameRu": "Придворный",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -263,6 +292,7 @@
     },
     {
       "id": "exorcist",
+      "nameRu": "Экзорцист",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -272,6 +302,7 @@
     },
     {
       "id": "fool",
+      "nameRu": "Дурак",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -281,6 +312,7 @@
     },
     {
       "id": "gambler",
+      "nameRu": "Игрок",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -290,6 +322,7 @@
     },
     {
       "id": "gossip",
+      "nameRu": "Сплетник",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -299,6 +332,7 @@
     },
     {
       "id": "grandmother",
+      "nameRu": "Бабушка",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -308,6 +342,7 @@
     },
     {
       "id": "innkeeper",
+      "nameRu": "Трактирщик",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -317,6 +352,7 @@
     },
     {
       "id": "minstrel",
+      "nameRu": "Менестрель",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -326,6 +362,7 @@
     },
     {
       "id": "pacifist",
+      "nameRu": "Пацифист",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -335,6 +372,7 @@
     },
     {
       "id": "professor",
+      "nameRu": "Профессор",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -344,6 +382,7 @@
     },
     {
       "id": "sailor",
+      "nameRu": "Моряк",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -353,6 +392,7 @@
     },
     {
       "id": "tealady",
+      "nameRu": "Чайная леди",
       "team": "townsfolk",
       "edition": "bmr",
       "night": {
@@ -362,6 +402,7 @@
     },
     {
       "id": "goon",
+      "nameRu": "Наёмник",
       "team": "outsider",
       "edition": "bmr",
       "night": {
@@ -371,6 +412,7 @@
     },
     {
       "id": "lunatic",
+      "nameRu": "Безумец",
       "team": "outsider",
       "edition": "bmr",
       "night": {
@@ -380,6 +422,7 @@
     },
     {
       "id": "moonchild",
+      "nameRu": "Дитя луны",
       "team": "outsider",
       "edition": "bmr",
       "night": {
@@ -389,6 +432,7 @@
     },
     {
       "id": "tinker",
+      "nameRu": "Лудильщик",
       "team": "outsider",
       "edition": "bmr",
       "night": {
@@ -398,6 +442,7 @@
     },
     {
       "id": "assassin",
+      "nameRu": "Ассасин",
       "team": "minion",
       "edition": "bmr",
       "night": {
@@ -407,6 +452,7 @@
     },
     {
       "id": "devilsadvocate",
+      "nameRu": "Адвокат дьявола",
       "team": "minion",
       "edition": "bmr",
       "night": {
@@ -416,6 +462,7 @@
     },
     {
       "id": "godfather",
+      "nameRu": "Крёстный отец",
       "team": "minion",
       "edition": "bmr",
       "night": {
@@ -425,6 +472,7 @@
     },
     {
       "id": "mastermind",
+      "nameRu": "Кукловод",
       "team": "minion",
       "edition": "bmr",
       "night": {
@@ -434,6 +482,7 @@
     },
     {
       "id": "po",
+      "nameRu": "По",
       "team": "demon",
       "edition": "bmr",
       "night": {
@@ -443,6 +492,7 @@
     },
     {
       "id": "pukka",
+      "nameRu": "Пукка",
       "team": "demon",
       "edition": "bmr",
       "night": {
@@ -452,6 +502,7 @@
     },
     {
       "id": "shabaloth",
+      "nameRu": "Шабалот",
       "team": "demon",
       "edition": "bmr",
       "night": {
@@ -461,6 +512,7 @@
     },
     {
       "id": "zombuul",
+      "nameRu": "Зомбул",
       "team": "demon",
       "edition": "bmr",
       "night": {
@@ -470,6 +522,7 @@
     },
     {
       "id": "apprentice",
+      "nameRu": "Ученик",
       "team": "traveller",
       "edition": "bmr",
       "night": {
@@ -479,6 +532,7 @@
     },
     {
       "id": "bishop",
+      "nameRu": "Епископ",
       "team": "traveller",
       "edition": "bmr",
       "night": {
@@ -488,6 +542,7 @@
     },
     {
       "id": "judge",
+      "nameRu": "Судья",
       "team": "traveller",
       "edition": "bmr",
       "night": {
@@ -497,6 +552,7 @@
     },
     {
       "id": "matron",
+      "nameRu": "Матрона",
       "team": "traveller",
       "edition": "bmr",
       "night": {
@@ -506,6 +562,7 @@
     },
     {
       "id": "voudon",
+      "nameRu": "Вудуист",
       "team": "traveller",
       "edition": "bmr",
       "night": {
@@ -515,6 +572,7 @@
     },
     {
       "id": "artist",
+      "nameRu": "Художник",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -524,6 +582,7 @@
     },
     {
       "id": "clockmaker",
+      "nameRu": "Часовщик",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -533,6 +592,7 @@
     },
     {
       "id": "dreamer",
+      "nameRu": "Сновидец",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -542,6 +602,7 @@
     },
     {
       "id": "flowergirl",
+      "nameRu": "Цветочница",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -551,6 +612,7 @@
     },
     {
       "id": "juggler",
+      "nameRu": "Жонглёр",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -560,6 +622,7 @@
     },
     {
       "id": "mathematician",
+      "nameRu": "Математик",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -569,6 +632,7 @@
     },
     {
       "id": "oracle",
+      "nameRu": "Оракул",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -578,6 +642,7 @@
     },
     {
       "id": "philosopher",
+      "nameRu": "Философ",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -587,6 +652,7 @@
     },
     {
       "id": "sage",
+      "nameRu": "Мудрец",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -596,6 +662,7 @@
     },
     {
       "id": "savant",
+      "nameRu": "Эрудит",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -605,6 +672,7 @@
     },
     {
       "id": "seamstress",
+      "nameRu": "Швея",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -614,6 +682,7 @@
     },
     {
       "id": "snakecharmer",
+      "nameRu": "Заклинатель змей",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -623,6 +692,7 @@
     },
     {
       "id": "towncrier",
+      "nameRu": "Глашатай",
       "team": "townsfolk",
       "edition": "snv",
       "night": {
@@ -632,6 +702,7 @@
     },
     {
       "id": "barber",
+      "nameRu": "Цирюльник",
       "team": "outsider",
       "edition": "snv",
       "night": {
@@ -641,6 +712,7 @@
     },
     {
       "id": "klutz",
+      "nameRu": "Олух",
       "team": "outsider",
       "edition": "snv",
       "night": {
@@ -650,6 +722,7 @@
     },
     {
       "id": "mutant",
+      "nameRu": "Мутант",
       "team": "outsider",
       "edition": "snv",
       "night": {
@@ -659,6 +732,7 @@
     },
     {
       "id": "sweetheart",
+      "nameRu": "Милашка",
       "team": "outsider",
       "edition": "snv",
       "night": {
@@ -668,6 +742,7 @@
     },
     {
       "id": "cerenovus",
+      "nameRu": "Цереновус",
       "team": "minion",
       "edition": "snv",
       "night": {
@@ -677,6 +752,7 @@
     },
     {
       "id": "eviltwin",
+      "nameRu": "Злой близнец",
       "team": "minion",
       "edition": "snv",
       "night": {
@@ -686,6 +762,7 @@
     },
     {
       "id": "pithag",
+      "nameRu": "Яга",
       "team": "minion",
       "edition": "snv",
       "night": {
@@ -695,6 +772,7 @@
     },
     {
       "id": "witch",
+      "nameRu": "Ведьма",
       "team": "minion",
       "edition": "snv",
       "night": {
@@ -704,6 +782,7 @@
     },
     {
       "id": "fanggu",
+      "nameRu": "Фан Гу",
       "team": "demon",
       "edition": "snv",
       "night": {
@@ -713,6 +792,7 @@
     },
     {
       "id": "nodashii",
+      "nameRu": "Но Даши",
       "team": "demon",
       "edition": "snv",
       "night": {
@@ -722,6 +802,7 @@
     },
     {
       "id": "vigormortis",
+      "nameRu": "Вигормортис",
       "team": "demon",
       "edition": "snv",
       "night": {
@@ -731,6 +812,7 @@
     },
     {
       "id": "vortox",
+      "nameRu": "Вортокс",
       "team": "demon",
       "edition": "snv",
       "night": {
@@ -740,6 +822,7 @@
     },
     {
       "id": "barista",
+      "nameRu": "Бариста",
       "team": "traveller",
       "edition": "snv",
       "night": {
@@ -749,6 +832,7 @@
     },
     {
       "id": "bonecollector",
+      "nameRu": "Собиратель костей",
       "team": "traveller",
       "edition": "snv",
       "night": {
@@ -758,6 +842,7 @@
     },
     {
       "id": "butcher",
+      "nameRu": "Мясник",
       "team": "traveller",
       "edition": "snv",
       "night": {
@@ -767,6 +852,7 @@
     },
     {
       "id": "deviant",
+      "nameRu": "Чудак",
       "team": "traveller",
       "edition": "snv",
       "night": {
@@ -776,6 +862,7 @@
     },
     {
       "id": "harlot",
+      "nameRu": "Куртизанка",
       "team": "traveller",
       "edition": "snv",
       "night": {
@@ -785,6 +872,7 @@
     },
     {
       "id": "angel",
+      "nameRu": "Ангел",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -794,6 +882,7 @@
     },
     {
       "id": "buddhist",
+      "nameRu": "Буддист",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -803,6 +892,7 @@
     },
     {
       "id": "djinn",
+      "nameRu": "Джинн",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -812,6 +902,7 @@
     },
     {
       "id": "doomsayer",
+      "nameRu": "Предвестник",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -821,6 +912,7 @@
     },
     {
       "id": "duchess",
+      "nameRu": "Герцогиня",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -830,6 +922,7 @@
     },
     {
       "id": "fibbin",
+      "nameRu": "Врун",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -839,6 +932,7 @@
     },
     {
       "id": "fiddler",
+      "nameRu": "Скрипач",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -848,6 +942,7 @@
     },
     {
       "id": "hellslibrarian",
+      "nameRu": "Адский библиотекарь",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -857,6 +952,7 @@
     },
     {
       "id": "revolutionary",
+      "nameRu": "Революционер",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -866,6 +962,7 @@
     },
     {
       "id": "sentinel",
+      "nameRu": "Страж",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -875,6 +972,7 @@
     },
     {
       "id": "spiritofivory",
+      "nameRu": "Дух слоновой кости",
       "team": "fabled",
       "edition": "fabled",
       "night": {
@@ -884,6 +982,7 @@
     },
     {
       "id": "toymaker",
+      "nameRu": "Игрушечник",
       "team": "fabled",
       "edition": "fabled",
       "night": {

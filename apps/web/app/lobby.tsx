@@ -218,7 +218,7 @@ export default function Lobby({ session, onExpired }: { session: Session; onExpi
         <label>Сценарий<select name="script">{Object.entries(scripts).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Ведение<select name="mode">{Object.entries(modes).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Мест для игроков<input type="number" name="capacity" required min={5} max={20} defaultValue={15} /></label>
-        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. Доступны ручные партии трёх сценариев, Странники и Сказочники. Автоматическое ведение появится на этапе 6.</p>
+        <p className="field-help">Без пароля. Человек-Рассказчик не занимает место игрока. В программном режиме создатель получает обычную роль и управляет темпом партии без доступа к чужим секретам. Неоднозначные вопросы сохраняют партию на паузе.</p>
         <button disabled={blocked}>Создать комнату</button>
       </form></details>
     </section>

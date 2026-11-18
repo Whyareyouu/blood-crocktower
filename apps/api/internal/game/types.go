@@ -32,6 +32,8 @@ type Player struct {
 	SlayerUsed  bool   `json:"slayerUsed"`
 }
 type Command struct {
+	Ability      string            `json:"ability,omitempty"`
+	Statements   []Statement       `json:"statements,omitempty"`
 	Kind         string            `json:"kind"`
 	PlayerID     string            `json:"playerId,omitempty"`
 	TargetID     string            `json:"targetId,omitempty"`
@@ -83,6 +85,7 @@ type Ballot struct {
 	Threshold   int             `json:"threshold"`
 }
 type State struct {
+	Program             *ProgramState            `json:"program,omitempty"`
 	Script              string                   `json:"script,omitempty"`
 	BMR                 *BMRState                `json:"bmr,omitempty"`
 	SNV                 *SNVState                `json:"snv,omitempty"`
@@ -138,20 +141,21 @@ type Grimoire struct {
 	RedHerring  string                   `json:"redHerring"`
 }
 type View struct {
-	Fiddler    []string       `json:"fiddler,omitempty"`
-	Fabled     []string       `json:"fabled,omitempty"`
-	Phase      string         `json:"phase"`
-	Day        int            `json:"day"`
-	Players    []PublicPlayer `json:"players"`
-	History    []PublicEvent  `json:"history"`
-	Ballot     *Ballot        `json:"ballot,omitempty"`
-	Pending    *PublicAction  `json:"pending,omitempty"`
-	BlockID    string         `json:"blockId,omitempty"`
-	BlockVotes int            `json:"blockVotes"`
-	Tied       bool           `json:"tied"`
-	Winner     string         `json:"winner,omitempty"`
-	Self       *Self          `json:"self,omitempty"`
-	Grimoire   *Grimoire      `json:"grimoire,omitempty"`
+	Arbitration *ArbitrationView `json:"arbitration,omitempty"`
+	Fiddler     []string         `json:"fiddler,omitempty"`
+	Fabled      []string         `json:"fabled,omitempty"`
+	Phase       string           `json:"phase"`
+	Day         int              `json:"day"`
+	Players     []PublicPlayer   `json:"players"`
+	History     []PublicEvent    `json:"history"`
+	Ballot      *Ballot          `json:"ballot,omitempty"`
+	Pending     *PublicAction    `json:"pending,omitempty"`
+	BlockID     string           `json:"blockId,omitempty"`
+	BlockVotes  int              `json:"blockVotes"`
+	Tied        bool             `json:"tied"`
+	Winner      string           `json:"winner,omitempty"`
+	Self        *Self            `json:"self,omitempty"`
+	Grimoire    *Grimoire        `json:"grimoire,omitempty"`
 }
 
 type PublicAction struct {

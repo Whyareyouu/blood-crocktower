@@ -94,7 +94,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     validateCatalog(catalog, reference);
     validateTraceability(catalog, await readFile(new URL('traceability.md', rulesRoot), 'utf8'));
     const embedded = JSON.parse(await readFile(new URL('../../apps/api/internal/game/catalog.json', rulesRoot), 'utf8'));
-    assert.deepEqual(embedded.roles, catalog.roles.map(({ id, team, edition, night }) => ({ id, team, edition, night })), 'Каталог движка устарел');
+    assert.deepEqual(embedded.roles, catalog.roles.map(({ id, nameRu, team, edition, night }) => ({ id, nameRu, team, edition, night })), 'Каталог движка устарел');
     assert.deepEqual(embedded.nightOrder, catalog.nightOrder, 'Ночной порядок движка устарел');
     for (const role of catalog.roles.filter((item) => item.implementation.status === 'implemented')) {
       const [path, name] = role.verification.behaviorTest.split('#');
