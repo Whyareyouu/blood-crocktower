@@ -1,1 +1,1 @@
-export { RulesReference as default } from "@/pages/rules";
+export { RulesReference as default } from '@pages/rules';

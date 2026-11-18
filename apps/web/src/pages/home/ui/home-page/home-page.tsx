@@ -1,0 +1,39 @@
+import styles from './style.module.css';
+import { Title } from '@shared/ui';
+import { Link, Text } from '@shared/ui';
+import AccountWorkspace from '../account-workspace';
+import { isAPIReady } from '@shared/api/server';
+const Home = async () => {
+  const ready = await isAPIReady();
+  return (
+    <main className={styles.elementmain}>
+      <Text className={styles['eyebrow']}>Вранский Лес · Добро пожаловать</Text>
+      <Title as="h1" variant="main">
+        Кровь на часовой башне
+      </Title>
+      <Text className={styles['intro']}>Каждая история начинается до первого удара часов.</Text>
+      <Text>
+        <Link href="/rules">Справочник всех 99 персонажей и механик</Link>
+      </Text>
+      <AccountWorkspace />
+      <section className={styles.elementsection} aria-labelledby="status-title">
+        <Title as="h2" variant="section" id="status-title">
+          Состояние приложения
+        </Title>
+        <Text>
+          После входа доступны комнаты, общение и ручные партии трёх сценариев базовой коробки с
+          отдельным Рассказчиком.
+        </Text>
+        <Text className={styles['status']}>
+          <span aria-hidden="true">{ready ? '●' : '○'}</span>{' '}
+          {ready ? 'API и база данных готовы' : 'API или база данных пока недоступны'}
+        </Text>
+        <Link href="/">
+          Обновить состояние <span aria-hidden="true">↗</span>
+        </Link>
+      </section>
+      <footer className={styles.elementfooter}>Next.js · Go · PostgreSQL</footer>
+    </main>
+  );
+};
+export default Home;

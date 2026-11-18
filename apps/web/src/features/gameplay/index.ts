@@ -1,1 +1,1 @@
-export { default as GamePanel } from "./ui/game";
+export { default as GamePanel } from './ui/game';

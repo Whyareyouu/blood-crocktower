@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/heading-has-content": "off",
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      {
+        "controlComponents": ["Input", "Select", "Textarea", "PlayerSelect"]
+      }
+    ],
+    "jsx-a11y/no-noninteractive-tabindex": "off"
+  },
+  "ignorePatterns": [".next/**", "node_modules/**", "next-env.d.ts", "src/shared/api/generated.ts"]
+}

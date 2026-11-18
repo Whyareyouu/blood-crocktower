@@ -1,0 +1,29 @@
+.main {
+  margin: var(--space-lg) 0;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.section {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.subsection {
+  font-size: var(--text-md);
+}
+.subtitle {
+  margin: var(--space-md) 0 var(--space-sm);
+  font-size: var(--text-md);
+}
+.sm {
+  font-size: var(--text-sm);
+}
+.md {
+  font-size: var(--text-md);
+}
+.lg {
+  font-size: var(--text-lg);
+}
+.xl {
+  font-size: var(--text-xl);
+}

@@ -1,0 +1,33 @@
+:where(.elementmain) {
+  width: min(100% - 48px, 1180px);
+  margin: 0 auto;
+  padding: var(--space-9) 0 var(--space-xl);
+}
+
+:where(.elementsection) {
+  margin: var(--space-2xl) 0;
+  padding: var(--space-7);
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  font: var(--text-md)/1.7 var(--font-ui);
+}
+
+:where(.elementsummary) {
+  cursor: pointer;
+  min-height: var(--control-height);
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  :where(.elementmain) {
+    width: calc(100% - 32px);
+    padding-top: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  :where(.elementsection) {
+    margin: var(--space-xl) 0;
+    padding: var(--space-md);
+  }
+}

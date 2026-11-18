@@ -1,5 +1,0 @@
-node_modules/
-.next/
-next-env.d.ts
-src/shared/api/generated.ts
-*.tsbuildinfo

@@ -1,1 +1,1 @@
-export { default as RulesReference } from "./ui/rules-page";
+export { default as RulesReference } from './ui/rules-page';

@@ -1,1 +1,1 @@
-export { isAPIReady } from "./readiness.server";
+export { isAPIReady } from './readiness.server';

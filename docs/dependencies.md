@@ -148,3 +148,22 @@ Argon2id настроен по второму варианту [RFC 9106, раз
 совместимый с Node.js 24 проекта.
 [Документация конфигурации](https://prettier.io/docs/configuration) подтверждает
 поддержку локального JSON-конфига. Сгенерированные DTO исключены из обработки.
+
+## Миграция клиента — 18 ноября 2026 года
+
+Официальный npm Downloads API за 11–17.11.2026 подтвердил:
+
+| Пакет | Точная версия | Скачивания | Назначение |
+| --- | --- | ---: | --- |
+| oxlint | 1.94.0 | 50 463 774 | Линтинг вместо ESLint |
+| oxfmt | 0.79.0 | 31 448 490 | Форматирование вместо Prettier |
+| react-hook-form | 7.92.0 | 66 205 193 | Управление формами |
+| @tanstack/react-query | 5.108.0 | 89 558 516 | Серверное состояние |
+| zustand | 5.1.0 | 94 917 307 | Клиентское состояние |
+
+Источники: https://api.npmjs.org/downloads/point/last-week/<package>,
+https://registry.npmjs.org/<package>/latest. Репозитории: oxc-project/oxc,
+react-hook-form/react-hook-form, TanStack/query, pmndrs/zustand.
+Все пакеты совместимы с Node.js 24. Возможности сверены с официальными
+документациями Oxc, React Hook Form, TanStack Query и Zustand.
+По уточнению пользователя вместо Effector используется Zustand.

@@ -1,0 +1,5 @@
+:where(.elementsummary) {
+  cursor: pointer;
+  min-height: var(--control-height);
+  color: var(--accent);
+}

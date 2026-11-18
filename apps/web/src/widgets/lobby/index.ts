@@ -1,1 +1,1 @@
-export { default as Lobby } from "./ui/lobby";
+export { default as Lobby } from './ui/lobby';

@@ -1,1 +1,1 @@
-export { default as Home } from "./ui/home-page";
+export { default as Home } from './ui/home-page';

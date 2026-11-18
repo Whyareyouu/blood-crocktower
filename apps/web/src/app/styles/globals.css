@@ -1,59 +1,44 @@
-@import "../../shared/ui/styles.css";
+:root {
+  --text-caption: 14px;
+  --text-lead: 22px;
+  --control-height: 44px;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-12: 12px;
+  --space-xs: 4px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-7: 28px;
+  --space-xl: 32px;
+  --space-9: 36px;
+  --space-2xl: 48px;
 
-:root { color-scheme: dark; --background: #151719; --surface: #202225; --text: #ece5d7; --muted: #bab6ae; --accent: #d28b79; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--background); color: var(--text); font-family: Georgia, "Times New Roman", serif; }
-main { width: min(100% - 48px, 1180px); margin: 0 auto; padding: 36px 0 32px; }
-section { margin: 48px 0; padding: 28px; background: var(--surface); border-left: 3px solid var(--accent); font: 16px/1.7 system-ui, sans-serif; }
-.account-modes { display: flex; gap: 24px; margin-top: 16px; }
-.account-modes [aria-pressed="true"] { color: var(--text); text-decoration-thickness: 3px; }
-label { display: block; margin: 18px 0 6px; }
-footer { color: var(--muted); font: 13px/1.7 system-ui, sans-serif; }
-.lobby h3, .room-card h3 { overflow-wrap: anywhere; }
-.connection, .toolbar, .chat-tabs { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.connection { font: 14px/1.6 system-ui, sans-serif; color: var(--muted); }
-.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.filters input { width: 100%; }
-.check { display: flex; gap: 10px; align-items: center; }
-.check input { width: 20px; min-height: 20px; margin: 0; }
-.room-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
-.room-card { border: 1px solid #55504b; border-radius: 6px; padding: 20px; }
-.room-card h3 { margin-top: 0; }
-.create-room { margin-top: 28px; border-top: 1px solid #55504b; padding-top: 20px; }
-summary { cursor: pointer; min-height: 44px; color: var(--accent); }
-.create-room form { max-width: 560px; }
-.participants { list-style: none; padding: 0; }
-.participants > li { border-bottom: 1px solid #55504b; padding: 16px 0; overflow-wrap: anywhere; }
-.participant-status { display: block; color: var(--muted); font-size: 14px; }
-.seat-label { font-size: 13px; margin: 0; }
-.seat-label select { min-width: 140px; }
-.chat-tabs { margin-top: 28px; padding-top: 20px; border-top: 1px solid #55504b; }
-.chat-tabs [aria-pressed="true"] { color: var(--text); text-decoration-thickness: 3px; }
-.messages { max-height: 380px; overflow-y: auto; overflow-wrap: anywhere; padding: 16px; background: var(--background); border-radius: 4px; }
-.message-meta { font-size: 13px; margin-bottom: 4px; }
-.message-text { white-space: pre-wrap; margin-top: 0; color: var(--text); }
-@media (max-width: 480px) { main { width: calc(100% - 32px); padding-top: 40px; } section { margin: 32px 0; padding: 20px; } }
-.game-panel { margin-top: 32px; border-top: 1px solid #55504b; padding-top: 20px; }
-.game-panel h4 { margin: 20px 0 8px; }
-.game-panel details { margin: 20px 0; }
-.game-panel form { max-width: 780px; }
-.game-panel form + form { margin-top: 24px; }
-.town-circle { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
-.town-circle li { border: 1px solid #70615d; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
-.town-circle .dead { border-style: dashed; color: var(--muted); }
-.seat-number { color: var(--accent); font-size: 14px; }
-.town-circle li > span:last-child { font-size: 13px; }
-.private-card, .grimoire, .ballot { padding: 16px; border: 1px solid #70615d; border-radius: 6px; }
-.grimoire { background: #292024; }
-.game-grid, .assignment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
-.game-setup { margin-bottom: 28px; }
-.table-scroll { overflow-x: auto; max-width: 100%; }
-.table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.grimoire-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.grimoire-table th, .grimoire-table td { border-bottom: 1px solid #70615d; padding: 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.grimoire-table caption { text-align: left; margin: 16px 0 8px; }
-.ballot [aria-current="step"] { color: var(--accent); font-weight: bold; }
-.winner { padding: 16px; border: 1px solid var(--accent); font-size: 22px; }
-.public-history ol { max-height: 360px; overflow-y: auto; }
-.game-panel dt { margin-top: 14px; }
-.game-panel dd { margin: 4px 0 0; }
+  color-scheme: dark;
+  --background: #151719;
+  --surface: #202225;
+  --text: #ece5d7;
+  --muted: #bab6ae;
+  --accent: #d28b79;
+  --border: #55504b;
+  --border-strong: #70615d;
+  --grimoire: #292024;
+  --error: #ffb5a5;
+  --font-ui: system-ui, sans-serif;
+  --font-story: Georgia, 'Times New Roman', serif;
+  --text-sm: 13px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: clamp(32px, 5vw, 56px);
+  --space-sm: 8px;
+  --space-md: 20px;
+  --space-lg: 24px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-story);
+}

@@ -27,11 +27,31 @@ for (const file of sources) {
   const name = normalized(relative(web, file));
   const ast = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   const current = location(file);
+  const inspect = (node) => {
+    if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) {
+      errors.push(`${name}: функции объявляются стрелочными`);
+    }
+    if (ts.isJsxAttribute(node) && node.initializer && ts.isJsxExpression(node.initializer)) {
+      const expression = node.initializer.expression;
+      if (expression && (ts.isArrowFunction(expression) || ts.isFunctionExpression(expression))) {
+        errors.push(`${name}: функция объявлена внутри JSX-атрибута`);
+      }
+    }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(ast);
+      if (current.layer !== 'shared' && /^(p|button|input|select|textarea|h[1-4]|a|form)$/.test(tag)) {
+        errors.push(`${name}: используйте UI-примитив вместо ${tag}`);
+      }
+    }
+    ts.forEachChild(node, inspect);
+  };
+  inspect(ast);
   if (ast.statements.some((node) => ts.isExpressionStatement(node) && ts.isStringLiteral(node.expression) && node.expression.text === "use client")) clients.push(file);
   const dependencies = [];
   for (const node of ast.statements) {
     if (!(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) || !node.moduleSpecifier) continue;
     const specifier = node.moduleSpecifier.text;
+    if (specifier.startsWith('@/')) errors.push(`${name}: используйте алиас слоя вместо @/`);
     const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule?.resolvedFileName;
     const target = resolved && resolve(resolved);
     if (!target || !resolve(target).startsWith(resolve(source) + sep)) continue;
