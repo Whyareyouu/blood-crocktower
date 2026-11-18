@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { loadRules, validateCatalog, validateTraceability } from './check-rules.mjs';
 
 const { catalog, reference } = await loadRules();
-const traceability = await readFile(new URL('../docs/rules/traceability.md', import.meta.url), 'utf8');
+const traceability = await readFile(new URL('../docs/rule-traceability.md', import.meta.url), 'utf8');
 
 test('Таблица покрытия содержит каждую роль, её источник и честный статус', () => {
   validateTraceability(catalog, traceability);

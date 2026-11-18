@@ -16,6 +16,7 @@ import (
 	"blood/apps/api/internal/catalog"
 	"blood/apps/api/internal/config"
 	"blood/apps/api/internal/database"
+	"blood/apps/api/internal/game"
 	"blood/apps/api/internal/httpapi"
 )
 
@@ -41,6 +42,15 @@ func run() error {
 	cancelMigration()
 	if err != nil {
 		return fmt.Errorf("не удалось применить миграции: %w", err)
+	}
+	engineContext, cancelEngine := context.WithTimeout(context.Background(), 5*time.Second)
+	engineData, err := catalog.New(db).EngineData(engineContext)
+	cancelEngine()
+	if err != nil {
+		return fmt.Errorf("не удалось загрузить правила из БД: %w", err)
+	}
+	if err := game.LoadCatalog(engineData); err != nil {
+		return err
 	}
 	authService, err := auth.New(db)
 	if err != nil {

@@ -43,7 +43,7 @@
 
 Первоисточники и поведенческие тесты каждой роли:
 [правила движка](../apps/api/internal/game/RULES.md),
-[таблица соответствия](rules/traceability.md), [каталог](../apps/api/internal/catalog/data/catalog.json).
+[таблица соответствия](rule-traceability.md), [каталог](../apps/api/internal/catalog/data/catalog.json).
 
 ## Выполненные проверки
 

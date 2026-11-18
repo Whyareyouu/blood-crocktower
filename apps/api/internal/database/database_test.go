@@ -41,7 +41,7 @@ func isolatedDatabase(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := db.WithContext(ctx).Migrator().DropTable(&auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
+		if err := db.WithContext(ctx).Migrator().DropTable(&catalog.SourceSnapshot{}, &auth.RefreshToken{}, &catalog.RoleRecord{}, &catalog.Dataset{}, &access.GameReceipt{}, &access.GameRecord{}, &access.ChatMessage{}, &access.TravellerRequest{}, &access.ConversationMember{}, &access.Conversation{}, &access.Membership{}, &access.Room{}, &auth.Session{}, &auth.User{}, &SchemaMigration{}); err != nil {
 			t.Errorf("не удалось удалить временную таблицу: %v", err)
 		}
 		pool, err := db.DB()
