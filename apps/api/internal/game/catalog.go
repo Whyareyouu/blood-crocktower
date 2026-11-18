@@ -1,12 +1,12 @@
 package game
 
 import (
-	"embed"
 	"encoding/json"
+	"fmt"
+	"sync"
 )
 
-//go:embed catalog.json
-var roleFiles embed.FS
+var catalogInitialization sync.Once
 
 type roleMetadata struct {
 	NameRu  string `json:"nameRu"`
@@ -25,26 +25,39 @@ var nightOrder struct {
 	Other []string `json:"otherNight"`
 }
 
-func init() {
-	data, err := roleFiles.ReadFile("catalog.json")
-	if err != nil {
-		panic(err)
-	}
+// LoadCatalog вызывается один раз при старте после загрузки данных из БД.
+func LoadCatalog(data []byte) error {
 	var catalog struct {
-		Roles      []roleMetadata  `json:"roles"`
-		NightOrder json.RawMessage `json:"nightOrder"`
+		Roles      []roleMetadata `json:"roles"`
+		NightOrder struct {
+			First []string `json:"firstNight"`
+			Other []string `json:"otherNight"`
+		} `json:"nightOrder"`
 	}
 	if err := json.Unmarshal(data, &catalog); err != nil {
-		panic(err)
+		return err
 	}
-	roleCatalog = map[string]roleMetadata{}
+	if len(catalog.Roles) != 99 || len(catalog.NightOrder.First) == 0 || len(catalog.NightOrder.Other) == 0 {
+		return fmt.Errorf("неполные данные правил в БД")
+	}
+	roles := map[string]roleMetadata{}
 	for _, r := range catalog.Roles {
-		roleCatalog[r.ID] = r
+		if r.ID == "" || r.Team == "" || r.NameRu == "" {
+			return fmt.Errorf("неверная карточка в БД")
+		}
+		roles[r.ID] = r
 	}
-	if err := json.Unmarshal(catalog.NightOrder, &nightOrder); err != nil {
-		panic(err)
+	if len(roles) != 99 {
+		return fmt.Errorf("повторные роли в БД")
 	}
+	catalogInitialization.Do(func() {
+		roleCatalog = roles
+		nightOrder.First = catalog.NightOrder.First
+		nightOrder.Other = catalog.NightOrder.Other
+	})
+	return nil
 }
+
 func RoleType(role string) string        { return roleCatalog[role].Team }
 func roleRussianName(role string) string { return roleCatalog[role].NameRu }
 func scriptEdition(script string) string {

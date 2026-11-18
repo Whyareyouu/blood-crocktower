@@ -3,16 +3,16 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const rulesRoot = new URL('../docs/rules/', import.meta.url);
+const rulesRoot = new URL('../', import.meta.url);
 const phases = ['firstNight', 'otherNight'];
 const systemSteps = new Set(['dusk', 'minioninfo', 'demoninfo', 'dawn']);
 const baseEditions = new Set(['tb', 'bmr', 'snv', 'fabled']);
 
 export async function loadRules() {
-  const catalog = JSON.parse(await readFile(new URL('../../apps/api/internal/catalog/data/catalog.json', rulesRoot), 'utf8'));
+  const catalog = JSON.parse(await readFile(new URL('apps/api/internal/catalog/data/catalog.json', rulesRoot), 'utf8'));
   const reference = {};
   for (const filename of ['roles.json', 'nightsheet.json', 'jinxes.json']) {
-    const raw = await readFile(new URL(`upstream/${filename}`, rulesRoot));
+    const raw = await readFile(new URL(`apps/api/internal/catalog/data/upstream/${filename}`, rulesRoot));
     const source = catalog.upstream.files.find((file) => file.path === `resources/data/${filename}`);
     assert.ok(source, `Нет источника ${filename}`);
     assert.equal(createHash('sha256').update(raw).digest('hex'), source.sha256, `Изменён снимок ${filename}`);
@@ -92,13 +92,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   try {
     const { catalog, reference } = await loadRules();
     validateCatalog(catalog, reference);
-    validateTraceability(catalog, await readFile(new URL('traceability.md', rulesRoot), 'utf8'));
-    const embedded = JSON.parse(await readFile(new URL('../../apps/api/internal/game/catalog.json', rulesRoot), 'utf8'));
-    assert.deepEqual(embedded.roles, catalog.roles.map(({ id, nameRu, team, edition, night }) => ({ id, nameRu, team, edition, night })), 'Каталог движка устарел');
-    assert.deepEqual(embedded.nightOrder, catalog.nightOrder, 'Ночной порядок движка устарел');
+    validateTraceability(catalog, await readFile(new URL('docs/rule-traceability.md', rulesRoot), 'utf8'));
     for (const role of catalog.roles.filter((item) => item.implementation.status === 'implemented')) {
       const [path, name] = role.verification.behaviorTest.split('#');
-      const source = await readFile(new URL(`../../${path}`, rulesRoot), 'utf8');
+      const source = await readFile(new URL(`${path}`, rulesRoot), 'utf8');
       assert.ok(source.includes(`func ${name}(`), `${role.id}: поведенческий тест не найден`);
     }
     const implemented = catalog.roles.filter((role) => role.implementation.status === 'implemented').length;

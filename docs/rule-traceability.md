@@ -4,14 +4,14 @@
 готового движка. Для ролей трёх сценариев и Странников приведены реализация и
 поведенческие тесты; состояние Сказочников указано отдельно в строках каталога. Проверяемое
 поведение состоит из `abilityRu`, `exceptionsRu`, `setup`, `night`, `reminders`
-и применимых `baseJinxes` в [catalog.json](../../apps/api/internal/catalog/data/catalog.json).
+и применимых `baseJinxes` в [catalog.json](../apps/api/internal/catalog/data/catalog.json).
 
 Общие правила этапа 4, решения Рассказчика и сложные взаимодействия:
-[описание движка](../../apps/api/internal/game/RULES.md).
+[описание движка](../apps/api/internal/game/RULES.md).
 Проверки сохранения и сетевых проекций: [отчёт этапа 4](../verification-stage4.md).
 
 Автоматическое ведение, источники решений и границы слепого арбитража:
-[политика программы](../../apps/api/internal/game/program.md) и
+[политика программы](../apps/api/internal/game/program.md) и
 [отчёт этапа 6](../verification-stage6.md).
 
 ## Общие правила и технический фундамент

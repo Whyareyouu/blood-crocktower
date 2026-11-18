@@ -40,7 +40,7 @@ DTO по разрешённым полям: общедоступное сост�
 [состояния, редакция 1039](https://wiki.bloodontheclocktower.com/index.php?title=States&oldid=1039),
 [способности, редакция 1376](https://wiki.bloodontheclocktower.com/index.php?title=Abilities&oldid=1376).
 Состав и ночной порядок дополнительно сверены с закреплённым официальным
-JSON в `docs/rules/upstream/`.
+JSON в `apps/api/internal/catalog/data/upstream/`.
 
 - Состав проверяется по таблице числа игроков: один Демон; 1/2/3 Приспешника
   при 5–9/10–12/13–15 игроках; обычное число Изгоев и поправка Барона +2.

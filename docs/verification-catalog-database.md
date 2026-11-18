@@ -2,7 +2,7 @@
 
 Дата: 18 ноября 2026 года.
 
-Каталог перенесён из `docs/rules/catalog.json` в серверные исходные данные
+Каталог перенесён из `apps/api/internal/catalog/data/catalog.json` в серверные исходные данные
 миграции `apps/api/internal/catalog/data/catalog.json`. Клиент больше не импортирует
 этот JSON и не содержит карточки в своей сборке.
 
