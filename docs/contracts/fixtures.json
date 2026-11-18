@@ -660,5 +660,76 @@
         }
       }
     }
+  },
+  {
+    "name": "Формальный вопрос Художника в программном режиме",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "statements": [
+        {
+          "kind": "role",
+          "playerId": "player",
+          "value": "imp",
+          "not": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "Неподдерживаемое вычисление в утверждении запрещено",
+    "schema": "GameCommand",
+    "valid": false,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "statements": [
+        {
+          "kind": "eval",
+          "playerId": "player",
+          "value": "return true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Скрытые решения отсутствуют в арбитраже",
+    "schema": "GameArbitration",
+    "valid": false,
+    "value": {
+      "paused": false,
+      "moderator": true,
+      "ready": false,
+      "message": "Общая трактовка",
+      "proposals": [],
+      "orders": [],
+      "consents": {},
+      "decisions": {
+        "secret": true
+      }
+    }
+  },
+  {
+    "name": "Ночной выбор с заявленной и выбранной способностью",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "night_choice",
+      "ability": "philosopher",
+      "role": "artist",
+      "targets": []
+    }
+  },
+  {
+    "name": "Согласие на визит без подтверждения настоящей роли",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "visit_consent",
+      "targetId": "player",
+      "yes": true
+    }
   }
 ]

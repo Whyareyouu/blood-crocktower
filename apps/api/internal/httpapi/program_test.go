@@ -1,0 +1,176 @@
+package httpapi
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"blood/apps/api/internal/access"
+	"blood/apps/api/internal/contracts"
+	"blood/apps/api/internal/game"
+	"github.com/coder/websocket"
+)
+
+// Random setup is checked before installing a reproducible role composition.
+// The remainder exercises full formal matches through real HTTP and WebSocket,
+// without Storyteller endpoints or privileged commands from the moderator.
+func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
+	for _, script := range []contracts.Script{contracts.ScriptTroubleBrewing, contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets} {
+		t.Run(string(script), func(t *testing.T) {
+			h, db := setup(t)
+			defer h.(*Handler).Close()
+			srv := httptest.NewServer(h)
+			defer srv.Close()
+			actors := newGameMatchActors(t, h)
+			players, users := actors.players, actors.users
+			owner := players[0]
+			body := expectLobby(t, owner, h, "POST", "/api/v1/rooms", fmt.Sprintf(`{"name":"Программная партия","mode":"program_storyteller","script":%q,"capacity":7}`, script), 201, "RoomView")
+			var room contracts.RoomView
+			_ = json.Unmarshal(body, &room)
+			base := "/api/v1/rooms/" + room.Room.Id
+			for i, b := range players {
+				if i > 0 {
+					expectLobby(t, b, h, "PUT", base+"/members/me", "", 200, "RoomView")
+				}
+				expectLobby(t, owner, h, "PUT", base+"/members/"+users[i]+"/seat", fmt.Sprintf(`{"seat":%d}`, i), 204, "")
+			}
+			for _, b := range players {
+				expectLobby(t, b, h, "PUT", base+"/ready", `{"ready":true}`, 204, "")
+			}
+			sequence := 0
+			request := func(b *browser, path string, c any, status int) game.View {
+				t.Helper()
+				sequence++
+				payload, _ := json.Marshal(c)
+				key := fmt.Sprintf("123e4567-e89b-42d3-a456-%012d", sequence)
+				wrapped := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { r.Header.Set("Idempotency-Key", key); h.ServeHTTP(w, r) })
+				schema := "GameView"
+				if status != 200 {
+					schema = "APIError"
+				}
+				data := expectLobby(t, b, wrapped, "POST", path, string(payload), status, schema)
+				var result game.View
+				if status == 200 {
+					_ = json.Unmarshal(data, &result)
+				}
+				return result
+			}
+			initial := request(owner, base+"/game/start", access.StartGame{}, 200)
+			if initial.Self == nil || initial.Grimoire != nil || initial.Arbitration == nil || initial.Phase != "first_night" {
+				t.Fatal("Не работает автоматический старт")
+			}
+			request(players[1], base+"/game/commands", game.Command{Kind: "night_resolve"}, 403)
+			request(owner, base+"/game/commands", game.Command{Kind: "configure"}, 403)
+			var record access.GameRecord
+			if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&record).Error; err != nil {
+				t.Fatal(err)
+			}
+			roles := []string{"imp", "poisoner", "soldier", "slayer", "virgin", "mayor", "ravenkeeper"}
+			bluffs := []string{"chef", "empath", "monk"}
+			if script == contracts.ScriptBadMoonRising {
+				roles = []string{"po", "assassin", "courtier", "professor", "fool", "pacifist", "chambermaid"}
+				bluffs = []string{"sailor", "innkeeper", "gambler"}
+			}
+			if script == contracts.ScriptSectsAndViolets {
+				roles = []string{"nodashii", "witch", "clockmaker", "dreamer", "seamstress", "artist", "sage"}
+				bluffs = []string{"mathematician", "flowergirl", "towncrier"}
+			}
+			assignments := []game.Assignment{}
+			for i, role := range roles {
+				assignments = append(assignments, game.Assignment{PlayerID: users[i], Role: role})
+			}
+			state, err := game.NewForScript(string(script), record.State.Players, assignments, bluffs, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = game.Apply(state, "st", true, game.Command{Kind: "advance"}); err != nil {
+				t.Fatal(err)
+			}
+			state.Program = record.State.Program
+			state.Program.Decisions = map[string]game.Command{}
+			record.State = state
+			if err = db.Save(&record).Error; err != nil {
+				t.Fatal(err)
+			}
+			connection, _, err := dial(t, srv.URL, owner, testOrigin, []string{"blood.v1"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer connection.CloseNow()
+			response := exchange(t, connection, command("room.subscribe", fmt.Sprintf(`{"roomId":%q}`, room.Room.Id)))
+			if !strings.Contains(string(response), `"type":"ack"`) {
+				t.Fatal(string(response))
+			}
+			readLive(t, connection, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
+			exchange(t, connection, command("ping", `{}`))
+			// A hidden order or confirmation must not produce a public snapshot.
+			request(players[1], base+"/game/commands", game.Command{Kind: "night_choice", Ability: "monk", Targets: []string{users[0]}}, 200)
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err = connection.Write(ctx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
+				t.Fatal(err)
+			}
+			_, frame, err := connection.Read(ctx)
+			cancel()
+			if err != nil || !strings.Contains(string(frame), `"type":"pong"`) {
+				t.Fatalf("Чужой выбор изменил проекцию: %s %v", frame, err)
+			}
+			for i, role := range roles {
+				c := game.Command{Kind: "night_choice", Ability: role}
+				switch role {
+				case "poisoner":
+					c.Targets = []string{users[2]}
+				case "chambermaid":
+					c.Targets = []string{users[2], users[3]}
+				case "witch":
+					c.Targets = []string{users[5]}
+				case "dreamer":
+					c.Targets = []string{users[6]}
+				}
+				request(players[i], base+"/game/commands", c, 200)
+				request(players[i], base+"/game/commands", game.Command{Kind: "night_ready", Yes: true}, 200)
+			}
+			view := request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			if view.Phase != "day" || view.Arbitration.Paused {
+				t.Fatalf("Не завершена ночь: %+v", view.Arbitration)
+			}
+			// Unknown language is never answered, and the room pause survives a
+			// new Policy instance before the owner clarifies the request.
+			request(owner, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Text: "Что он подразумевал?"}, 200)
+			restored, err := access.New(db).GameView(context.Background(), users[0], room.Room.Id)
+			if err != nil || !restored.Arbitration.Paused {
+				t.Fatal("Пауза не восстановлена", err)
+			}
+			request(owner, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Statements: []game.Statement{{Kind: "role", PlayerID: users[0], Value: roles[0]}}}, 200)
+			view = request(owner, base+"/game/commands", game.Command{Kind: "retry_step"}, 200)
+			if view.Phase != "day" || view.Arbitration.Paused {
+				t.Fatal("Не разрешена уточнённая формулировка")
+			}
+			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			for _, b := range players {
+				request(b, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+			}
+			for range players {
+				request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			}
+			view = request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			if view.Winner != "good" || view.Grimoire != nil {
+				t.Fatal("Программа не завершила партию")
+			}
+			final := readLive(t, connection, func(kind string, payload json.RawMessage) bool {
+				return kind == "game.snapshot" && strings.Contains(string(payload), `"winner":"good"`)
+			})
+			for _, secret := range []string{"nightQueue", "seed", "decisions", "poisoned", "grimoire"} {
+				if strings.Contains(string(final), `"`+secret+`"`) {
+					t.Fatal("Утечка через WebSocket", secret)
+				}
+			}
+		})
+	}
+}

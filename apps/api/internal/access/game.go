@@ -135,6 +135,24 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		}
 		// Даже новый requestId не запускает повторную жеребьёвку.
 		if count > 0 {
+			// До этапа 6 программные комнаты сохраняли только рассадку. При
+			// повторном старте завершаем подготовку, сохраняя выбранные места.
+			if r.Mode == contracts.ModeProgramStoryteller {
+				var existing GameRecord
+				if err := tx.Where(&GameRecord{RoomID: roomID}).Take(&existing).Error; err != nil {
+					return err
+				}
+				if existing.State.Program == nil && existing.State.Phase == "preparation" {
+					state, err := game.NewProgram(string(r.Script), existing.State.Players, r.CreatorID)
+					if err != nil {
+						return ErrInvalid
+					}
+					existing.State = state
+					if err := tx.Save(&existing).Error; err != nil {
+						return err
+					}
+				}
+			}
 			result, err = gameView(tx, r, member)
 			if err != nil {
 				return err
@@ -161,7 +179,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 			}
 			players = append(players, game.Player{ID: m.UserID, Name: m.User.Login})
 		}
-		if len(players) < 5 || len(players) > 20 || (len(players) > 15 && len(c.Assignments) == 0) {
+		if len(players) < 5 || len(players) > 20 || (r.Mode == contracts.ModeHumanStoryteller && len(players) > 15 && len(c.Assignments) == 0) {
 			return ErrConflict
 		}
 		for i := len(players) - 1; i > 0; i-- {
@@ -176,6 +194,9 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 			players[i].Seat = i
 		}
 		state, err := game.NewForScript(string(r.Script), players, c.Assignments, c.Bluffs, c.RedHerring)
+		if r.Mode == contracts.ModeProgramStoryteller {
+			state, err = game.NewProgram(string(r.Script), players, r.CreatorID)
+		}
 		if err != nil {
 			return ErrInvalid
 		}
@@ -219,7 +240,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			result, err = gameView(tx, r, member)
 			return err
 		}
-		if r.Mode != contracts.ModeHumanStoryteller || (r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused) {
+		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused {
 			return ErrConflict
 		}
 		var record GameRecord
@@ -233,7 +254,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		// общей блокировкой комнаты. Имя берётся из БД, а не из команды клиента.
 		var application TravellerRequest
 		if c.Kind == "admit_traveler" {
-			if !isStoryteller(r, member) {
+			if !isStoryteller(r, member) && !(r.Mode == contracts.ModeProgramStoryteller && r.CreatorID == userID && member.Player) {
 				return ErrDenied
 			}
 			if err := tx.Preload("User").Where(&TravellerRequest{RoomID: roomID, UserID: c.PlayerID}).Take(&application).Error; err != nil {
@@ -252,7 +273,13 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			}
 			c.Text = application.User.Login
 		}
-		if err := game.Apply(record.State, userID, isStoryteller(r, member), c); err != nil {
+		var commandErr error
+		if r.Mode == contracts.ModeProgramStoryteller {
+			commandErr = game.ApplyProgram(record.State, userID, c)
+		} else {
+			commandErr = game.Apply(record.State, userID, isStoryteller(r, member), c)
+		}
+		if err := commandErr; err != nil {
 			if errors.Is(err, game.ErrDenied) {
 				return ErrDenied
 			}
@@ -282,6 +309,14 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		}
 		if record.State.Winner != "" {
 			if err := tx.Model(&r).Update("state", contracts.RoomStateFinished).Error; err != nil {
+				return err
+			}
+		} else if record.State.Program != nil {
+			state := contracts.RoomStateRunning
+			if record.State.Program.Paused {
+				state = contracts.RoomStatePaused
+			}
+			if err := tx.Model(&r).Update("state", state).Error; err != nil {
 				return err
 			}
 		}

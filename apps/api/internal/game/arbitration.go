@@ -1,0 +1,143 @@
+package game
+
+import (
+	"fmt"
+	"strings"
+)
+
+// A finite predicate language, not evaluation of untrusted code or free text.
+// Validity depends only on public IDs and the full catalog, never actual roles.
+type Statement struct {
+	Kind     string `json:"kind"`
+	PlayerID string `json:"playerId"`
+	Value    string `json:"value"`
+	Not      bool   `json:"not,omitempty"`
+}
+
+func (s *State) validateStatement(st Statement) error {
+	if s.player(st.PlayerID) == nil {
+		return ErrInvalid
+	}
+	switch st.Kind {
+	case "role":
+		if RoleType(st.Value) == "" {
+			return ErrInvalid
+		}
+	case "alignment":
+		if st.Value != "good" && st.Value != "evil" {
+			return ErrInvalid
+		}
+	case "alive", "executed":
+		if st.Value != "true" && st.Value != "false" {
+			return ErrInvalid
+		}
+	default:
+		return ErrInvalid
+	}
+	return nil
+}
+func (s *State) statementTruth(st Statement) bool {
+	p := s.player(st.PlayerID)
+	truth := false
+	switch st.Kind {
+	case "role":
+		truth = p.Role == st.Value
+	case "alignment":
+		truth = p.Alignment == st.Value
+	case "alive":
+		truth = p.Alive == (st.Value == "true")
+	case "executed":
+		truth = (s.ExecutedID == p.ID) == (st.Value == "true")
+	}
+	return truth != st.Not
+}
+func (s *State) statementText(st Statement) string {
+	name := s.player(st.PlayerID).Name
+	text := map[string]string{"role": "роль", "alignment": "сторона", "alive": "фактически жив", "executed": "казнён сегодня"}[st.Kind]
+	value := st.Value
+	if st.Kind == "role" {
+		value = roleRussianName(st.Value)
+	}
+	if st.Kind == "alignment" {
+		value = fabledAlignmentRu(st.Value)
+	}
+	if st.Value == "true" {
+		value = "да"
+	}
+	if st.Value == "false" {
+		value = "нет"
+	}
+	result := fmt.Sprintf("%s: %s — %s", name, text, value)
+	if st.Not {
+		result = "Неверно, что " + result
+	}
+	return result
+}
+
+func (s *State) programAbility(actor *Player, c Command) error {
+	c = Command{Kind: "ability", Role: c.Role, Text: c.Text, Statements: append([]Statement{}, c.Statements...)}
+	if !s.isDay() || (c.Role != "artist" && c.Role != "savant") {
+		return ErrInvalid
+	}
+	s.Choices[actor.ID] = c
+	s.recordRequest(actor.ID, c)
+	// All participants, including bluffs and spent abilities, receive the same
+	// acknowledgement. No public validation depends on actual capability.
+	if c.Role == "artist" && len(c.Statements) != 1 {
+		s.Program.Notes[actor.ID] = blindPause
+		s.pauseQuestion(actor.ID, "artist")
+		return nil
+	}
+	if s.Program.Clarifications[actor.ID] == c.Role {
+		delete(s.Program.Clarifications, actor.ID)
+	}
+	s.Program.Notes[actor.ID] = "Запрос сохранён. Информация, предусмотренная способностью, находится в личных сведениях."
+	if s.ability(actor) != c.Role || !actor.Alive {
+		return nil
+	}
+	x := s.snvState()
+	if c.Role == "artist" {
+		if !s.extraOnceAvailable(actor, "artist", x.Used[actor.ID+"|artist"]) {
+			return nil
+		}
+		truth := s.statementTruth(c.Statements[0])
+		resolve := Command{Kind: "resolve_ability", PlayerID: actor.ID, Role: "artist", Text: s.statementText(c.Statements[0]), Registration: map[string]string{"truth": fmt.Sprint(truth)}, Yes: s.rng(fmt.Sprintf("artist/%s/%d", actor.ID, s.Day)).IntN(2) == 1}
+		previous := len(s.Information[actor.ID])
+		if _, err := s.snvCommand(nil, true, resolve); err != nil {
+			s.pauseProgram()
+		}
+		if len(s.Information[actor.ID]) > previous {
+			s.Information[actor.ID][len(s.Information[actor.ID])-1].Text = "Проверенное утверждение: " + resolve.Text
+		}
+		return nil
+	}
+	key := fmt.Sprintf("%s|savant|%d", actor.ID, s.Day)
+	if !s.extraOnceAvailable(actor, "savant", x.Used[key]) {
+		return nil
+	}
+	rng := s.rng(key)
+	target := s.Players[rng.IntN(len(s.Players))]
+	actual := Statement{Kind: "alignment", PlayerID: target.ID, Value: target.Alignment}
+	other := s.Players[rng.IntN(len(s.Players))]
+	roles := append(s.pool("townsfolk"), s.pool("minion")...)
+	wrong := Statement{Kind: "role", PlayerID: other.ID, Value: roles[rng.IntN(len(roles))]}
+	for wrong.Value == other.Role {
+		wrong.Value = roles[rng.IntN(len(roles))]
+	}
+	parts := []string{s.statementText(actual), s.statementText(wrong)}
+	a, b := true, false
+	if s.snvFalseInfo(actor) {
+		actual.Not = true
+		parts[0] = s.statementText(actual)
+		a = false
+	}
+	if rng.IntN(2) == 1 {
+		parts[0], parts[1] = parts[1], parts[0]
+		a, b = b, a
+	}
+	_, err := s.snvCommand(nil, true, Command{Kind: "resolve_ability", PlayerID: actor.ID, Role: "savant", Text: strings.Join(parts, "\n"), Registration: map[string]string{"first": fmt.Sprint(a), "second": fmt.Sprint(b)}})
+	if err != nil {
+		s.pauseProgram()
+	}
+	return nil
+}

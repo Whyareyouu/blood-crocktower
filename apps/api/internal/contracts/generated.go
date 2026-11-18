@@ -454,6 +454,8 @@ type GameCommand struct {
 	Assignments  *[]GameAssignment  `json:"assignments,omitempty"`
 	Bluffs       *[]string          `json:"bluffs,omitempty"`
 	RedHerring   *string            `json:"redHerring,omitempty"`
+	Ability      *string            `json:"ability,omitempty"`
+	Statements   *[]GameStatement   `json:"statements,omitempty"`
 }
 
 type GameNightStep struct {
@@ -527,20 +529,21 @@ type GameGrimoire struct {
 }
 
 type GameView struct {
-	Phase      string             `json:"phase"`
-	Day        int                `json:"day"`
-	Players    []GamePublicPlayer `json:"players"`
-	History    []GamePublicEvent  `json:"history"`
-	Ballot     *GameBallot        `json:"ballot,omitempty"`
-	Pending    *GamePublicAction  `json:"pending,omitempty"`
-	BlockID    *string            `json:"blockId,omitempty"`
-	BlockVotes int                `json:"blockVotes"`
-	Tied       bool               `json:"tied"`
-	Winner     *string            `json:"winner,omitempty"`
-	Self       *GameSelf          `json:"self,omitempty"`
-	Grimoire   *GameGrimoire      `json:"grimoire,omitempty"`
-	Fabled     *[]string          `json:"fabled,omitempty"`
-	Fiddler    *[]string          `json:"fiddler,omitempty"`
+	Phase       string             `json:"phase"`
+	Day         int                `json:"day"`
+	Players     []GamePublicPlayer `json:"players"`
+	History     []GamePublicEvent  `json:"history"`
+	Ballot      *GameBallot        `json:"ballot,omitempty"`
+	Pending     *GamePublicAction  `json:"pending,omitempty"`
+	BlockID     *string            `json:"blockId,omitempty"`
+	BlockVotes  int                `json:"blockVotes"`
+	Tied        bool               `json:"tied"`
+	Winner      *string            `json:"winner,omitempty"`
+	Self        *GameSelf          `json:"self,omitempty"`
+	Grimoire    *GameGrimoire      `json:"grimoire,omitempty"`
+	Fabled      *[]string          `json:"fabled,omitempty"`
+	Fiddler     *[]string          `json:"fiddler,omitempty"`
+	Arbitration *GameArbitration   `json:"arbitration,omitempty"`
 }
 
 type StartGame struct {
@@ -675,4 +678,28 @@ type FabledState struct {
 	RegistrationUsed       bool                        `json:"registrationUsed"`
 	RegistrationPlayerID   *string                     `json:"registrationPlayerId,omitempty"`
 	FiddlerVotes           *map[string]map[string]bool `json:"fiddlerVotes,omitempty"`
+}
+
+type GameStatement struct {
+	Kind     string `json:"kind"`
+	PlayerID string `json:"playerId"`
+	Value    string `json:"value"`
+	Not      *bool  `json:"not,omitempty"`
+}
+
+type GameProposal struct {
+	Kind   string `json:"kind"`
+	Text   string `json:"text"`
+	Status string `json:"status"`
+}
+
+type GameArbitration struct {
+	Paused    bool            `json:"paused"`
+	Moderator bool            `json:"moderator"`
+	Ready     bool            `json:"ready"`
+	Message   string          `json:"message"`
+	Proposals []GameProposal  `json:"proposals"`
+	Orders    []GameCommand   `json:"orders"`
+	Consents  map[string]bool `json:"consents"`
+	Note      *string         `json:"note,omitempty"`
 }

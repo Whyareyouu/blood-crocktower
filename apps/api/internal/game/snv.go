@@ -671,6 +671,14 @@ func (s *State) snvAfterDeath(p *Player, cause string) error {
 	if role == "sage" || role == "sweetheart" || role == "barber" || role == "klutz" {
 		x.Reactions[p.ID] = role
 		x.DeathImpaired[p.ID] = !wasHealthy
+		if s.Program != nil && role == "barber" && wasHealthy {
+			for _, q := range s.Players {
+				if q.Alive && RoleType(q.Role) == "demon" {
+					s.info(q.ID, Information{Role: "barber", Targets: []string{p.ID}, Text: "Цирюльник умер. Ночью можно сохранить заявку «Цирюльник»: две цели для обмена ролями или пустая заявка для отказа."})
+					break
+				}
+			}
+		}
 		if role == "sage" && s.isNight() {
 			s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: "sage"})
 		}

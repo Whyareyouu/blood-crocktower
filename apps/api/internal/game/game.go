@@ -215,6 +215,9 @@ func Apply(s *State, actorID string, storyteller bool, c Command) error {
 	if s == nil {
 		return invalid("Партия не создана.")
 	}
+	if s.Program != nil {
+		return ErrDenied
+	}
 	data, err := json.Marshal(s)
 	if err != nil {
 		return err
@@ -510,7 +513,13 @@ func (s *State) checkVictory() {
 // Project builds an allow-list DTO. Actual death remains secret until dawn;
 // hidden role, status, night order, choices and information never enter public.
 func Project(s *State, userID string, storyteller bool) View {
+	if s.Program != nil {
+		storyteller = false
+	}
 	v := View{Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	if s.Program != nil {
+		v.Arbitration = s.programView(userID)
+	}
 	for _, p := range s.Players {
 		role := ""
 		if RoleType(p.Role) == "traveller" {

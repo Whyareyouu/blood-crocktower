@@ -350,7 +350,7 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -363,6 +363,8 @@ export interface GameCommand {
   assignments?: Array<GameAssignment>;
   bluffs?: Array<string>;
   redHerring?: string;
+  ability?: string;
+  statements?: Array<GameStatement>;
 }
 
 export interface GameNightStep {
@@ -450,6 +452,7 @@ export interface GameView {
   grimoire?: GameGrimoire;
   fabled?: Array<string>;
   fiddler?: Array<string>;
+  arbitration?: GameArbitration;
 }
 
 export interface StartGame {
@@ -580,4 +583,28 @@ export interface FabledState {
   registrationUsed: boolean;
   registrationPlayerId?: string;
   fiddlerVotes?: Record<string, Record<string, boolean>>;
+}
+
+export interface GameStatement {
+  kind: "role" | "alignment" | "alive" | "executed";
+  playerId: string;
+  value: string;
+  not?: boolean;
+}
+
+export interface GameProposal {
+  kind: "review" | "rule_amendment" | "retry" | "cancel";
+  text: string;
+  status: "pending";
+}
+
+export interface GameArbitration {
+  paused: boolean;
+  moderator: boolean;
+  ready: boolean;
+  message: string;
+  proposals: Array<GameProposal>;
+  orders: Array<GameCommand>;
+  consents: Record<string, boolean>;
+  note?: string;
 }

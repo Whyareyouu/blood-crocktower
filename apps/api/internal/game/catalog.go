@@ -9,6 +9,7 @@ import (
 var roleFiles embed.FS
 
 type roleMetadata struct {
+	NameRu  string `json:"nameRu"`
 	ID      string `json:"id"`
 	Team    string `json:"team"`
 	Edition string `json:"edition"`
@@ -44,7 +45,8 @@ func init() {
 		panic(err)
 	}
 }
-func RoleType(role string) string { return roleCatalog[role].Team }
+func RoleType(role string) string        { return roleCatalog[role].Team }
+func roleRussianName(role string) string { return roleCatalog[role].NameRu }
 func scriptEdition(script string) string {
 	switch script {
 	case "", "trouble_brewing":
