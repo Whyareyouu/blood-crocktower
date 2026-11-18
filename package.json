@@ -26,7 +26,9 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:auth": "node scripts/smoke-auth.mjs",
     "check": "pnpm test:conventions && pnpm check:rules && pnpm test:rules && pnpm check:contracts && pnpm check:web-architecture && pnpm lint && pnpm typecheck && pnpm test:api && pnpm vet:api",
-    "check:web-architecture": "node scripts/check-web-architecture.mjs"
+    "check:web-architecture": "node scripts/check-web-architecture.mjs",
+    "format:web": "pnpm --filter @blood/web format",
+    "format:check:web": "pnpm --filter @blood/web format:check"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
