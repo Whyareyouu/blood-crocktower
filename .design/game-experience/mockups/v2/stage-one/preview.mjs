@@ -213,10 +213,20 @@ const renderRoom = async () => {
     `Тучи сгущаются · ${screen === 'player' ? 'Вы — игрок' : screen === 'spectator' ? 'Вы — зритель' : 'Вы — отдельный Рассказчик'}`;
   byId('player-actions').hidden = screen !== 'player';
   byId('viewer-note').hidden = screen !== 'spectator';
-  byId('chat-form').hidden = screen !== 'player';
+  byId('chat-form').hidden = !['player', 'spectator'].includes(screen);
+  if (screen === 'spectator') {
+    const heading = document.createElement('h3');
+    heading.textContent = 'Чат зрителей';
+    const messages = document.createElement('div');
+    messages.id = 'spectator-messages';
+    messages.setAttribute('role', 'log');
+    messages.setAttribute('aria-label', 'Сообщения зрителей');
+    byId('chat-form').before(heading, messages);
+    document.querySelector('label[for="message"]').textContent = 'Сообщение в чат зрителей';
+  }
   byId('chat-help').textContent =
     screen === 'spectator'
-      ? 'Общий чат доступен только для чтения. Личные сообщения скрыты.'
+      ? 'Чат игроков доступен только для чтения. Общайтесь в чате зрителей ниже. Личного чата нет.'
       : 'Публичная переписка партии.';
   byId('table-caption').textContent =
     `Живы ${players.filter((player) => !player.dead).length} из ${count}`;
@@ -362,9 +372,13 @@ byId('chat-form').addEventListener('submit', (event) => {
   const author = document.createElement('strong');
   author.textContent = 'Алексей · вы';
   message.append(author, text);
-  byId('chat-body').append(message);
+  byId(screen === 'spectator' ? 'spectator-messages' : 'chat-body').append(message);
   byId('message').value = '';
-  announce('Сообщение добавлено в общий чат.');
+  announce(
+    screen === 'spectator'
+      ? 'Сообщение добавлено в чат зрителей.'
+      : 'Сообщение добавлено в общий чат.',
+  );
 });
 byId('conceal').addEventListener('click', () => {
   const hidden = !byId('secret-content').hidden;
