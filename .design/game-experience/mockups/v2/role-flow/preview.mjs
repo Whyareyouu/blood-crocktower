@@ -1,3 +1,5 @@
+import { mountAura } from './aura.mjs';
+
 const params = new URLSearchParams(location.search);
 const byId = (id) => document.getElementById(id);
 const players = [
@@ -36,6 +38,7 @@ const portraitCenters = [
 ];
 const sceneSelect = byId('scene');
 const roleDialog = byId('role-dialog');
+mountAura(byId('role-stage'), roleDialog);
 const confirmDialog = byId('confirm-dialog');
 const notesDialog = byId('notes-dialog');
 let scene = params.get('scene') || 'moderator';

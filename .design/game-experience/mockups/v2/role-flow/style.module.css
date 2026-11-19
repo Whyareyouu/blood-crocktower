@@ -1128,3 +1128,29 @@ body.dense-table[data-count] .table-center {
     padding: 1.5rem 0.5rem;
   }
 }
+
+/* Procedural filaments and sparks replace the solid CSS halo. */
+.role-stage {
+  width: min(100%, 38rem);
+  padding: 3rem 6rem;
+}
+.role-stage .aura {
+  background: none;
+  border-radius: 0;
+  animation: none !important;
+}
+.role-stage .aura::before,
+.role-stage .aura::after {
+  content: none;
+  animation: none;
+}
+.aura canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 650px) {
+  .role-stage {
+    padding: 2rem 1.5rem;
+  }
+}
