@@ -115,7 +115,7 @@
         <aside class="side-panel" id="chat" aria-label="Общение">
           <div class="chat-tabs" role="group" aria-label="Раздел общения">
             <button class="active" data-chat="Общий">Общий</button
-            ><button data-chat="Личные">Личные</button><button data-chat="Журнал">Журнал</button>
+            ><button data-chat="Личные">Личные</button>
           </div>
           <div class="chat-body" id="chat-body">
             <p>
@@ -172,7 +172,6 @@
       <div class="reveal-top">
         <span
           ><svg aria-hidden="true"><use href="#lock" /></svg>Ваша роль</span
-        ><button id="skip-motion">Пропустить анимацию</button
         ><button class="icon-button" id="hide-role" aria-label="Скрыть роль и вернуться к столу">
           <svg aria-hidden="true"><use href="#close" /></svg>
         </button>
@@ -197,7 +196,6 @@
           <p class="role-privacy" id="role-privacy">
             <svg aria-hidden="true"><use href="#lock" /></svg>Роль скрыта от других игроков
           </p>
-          <button class="primary" id="role-ready">Я готов</button>
         </article>
       </div>
       <p class="reveal-footer">Карточку можно открыть снова: «Роль и способность»</p>
@@ -216,7 +214,9 @@
       <label for="note-text">Ваши записи</label
       ><textarea id="note-text" rows="6" placeholder="Что вы заметили за столом?"></textarea>
       <p class="fine">В макете заметка хранится только до перезагрузки страницы.</p>
-      <button id="close-notes">К столу</button>
+      <button id="close-notes" class="icon-button notes-close" aria-label="Закрыть заметки">
+        <svg aria-hidden="true"><use href="#close" /></svg>
+      </button>
     </dialog>
     <footer class="prototype-controls">
       <details>

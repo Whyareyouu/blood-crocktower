@@ -176,8 +176,8 @@ const phaseInfo = () => {
   if (!isDay())
     return {
       current: 'Раздача ролей',
-      title: 'Начать первую ночь',
-      description: 'Все должны выбрать карту и подтвердить получение роли.',
+      title: 'Ожидаем раздачу',
+      description: 'После выдачи всех карт первый день начнётся автоматически.',
       help:
         picked.length === count
           ? `Получение роли подтвердили ${ready ? count : count - 1} из ${count}.`
@@ -279,7 +279,7 @@ const render = () => {
   byId('my-role').disabled = !ownCard;
   byId('toolbar-help').textContent = ownCard
     ? ready
-      ? 'Вы подтвердили получение роли'
+      ? 'Ваша роль получена'
       : 'Выбрана ваша карта. Роль можно открыть снова.'
     : 'Роль откроется после выбора карты';
   byId('reconnect').disabled = scene !== 'offline';
@@ -300,22 +300,20 @@ const showRole = (animate = false) => {
   byId('role-ability').textContent = role.ability;
   byId('role-tip').textContent = role.tip;
   byId('medallion').setAttribute('aria-label', role.image);
-  byId('role-ready').textContent = ready ? 'К столу' : 'Я готов';
-  byId('skip-motion').hidden =
-    !animate ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    document.body.classList.contains('reduce-motion');
   roleDialog.showModal();
   byId('hide-role').focus();
 };
 
 const closeRole = () => {
   roleDialog.close();
+  if (ownCard && !isDay()) beginOtherTurns();
   if (roleTrigger?.isConnected && !roleTrigger.disabled && !roleTrigger.hidden) roleTrigger.focus();
   else byId('my-role').focus();
 };
 
 const setScene = (value) => {
+  clearInterval(drawTimer);
+  drawDialog.close();
   scene = value;
   selected = null;
   picked = [];
@@ -347,6 +345,9 @@ const setScene = (value) => {
   if (paused)
     announce('Техническая пауза. Выбор карт и переход к следующему этапу приостановлены.');
   render();
+  if (value === 'deal' || value === 'error') beginDraw();
+  if (value === 'waiting') beginOtherTurns();
+  if (value === 'ready') startDay();
   if (value.startsWith('reveal-')) {
     demoSide = value === 'reveal-evil' ? 'evil' : 'good';
     byId('demo-role').value = demoSide;
@@ -392,20 +393,14 @@ const handleTakeCard = () => {
   ownCard = selected;
   picked = [selected];
   selected = null;
+  ready = true;
+  clearInterval(drawTimer);
+  drawDialog.close();
   render();
   showRole(true);
+  beginOtherTurns();
 };
 const handleMyRole = () => showRole(false);
-const handleReady = () => {
-  ready = true;
-  closeRole();
-  render();
-  announce(
-    picked.length === count
-      ? 'Получение роли подтверждено. Все готовы к первой ночи.'
-      : 'Получение роли подтверждено. Остальные игроки продолжают выбирать карты.',
-  );
-};
 const handleRoleCancel = (event) => {
   event.preventDefault();
   closeRole();
@@ -422,10 +417,6 @@ const handleRoleKeydown = (event) => {
     event.preventDefault();
     first.focus();
   }
-};
-const handleSkip = () => {
-  byId('role-stage').classList.remove('entering');
-  byId('skip-motion').hidden = true;
 };
 const handleAdvance = () => {
   const phase = phaseInfo();
@@ -468,6 +459,7 @@ const handleNext = () => {
     (number) => !picked.includes(number),
   );
   picked.push(next);
+  if (picked.length === count) return startDay();
   render();
   announce(
     picked.length === count
@@ -491,9 +483,7 @@ const handleChat = (event) => {
   byId('chat-body').textContent =
     event.currentTarget.dataset.chat === 'Личные'
       ? 'Личных сообщений пока нет. Модератор не видит чужую переписку.'
-      : event.currentTarget.dataset.chat === 'Журнал'
-        ? 'Партия началась. Раздача ролей. Названия ролей и ауры в журнал не попадают.'
-        : 'Мария: Всем привет! Филин: Хорошей игры.';
+      : 'Мария: Всем привет! Филин: Хорошей игры.';
 };
 
 sceneSelect.addEventListener('change', handleScene);
@@ -507,11 +497,9 @@ byId('close-management').addEventListener('click', handleCloseManagement);
 byId('network').addEventListener('click', handleNetwork);
 byId('take-card').addEventListener('click', handleTakeCard);
 byId('my-role').addEventListener('click', handleMyRole);
-byId('role-ready').addEventListener('click', handleReady);
 byId('hide-role').addEventListener('click', closeRole);
 roleDialog.addEventListener('cancel', handleRoleCancel);
 roleDialog.addEventListener('keydown', handleRoleKeydown);
-byId('skip-motion').addEventListener('click', handleSkip);
 byId('advance').addEventListener('click', handleAdvance);
 byId('cancel-phase').addEventListener('click', handleCancelPhase);
 byId('confirm-phase').addEventListener('click', handleConfirmPhase);
@@ -522,4 +510,57 @@ byId('notes').addEventListener('click', handleNotes);
 byId('close-notes').addEventListener('click', handleCloseNotes);
 for (const button of document.querySelectorAll('[data-chat]'))
   button.addEventListener('click', handleChat);
+const drawDialog = document.createElement('dialog');
+drawDialog.className = 'draw-dialog';
+drawDialog.setAttribute('aria-labelledby', 'deal-title');
+document.body.append(drawDialog);
+drawDialog.append(byId('deal'));
+let drawTimer;
+const startDay = () => {
+  clearInterval(drawTimer);
+  scene = 'moderator';
+  managementOpen = false;
+  dayPhase = 'day';
+  ready = true;
+  render();
+  byId('phase').textContent = 'День 1 · Обсуждение';
+  byId('day-center').hidden = true;
+  announce('Все получили карты. Начался первый день.');
+};
+const beginOtherTurns = () => {
+  clearInterval(drawTimer);
+  if (picked.length >= count) return startDay();
+  let deadline = Date.now() + 10000;
+  drawTimer = setInterval(() => {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    announce(
+      `Карту выбирает №${picked.length + 1} · ${fullName(picked.length)}. Осталось ${left} с.`,
+    );
+    if (left) return;
+    const available = Array.from({ length: count }, (_, i) => i + 1).filter(
+      (n) => !picked.includes(n),
+    );
+    picked.push(available[Math.floor(Math.random() * available.length)]);
+    render();
+    deadline = Date.now() + 10000;
+    if (picked.length === count) startDay();
+  }, 200);
+};
+const beginDraw = () => {
+  byId('deal').hidden = false;
+  drawDialog.showModal();
+  const deadline = Date.now() + 10000;
+  drawTimer = setInterval(() => {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    byId('deal-help').textContent = `Выберите карту · ${left} с. Затем — случайная выдача`;
+    if (left) return;
+    const available = Array.from({ length: count }, (_, i) => i + 1).filter(
+      (n) => !picked.includes(n),
+    );
+    selected = available[Math.floor(Math.random() * available.length)];
+    handleTakeCard();
+    beginOtherTurns();
+  }, 100);
+};
+drawDialog.addEventListener('cancel', (event) => event.preventDefault());
 setScene(scene);
