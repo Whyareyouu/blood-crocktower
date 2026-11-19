@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Правила игры · Кровь на часовой башне</title>
+    <link rel="stylesheet" href="style.module.css" />
+    <script type="module" src="preview.mjs"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="tower" viewBox="0 0 40 64">
+        <path
+          d="M10 62V30h20v32M6 30h28M12 25h16L20 5l-8 20ZM20 0v8M9 22h22M15 51h10M15 61V51M25 61V51"
+        />
+        <circle cx="20" cy="40" r="6" />
+        <path d="M20 36v4h4" />
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6c-3-2-7-2-10-1v15c3-1 7-1 10 1m0-15c3-2 7-2 10-1v15c-3-1-7-1-10 1V6Z" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+      </symbol>
+      <symbol id="vote" viewBox="0 0 24 24">
+        <path d="m8 10-4 3v8h16v-8l-4-3M4 13h16M9 3h8v7H9zM11 6l1 1 3-3" />
+      </symbol>
+      <symbol id="ghost" viewBox="0 0 24 24">
+        <path d="M5 21V10a7 7 0 0 1 14 0v11l-4-2-3 2-3-2-4 2Z" />
+        <path d="M9 10v2m6-2v2" />
+      </symbol>
+      <symbol id="people" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" />
+      </symbol>
+      <symbol id="chat" viewBox="0 0 24 24">
+        <path d="M21 11a9 9 0 0 1-9 9H4l-2 2V11a9 9 0 0 1 19 0Z" />
+        <path d="M7 9h10M7 13h6" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+    </svg>
+    <a class="skip" href="#content">Перейти к правилам</a>
+    <header class="header">
+      <a
+        class="brand"
+        href="../01-games-play.png"
+        aria-label="Кровь на часовой башне — каталог игр"
+      >
+        <svg class="brand-icon" aria-hidden="true"><use href="#tower" /></svg>
+        <span>Кровь на<br />часовой башне</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="../01-games-play.png">Играть</a>
+        <a href="#intro" aria-current="page">Правила</a>
+      </nav>
+      <details class="account">
+        <summary aria-label="Открыть меню аккаунта">А<span aria-hidden="true">⌄</span></summary>
+        <div>
+          <p>Алексей</p>
+          <a href="../auth/?screen=login">Открыть макет входа</a>
+        </div>
+      </details>
+    </header>
+    <div class="page">
+      <div class="page-heading">
+        <h1>Правила игры</h1>
+        <span>Всё, что нужно знать перед первой партией</span>
+      </div>
+      <div class="layout">
+        <aside class="sidebar">
+          <p class="eyebrow">Содержание</p>
+          <details class="mobile-contents">
+            <summary>Выбрать раздел <span aria-hidden="true">⌄</span></summary>
+            <nav aria-label="Разделы правил на телефоне" data-mobile-nav></nav>
+          </details>
+          <nav class="contents" aria-label="Разделы правил">
+            <a href="#intro" aria-current="true"
+              ><svg aria-hidden="true"><use href="#book" /></svg>Знакомство с игрой</a
+            >
+            <a href="#flow"
+              ><svg aria-hidden="true"><use href="#moon" /></svg>Как проходит игра</a
+            >
+            <a href="#victory"
+              ><svg aria-hidden="true"><use href="#sun" /></svg>Условия победы</a
+            >
+            <a href="#voting"
+              ><svg aria-hidden="true"><use href="#vote" /></svg>Номинации и голосование</a
+            >
+            <a href="#death"
+              ><svg aria-hidden="true"><use href="#ghost" /></svg>Жизнь после смерти</a
+            >
+            <a href="#characters"
+              ><svg aria-hidden="true"><use href="#people" /></svg>Персонажи и сценарии</a
+            >
+            <a href="#conduct"
+              ><svg aria-hidden="true"><use href="#chat" /></svg>Общение и честная игра</a
+            >
+            <a href="#glossary"><span class="alphabet" aria-hidden="true">Аа</span>Словарь</a>
+          </nav>
+          <a
+            class="source-link"
+            href="https://wiki.bloodontheclocktower.com/Rules_Explanation"
+            target="_blank"
+            rel="noreferrer"
+            >Оригинальные правила <span aria-hidden="true">↗</span></a
+          >
+        </aside>
+        <main id="content" tabindex="-1">
+          <section id="intro" class="panel" aria-labelledby="intro-title">
+            <div class="hero">
+              <div class="hero-copy">
+                <p class="eyebrow">Кровь на часовой башне</p>
+                <h2 id="intro-title">У каждого есть тайна.<br />У города — одна цель.</h2>
+                <p>
+                  Найдите Демона, прежде чем<br class="desktop-break" />
+                  город погрузится во тьму.
+                </p>
+              </div>
+              <svg class="hero-art" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+                <circle cx="141" cy="115" r="86" />
+                <circle cx="141" cy="115" r="72" />
+                <path
+                  class="rays"
+                  d="M141 16v17m0 164v17M42 115h17m164 0h17M71 45l12 12m116 116 12 12M71 185l12-12M199 57l12-12"
+                />
+                <path
+                  class="town"
+                  d="M12 236v-51l28-21 27 21v51m-55-51h55m-40 17v13m25-13v13M190 236v-43l23-19 24 19v43m-47-43h47m-34 12v12m21-12v12"
+                />
+                <path
+                  class="spire"
+                  d="M102 236V107h71v129M96 107h83M111 98h53L138 29l-27 69ZM138 18v21M106 89h64M125 236v-37a13 13 0 0 1 26 0v37M101 178h73M116 164v-10m43 10v-10"
+                />
+                <circle class="clock" cx="138" cy="131" r="17" />
+                <path class="clock" d="M138 118v13l9 5M5 236h244" />
+                <path
+                  class="stars"
+                  d="m40 75 3-6 3 6-3 6-3-6Zm179-15 3-6 3 6-3 6-3-6ZM70 132h5m-2-2v5M203 145h7m-3-3v7"
+                />
+              </svg>
+            </div>
+            <div class="intro-text">
+              <h2>Добро пожаловать в Рейвенсвуд</h2>
+              <p>
+                «Кровь на часовой башне» — игра на общение, дедукцию и блеф. Днём вы обсуждаете
+                подозрения и выбираете, кого казнить. Ночью персонажи применяют способности, а Демон
+                выбирает жертву.
+              </p>
+            </div>
+            <div class="facts">
+              <span
+                ><svg aria-hidden="true"><use href="#people" /></svg>5–15 игроков</span
+              ><span
+                ><svg aria-hidden="true"><use href="#moon" /></svg>День сменяет ночь</span
+              ><span
+                ><svg aria-hidden="true"><use href="#ghost" /></svg>Все остаются в игре</span
+              >
+            </div>
+            <h3 class="section-label">Две стороны. Разные цели.</h3>
+            <div class="teams">
+              <article class="team good">
+                <span class="team-icon"
+                  ><svg aria-hidden="true"><use href="#sun" /></svg
+                ></span>
+                <p class="eyebrow">Добрая сторона</p>
+                <h3>Найти и остановить Демона</h3>
+                <p>
+                  Горожане и Чужаки собирают сведения, сопоставляют истории и ищут, кому можно
+                  доверять.
+                </p>
+                <div class="team-win">Победа: нет живого Демона</div>
+              </article>
+              <article class="team evil">
+                <span class="team-icon"
+                  ><svg aria-hidden="true"><use href="#moon" /></svg
+                ></span>
+                <p class="eyebrow">Злая сторона</p>
+                <h3>Сохранить тайну Демона</h3>
+                <p>
+                  Демон и Приспешники запутывают город, выдают себя за добрых и защищают свою
+                  команду.
+                </p>
+                <div class="team-win">Победа: Демон жив, осталось двое</div>
+              </article>
+            </div>
+            <p class="footnote">
+              Это базовые условия победы. Способности персонажей могут их изменить; Странники не
+              входят в подсчёт живых для победы зла.
+            </p>
+            <p class="victory-link">
+              <a href="#victory">Подробнее об условиях победы <span aria-hidden="true">↗</span></a>
+            </p>
+            <a class="next" href="#flow"
+              ><span>Далее<span>Как проходит игра</span></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </section>
+          <section id="flow" class="panel" aria-labelledby="flow-title" hidden>
+            <p class="eyebrow">От первой ночи до финала</p>
+            <h2 id="flow-title" class="article-title">Как проходит игра</h2>
+            <p class="lead">
+              Узнайте свою роль, собирайте сведения и обсуждайте их с городом. Дни и ночи
+              повторяются до победы одной из сторон.
+            </p>
+            <ol class="steps flow-steps">
+              <li>
+                <span>1</span>
+                <div>
+                  <h3>Случайная роль и место</h3>
+                  <p>
+                    После старта сервер случайно назначит персонажа и место. Откройте «Роль и
+                    способность»: сведения доступны только вам и, в режиме с человеком, Рассказчику.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <h3>Ночь: время способностей</h3>
+                  <p>
+                    Дождитесь личного запроса. Если способность требует выбора, выберите цель и
+                    подтвердите действие. Полученная информация остаётся приватной, пока вы сами ею
+                    не поделитесь.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>3</span>
+                <div>
+                  <h3>День: время разговоров</h3>
+                  <p>
+                    Обсуждайте ночные события в общем чате и общайтесь лично. Можно рассказать о
+                    своей роли, скрыть её или блефовать. Сверяйте версии: не вся информация бывает
+                    верной.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>4</span>
+                <div>
+                  <h3>Номинации, голосование и казнь</h3>
+                  <p>
+                    Выдвиньте подозреваемого, затем отдайте голос одному из кандидатов. По итогам
+                    круга возможна одна казнь. Затем снова наступает ночь.
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <div class="note">
+              <svg aria-hidden="true"><use href="#book" /></svg>
+              <p>
+                <strong>Кто ведёт партию?</strong> Рассказчик знает роли и разрешает способности, но
+                не играет за сторону. В автоматическом режиме события обрабатывает сервер;
+                создатель-игрок не видит чужие роли и переписку.
+              </p>
+            </div>
+            <a class="next" href="#voting"
+              ><span>Далее<span>Номинации и голосование</span></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </section>
+          <section id="victory" class="panel" aria-labelledby="victory-title" hidden>
+            <p class="eyebrow">За что борются стороны</p>
+            <h2 id="victory-title" class="article-title">Когда побеждает Демон</h2>
+            <p class="lead">
+              Базовая цель зла — сохранить хотя бы одного живого Демона до момента, когда в городе
+              останется не больше двух обычных живых игроков.
+            </p>
+            <div class="win-condition">
+              <span class="condition-number">2</span>
+              <div>
+                <h3>Двое живых. Демон среди них.</h3>
+                <p>
+                  Игра завершается победой злой стороны, если специальная способность не меняет
+                  исход.
+                </p>
+              </div>
+            </div>
+            <h3>Кого считают живыми</h3>
+            <p>
+              Считаются все обычные живые игроки любой стороны: Горожане, Чужаки, Приспешники и
+              Демоны. Рассказчик, зрители, погибшие и Странники в этот подсчёт не входят.
+              Учитывается настоящее игровое состояние, а не только публичная отметка: например,
+              Зомбул может выглядеть мёртвым, оставаясь живым.
+            </p>
+            <h3>Демону не нужен паритет сторон</h3>
+            <p>
+              Количество добрых и злых само по себе не определяет победу. Два злых и два добрых —
+              ещё не победа зла. А живой Демон и один добрый — уже базовая победа зла: всего
+              осталось двое.
+            </p>
+            <div class="rule-pair victory-examples">
+              <div>
+                <p class="eyebrow">Игра продолжается</p>
+                <h3>Демон + два Горожанина</h3>
+                <p>
+                  Осталось трое. Город ещё может казнить Демона. Если день закончится без его
+                  смерти, следующая ночная смерть может принести победу злу.
+                </p>
+              </div>
+              <div>
+                <p class="eyebrow">Зло побеждает</p>
+                <h3>Демон + один Горожанин</h3>
+                <p>
+                  Осталось двое обычных живых. Не нужно ждать следующего дня или казнить второго
+                  игрока, если нет особого условия.
+                </p>
+              </div>
+            </div>
+            <h3>Если Демон погиб</h3>
+            <p>
+              Когда после разрешения последствий не осталось живых Демонов, обычно побеждает добро —
+              даже если живые Приспешники ещё есть. Если последняя смерть одновременно оставила
+              двоих и убрала последнего Демона, базовая победа остаётся за добром.
+            </p>
+            <details class="rule-details">
+              <summary>
+                Какие способности могут изменить финал <span aria-hidden="true">+</span>
+              </summary>
+              <ul class="plain-list">
+                <li>
+                  <strong>Бес и Блудница:</strong> роль Демона может перейти другому игроку. Смерть
+                  прежнего Демона тогда ещё не завершает партию. У Блудницы проверяется, было ли
+                  хотя бы пять обычных живых до смерти Демона.
+                </li>
+                <li>
+                  <strong>Кукловод:</strong> после казни Демона, которая должна завершить игру,
+                  партия может продолжиться ещё один день.
+                </li>
+                <li>
+                  <strong>Злой близнец:</strong> пока оба близнеца живы, добро не может победить;
+                  казнь доброго близнеца даёт победу злу.
+                </li>
+                <li>
+                  <strong>Святой и Мэр:</strong> могут завершить игру по собственным условиям,
+                  раньше обычного финала.
+                </li>
+              </ul>
+              <p>
+                Это примеры. Сверяйтесь с текстом действующей способности: она имеет приоритет над
+                общим правилом.
+              </p>
+            </details>
+            <div class="note">
+              <svg aria-hidden="true"><use href="#people" /></svg>
+              <p>
+                <strong>Побеждает вся сторона.</strong> Погибший Приспешник выигрывает вместе со
+                злом, а погибший Горожанин — с добром. При смене стороны важна итоговая сторона
+                игрока.
+              </p>
+            </div>
+            <a class="next" href="#characters"
+              ><span>Изучить исключения<span>Персонажи и их способности</span></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </section>
+          <section id="voting" class="panel" aria-labelledby="voting-title" hidden>
+            <p class="eyebrow">Дневная фаза</p>
+            <h2 id="voting-title" class="article-title">Номинации и голосование</h2>
+            <p class="lead">
+              Сначала город собирает кандидатов. Затем голосует за них по очереди — в порядке
+              номеров мест.
+            </p>
+            <ol class="steps">
+              <li>
+                <span>1</span>
+                <div>
+                  <h3>Выдвиньте кандидата</h3>
+                  <p>
+                    Живой игрок может номинировать один раз за день. Каждый игрок может быть
+                    номинирован только один раз за день.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <h3>Дождитесь окна своего кандидата</h3>
+                  <p>
+                    После сбора номинаций кандидаты идут по номерам мест. В окне текущего кандидата
+                    голосуют все, у кого ещё есть право голоса.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>3</span>
+                <div>
+                  <h3>Один голос — одному кандидату</h3>
+                  <p>
+                    Отдайте голос за выбранного игрока. После этого проголосовать за другого в этом
+                    круге нельзя. Можно воздержаться: голос сам никуда не перейдёт.
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <div class="example">
+              <div class="example-heading">
+                <h3>Пример: в городе 8 живых</h3>
+                <span>Порог казни — 4 голоса</span>
+              </div>
+              <div class="candidate">
+                <span class="seat">1</span><span>Алексей</span>
+                <div class="bar"><i style="--votes: 40%"></i></div>
+                <span>2 голоса</span>
+              </div>
+              <div class="candidate">
+                <span class="seat">4</span><span>Лиса</span>
+                <div class="bar"><i style="--votes: 20%"></i></div>
+                <span>1 голос</span>
+              </div>
+              <div class="candidate winner">
+                <span class="seat">5</span><span>Иван</span>
+                <div class="bar"><i style="--votes: 100%"></i></div>
+                <strong>5 голосов</strong>
+              </div>
+              <p>Иван набрал больше всех и достиг порога — он выбран для казни.</p>
+            </div>
+            <div class="rule-pair">
+              <div>
+                <h3>Когда состоится казнь?</h3>
+                <p>
+                  Нужны не меньше половины голосов от числа живых, с округлением вверх, и
+                  единоличное первое место.
+                </p>
+              </div>
+              <div>
+                <h3>А если равенство?</h3>
+                <p>
+                  При равенстве лидеров или недостижении порога казни не будет. Базово за день
+                  возможна одна казнь.
+                </p>
+              </div>
+            </div>
+            <a class="next" href="#death"
+              ><span>Далее<span>Жизнь после смерти</span></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </section>
+          <section id="death" class="panel" aria-labelledby="death-title" hidden>
+            <div class="small-hero">
+              <svg aria-hidden="true"><use href="#ghost" /></svg>
+              <p class="eyebrow">Смерть — ещё не конец</p>
+              <h2 id="death-title" class="article-title">Вы всё ещё в игре</h2>
+              <p>Ваши догадки и последний голос могут спасти город.</p>
+            </div>
+            <div class="rule-pair">
+              <div>
+                <h3>Продолжайте обсуждение</h3>
+                <p>
+                  Говорите в общем чате, переписывайтесь лично, делитесь подозрениями. Роль после
+                  смерти не раскрывается публично.
+                </p>
+              </div>
+              <div>
+                <h3>Победа остаётся общей</h3>
+                <p>
+                  Вы побеждаете или проигрываете со своей стороной, даже если не дожили до конца
+                  партии.
+                </p>
+              </div>
+            </div>
+            <div class="note">
+              <svg aria-hidden="true"><use href="#vote" /></svg>
+              <p>
+                <strong>Один посмертный голос на оставшуюся игру.</strong> Используйте его в окне
+                выбранного кандидата. После расхода обсуждение остаётся доступным, но снова
+                голосовать нельзя.
+              </p>
+            </div>
+            <h3>Что меняется после смерти</h3>
+            <ul class="plain-list">
+              <li>Больше нельзя номинировать игроков.</li>
+              <li>Способность обычно перестаёт работать, если её текст не говорит обратного.</li>
+              <li>Ночные смерти становятся публичными на рассвете.</li>
+              <li>Воскрешение возвращает обычное участие в голосованиях.</li>
+            </ul>
+            <a class="next" href="#characters"
+              ><span>Далее<span>Персонажи и сценарии</span></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </section>
+          <section id="characters" class="panel" aria-labelledby="characters-title" hidden>
+            <p class="eyebrow">У каждой роли — своя способность</p>
+            <h2 id="characters-title" class="article-title">Персонажи и сценарии</h2>
+            <p class="lead">
+              Сценарий определяет, какие персонажи могут встретиться в партии. Все их способности
+              доступны для изучения; кто кем играет — секрет.
+            </p>
+            <div class="role-types">
+              <div>
+                <h3>Горожане</h3>
+                <p>Добрые персонажи с полезными для города способностями.</p>
+              </div>
+              <div>
+                <h3>Чужаки</h3>
+                <p>Добрые персонажи, чьи способности усложняют жизнь городу.</p>
+              </div>
+              <div>
+                <h3>Приспешники</h3>
+                <p>Злые помощники Демона: мешают расследованию и защищают его.</p>
+              </div>
+              <div>
+                <h3>Демон</h3>
+                <p>Главная угроза города. Обычно убивает ночью и скрывает свою роль.</p>
+              </div>
+            </div>
+            <h3 class="section-label">Три сценария базовой коробки</h3>
+            <div class="scenario">
+              <span>01</span>
+              <div>
+                <h3>Тучи сгущаются</h3>
+                <p>
+                  Начните здесь: понятные способности и много информации для расследования. От 5
+                  игроков.
+                </p>
+              </div>
+              <span class="badge">Для новичков</span>
+            </div>
+            <div class="scenario">
+              <span>02</span>
+              <div>
+                <h3>Кровавая луна</h3>
+                <p>
+                  Защита, смерти и их причины. Не каждая казнь заканчивается смертью. От 7 игроков.
+                </p>
+              </div>
+            </div>
+            <div class="scenario">
+              <span>03</span>
+              <div>
+                <h3>Секты и Истерия</h3>
+                <p>Ложная информация, смена ролей и помешательство. От 7 игроков.</p>
+              </div>
+            </div>
+            <h3 class="section-label">Справочник персонажей</h3>
+            <p class="catalog-intro">
+              Найдите роль, чтобы прочитать способность и уточнения. Здесь перечислены возможные
+              персонажи, а не тайный состав текущей партии.
+            </p>
+            <div class="catalog-filters">
+              <div>
+                <label for="role-search">Найти персонажа</label
+                ><input
+                  id="role-search"
+                  type="search"
+                  placeholder="Например, Бес или Повар"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label for="role-edition">Сценарий</label
+                ><select id="role-edition">
+                  <option value="tb">Тучи сгущаются</option>
+                  <option value="bmr">Кровавая луна</option>
+                  <option value="snv">Секты и Истерия</option>
+                  <option value="traveller">Странники</option>
+                  <option value="fabled">Сказочники</option>
+                  <option value="all">Все персонажи</option>
+                </select>
+              </div>
+            </div>
+            <p class="catalog-status" role="status">Загрузка справочника…</p>
+            <div class="role-catalog" data-role-catalog></div>
+            <div class="catalog-empty" hidden>
+              <h3>Таких персонажей нет</h3>
+              <p>Измените имя или выберите другой сценарий.</p>
+              <button type="button" data-reset-roles>Сбросить поиск и сценарий</button>
+            </div>
+            <div class="catalog-error" hidden>
+              <h3>Не удалось загрузить справочник</h3>
+              <p>Проверьте подключение и повторите загрузку.</p>
+              <button type="button" data-retry-roles>Повторить загрузку</button>
+            </div>
+            <p class="footnote">
+              Русские названия — рабочие переводы проекта. В каждой карточке есть ссылка на
+              первоисточник.
+            </p>
+            <div class="note">
+              <svg aria-hidden="true"><use href="#book" /></svg>
+              <p>
+                <strong>Способность важнее общего правила.</strong> При опьянении или отравлении она
+                не работает, а информация может быть ложной. Вы обычно не узнаёте, что находитесь в
+                таком состоянии.
+              </p>
+            </div>
+          </section>
+          <section id="conduct" class="panel" aria-labelledby="conduct-title" hidden>
+            <p class="eyebrow">Играйте хитро. Общайтесь бережно.</p>
+            <h2 id="conduct-title" class="article-title">Общение и честная игра</h2>
+            <p class="lead">
+              Обман — часть партии. Уважение к людям за столом — основа хорошей игры.
+            </p>
+            <h3>Блефовать можно</h3>
+            <p>
+              Вы можете скрывать роль, говорить неправду о своих сведениях и договариваться с
+              другими игроками. Личные разговоры внутри игры разрешены.
+            </p>
+            <h3>Подтверждать роль скриншотом нельзя</h3>
+            <p>
+              Не показывайте карточку роли, приватный ночной запрос или интерфейс аккаунта как
+              доказательство. Убеждайте словами и игровыми событиями.
+            </p>
+            <h3>Скрытая информация остаётся внутри партии</h3>
+            <p>
+              Не используйте подсказки зрителей, трансляции и чужие аккаунты. Зрители не должны
+              передавать участникам сведения, которых те не могли получить в игре.
+            </p>
+            <h3>Спорьте с версией, а не с человеком</h3>
+            <p>
+              Обсуждайте доводы, дайте другим высказаться. Оскорбления, травля и угрозы недопустимы.
+              Договорённости об общении уточняйте до старта.
+            </p>
+          </section>
+          <section id="glossary" class="panel" aria-labelledby="glossary-title" hidden>
+            <p class="eyebrow">Говорим на одном языке</p>
+            <h2 id="glossary-title" class="article-title">Словарь</h2>
+            <p class="lead">Короткие объяснения слов, которые вы услышите за столом.</p>
+            <label class="search-label" for="term-search">Найти термин</label
+            ><input
+              id="term-search"
+              type="search"
+              placeholder="Например, посмертный голос"
+              autocomplete="off"
+            />
+            <p class="search-status" role="status"></p>
+            <dl class="terms">
+              <div>
+                <dt>Блеф</dt>
+                <dd>
+                  Ложное заявление о роли, стороне или сведениях, чтобы убедить других игроков.
+                </dd>
+              </div>
+              <div>
+                <dt>Гримуар</dt>
+                <dd>
+                  Приватная информация Рассказчика: настоящие роли, состояния и ход применения
+                  способностей.
+                </dd>
+              </div>
+              <div>
+                <dt>Казнь</dt>
+                <dd>
+                  Итог дневного голосования. Казнь и смерть — разные события: способность может
+                  позволить пережить казнь.
+                </dd>
+              </div>
+              <div>
+                <dt>Номинация</dt>
+                <dd>Публичное выдвижение игрока на голосование о казни.</dd>
+              </div>
+              <div>
+                <dt>Отравление и опьянение</dt>
+                <dd>
+                  Состояния, при которых способность не действует, а информация может оказаться
+                  ложной. Обычно игрок о состоянии не знает.
+                </dd>
+              </div>
+              <div>
+                <dt>Посмертный голос</dt>
+                <dd>Один оставшийся голос погибшего на всю оставшуюся партию.</dd>
+              </div>
+              <div>
+                <dt>Рассказчик</dt>
+                <dd>
+                  Ведущий, который знает роли и разрешает способности, не участвуя в победе сторон.
+                </dd>
+              </div>
+              <div>
+                <dt>Сценарий</dt>
+                <dd>
+                  Набор персонажей, которые могут быть в партии. Он доступен всем, а конкретный
+                  состав скрыт.
+                </dd>
+              </div>
+              <div>
+                <dt>Странник</dt>
+                <dd>
+                  Персонаж с публичной ролью и тайной стороной. Не учитывается в базовом условии
+                  победы зла по числу живых.
+                </dd>
+              </div>
+            </dl>
+            <div class="search-empty" hidden>
+              <h3>Такого термина пока нет</h3>
+              <p>Попробуйте другое слово или вернитесь ко всему словарю.</p>
+              <button type="button" data-clear-search>Сбросить поиск</button>
+            </div>
+          </section>
+        </main>
+        <aside class="help" aria-label="Памятка новичку">
+          <div class="help-card">
+            <span class="help-icon"
+              ><svg aria-hidden="true"><use href="#book" /></svg
+            ></span>
+            <p class="eyebrow">Первая партия?</p>
+            <h2>Не нужно знать<br />всех персонажей</h2>
+            <p>
+              Начните со сценария «Тучи сгущаются». Прочитайте свою способность и задавайте вопросы
+              по ходу игры.
+            </p>
+            <a class="primary" href="../01-games-play.png"
+              >Найти игру <svg aria-hidden="true"><use href="#arrow" /></svg></a
+            ><span class="help-caption">Правила всегда под рукой</span>
+          </div>
+          <div class="remember">
+            <h3>Помните</h3>
+            <p>
+              Гибель не выводит вас из партии. Продолжайте обсуждать — город ещё может нуждаться в
+              вашем голосе.
+            </p>
+            <a href="#death">О посмертном голосе <span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        Кровь на часовой башне <span>Общайтесь. Сомневайтесь. Доверяйте с осторожностью.</span>
+      </footer>
+    </div>
+  </body>
+</html>
