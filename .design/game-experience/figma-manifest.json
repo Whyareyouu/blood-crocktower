@@ -1,0 +1,147 @@
+{
+  "fileKey": "1YE8Z635Vn9pNexe3eQaj6",
+  "team": "Кровь на часовой башне",
+  "updatedAt": "2026-11-19",
+  "galleryPageId": "6:262",
+  "galleryNodeId": "6:263",
+  "editableCatalogNodeId": "2:165",
+  "format": "Оригинальные PNG в отдельных фреймах; редактируемый каталог на отдельной странице",
+  "mockups": [
+    {
+      "source": "mockups/v1/01-games.png",
+      "nodeId": "6:297",
+      "title": "Каталог игр",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "67746B5A3AD7A85822C1A011F6F4FB873DF7671C1D0829DEFCD1139C07929A9D"
+    },
+    {
+      "source": "mockups/v1/02-login.png",
+      "nodeId": "6:301",
+      "title": "Вход",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "0ECD3F3B890CD225984FF25AB2D2DA2146BD3216DDBA9E6D9F01ACA04DDAE7B8"
+    },
+    {
+      "source": "mockups/v1/03-registration.png",
+      "nodeId": "6:305",
+      "title": "Регистрация",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "A795C57BA96A16E84FBA250E4518E6D46C683AEBC48C83B2BE810EC911A9B5D0"
+    },
+    {
+      "source": "mockups/v1/04-create-lobby.png",
+      "nodeId": "6:310",
+      "title": "Создание лобби",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "8F065B6DE69F001B3A75308C047BFF7A40828D0223115A9D2B56889A6B7FDDF8"
+    },
+    {
+      "source": "mockups/v1/05-waiting-lobby.png",
+      "nodeId": "6:314",
+      "title": "Ожидание игроков",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "328334DA5F3896E23EC080FCEFA3AA8644BCBB2F0D657CE7650F1DA0EB0D947B"
+    },
+    {
+      "source": "mockups/v1/06-player-game.png",
+      "nodeId": "6:318",
+      "title": "Экран игрока",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "618A62306A8C186E44E85BB82BFC2E49F377E100E8344AEAA23F2A75AD1348BB"
+    },
+    {
+      "source": "mockups/v1/08-spectator.png",
+      "nodeId": "6:323",
+      "title": "Наблюдение",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "E5D1238083B3EE5D73A5D747B37E386087E094F1FFC435563399FE533A6F5063"
+    },
+    {
+      "source": "mockups/v1/09-account.png",
+      "nodeId": "6:327",
+      "title": "Личный кабинет",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "3357E7725465227029DB29EB143A1B57CBD0634BB0509C54D9BB21348C907F8E"
+    },
+    {
+      "source": "mockups/v1/10-rules.png",
+      "nodeId": "6:331",
+      "title": "Правила",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "0391D06183256240CEC0248A139593B5B9D6C932CED212AE97042531BB0A059E"
+    },
+    {
+      "source": "mockups/v1/11-mobile-games.png",
+      "nodeId": "6:336",
+      "title": "Каталог на телефоне",
+      "width": 859,
+      "height": 1831,
+      "sha256": "886C96964D6A559F4C1B4557D1F7BF33C8F7031A729B4F99A4316E418163A515"
+    },
+    {
+      "source": "mockups/v1/12-mobile-game.png",
+      "nodeId": "6:340",
+      "title": "Партия на телефоне",
+      "width": 852,
+      "height": 1846,
+      "sha256": "58A5D9CCAE79DB4AC84BA3004F3FE0F5C4C1394197B1BE226167AD46740C78FE"
+    },
+    {
+      "source": "mockups/v1/13-storyteller.png",
+      "nodeId": "6:344",
+      "title": "Гримуар Рассказчика",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "AD80005A92A5B2ACDE996A0D862F0B9B5C17081F59AF9BC7FC1F43222990B644"
+    },
+    {
+      "source": "mockups/v2/01-games.png",
+      "nodeId": "6:349",
+      "title": "Каталог игр",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "75E873D7267C384F3B81ED7F73CC0EBD89FACD70FB8C5784D354C76A7C71FB88"
+    },
+    {
+      "source": "mockups/v2/01-games-play.png",
+      "nodeId": "6:273",
+      "title": "Каталог · Играть",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "96497CAB0C48B46C5BD19E777427C5764FC3B81DA2D05BB4611CCAC5AECAD19C"
+    },
+    {
+      "source": "mockups/v2/02-games-watch.png",
+      "nodeId": "6:277",
+      "title": "Каталог · Смотреть",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "72A0C5B4282132416F762C2FE31EE49AEEA13D2186BC7376E33EEB4CEA1FB1D4"
+    },
+    {
+      "source": "mockups/v1/07-role-reveal.png",
+      "nodeId": "6:285",
+      "title": "Карточка роли",
+      "width": 1568,
+      "height": 1003,
+      "sha256": "7C37FEFBDF831F838D7D6AED22E6473C3BE90EA0414F5AFD6A5480AD062D18EE"
+    },
+    {
+      "source": "mockups/v1/14-role-auras.png",
+      "nodeId": "6:289",
+      "title": "Ауры карточек роли",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "F431CA0A17BA18043896D46C90A8A3A90A674612C91959B989436DFEF1A58BA4"
+    }
+  ]
+}
