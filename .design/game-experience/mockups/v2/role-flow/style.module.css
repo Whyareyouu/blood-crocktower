@@ -1004,8 +1004,8 @@ body.dense-table[data-count] .table-center {
 }
 
 .draw-dialog {
-  width: min(42rem, calc(100% - 2rem));
-  padding: 2rem;
+  width: min(60rem, calc(100% - 2rem));
+  padding: 2.5rem;
 }
 .draw-dialog .table-center {
   position: static;
@@ -1013,7 +1013,7 @@ body.dense-table[data-count] .table-center {
   width: 100%;
 }
 .draw-dialog .card {
-  height: 7rem;
+  height: 11rem;
 }
 .notes-close {
   position: absolute;
@@ -1098,5 +1098,33 @@ body.dense-table[data-count] .table-center {
       transform: rotate(8deg) scale(1.05);
       border-radius: 58% 42% 55% 45%;
     }
+  }
+}
+
+/* Paint containment keeps rotating glow out of the dialog scroll geometry. */
+.role-stage {
+  width: min(100%, 32rem);
+  padding: 2rem 3rem;
+  margin: 0.5rem auto;
+  overflow: clip;
+  contain: paint;
+}
+.role-stage .aura {
+  inset: 0;
+  overflow: clip;
+  contain: paint;
+}
+@media (max-width: 650px) {
+  .draw-dialog {
+    padding: 1rem;
+  }
+  .draw-dialog .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .draw-dialog .card {
+    height: 9rem;
+  }
+  .role-stage {
+    padding: 1.5rem 0.5rem;
   }
 }
