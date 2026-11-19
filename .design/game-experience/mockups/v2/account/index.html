@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Личный кабинет · Кровь на часовой башне</title>
+    <link rel="stylesheet" href="../rules/style.module.css" />
+    <link rel="stylesheet" href="style.module.css" />
+    <script type="module" src="preview.mjs"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="tower" viewBox="0 0 40 64">
+        <path
+          d="M10 62V30h20v32M6 30h28M12 25h16L20 5l-8 20ZM20 0v8M9 22h22M15 51h10M15 61V51M25 61V51"
+        />
+        <circle cx="20" cy="40" r="6" />
+        <path d="M20 36v4h4" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+      </symbol>
+      <symbol id="settings" viewBox="0 0 24 24">
+        <path
+          d="m9 3-.5 2-2 1-2-.6-2 3.2L4 10v3l-1.5 1.4 2 3.2 2-.6 2 1 .5 2h4l.5-2 2-1 2 .6 2-3.2L18.5 13v-3L20 8.6l-2-3.2-2 .6-2-1-.5-2Z"
+        />
+        <circle cx="11.5" cy="11.5" r="3" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="edit" viewBox="0 0 24 24">
+        <path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6Z" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+    </svg>
+    <a class="skip" href="#content">Перейти к личному кабинету</a>
+    <header class="header">
+      <a
+        class="brand"
+        href="../01-games-play.png"
+        aria-label="Кровь на часовой башне — каталог игр"
+      >
+        <svg class="brand-icon" aria-hidden="true"><use href="#tower" /></svg>
+        <span>Кровь на<br />часовой башне</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="../01-games-play.png">Играть</a><a href="../rules/">Правила</a>
+      </nav>
+      <a class="header-avatar" href="#content" aria-label="Личный кабинет" aria-current="page"
+        ><span data-initial>А</span></a
+      >
+    </header>
+    <main class="account-page" id="content">
+      <h1 class="page-title">Личный кабинет</h1>
+      <section class="profile-card" aria-labelledby="profile-name">
+        <div class="avatar profile-avatar" data-avatar>
+          <svg aria-hidden="true"><use href="#moon" /></svg><img alt="" hidden />
+        </div>
+        <div class="profile-copy">
+          <p class="eyebrow">Профиль игрока</p>
+          <h2 id="profile-name">Алексей</h2>
+          <p id="profile-bio">Днём ищу Демона. Ночью надеюсь дожить до утра.</p>
+          <p class="joined">В городе с 12 сентября 2026</p>
+        </div>
+        <button
+          class="icon-button settings"
+          type="button"
+          id="edit-profile"
+          aria-label="Редактировать профиль"
+          aria-haspopup="dialog"
+          title="Редактировать профиль"
+        >
+          <svg aria-hidden="true"><use href="#settings" /></svg>
+        </button>
+        <svg class="profile-tower" aria-hidden="true"><use href="#tower" /></svg>
+      </section>
+      <div class="section-tabs" role="tablist" aria-label="Разделы личного кабинета">
+        <button
+          type="button"
+          id="tab-stats"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-stats"
+        >
+          Статистика
+        </button>
+        <button
+          type="button"
+          id="tab-history"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-history"
+          tabindex="-1"
+        >
+          История партий
+        </button>
+      </div>
+      <div class="filters" aria-label="Фильтры статистики и истории">
+        <label
+          >Период<select id="period">
+            <option value="all">За всё время</option>
+            <option value="month">Ноябрь 2026</option>
+            <option value="week">Последние 7 дней</option>
+          </select></label
+        >
+        <label
+          >Сценарий<select id="script">
+            <option value="all">Все сценарии</option>
+            <option value="tb">Тучи сгущаются</option>
+            <option value="snv">Секты и Вистерии</option>
+            <option value="bmr">Восход кровавой луны</option>
+          </select></label
+        >
+        <label
+          >Ведение<select id="mode">
+            <option value="all">Любое ведение</option>
+            <option value="human">Человек-Рассказчик</option>
+            <option value="auto">Автоматическое</option>
+          </select></label
+        >
+      </div>
+      <p class="sr-only" id="filter-status" role="status"></p>
+      <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" tabindex="0">
+        <div class="overview panel" data-has-games>
+          <div class="total">
+            <div class="total-ring">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <circle class="ring-track" cx="80" cy="80" r="70" />
+                <circle class="ring-value" cx="80" cy="80" r="70" pathLength="100" />
+              </svg>
+              <div><strong id="total">42</strong><span>сыграно партий</span></div>
+            </div>
+            <p>Завершённые партии<br />в роли игрока</p>
+          </div>
+          <div class="stats-body">
+            <h2>Общая статистика</h2>
+            <dl class="metrics">
+              <div>
+                <dt>Победы</dt>
+                <dd id="wins">25</dd>
+              </div>
+              <div>
+                <dt>Поражения</dt>
+                <dd id="losses">17</dd>
+              </div>
+              <div>
+                <dt>Доля побед</dt>
+                <dd id="winrate">60<span>%</span></dd>
+              </div>
+            </dl>
+            <table class="stats-table">
+              <caption class="sr-only">
+                Статистика по типам персонажей
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Тип персонажа</th>
+                  <th scope="col">Партии</th>
+                  <th scope="col">Победы</th>
+                  <th scope="col">Доля побед</th>
+                </tr>
+              </thead>
+              <tbody id="type-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="empty panel" id="stats-empty" hidden>
+          <svg aria-hidden="true"><use href="#moon" /></svg>
+          <h2>За этот период партий нет</h2>
+          <p>Выберите другой период или сбросьте фильтры.</p>
+          <button class="secondary" type="button" data-reset>Сбросить фильтры</button>
+        </div>
+        <div class="empty panel" id="new-player" hidden>
+          <svg aria-hidden="true"><use href="#moon" /></svg>
+          <h2>Ваша история только начинается</h2>
+          <p>
+            Сыграно партий: 0 · Доля побед: —<br />Завершите первую партию, и здесь появится
+            статистика.
+          </p>
+          <a class="primary" href="../01-games-play.png"
+            >Найти игру<svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <section class="scenario-section" data-has-games aria-labelledby="scenario-title">
+          <div class="section-heading">
+            <h2 id="scenario-title">По сценариям</h2>
+            <span>У каждого города своя история</span>
+          </div>
+          <div class="scenario-grid" id="scenario-cards"></div>
+        </section>
+        <details class="character-stats panel" data-has-games>
+          <summary>По персонажам<span aria-hidden="true">⌄</span></summary>
+          <div class="character-table">
+            <table class="stats-table">
+              <caption class="sr-only">
+                Статистика по персонажам
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Персонаж</th>
+                  <th scope="col">Партии</th>
+                  <th scope="col">Победы</th>
+                  <th scope="col">Доля побед</th>
+                </tr>
+              </thead>
+              <tbody id="character-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="account-note">
+          Результат определяется итоговой стороной после завершения партии, даже если вы погибли или
+          вышли после гибели.
+        </p>
+        <div class="other-participation">
+          <span>Другое участие</span><span>Ведение <strong>6 партий</strong></span
+          ><span>Наблюдение <strong>9 партий</strong></span
+          ><span class="muted">За всё время · вне статистики игрока</span>
+        </div>
+      </section>
+      <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+        <div class="panel history-panel">
+          <div class="section-heading">
+            <h2>История партий</h2>
+            <span id="history-count"></span>
+          </div>
+          <p class="history-hint">Только завершённые партии в роли игрока.</p>
+          <div id="history-list"></div>
+          <div class="empty" id="history-empty" hidden>
+            <h3>Партий не найдено</h3>
+            <p>Сбросьте фильтры, чтобы увидеть всю историю.</p>
+            <button class="secondary" type="button" data-reset>Сбросить фильтры</button
+            ><a href="../01-games-play.png">Найти игру →</a>
+          </div>
+          <button class="secondary load-more" type="button" id="load-more">Показать ещё</button>
+        </div>
+      </section>
+      <p class="prototype-note">Дизайн-прототип · демонстрационные данные</p>
+      <p class="save-status" role="status" id="save-status"></p>
+    </main>
+    <dialog id="profile-dialog" aria-labelledby="edit-title">
+      <form id="profile-form" novalidate>
+        <div class="modal-heading">
+          <h2 id="edit-title">Редактировать профиль</h2>
+          <button class="icon-button" type="button" data-close aria-label="Закрыть редактирование">
+            <svg aria-hidden="true"><use href="#close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row avatar-row">
+            <span id="avatar-label">Фото профиля</span>
+            <div>
+              <div class="avatar avatar-edit" data-avatar>
+                <svg aria-hidden="true"><use href="#moon" /></svg><img alt="" hidden /><button
+                  type="button"
+                  class="avatar-pencil icon-button"
+                  id="choose-photo"
+                  aria-label="Изменить фото профиля"
+                >
+                  <svg aria-hidden="true"><use href="#edit" /></svg>
+                </button>
+              </div>
+              <input type="file" id="photo" accept="image/png,image/jpeg,image/webp" hidden />
+              <p class="field-hint">JPG, PNG или WebP · до 5 МБ</p>
+              <p class="field-error" id="photo-error" role="alert"></p>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="username">Имя пользователя</label>
+            <div>
+              <input
+                id="username"
+                name="username"
+                autocomplete="username"
+                spellcheck="false"
+                required
+                maxlength="32"
+                aria-describedby="name-hint name-error"
+              />
+              <p class="field-hint" id="name-hint">
+                От 2 до 32 символов. Это имя видят другие игроки.
+              </p>
+              <p class="field-error" id="name-error"></p>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="gender">Пол персонажа</label
+            ><select id="gender" name="gender">
+              <option value="unspecified">Не указан</option>
+              <option value="male">Мужской</option>
+              <option value="female">Женский</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="bio">Описание профиля</label>
+            <div>
+              <div class="textarea-wrap">
+                <textarea
+                  id="bio"
+                  name="bio"
+                  rows="4"
+                  maxlength="300"
+                  aria-describedby="bio-hint bio-count"
+                ></textarea
+                ><span id="bio-count">0 / 300</span>
+              </div>
+              <p class="field-hint" id="bio-hint">Описание видно другим игрокам в вашем профиле.</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="secondary" data-close>Отменить</button
+          ><button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="result-dialog" aria-labelledby="result-title">
+      <div class="modal-heading">
+        <h2 id="result-title">Итог партии</h2>
+        <button
+          class="icon-button"
+          type="button"
+          id="close-result"
+          aria-label="Закрыть итог партии"
+        >
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="result-body" id="result-body"></div>
+      <p class="field-hint">Пример итога завершённой партии.</p>
+    </dialog>
+  </body>
+</html>
