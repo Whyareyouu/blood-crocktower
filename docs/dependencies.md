@@ -1,5 +1,31 @@
 # Проверка клиентских зависимостей
 
+## Визуальная основа — 19 ноября 2026 года
+
+После проверки существующих UI-примитивов выбрана актуальная коллекция
+[shadcn/ui](https://ui.shadcn.com/docs/installation/next) на Base UI.
+Готовые исходники адаптируются к FSD и React Compiler; отдельные пакеты Radix
+не используются. Tailwind 4 подключается через официальный PostCSS-плагин.
+Проверены официальные npm-метаданные, репозитории и совместимость с React 19.
+Все версии закрепляются точно; статистика за **12–18 ноября 2026 года**,
+получена 19 ноября через `https://api.npmjs.org/downloads/point/last-week/<package>`.
+
+| Пакет | Версия | Скачиваний | Назначение и официальный проект |
+| --- | --- | ---: | --- |
+| `tailwindcss` | 4.3.5 | 190 424 610 | Токены и утилиты, [Tailwind](https://github.com/tailwindlabs/tailwindcss) |
+| `@tailwindcss/postcss` | 4.3.5 | 62 569 184 | Сборка CSS, [Tailwind](https://github.com/tailwindlabs/tailwindcss) |
+| `class-variance-authority` | 0.7.1 | 88 825 226 | Варианты компонентов shadcn, [CVA](https://github.com/joe-bell/cva) |
+| `clsx` | 2.1.1 | 178 992 719 | Композиция классов, [clsx](https://github.com/lukeed/clsx) |
+| `tailwind-merge` | 3.7.0 | 116 957 590 | Разрешение конфликтов утилит, [tailwind-merge](https://github.com/dcastil/tailwind-merge) |
+| `lucide-react` | 1.76.0 | 142 758 813 | Иконки shadcn, [Lucide](https://github.com/lucide-icons/lucide) |
+| `@base-ui/react` | 1.9.0 | 32 332 508 | Основа актуального shadcn/ui, [Base UI](https://github.com/mui/base-ui) |
+| `shadcn` | 4.23.0 | 19 244 603 | CLI официального реестра, [shadcn/ui](https://github.com/shadcn-ui/ui) |
+
+`shadcn` — инструмент разработки; в браузер поставляются исходники компонентов.
+Новая библиотека форм не требуется: сохраняется React Hook Form.
+Golos Text и Cormorant Garamond загружены из [Google Fonts](https://github.com/google/fonts)
+вместе с SIL OFL 1.1; `next/font/local` исключает сетевую загрузку шрифтов при сборке.
+
 Дата проверки: **17 ноября 2026 года**. Период статистики npm:
 **9–15 ноября 2026 года** (`last-week`). Все прямые зависимости клиента
 превышают установленный порог **100 000 скачиваний в неделю**.

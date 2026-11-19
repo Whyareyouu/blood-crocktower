@@ -1,4 +1,5 @@
 import { Providers } from '@app/providers';
+import { cormorant, golos } from '@app/fonts';
 import type { Metadata } from 'next';
 import { SkipLink } from '@shared/ui';
 import '@app/styles/globals.css';
@@ -15,7 +16,7 @@ const RootLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <html lang="ru">
+    <html lang="ru" className={`${golos.variable} ${cormorant.variable}`}>
       <body>
         <SkipLink />
         <Providers>{children}</Providers>

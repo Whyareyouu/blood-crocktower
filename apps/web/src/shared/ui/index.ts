@@ -8,3 +8,6 @@ export { Link } from './link';
 export { Form } from './form';
 export { Title } from './title';
 export { SkipLink } from './skip-link';
+export * from './dialog';
+export * from './tabs';
+export * from './field';
