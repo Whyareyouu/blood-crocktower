@@ -1,7 +1,7 @@
 # Промпты концепта «Текущие игры»
 
 Дата: **19 ноября 2026 года**. Инструмент: встроенный `image_gen`.
-Первый набросок подготовлен до получения референса Polemica. Выбранным результатом
+Первый набросок подготовлен до уточнения композиции. Выбранным результатом
 для обсуждения является [уточнённый макет](01-games.png).
 Английский текст ниже сохранён дословно как вход генератора.
 
@@ -34,7 +34,7 @@ Below table one small calm left aligned line "5 комнат". Leave comfortable
 Everything must feel coherent, deliberate and quiet: real readable interface, precise aligned table columns, short navigation, comfortable negative space, controlled typographic hierarchy. Theme belongs in the serif wordmark and title; operational text stays clean sans-serif. Render no extra text beyond the specified product text.
 ```
 
-## Уточнение после просмотра Polemica
+## Уточнение композиции
 
 Режим редактирования первоначального наброска. Изображения версии 1
 не изменялись; итог сохранён в отдельном каталоге версии 2.
@@ -42,7 +42,7 @@ Everything must feel coherent, deliberate and quiet: real readable interface, pr
 ```text
 Use case: ui-mockup. Revise this desktop screen concept using the supplied image as the EDIT TARGET. Preserve the restrained dark palette, readable Russian room data, compact serif wordmark, fine clocktower logo, exactly two header navigation links, rightmost account avatar, consistent clean sans-serif operational text, five aligned table rows, and tiny lock on the private room.
 
-User feedback: The original fantasy screens looked too busy and game-shop-like. The supplied target image is an intermediate attempt. The user now points to the actual room browser at polemicagame.com/game-search as a STRUCTURAL reference. Its useful structure is: large "Играть / Смотреть" text tabs start the main content; immediately underneath is one search bar and a create-lobby button, then the rooms. Adopt that compact, immediately useful composition. Do not add Polemica's promotional right sidebar, avatars, lime branding, ads, community banners or large footer.
+User feedback: The original fantasy screens looked too busy and game-shop-like. The supplied target image is an intermediate attempt. Use this structure: large "Играть / Смотреть" text tabs start the main content; immediately underneath is one search bar and a create-lobby button, then the rooms. Adopt that compact, immediately useful composition. Do not add a promotional right sidebar, avatars, lime branding, ads, community banners or large footer.
 
 Make these specific changes to the supplied target:
 1. REMOVE the entire big "Текущие игры" display heading and sentence "Выберите комнату и присоединитесь к партии." REMOVE the "Как проходит игра" footer link. The header already labels this section "Текущие игры", so do not repeat it.
