@@ -1,0 +1,122 @@
+[
+  {
+    "screen": "catalog",
+    "width": 320,
+    "pageWidth": 305,
+    "scrollWidth": 305
+  },
+  {
+    "screen": "player",
+    "width": 320,
+    "pageWidth": 305,
+    "scrollWidth": 305
+  },
+  {
+    "screen": "spectator",
+    "width": 320,
+    "pageWidth": 305,
+    "scrollWidth": 305
+  },
+  {
+    "screen": "grimoire",
+    "width": 320,
+    "pageWidth": 305,
+    "scrollWidth": 305
+  },
+  {
+    "screen": "catalog",
+    "width": 360,
+    "pageWidth": 345,
+    "scrollWidth": 345
+  },
+  {
+    "screen": "player",
+    "width": 360,
+    "pageWidth": 345,
+    "scrollWidth": 345
+  },
+  {
+    "screen": "spectator",
+    "width": 360,
+    "pageWidth": 345,
+    "scrollWidth": 345
+  },
+  {
+    "screen": "grimoire",
+    "width": 360,
+    "pageWidth": 345,
+    "scrollWidth": 345
+  },
+  {
+    "screen": "catalog",
+    "width": 390,
+    "pageWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "screen": "player",
+    "width": 390,
+    "pageWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "screen": "spectator",
+    "width": 390,
+    "pageWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "screen": "grimoire",
+    "width": 390,
+    "pageWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "screen": "catalog",
+    "width": 768,
+    "pageWidth": 753,
+    "scrollWidth": 753
+  },
+  {
+    "screen": "player",
+    "width": 768,
+    "pageWidth": 753,
+    "scrollWidth": 753
+  },
+  {
+    "screen": "spectator",
+    "width": 768,
+    "pageWidth": 753,
+    "scrollWidth": 753
+  },
+  {
+    "screen": "grimoire",
+    "width": 768,
+    "pageWidth": 753,
+    "scrollWidth": 753
+  },
+  {
+    "screen": "catalog",
+    "width": 1440,
+    "pageWidth": 1440,
+    "scrollWidth": 1440
+  },
+  {
+    "screen": "player",
+    "width": 1440,
+    "pageWidth": 1425,
+    "scrollWidth": 1425
+  },
+  {
+    "screen": "spectator",
+    "width": 1440,
+    "pageWidth": 1425,
+    "scrollWidth": 1425
+  },
+  {
+    "screen": "grimoire",
+    "width": 1440,
+    "pageWidth": 1425,
+    "scrollWidth": 1425
+  }
+]

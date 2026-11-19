@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Каталог игр · Кровь на часовой башне</title>
+    <link rel="stylesheet" href="../rules/style.module.css" />
+    <link rel="stylesheet" href="../role-flow/style.module.css" />
+    <link rel="stylesheet" href="style.module.css" />
+    <script type="module" src="preview.mjs"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="tower" viewBox="0 0 40 64">
+        <path d="M10 62V30h20v32M6 30h28M12 25h16L20 5l-8 20ZM20 0v8M9 22h22M15 61V51h10v10" />
+        <circle cx="20" cy="40" r="6" />
+        <path d="M20 36v4h4" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol id="search-icon" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#content">Перейти к содержимому</a>
+    <header class="header">
+      <a class="brand" href="?screen=catalog" aria-label="Кровь на часовой башне — каталог игр"
+        ><svg class="brand-icon" aria-hidden="true"><use href="#tower" /></svg
+        ><span>Кровь на<br />часовой башне</span></a
+      >
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="?screen=catalog" aria-current="page">Играть</a><a href="../rules/">Правила</a>
+      </nav>
+      <a class="account-avatar" href="../account/" aria-label="Личный кабинет Алексея">А</a>
+    </header>
+    <main id="content" tabindex="-1">
+      <section id="catalog" aria-label="Каталог игр" hidden>
+        <h1 class="visually-hidden">Каталог игр</h1>
+        <nav class="catalog-tabs" aria-label="Участие в игре">
+          <a href="?screen=catalog&tab=play" id="play-tab">Играть</a
+          ><a href="?screen=catalog&tab=watch" id="watch-tab">Смотреть</a>
+        </nav>
+        <div class="catalog-actions">
+          <label class="search-field" for="search"
+            ><span class="visually-hidden">Название комнаты</span
+            ><svg aria-hidden="true"><use href="#search-icon" /></svg
+            ><input type="search" id="search" placeholder="Вечер во Вранском Лесу" maxlength="80"
+          /></label>
+          <a class="primary action-link" href="../create-lobby/">+ Создать лобби</a>
+        </div>
+        <section class="room-list" aria-label="Комнаты">
+          <div class="room-columns" aria-hidden="true">
+            <span>Комната</span><span>Игроки</span><span>Статус</span><span>Ведение</span
+            ><span></span>
+          </div>
+          <ul id="rooms"></ul>
+          <div id="catalog-state" class="empty-state" hidden>
+            <h2 id="state-title"></h2>
+            <p id="state-copy"></p>
+            <button id="retry">Обновить список</button>
+          </div>
+        </section>
+        <p id="result-count" class="muted" role="status"></p>
+      </section>
+      <section id="room" hidden aria-labelledby="room-title">
+        <div class="game-heading">
+          <div class="room-title">
+            <h1 id="room-title">Вечер во Вранском Лесу</h1>
+            <p id="perspective"></p>
+          </div>
+          <p class="phase" id="phase">День 2 · Номинации</p>
+          <a class="quiet-link" href="?screen=catalog">В каталог</a>
+        </div>
+        <p class="notice" id="connection-notice" hidden></p>
+        <p class="notice" id="feedback" role="status"></p>
+        <div class="game-layout">
+          <section class="table-area" aria-labelledby="table-title">
+            <div class="table-meta">
+              <h2 id="table-title">Городская площадь</h2>
+              <span id="table-caption">Живы 8 из 10</span>
+            </div>
+            <p class="mobile-hint">
+              Места можно пролистать → Выберите участника, чтобы прочитать полное имя.
+            </p>
+            <div class="town">
+              <ol class="players" id="players" aria-label="Участники по местам"></ol>
+              <section
+                class="table-center day-center"
+                id="public-center"
+                aria-labelledby="center-title"
+              >
+                <p class="eyebrow">День 2</p>
+                <h2 id="center-title">Номинанты · 3</h2>
+                <ol class="nominees">
+                  <li>№1 · Алексей</li>
+                  <li>№4 · Лиса</li>
+                  <li>№5 · Иван</li>
+                </ol>
+                <p class="fine" id="public-summary">На плахе никого нет</p>
+              </section>
+            </div>
+            <div class="player-actions" id="player-actions" hidden>
+              <a class="action-link" href="../role-flow/index.html?scene=reveal-good"
+                >Роль и способность</a
+              ><button class="primary" id="nominate">Номинировать</button
+              ><button id="notes">Заметки</button>
+              <p class="fine" id="action-help">Вы живы · Посмертный голос сохранён</p>
+            </div>
+            <p class="viewer-note" id="viewer-note" hidden>
+              Вы наблюдаете за партией. Номинации, голоса и ночные действия доступны участникам.
+            </p>
+            <section id="grimoire" class="grimoire" hidden aria-labelledby="grimoire-title">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Только Рассказчику</p>
+                  <h2 id="grimoire-title">Закрытый Гримуар</h2>
+                </div>
+                <button id="conceal" aria-expanded="true" aria-controls="secret-content">
+                  Скрыть роли
+                </button>
+              </div>
+              <div id="secret-content"></div>
+              <p id="concealed" class="muted" hidden>
+                Роли скрыты на этом экране. Нажмите «Показать роли», чтобы продолжить.
+              </p>
+            </section>
+          </section>
+          <aside class="side-panel" id="side-panel" aria-labelledby="panel-title">
+            <h2 id="panel-title">Общий чат</h2>
+            <div id="chat-content">
+              <div class="chat-body" id="chat-body">
+                <p>
+                  <strong>Мария <time>10:24</time></strong
+                  >Давайте послушаем Лису.
+                </p>
+                <p>
+                  <strong>Филин <time>10:25</time></strong
+                  >Согласен. У нас ещё есть время.
+                </p>
+              </div>
+              <p class="fine" id="chat-help">Публичная переписка партии.</p>
+              <form id="chat-form">
+                <label for="message">Сообщение в общий чат</label
+                ><textarea id="message" rows="2" maxlength="500" required></textarea
+                ><button type="submit">Отправить</button>
+              </form>
+            </div>
+            <div id="storyteller-tools" hidden>
+              <p class="muted">Сначала разрешите текущий шаг, затем меняйте этап.</p>
+              <div class="night-step">
+                <p class="eyebrow">Ночь 2 · Шаг 3 из 5</p>
+                <h3>Монах</h3>
+                <p>№6 · Тень выбирает игрока.</p>
+                <p class="fine">Заявка ещё не получена. Завершить шаг пока нельзя.</p>
+                <button disabled>Завершить ночной шаг</button>
+              </div>
+              <button id="pause">Техническая пауза</button>
+              <p class="fine">Личные переписки игроков недоступны Рассказчику.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <dialog class="small-dialog" id="detail-dialog" aria-labelledby="detail-title">
+      <div class="section-heading">
+        <h2 id="detail-title"></h2>
+        <button
+          class="icon-button"
+          id="close-detail"
+          aria-label="Закрыть сведения об участнике"
+          autofocus
+        >
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <p id="detail-copy"></p>
+    </dialog>
+    <dialog class="small-dialog" id="nomination-dialog" aria-labelledby="nomination-title">
+      <h2 id="nomination-title">Номинировать участника</h2>
+      <p>Вы можете выдвинуть одного участника за день.</p>
+      <form id="nomination-form">
+        <label for="nominee">Кого вы номинируете?</label
+        ><select id="nominee"></select>
+        <div class="dialog-actions">
+          <button type="button" id="cancel-nomination" autofocus>Отмена</button
+          ><button class="primary" type="submit">Подтвердить номинацию</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="small-dialog" id="notes-dialog" aria-labelledby="notes-title">
+      <div class="section-heading">
+        <h2 id="notes-title">Личные заметки</h2>
+        <button id="close-notes" class="icon-button" aria-label="Закрыть заметки" autofocus>
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <label for="note-text">Ваши записи</label><textarea id="note-text" rows="6"></textarea>
+    </dialog>
+    <footer class="prototype-controls">
+      <a href="review.html">Все экраны этапа 1 →</a>
+      <details>
+        <summary>Сценарии макета · демонстрационные данные</summary>
+        <form id="demo-controls" class="prototype-options">
+          <label
+            >Экран<select name="screen" id="screen">
+              <option value="catalog">Каталог / телефон</option>
+              <option value="player">Игрок / телефон</option>
+              <option value="spectator">Наблюдение</option>
+              <option value="grimoire">Гримуар Рассказчика</option>
+            </select></label
+          ><label
+            >Состояние<select name="state" id="state">
+              <option value="normal">Обычное</option>
+              <option value="loading">Загрузка</option>
+              <option value="empty">Нет данных</option>
+              <option value="error">Ошибка / потеря связи</option>
+              <option value="paused">Пауза</option>
+              <option value="night">Ночь</option>
+              <option value="voting">Голосование</option>
+            </select></label
+          ><label
+            >Участников<select id="count" name="count">
+              <option>5</option>
+              <option selected>10</option>
+              <option>15</option>
+              <option>20</option>
+            </select></label
+          ><label class="check-label"
+            ><input type="checkbox" id="long" name="long" value="1" />Длинные имена</label
+          ><label class="check-label"
+            ><input type="checkbox" id="text" name="text" value="1" />Текст 200%</label
+          ><button type="submit">Показать</button>
+        </form>
+        <p>
+          Изолированный макет. Команды, сообщения и заметки существуют только до перезагрузки.
+          Серверные права и механики этим просмотром не проверяются.
+        </p>
+      </details>
+    </footer>
+  </body>
+</html>
