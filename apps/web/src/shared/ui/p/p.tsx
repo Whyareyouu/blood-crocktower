@@ -1,6 +1,6 @@
-import styles from './style.module.css';
+import { cn } from '@shared/lib/utils';
 import type { ComponentProps } from 'react';
 
 export const Text = (props: ComponentProps<'p'>) => {
-  return <p {...props} className={[styles.root, props.className].filter(Boolean).join(' ')} />;
+  return <p {...props} className={cn('text-muted-foreground', props.className)} />;
 };

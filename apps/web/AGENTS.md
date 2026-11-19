@@ -8,6 +8,12 @@
 утилитах, модулях и тестах. Проверь возможности уже подключённых библиотек
 и подходящие готовые решения, прежде чем писать собственную реализацию.
 
+Перед написанием каждого компонента обязательно проверь, есть ли подходящий
+компонент в актуальном каталоге [shadcn/ui](https://ui.shadcn.com/docs/components).
+Если он есть, используй его и адаптируй к проекту вместо собственного аналога.
+Собственный компонент допустим, только если готового решения нет или оно
+не соответствует требованиям; перед реализацией кратко обоснуй причину.
+
 ## Форматирование
 
 После группы импортов, завершённой функции и блока хуков обязательна пустая строка.
@@ -160,10 +166,25 @@
 Компоненты подписываются на данные своего слайса через его модель/контекст;
 не протягивать наборы состояния и сетевых функций через промежуточные компоненты.
 
-Каждый стилизуемый компонент находится в отдельном каталоге со своим
-`style.module.css`. Глобальные стили — только reset, документ и общие токены.
+Визуальная основа — Tailwind CSS 4 и актуальные исходники shadcn/ui (Base UI),
+настроенные в `components.json`. Новые общие компоненты размещаются в собственных
+каталогах `src/shared/ui` с публичными `index.ts`; стили задаются утилитами Tailwind.
+Исходники реестра адаптируются к стрелочным функциям, React Compiler, русскому
+интерфейсу и алиасам FSD. Не создавать параллельные аналоги компонентов shadcn/ui.
+Существующие CSS Modules сохраняются до переноса экранов; новые CSS Modules
+допустимы для сложных эффектов. Глобальные стили — reset, документ, Tailwind и общие токены.
 Цвета, шрифты, размеры текста и базовая размерная сетка задаются CSS-переменными
 в `src/app/styles/globals.css`; не копировать цветовые литералы по модулям.
 Для заголовков использовать `Title`: `as` отвечает за семантический уровень,
 `variant` — за назначение (`main`, `section`, `subsection`, `subtitle`),
 `size` — за размер (`sm`, `md`, `lg`, `xl`). Не создавать Heading1/Heading2 и аналоги.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
