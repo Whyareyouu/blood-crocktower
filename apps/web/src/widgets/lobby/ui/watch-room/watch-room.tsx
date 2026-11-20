@@ -4,7 +4,17 @@ import { GameTable, PublicHistory } from '@features/gameplay';
 import type { RoomSummary, SpectatorView } from '@shared/api';
 import { api } from '@shared/api';
 import { useClientState } from '@shared/model';
-import { Button, Text, Title, Tabs, TabsList, TabsTrigger, TabsContent } from '@shared/ui';
+import {
+  Button,
+  Text,
+  Title,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  TableCell,
+  TableRow,
+} from '@shared/ui';
 import { LobbyContext, useLobbyContext } from '../../model/context';
 import { scripts, modes } from '../../lib/constants';
 
@@ -17,19 +27,21 @@ export const WatchRoomCard = ({ room, onSignIn }: { room: RoomSummary; onSignIn:
   };
 
   return (
-    <li className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-0 border-t border-solid border-(--border) py-5">
-      <div className="min-w-0">
+    <TableRow>
+      <TableCell className="min-w-44 whitespace-normal">
         <Title as="h2" variant="subsection" className="m-0">
           {room.name}
         </Title>
         <Text className="mb-0 text-sm text-muted-foreground">
           {scripts[room.script]} · {modes[room.mode]} · Игроков: {room.playerCount}
         </Text>
-      </div>
-      <Button type="button" variant="outline" onClick={handleWatch}>
-        Смотреть партию
-      </Button>
-    </li>
+      </TableCell>
+      <TableCell className="text-end">
+        <Button type="button" variant="outline" onClick={handleWatch}>
+          Смотреть партию
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 };
 

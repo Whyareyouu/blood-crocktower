@@ -13,3 +13,4 @@ export * from './tabs';
 export * from './field';
 export * from './card';
 export * from './accordion';
+export * from './table';

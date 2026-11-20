@@ -1,4 +1,19 @@
-import { Title, Button, Input, Text, Tabs, TabsList, TabsTrigger, TabsContent } from '@shared/ui';
+import {
+  Title,
+  Button,
+  Input,
+  Text,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@shared/ui';
 import { useContext } from 'react';
 import type { ChangeEvent } from 'react';
 import { Plus } from 'lucide-react';
@@ -39,6 +54,25 @@ export const RoomBrowser = () => {
 
   const handleSearch = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
 
+  const renderStatus = (columns: number, loading: string, empty: string) => (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={columns} className="h-20 whitespace-normal">
+        {loadError ? (
+          <>
+            <Text role="alert">Не удалось загрузить игры.</Text>
+            <Button type="button" variant="outline" onClick={handleRetry}>
+              Повторить
+            </Button>
+          </>
+        ) : (
+          <Text role="status" className="m-0 max-w-52 text-start sm:max-w-none sm:text-center">
+            {rooms ? empty : loading}
+          </Text>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+
   return (
     <section aria-labelledby="rooms-title" className="grid gap-6">
       <Title as="h1" variant="main" id="rooms-title" className="sr-only" tabIndex={-1}>
@@ -78,62 +112,53 @@ export const RoomBrowser = () => {
             )}
           </div>
           <TabsContent value="play" className="space-y-4">
-            <div className="min-h-28 rounded-lg border border-solid border-(--border) px-4 py-2 md:px-6">
-              <div
-                className="hidden grid-cols-[minmax(0,2.1fr)_minmax(0,.65fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-4 py-4 text-sm text-muted-foreground lg:grid"
-                aria-hidden="true"
-              >
-                <span>Лобби и сценарий</span>
-                <span>Игроки</span>
-                <span>Ведение</span>
-                <span>Состояние</span>
-                <span>Вход</span>
-              </div>
-              {loadError ? (
-                <div className="py-4">
-                  <Text role="alert">Не удалось загрузить игры.</Text>
-                  <Button type="button" variant="outline" onClick={handleRetry}>
-                    Повторить
-                  </Button>
-                </div>
-              ) : !rooms ? (
-                <Text role="status">Загружаем комнаты…</Text>
-              ) : matchingRooms?.length === 0 ? (
-                <Text role="status" className="py-4 text-center">
-                  {search.trim() ? 'По вашему запросу игр не найдено.' : 'Игр пока нет.'}
-                </Text>
-              ) : (
-                <ul className="m-0 list-none p-0">
-                  {matchingRooms?.map((room) => (
-                    <RoomCard key={room.id} r={room} onSignIn={handleSignIn} />
-                  ))}
-                </ul>
-              )}
+            <div className="rounded-lg border border-solid border-(--border)">
+              <Table aria-label="Игры" className="min-w-[38rem]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">Лобби и сценарий</TableHead>
+                    <TableHead scope="col">Игроки</TableHead>
+                    <TableHead scope="col">Ведение</TableHead>
+                    <TableHead scope="col">Состояние</TableHead>
+                    <TableHead scope="col">Вход</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {matchingRooms?.length
+                    ? matchingRooms.map((room) => (
+                        <RoomCard key={room.id} r={room} onSignIn={handleSignIn} />
+                      ))
+                    : renderStatus(
+                        5,
+                        'Загружаем комнаты…',
+                        search.trim() ? 'По вашему запросу игр не найдено.' : 'Игр пока нет.',
+                      )}
+                </TableBody>
+              </Table>
             </div>
             <Text role="status" className="text-sm text-muted-foreground">
               {matchingRooms ? `Найдено игр: ${matchingRooms.length}` : ''}
             </Text>
           </TabsContent>
           <TabsContent value="watch">
-            <div className="min-h-28 rounded-lg border border-solid border-(--border) px-4 py-2 md:px-6">
-              {loadError ? (
-                <div className="py-4">
-                  <Text role="alert">Не удалось загрузить партии.</Text>
-                  <Button type="button" variant="outline" onClick={handleRetry}>
-                    Повторить
-                  </Button>
-                </div>
-              ) : !rooms ? (
-                <Text role="status">Загружаем партии…</Text>
-              ) : watchable?.length ? (
-                <ul className="m-0 list-none p-0">
-                  {watchable.map((room) => (
-                    <WatchRoomCard key={room.id} room={room} onSignIn={handleSignIn} />
-                  ))}
-                </ul>
-              ) : (
-                <Text>Начатых партий не найдено.</Text>
-              )}
+            <div className="rounded-lg border border-solid border-(--border)">
+              <Table aria-label="Партии для наблюдения">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">Партия</TableHead>
+                    <TableHead scope="col" className="text-end">
+                      Наблюдение
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {watchable?.length
+                    ? watchable.map((room) => (
+                        <WatchRoomCard key={room.id} room={room} onSignIn={handleSignIn} />
+                      ))
+                    : renderStatus(2, 'Загружаем партии…', 'Начатых партий не найдено.')}
+                </TableBody>
+              </Table>
             </div>
           </TabsContent>
         </div>
