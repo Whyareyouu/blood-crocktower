@@ -671,3 +671,32 @@ export interface RulesCatalog {
   roles: Array<CatalogRole>;
   mechanics: Array<CatalogMechanic>;
 }
+
+export interface ProfileUpdate {
+  displayName: string;
+  description: string;
+  characterGender: "unspecified" | "female" | "male";
+  avatar?: string;
+}
+
+export interface UserProfile {
+  user: User;
+  displayName: string;
+  description: string;
+  characterGender: "unspecified" | "female" | "male";
+  createdAt: string;
+  avatarUrl?: string;
+}
+
+export interface AccountHistoryEntry {
+  room: RoomSummary;
+  finishedAt: string;
+  participation: "player" | "storyteller" | "spectator";
+  winner: "good" | "evil";
+  role?: string;
+  alignment?: "good" | "evil";
+}
+
+export interface AccountHistory {
+  entries: Array<AccountHistoryEntry>;
+}

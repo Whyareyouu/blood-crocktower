@@ -2,6 +2,7 @@ import { Providers } from '@app/providers';
 import { cormorant, golos } from '@app/fonts';
 import type { Metadata } from 'next';
 import { SkipLink } from '@shared/ui';
+import { SiteHeader } from '@widgets/site-header';
 import '@app/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +20,10 @@ const RootLayout = ({
     <html lang="ru" className={`${golos.variable} ${cormorant.variable}`}>
       <body>
         <SkipLink />
-        <Providers>{children}</Providers>
+        <Providers>
+          <SiteHeader />
+          {children}
+        </Providers>
       </body>
     </html>
   );

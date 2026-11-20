@@ -1,12 +1,10 @@
 'use client';
 
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { useClientState } from '@shared/model';
 import { useRoleCatalog } from '@entities/role';
-import { Input, Select, Text } from '@shared/ui';
+import { Accordion, Button, Input, Select, Text } from '@shared/ui';
 import type { ChangeEvent } from 'react';
-import {} from 'react';
 import { editions, teams } from '../../lib/constants';
 import { RoleCard } from '../role-card';
 
@@ -37,17 +35,23 @@ export const RoleCatalog = () => {
     return setTeam(event.target.value);
   };
 
+  const handleReset = () => {
+    setSearch('');
+    setEdition('');
+    setTeam('');
+  };
+
   return (
-    <section className={styles.elementsection} aria-labelledby="roles-title">
+    <section className="mt-8 space-y-5" aria-labelledby="roles-title">
       <Title as="h2" variant="section" id="roles-title">
         Персонажи
       </Title>
-      <div className={styles['filters']}>
-        <label className={styles.elementlabel}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-2 sm:col-span-2">
           Поиск по имени и способности
           <Input value={search} onChange={handleSearch} />
         </label>
-        <label className={styles.elementlabel}>
+        <label className="grid gap-2">
           Сценарий
           <Select value={edition} onChange={handleEdition}>
             <option value="">Все сценарии</option>
@@ -58,7 +62,7 @@ export const RoleCatalog = () => {
             ))}
           </Select>
         </label>
-        <label className={styles.elementlabel}>
+        <label className="grid gap-2">
           Тип персонажа
           <Select value={team} onChange={handleTeam}>
             <option value="">Все типы</option>
@@ -73,9 +77,19 @@ export const RoleCatalog = () => {
       <Text role="status">
         Найдено: {roles.length} из {allRoles.length}
       </Text>
-      {roles.map((role) => (
-        <RoleCard key={role.id} role={role} />
-      ))}
+      <Accordion multiple>
+        {roles.map((role) => (
+          <RoleCard key={role.id} role={role} />
+        ))}
+      </Accordion>
+      {!roles.length && (
+        <div>
+          <Text>Таких персонажей нет. Измените фильтры или поисковый запрос.</Text>
+          <Button type="button" variant="outline" onClick={handleReset}>
+            Сбросить фильтры
+          </Button>
+        </div>
+      )}
     </section>
   );
 };

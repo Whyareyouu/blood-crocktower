@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Подписка на проекции, поступающие через WebSocket или завершённые HTTP-запросы.
 export const useServerState = <T>(
@@ -9,7 +9,12 @@ export const useServerState = <T>(
   initial: T,
 ): [T, Dispatch<SetStateAction<T>>] => {
   const client = useQueryClient();
-  const { data } = useQuery<T>({ queryKey: key, enabled: false, initialData: initial });
+  const { data } = useQuery<T>({
+    queryKey: key,
+    queryFn: skipToken,
+    enabled: false,
+    initialData: initial,
+  });
   const initialRef = useRef(initial);
 
   const stableKey = JSON.stringify(key);

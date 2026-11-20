@@ -23,6 +23,9 @@ test('выход очищает комнаты, Гримуар и перепис
     ['lobby', 'alice', 'game'],
     ['lobby', 'alice', 'room'],
     ['lobby', 'alice', 'messages'],
+    ['lobby', 'alice', 'account-rooms'],
+    ['lobby', 'alice', 'account-history'],
+    ['lobby', 'alice', 'profile'],
     ['chat', '/conversations/private/messages', 'history'],
   ];
   for (const key of keys) client.setQueryData(key, { secret: 'приватные сведения' });

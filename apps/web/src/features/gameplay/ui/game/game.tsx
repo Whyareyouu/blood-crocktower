@@ -26,6 +26,7 @@ const GamePanel = ({
   action,
   change,
   onView,
+  compactWaiting = false,
 }: {
   room: RoomView;
   userId: string;
@@ -34,6 +35,7 @@ const GamePanel = ({
   action: Perform;
   change: Change;
   onView: (view: GameView | null) => void;
+  compactWaiting?: boolean;
 }) => {
   const { roleName, scriptRoles } = useRoleCatalog();
 
@@ -60,6 +62,7 @@ const GamePanel = ({
         action={action}
         change={change}
         onView={onView}
+        compact={compactWaiting}
       />
     );
 

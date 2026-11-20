@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useServerState } from '@shared/model';
 import { useClientState } from '@shared/model';
 import type {
@@ -28,6 +28,7 @@ const mergeMessages = (previous: MessageList | null, latest: MessageList): Messa
 };
 
 export const useLobby = ({ session, onExpired }: { session: Session; onExpired: () => void }) => {
+  const client = useQueryClient();
   const [rooms, setRooms] = useServerState<RoomList | null>(
     ['lobby', session.user.id, 'rooms'],
     null,
@@ -91,12 +92,30 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     setConversations({ conversations: [] });
     setError('');
     window.history.replaceState(null, '', id ? `#${id}` : window.location.pathname);
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() =>
+      (id ? heading.current : document.getElementById('rooms-title'))?.focus(),
+    );
   };
 
   // Query dispatchers may change identity; subscriptions depend on account and location.
-  const setMineInEffect = useEffectEvent(setMine);
-  const setArchiveInEffect = useEffectEvent(setArchive);
+  const updateMembershipInEffect = useEffectEvent((list: RoomList) => {
+    const previous = client.getQueryData<RoomList>(['lobby', session.user.id, 'account-rooms']);
+    const finishedIds = list.rooms
+      .filter((room) => room.state === 'finished')
+      .map((room) => room.id)
+      .sort()
+      .join(',');
+    const previousIds = previous?.rooms
+      .filter((room) => room.state === 'finished')
+      .map((room) => room.id)
+      .sort()
+      .join(',');
+    if (finishedIds !== previousIds)
+      void client.invalidateQueries({ queryKey: ['lobby', session.user.id, 'account-history'] });
+    setMine(list.rooms.map((room) => room.id));
+    setArchive({ rooms: list.rooms.filter((room) => room.state === 'finished') });
+    client.setQueryData(['lobby', session.user.id, 'account-rooms'], list);
+  });
   const setApplicationsInEffect = useEffectEvent(setApplications);
   const setRoomInEffect = useEffectEvent(setRoom);
   const setGameInEffect = useEffectEvent(setGame);
@@ -111,8 +130,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     api<RoomList>('/users/me/rooms', { signal: controller.signal })
       .then((list) => {
         if (controller.signal.aborted) return;
-        setMineInEffect(list.rooms.map((r) => r.id));
-        setArchiveInEffect({ rooms: list.rooms.filter((r) => r.state === 'finished') });
+        updateMembershipInEffect(list);
         const id = window.location.hash.slice(1);
         if (list.rooms.some((r) => r.id === id)) selectRoomInEffect(id);
       })
@@ -228,8 +246,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
             void api<RoomList>('/users/me/rooms')
               .then((list) => {
                 if (stopped) return;
-                setMineInEffect(list.rooms.map((r) => r.id));
-                setArchiveInEffect({ rooms: list.rooms.filter((r) => r.state === 'finished') });
+                updateMembershipInEffect(list);
               })
               .catch(() => {});
             break;
@@ -369,6 +386,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
 
   return {
     connection,
+    busy,
     online,
     handleReconnect,
     error,

@@ -1,39 +1,71 @@
 'use client';
 
-import styles from './style.module.css';
 import type { Session } from '@shared/api';
 import { Button, Text } from '@shared/ui';
+import { CatalogProvider } from '@entities/role';
 import { useLobby } from '../../model/use-lobby';
 import { LobbyContext, useLobbyContext } from '../../model/context';
 import { ActiveRoom } from '../active-room';
 import { RoomBrowser } from '../room-browser';
+import { AccountView } from '../account-view/account-view';
 
-const LobbyContent = () => {
+const LobbyContent = ({
+  account,
+  onLogout,
+  logoutPending,
+}: {
+  account: boolean;
+  onLogout: () => Promise<void>;
+  logoutPending: boolean;
+}) => {
   const { connection, online, handleReconnect, error, roomId } = useLobbyContext();
 
   return (
-    <div className={styles['lobby']}>
-      <div className={styles['connection']}>
-        <Text role="status">{connection}</Text>
-        {!online && <Button onClick={handleReconnect}>Повторить подключение</Button>}
-      </div>
-      {error && (
-        <Text role="alert" className={styles['error']}>
-          {error}
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <Text role="status" className="m-0">
+          {connection}
         </Text>
+        {!online && (
+          <Button type="button" variant="outline" onClick={handleReconnect}>
+            Повторить подключение
+          </Button>
+        )}
+      </div>
+      <Text role="alert" className="m-0 text-destructive">
+        {error}
+      </Text>
+      {roomId ? (
+        <CatalogProvider>
+          <ActiveRoom />
+        </CatalogProvider>
+      ) : account ? (
+        <AccountView onLogout={onLogout} logoutPending={logoutPending} />
+      ) : (
+        <RoomBrowser />
       )}
-      <RoomBrowser />
-      {roomId && <ActiveRoom />}
     </div>
   );
 };
 
-const Lobby = ({ session, onExpired }: { session: Session; onExpired: () => void }) => {
+const Lobby = ({
+  session,
+  onExpired,
+  account = false,
+  onLogout,
+  logoutPending,
+}: {
+  session: Session;
+  onExpired: () => void;
+  account?: boolean;
+  onLogout: () => Promise<void>;
+  logoutPending: boolean;
+}) => {
   const model = useLobby({ session, onExpired });
 
   return (
     <LobbyContext value={{ ...model, session }}>
-      <LobbyContent />
+      <LobbyContent account={account} onLogout={onLogout} logoutPending={logoutPending} />
     </LobbyContext>
   );
 };

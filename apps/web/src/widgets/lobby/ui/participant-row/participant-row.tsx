@@ -1,6 +1,16 @@
-import styles from './style.module.css';
 import type { Participant } from '@shared/api';
-import { Button, Select } from '@shared/ui';
+import {
+  Button,
+  Select,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@shared/ui';
 import type { ChangeEvent } from 'react';
 import { useLobbyContext } from '../../model/context';
 
@@ -8,38 +18,32 @@ export const ParticipantRow = ({ p }: { p: Participant }) => {
   const { session, room, waiting, manager, blocked, action, change, roomId, privateChat } =
     useLobbyContext();
 
-  if (!room) return null;
-
-  const handleSeatChange = (e: ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => {
-    return void action(async () => {
+  const handleSeatChange = (event: ChangeEvent<HTMLSelectElement>) =>
+    void action(async () => {
       await change(`/rooms/${roomId}/members/${p.user.id}/seat`, 'PUT', {
-        seat: Number(e.target.value),
+        seat: Number(event.target.value),
       });
     });
-  };
 
-  const handlePrivateChat = () => {
-    return void privateChat(p.user.id);
-  };
+  const handlePrivateChat = () => void privateChat(p.user.id);
 
-  const handleRemoveParticipant = () => {
-    return void action(async () => {
+  const handleRemoveParticipant = () =>
+    void action(async () => {
       await change(`/rooms/${roomId}/members/${p.user.id}`, 'DELETE');
     });
-  };
 
-  const handleAssignStoryteller = () => {
-    return void action(async () => {
+  const handleAssignStoryteller = () =>
+    void action(async () => {
       await change(`/rooms/${roomId}/storyteller`, 'PUT', { participantId: p.user.id });
     });
-  };
 
+  if (!room) return null;
   return (
-    <li>
+    <li className="min-w-0 rounded-lg bg-muted p-4">
       <div>
         <strong>{p.user.login}</strong>
         {p.user.id === session.user.id && ' · вы'}
-        <span className={styles['participant-status']}>
+        <span className="mt-1 block text-sm text-muted-foreground">
           {room.storytellerId === p.user.id
             ? 'Рассказчик'
             : p.seat === undefined
@@ -48,52 +52,73 @@ export const ParticipantRow = ({ p }: { p: Participant }) => {
           · {p.connected ? 'на связи' : 'не в сети'} · {p.ready ? 'готов' : 'не готов'}
         </span>
       </div>
-      <div className={styles['toolbar']}>
+      <div className="mt-3 flex flex-wrap items-end gap-3">
         {waiting &&
           room.storytellerId !== p.user.id &&
           (manager || p.user.id === session.user.id) && (
-            <label
-              className={[styles.elementlabel, styles['seat-label']].filter(Boolean).join(' ')}
-            >
+            <label className="grid min-w-0 gap-2 text-sm">
               Место для {p.user.login}
-              <Select
-                aria-label={`Место для ${p.user.login}`}
-                value={p.seat ?? ''}
-                disabled={blocked}
-                onChange={handleSeatChange}
-              >
+              <Select value={p.seat ?? ''} disabled={blocked} onChange={handleSeatChange}>
                 <option value="" disabled>
                   Выберите место
                 </option>
-                {Array.from({ length: room.room.capacity }, (_, i) => (
+                {Array.from({ length: room.room.capacity }, (_, index) => (
                   <option
-                    key={i}
-                    value={i}
+                    key={index}
+                    value={index}
                     disabled={room.participants.some(
-                      (other) => other.seat === i && other.user.id !== p.user.id,
+                      (other) => other.seat === index && other.user.id !== p.user.id,
                     )}
                   >
-                    {i + 1}
+                    {index + 1}
                   </option>
                 ))}
               </Select>
             </label>
           )}
         {p.user.id !== session.user.id && (
-          <Button disabled={blocked} onClick={handlePrivateChat}>
+          <Button type="button" variant="outline" disabled={blocked} onClick={handlePrivateChat}>
             Личная беседа
           </Button>
         )}
         {manager && waiting && p.user.id !== session.user.id && (
-          <Button disabled={blocked} onClick={handleRemoveParticipant}>
-            Исключить {p.user.login}
-          </Button>
+          <Dialog>
+            <DialogTrigger render={<Button type="button" variant="ghost" disabled={blocked} />}>
+              Исключить {p.user.login}
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Исключить {p.user.login}?</DialogTitle>
+                <DialogDescription>
+                  Участник покинет лобби. Готовность остальных игроков сбросится.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose render={<Button type="button" variant="outline" />}>
+                  Оставить
+                </DialogClose>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={blocked}
+                  onClick={handleRemoveParticipant}
+                >
+                  Исключить участника
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         )}
         {manager &&
           waiting &&
           room.room.mode === 'human_storyteller' &&
           room.storytellerId !== p.user.id && (
-            <Button disabled={blocked} onClick={handleAssignStoryteller}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={blocked}
+              onClick={handleAssignStoryteller}
+            >
               Назначить Рассказчиком
             </Button>
           )}

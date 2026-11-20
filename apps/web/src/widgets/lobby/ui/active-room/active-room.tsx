@@ -8,6 +8,7 @@ import { useLobbyContext } from '../../model/context';
 import { Chat } from '../chat';
 import { ConversationTab } from '../conversation-tab';
 import { ParticipantRow } from '../participant-row';
+import { WaitingRoom } from '../waiting-room/waiting-room';
 
 export const ActiveRoom = () => {
   const {
@@ -65,6 +66,7 @@ export const ActiveRoom = () => {
     return setConversationId('');
   };
 
+  if (waiting) return <WaitingRoom />;
   return (
     <section className={styles.elementsection} aria-labelledby="room-title" aria-busy={!room}>
       <div className={styles['toolbar']}>
