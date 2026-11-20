@@ -1,4 +1,5 @@
-import { GamePanel } from '@features/gameplay';
+import { Moon, Sun } from 'lucide-react';
+import { GamePanel, gamePhaseLabel } from '@features/gameplay';
 import type { GameView } from '@shared/api';
 import { Button, Text, Title } from '@shared/ui';
 import { modes, scripts } from '../../lib/constants';
@@ -35,10 +36,11 @@ export const ActiveRoom = () => {
   };
 
   if (waiting) return <WaitingRoom />;
+  const night = game?.phase === 'first_night' || game?.phase === 'night';
 
   return (
     <section className="grid min-w-0 gap-6" aria-labelledby="room-title" aria-busy={!room}>
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border) pb-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="min-w-0">
           <Title
             as="h2"
@@ -61,7 +63,22 @@ export const ActiveRoom = () => {
             </Text>
           )}
         </div>
-        <Button type="button" variant="ghost" onClick={handleBack}>
+        {game && (
+          <Text className="m-0 flex items-center gap-2 text-link" role="status">
+            {night ? (
+              <Moon className="size-5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Sun className="size-5 shrink-0" aria-hidden="true" />
+            )}
+            {gamePhaseLabel(game.phase, game.day)}
+          </Text>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          className="sm:col-start-3 sm:justify-self-end"
+          onClick={handleBack}
+        >
           В каталог
         </Button>
       </header>

@@ -6,7 +6,6 @@ import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Anchor, Button, Link, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
-import { phases } from '../../lib/constants';
 import { Change, Perform, Send } from '../../model/types';
 import { ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
@@ -46,15 +45,16 @@ const GamePanel = ({
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
-  const disabled =
+  const privateDisabled =
     networkDisabled ||
     !!view?.recoveryPaused ||
-    !!view?.arbitration?.paused ||
     !!view?.arbitration?.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
+  const disabled = privateDisabled || !!view?.arbitration?.paused;
 
-  const send: Send = (command) =>
+  const send: Send = (command, onSuccess) =>
     void action(async () => {
       onView(await change<GameView>(`/rooms/${room.room.id}/game/commands`, 'POST', command));
+      onSuccess?.();
     });
 
   if (view === undefined) return <Text role="status">Загружаем состояние партии…</Text>;
@@ -96,9 +96,6 @@ const GamePanel = ({
         <Title as="h3" variant="subsection" id="game-title" tabIndex={-1}>
           Партия
         </Title>
-        <Text role="status">
-          {phases[view.phase] ?? view.phase} · день {view.day}
-        </Text>
       </div>
       {view.result && view.winner && (
         <GameResult result={view.result} winner={view.winner} players={view.players} />
@@ -119,19 +116,20 @@ const GamePanel = ({
           )}
         </div>
       )}
-      {!storyteller && <GameTable view={view} />}
+      {!storyteller && <GameTable view={view} showPhase={compactWaiting} />}
       {!compactWaiting && view.deal && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
       )}
       {view.fabled?.length ? (
         <Text>Сказочники в игре: {view.fabled.map(roleName).join(', ')}</Text>
       ) : null}
-      <Text>
-        {view.blockId
-          ? `На плахе: ${name(view.blockId)} · ${view.blockVotes} голосов`
-          : 'На плахе никого нет'}
-        {view.tied ? ' · равенство голосов, казни пока нет' : ''}.
-      </Text>
+      {(storyteller && view.blockId) || view.tied ? (
+        <Text>
+          {view.tied
+            ? 'Равенство голосов, казни пока нет.'
+            : `На плахе: ${name(view.blockId)} · ${view.blockVotes} голосов.`}
+        </Text>
+      ) : null}
       {view.pending && (
         <Text role="status">
           {name(view.pending.playerId)}{' '}
@@ -174,9 +172,22 @@ const GamePanel = ({
           })}
         </div>
       )}
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Личные действия">
+      <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} name={name} />}
         {playing && <GameNotes />}
+        {self && playing && !finished && (night || day) && (
+          <div className={night ? 'sm:ms-auto' : undefined}>
+            <PlayerActions
+              key={night ? 'night' : 'day'}
+              view={view}
+              night={night}
+              disabled={disabled}
+              privateDisabled={privateDisabled}
+              error={error}
+              send={send}
+            />
+          </div>
+        )}
         {playing && !finished && view.phase === 'nominations' && (
           <Nomination view={view} userId={userId} disabled={disabled} send={send} />
         )}
@@ -220,19 +231,6 @@ const GamePanel = ({
             <Button disabled={disabled || !!view.pending}>Предложить изгнание</Button>
           </Form>
         )}
-      {playing && !finished && (
-        <PlayerActions
-          day={day}
-          view={view}
-          disabled={disabled}
-          send={send}
-          night={night}
-          room={room}
-          action={action}
-          onView={onView}
-          change={change}
-        />
-      )}
       {room.room.mode === 'program_storyteller' && (
         <ProgramTools
           room={room}
