@@ -8,6 +8,7 @@ import { Send } from 'lucide-react';
 
 export const Chat = ({
   title,
+  showTitle = true,
   list,
   disabled,
   path,
@@ -15,6 +16,7 @@ export const Chat = ({
   change,
 }: {
   title: string;
+  showTitle?: boolean;
   list: MessageList | null;
   disabled: boolean;
   path: string;
@@ -35,9 +37,11 @@ export const Chat = ({
 
   return (
     <div className="flex min-w-0 grow flex-col gap-4">
-      <Title as="h3" variant="subsection">
-        {title}
-      </Title>
+      {showTitle && (
+        <Title as="h3" variant="subsection">
+          {title}
+        </Title>
+      )}
       {cursorValue && (
         <Button disabled={disabled} onClick={handleLoadHistory}>
           Загрузить более ранние сообщения

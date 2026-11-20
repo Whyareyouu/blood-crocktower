@@ -254,6 +254,7 @@ export const WaitingRoom = () => {
           </div>
           <Chat
             key={`${roomId}:${conversationId}:${connectionEpoch}`}
+            showTitle={!!conversationId}
             title={conversationId ? 'Приватная беседа' : 'Общий чат'}
             list={conversationId ? messages : publicMessages}
             disabled={blocked}

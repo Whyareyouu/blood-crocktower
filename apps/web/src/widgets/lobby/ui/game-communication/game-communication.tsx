@@ -54,6 +54,7 @@ export const GameCommunication = () => {
           <Chat
             key={`${roomId}:public:${connectionEpoch}`}
             title="Общий чат"
+            showTitle={false}
             list={publicMessages}
             disabled={blocked}
             path={`/rooms/${roomId}/messages`}
@@ -62,9 +63,6 @@ export const GameCommunication = () => {
           />
         </TabsContent>
         <TabsContent value="private" className="space-y-4">
-          <Text className="text-sm text-muted-foreground">
-            Доступны только ваши беседы. Рассказчик не получает чужую переписку.
-          </Text>
           {game?.players.some((player) => player.travelerRole === 'matron' && player.alive) && (
             <Text className="text-sm">
               Матрона ограничивает новые разговоры соседями. Беседа с Рассказчиком остаётся
@@ -94,7 +92,7 @@ export const GameCommunication = () => {
               <ConversationTab key={conversation.id} c={conversation} />
             ))}
           </div>
-          {conversationId ? (
+          {conversationId && (
             <Chat
               key={`${roomId}:${conversationId}:${connectionEpoch}`}
               title="Приватная беседа"
@@ -104,8 +102,6 @@ export const GameCommunication = () => {
               action={action}
               change={change}
             />
-          ) : (
-            <Text>Выберите участника или сохранённую беседу.</Text>
           )}
         </TabsContent>
         <TabsContent value="history">
