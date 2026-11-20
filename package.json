@@ -10,7 +10,7 @@
   "scripts": {
     "setup": "node scripts/setup-git.mjs",
     "dev": "concurrently --kill-others --names web,api \"pnpm dev:web\" \"pnpm dev:api\"",
-    "dev:web": "node --env-file-if-exists=.env apps/web/node_modules/next/dist/bin/next dev apps/web",
+    "dev:web": "node scripts/dev-web.mjs dev apps/web",
     "dev:api": "node scripts/go.mjs run ./cmd/api",
     "db:migrate": "node scripts/go.mjs run ./cmd/migrate",
     "build:web": "pnpm --filter @blood/web build",
