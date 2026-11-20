@@ -1790,6 +1790,11 @@
         "information"
       ],
       "properties": {
+        "auraColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Цвет ауры разрешённой стороны. Только владельцу назначенной карты; отсутствие отключает эффект."
+        },
         "role": {
           "type": "string",
           "maxLength": 4000

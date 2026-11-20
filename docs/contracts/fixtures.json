@@ -838,5 +838,49 @@
       "startedAt": "2026-11-18T12:00:00Z",
       "expiresAt": "2026-11-18T12:01:00Z"
     }
+  },
+  {
+    "name": "Цвет личной ауры: #3f9d65",
+    "schema": "GameSelf",
+    "valid": true,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#3f9d65"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: #8341B4",
+    "schema": "GameSelf",
+    "valid": true,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#8341B4"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: red",
+    "schema": "GameSelf",
+    "valid": false,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "red"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: #123456; background:url(secret)",
+    "schema": "GameSelf",
+    "valid": false,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#123456; background:url(secret)"
+    }
   }
 ]

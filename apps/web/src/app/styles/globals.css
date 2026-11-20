@@ -78,6 +78,7 @@
   --good-surface: #20232f;
   --evil-surface: #2b1e29;
   --parchment: #ebd5aa;
+  --paper-highlight: color-mix(in srgb, var(--parchment) 80%, white);
   --paper-ink: #2d211b;
   --paper-muted: #584733;
   --paper-border: #b18b4c;
@@ -127,6 +128,14 @@
   --layer-skip: 10;
   --layer-dialog: 20;
   --duration-feedback: 150ms;
+  --duration-role-reveal: 450ms;
+  --ease-role-reveal: cubic-bezier(0.2, 0, 0, 1);
+  --role-dialog-width: 58rem;
+  --role-stage-width: 38rem;
+  --role-aura-gutter: 6rem;
+  --role-seal-size: 13rem;
+  --role-card-radius: 1.75rem;
+  --text-role-title: 2.125rem;
   --ease-feedback: ease-out;
   --opacity-disabled: 0.55;
   --shadow-dialog: 0 var(--space-lg) var(--space-16) var(--shadow);

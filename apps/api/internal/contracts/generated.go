@@ -512,6 +512,7 @@ type GamePublicPlayer struct {
 }
 
 type GameSelf struct {
+	AuraColor   *string           `json:"auraColor,omitempty"`
 	Role        string            `json:"role"`
 	Alignment   string            `json:"alignment"`
 	Information []GameInformation `json:"information"`
