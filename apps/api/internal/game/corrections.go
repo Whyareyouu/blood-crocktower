@@ -129,7 +129,11 @@ func (s *State) applyCorrection(q *Proposal) error {
 	}
 	// Close voting before reusing the existing command policy.
 	kind := q.Kind
-	s.finishCorrection(q, "accepted", "Предложение принято; исправление применено.")
+	message := "Предложение принято. Исправление применено."
+	if kind == "retry" {
+		message = "Предложение принято. Повтор шага разрешён."
+	}
+	s.finishCorrection(q, "accepted", message)
 	switch kind {
 	case "review", "rule_amendment":
 		s.event("correction", p.ModeratorID, "", q.Text)

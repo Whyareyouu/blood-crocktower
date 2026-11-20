@@ -353,10 +353,18 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		p.BlockedStep = false
 		p.Paused = false
 		p.Unresolved = false
-		s.event("correction", id, "", "Повторно обработан незавершённый шаг. Ранее выданная информация сохранена; её замена требует отдельного явного уточнения.")
-		if blocked {
-			return s.programAdvance()
+		if !blocked {
+			s.event("correction", id, "", "Партия возобновлена.")
+			return nil
 		}
+		if err := s.programAdvance(); err != nil {
+			return err
+		}
+		message := "Повторная обработка завершена. Ранее выданная информация сохранена."
+		if s.Program.Paused {
+			message = "После повторной обработки партия остаётся на паузе."
+		}
+		s.event("correction", id, "", message)
 		return nil
 	case "rule_query":
 		p.Notes[id] = blindRule

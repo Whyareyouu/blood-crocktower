@@ -207,3 +207,28 @@ func TestCorrectionRetryUsesExistingEngine(t *testing.T) {
 		t.Fatal("Голосование обошло обязательное уточнение")
 	}
 }
+
+func TestCorrectionRetryReportsWhenGameIsStillPaused(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "chef", "soldier", "mayor")
+	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	attachProgram(s)
+	readyProgram(t, s)
+	programOK(t, s, "0", Command{Kind: "advance"})
+	if !s.Program.BlockedStep {
+		t.Fatal("Ночь не остановилась")
+	}
+	index := s.NightIndex
+	id := openCorrection(t, s, "retry")
+	for _, voter := range []string{"1", "2"} {
+		correctionOK(t, s, voter, Command{Kind: "proposal_vote", ProposalID: id, Yes: true}, correctionTime)
+	}
+	if s.Program.Proposals[0].Status != "accepted" || !s.Program.Paused || s.NightIndex != index {
+		t.Fatal("Одобренный повтор продвинул шаг без обязательного выбора")
+	}
+	v := Project(s, "2", false)
+	approval, retry := v.History[len(v.History)-2], v.History[len(v.History)-1]
+	if approval.Kind != "correction_accepted" || approval.Text != "Предложение принято. Повтор шага разрешён." ||
+		retry.Kind != "correction" || retry.Text != "После повторной обработки партия остаётся на паузе." {
+		t.Fatalf("Журнал сообщает неверный итог повтора: %+v, %+v", approval, retry)
+	}
+}

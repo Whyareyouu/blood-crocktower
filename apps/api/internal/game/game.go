@@ -574,14 +574,7 @@ func Project(s *State, userID string, storyteller bool) View {
 		if p.Role == "lunatic" {
 			v.Self.Alignment = "evil"
 		}
-		// Оформление зависит только от стороны, разрешённой владельцу.
-		// Истинная роль Пьяницы, Безумца и других скрытых персонажей не используется.
-		switch v.Self.Alignment {
-		case "good":
-			v.Self.AuraColor = "#3f9d65"
-		case "evil":
-			v.Self.AuraColor = "#8341b4"
-		}
+		v.Self.AuraColor = shownRoleAura(v.Self.Role)
 		if c, ok := s.Choices[userID]; ok {
 			cc := c
 			v.Self.Choice = &cc
@@ -603,4 +596,22 @@ func Project(s *State, userID string, storyteller bool) View {
 	var detached View
 	_ = json.Unmarshal(data, &detached)
 	return detached
+}
+
+// Цвет описывает тип карты, доступной владельцу, даже если роль или сторона скрыты.
+func shownRoleAura(shownRole string) string {
+	switch RoleType(shownRole) {
+	case "townsfolk":
+		return "#3f9d65"
+	case "outsider":
+		return "#528fc5"
+	case "minion":
+		return "#b14767"
+	case "demon":
+		return "#8341b4"
+	case "traveller":
+		return "#b98a42"
+	default:
+		return ""
+	}
 }
