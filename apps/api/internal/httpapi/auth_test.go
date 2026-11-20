@@ -102,7 +102,7 @@ func (b *browser) signIn(t *testing.T, h http.Handler, login string, register bo
 func TestHTTPAccountLifecycleAndDevices(t *testing.T) {
 	h, db := setup(t)
 	first := newBrowser()
-	for _, path := range []string{"/api/v1/auth/session", "/api/v1/users/me/rooms", "/api/v1/rooms", "/api/v1/rooms/other/messages"} {
+	for _, path := range []string{"/api/v1/auth/session", "/api/v1/users/me/rooms", "/api/v1/rooms/other/messages"} {
 		if w := first.request(h, "GET", path, ""); w.Code != 401 {
 			t.Fatalf("%s без входа: %d", path, w.Code)
 		}

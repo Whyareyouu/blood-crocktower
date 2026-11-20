@@ -81,7 +81,14 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 			handler(w, r.WithContext(ctx), id)
 		})
 	}
-	register("GET /api/v1/rooms", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+	mux.HandleFunc("GET /api/v1/rooms", func(w http.ResponseWriter, r *http.Request) {
+		if s.options.Access == nil {
+			s.lobbyResult(w, r, 0, nil, errors.New("сервис недоступен"))
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		r = r.WithContext(ctx)
 		list, err := s.options.Access.Rooms(r.Context())
 		if err == nil {
 			filtered := contracts.RoomList{Rooms: []contracts.RoomSummary{}}

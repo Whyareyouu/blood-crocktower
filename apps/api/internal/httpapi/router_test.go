@@ -9,6 +9,26 @@ import (
 	"testing"
 )
 
+func TestGuestCatalogRouteIsPublicButRoomRoutesAreProtected(t *testing.T) {
+	router := New(func(context.Context) error { return nil })
+	t.Cleanup(router.Close)
+	for _, tc := range []struct {
+		path   string
+		status int
+	}{
+		{"/api/v1/rooms", http.StatusServiceUnavailable},
+		{"/api/v1/rooms/private", http.StatusUnauthorized},
+		{"/api/v1/rooms/private/messages", http.StatusUnauthorized},
+		{"/api/v1/users/me/rooms", http.StatusUnauthorized},
+	} {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, tc.path, nil))
+		if response.Code != tc.status {
+			t.Fatalf("%s: получен статус %d, ожидался %d", tc.path, response.Code, tc.status)
+		}
+	}
+}
+
 func TestReadinessDoesNotLeakInternalErrors(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

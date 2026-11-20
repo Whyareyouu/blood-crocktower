@@ -405,11 +405,7 @@
         "operationId": "listRooms",
         "summary": "Получить список публичных комнат",
         "x-implementation-status": "implemented",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
+        "security": [],
         "responses": {
           "200": {
             "description": "Получить список публичных комнат",

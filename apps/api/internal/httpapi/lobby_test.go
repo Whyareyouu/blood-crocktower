@@ -84,6 +84,25 @@ func TestLobbyHTTPRoutesAndValidation(t *testing.T) {
 	expectLobby(t, owner, h, "DELETE", base+"/members/me", "", 204, "")
 }
 
+func TestGuestCatalogDoesNotGrantRoomAccess(t *testing.T) {
+	h, _ := setup(t)
+	owner, guest := newBrowser(), newBrowser()
+	owner.signIn(t, h, "public_catalog_owner", true)
+	view := createLobby(t, owner, h)
+	base := "/api/v1/rooms/" + view.Room.Id
+	body := expectLobby(t, guest, h, "GET", "/api/v1/rooms", "", 200, "RoomList")
+	if !strings.Contains(string(body), view.Room.Id) {
+		t.Fatal("гостю не показана публичная комната")
+	}
+	expectLobby(t, guest, h, "GET", "/api/v1/rooms?search=несуществующая", "", 200, "RoomList")
+	for _, path := range []string{base, base + "/game", base + "/messages", base + "/conversations"} {
+		expectLobby(t, guest, h, "GET", path, "", 401, "APIError")
+	}
+	guest.prepare(t, h)
+	expectLobby(t, guest, h, "PUT", base+"/members/me", "", 401, "APIError")
+	expectLobby(t, guest, h, "POST", "/api/v1/rooms", `{"name":"Гостевая","mode":"program_storyteller","script":"trouble_brewing","capacity":5}`, 401, "APIError")
+}
+
 func readLive(t *testing.T, c *websocket.Conn, predicate func(string, json.RawMessage) bool) json.RawMessage {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

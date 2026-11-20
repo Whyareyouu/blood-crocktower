@@ -1,28 +1,50 @@
 import { Title, Button, Text } from '@shared/ui';
 import type { RoomSummary } from '@shared/api';
 import { modes, scripts, states } from '../../lib/constants';
-import { useLobbyContext } from '../../model/context';
+import { useContext } from 'react';
+import { LobbyContext } from '../../model/context';
 
-export const RoomCard = ({ r }: { r: RoomSummary }) => {
-  const { mine, blocked, selectRoom, join, action, applications, change, setApplications } =
-    useLobbyContext();
+export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => void }) => {
+  const model = useContext(LobbyContext);
 
-  const handleOpenRoom = () => selectRoom(r.id);
+  const mine = model?.mine ?? [];
+  const blocked = model?.blocked ?? false;
+  const applications = model?.applications ?? [];
 
-  const handleJoinRoom = () => void join(r.id);
+  const handleOpenRoom = () => model?.selectRoom(r.id);
 
-  const handleTravellerApplication = () =>
-    void action(async () => {
+  const handleJoinRoom = () => {
+    if (!model) return onSignIn?.();
+    void model.join(r.id);
+  };
+
+  const handleTravellerApplication = () => {
+    if (!model) return onSignIn?.();
+    void model.action(async () => {
       const cancel = applications.includes(r.id);
-      await change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
-      setApplications((list) => (cancel ? list.filter((id) => id !== r.id) : [...list, r.id]));
+      await model.change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
+      model.setApplications((list) =>
+        cancel ? list.filter((id) => id !== r.id) : [...list, r.id],
+      );
     });
+  };
 
   return (
-    <li className="grid items-center gap-4 border-0 border-t border-solid border-(--border) py-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,.65fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
+    <li className="relative grid items-center gap-4 border-0 border-t border-solid border-(--border) py-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,.65fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="min-w-0">
         <Title as="h2" variant="subsection" className="m-0 font-semibold">
-          {r.name}
+          {model ? (
+            r.name
+          ) : (
+            <Button
+              type="button"
+              variant="link"
+              onClick={onSignIn}
+              className="text-left font-heading text-inherit after:absolute after:inset-0"
+            >
+              {r.name}
+            </Button>
+          )}
         </Title>
         <Text className="mb-0 mt-1 text-sm text-muted-foreground">{scripts[r.script]}</Text>
         <Text className="m-0 text-sm text-muted-foreground">Создатель: {r.creator.login}</Text>
@@ -37,7 +59,7 @@ export const RoomCard = ({ r }: { r: RoomSummary }) => {
           {states[r.state]}
         </span>
       </Text>
-      <div className="min-w-0">
+      <div className="relative z-10 min-w-0">
         {mine.includes(r.id) ? (
           <Button
             type="button"
