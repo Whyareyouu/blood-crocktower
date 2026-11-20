@@ -9,6 +9,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup-git.mjs",
+    "dev": "concurrently --kill-others --names web,api \"pnpm dev:web\" \"pnpm dev:api\"",
     "dev:web": "node --env-file-if-exists=.env apps/web/node_modules/next/dist/bin/next dev apps/web",
     "dev:api": "node scripts/go.mjs run ./cmd/api",
     "db:migrate": "node scripts/go.mjs run ./cmd/migrate",
@@ -37,6 +38,7 @@
     "@commitlint/lint": "21.2.4",
     "@commitlint/load": "21.2.4",
     "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "concurrently": "10.0.7"
   }
 }
