@@ -31,6 +31,77 @@ func must(t *testing.T, err error) {
 	}
 }
 
+func TestOneActiveLobbyPerCreator(t *testing.T) {
+	p, _, ctx := lobbyFixture(t)
+	command := contracts.CreateRoom{Name: "Площадь", Mode: contracts.ModeProgramStoryteller, Script: contracts.ScriptTroubleBrewing, Capacity: 5}
+	type outcome struct {
+		room contracts.RoomView
+		err  error
+	}
+	created := make(chan outcome, 2)
+	for range 2 {
+		go func() {
+			room, err := p.CreateRoom(ctx, "owner", command)
+			created <- outcome{room, err}
+		}()
+	}
+	first, second := <-created, <-created
+	if first.err != nil {
+		first, second = second, first
+	}
+	must(t, first.err)
+	if !errors.Is(second.err, access.ErrActiveLobby) {
+		t.Fatalf("второе активное лобби: %v", second.err)
+	}
+	must(t, p.Leave(ctx, "owner", first.room.Room.Id, "owner"))
+	_, err := p.CreateRoom(ctx, "owner", command)
+	must(t, err)
+}
+
+func TestDevLobbyFillAllowsNormalGameStart(t *testing.T) {
+	for _, mode := range []contracts.Mode{contracts.ModeHumanStoryteller, contracts.ModeProgramStoryteller} {
+		t.Run(string(mode), func(t *testing.T) {
+			regular, db, ctx := lobbyFixture(t)
+			dev := access.NewWithDevMode(db, true)
+			room, err := dev.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "Тест", Mode: mode, Script: contracts.ScriptTroubleBrewing, Capacity: 10})
+			must(t, err)
+			id := room.Room.Id
+			if err := regular.FillDevLobby(ctx, "owner", id); !errors.Is(err, access.ErrDenied) {
+				t.Fatalf("заполнение доступно без dev: %v", err)
+			}
+			must(t, dev.Join(ctx, "alice", id))
+			if err := dev.FillDevLobby(ctx, "alice", id); !errors.Is(err, access.ErrDenied) {
+				t.Fatalf("заполнение доступно обычному участнику: %v", err)
+			}
+			must(t, dev.Seat(ctx, "alice", id, "alice", 0))
+			must(t, dev.Ready(ctx, "alice", id, true))
+			for range 2 {
+				must(t, dev.FillDevLobby(ctx, "owner", id))
+			}
+			room, err = dev.View(ctx, "owner", id)
+			must(t, err)
+			if room.CanFillDevLobby == nil || !*room.CanFillDevLobby || room.Room.PlayerCount != 5 {
+				t.Fatalf("неверное состояние лобби: %+v", room)
+			}
+			seats := make(map[int]bool)
+			for _, player := range room.Participants {
+				if room.StorytellerID != nil && player.User.Id == *room.StorytellerID {
+					continue
+				}
+				if !player.Ready || player.Seat == nil || seats[*player.Seat] {
+					t.Fatalf("игрок не готов или место занято: %+v", player)
+				}
+				seats[*player.Seat] = true
+			}
+			_, err = dev.StartGame(ctx, "owner", id, "dev-fill-start", access.StartGame{})
+			must(t, err)
+			if err := dev.FillDevLobby(ctx, "owner", id); !errors.Is(err, access.ErrConflict) {
+				t.Fatalf("заполнение доступно после старта: %v", err)
+			}
+		})
+	}
+}
+
 func TestLobbyConcurrencySeatingAndManagement(t *testing.T) {
 	p, _, ctx := lobbyFixture(t)
 	view, err := p.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "  Площадь  ", Mode: contracts.ModeHumanStoryteller, Script: contracts.ScriptTroubleBrewing, Capacity: 5})

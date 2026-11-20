@@ -110,6 +110,7 @@ type Participant struct {
 type RoomView struct {
 	Room              RoomSummary            `json:"room"`
 	Participants      []Participant          `json:"participants"`
+	CanFillDevLobby   *bool                  `json:"canFillDevLobby,omitempty"`
 	StorytellerID     *string                `json:"storytellerId,omitempty"`
 	TravellerRequests []TravellerApplication `json:"travellerRequests"`
 }

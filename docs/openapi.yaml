@@ -544,6 +544,31 @@
         ]
       }
     },
+    "/api/v1/rooms/{roomId}/dev/fill": {
+      "parameters": [
+        { "name": "roomId", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "post": {
+        "operationId": "fillDevLobby",
+        "summary": "Заполнить ожидающее лобби тестовыми игроками в режиме разработки",
+        "x-implementation-status": "implemented",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Лобби заполнено" },
+          "default": {
+            "description": "Ошибка доступа или состояния",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "./contracts/protocol.schema.json#/$defs/APIError" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/rooms/{roomId}": {
       "get": {
         "operationId": "getRoom",

@@ -21,6 +21,8 @@ func lobbyError(err error) contracts.APIError {
 		return contracts.APIError{Code: contracts.ErrorCodeForbidden, Message: "Нет доступа к операции."}
 	case errors.Is(err, access.ErrInvalid):
 		return contracts.APIError{Code: contracts.ErrorCodeInvalidRequest, Message: "Проверьте введённые данные."}
+	case errors.Is(err, access.ErrActiveLobby):
+		return contracts.APIError{Code: contracts.ErrorCodeConflict, Message: "У вас уже есть активное лобби."}
 	case errors.Is(err, access.ErrConflict):
 		return contracts.APIError{Code: contracts.ErrorCodeConflict, Message: "Действие недоступно: состояние комнаты изменилось, место занято или достигнут лимит."}
 	default:
@@ -104,6 +106,10 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 			list = filtered
 		}
 		s.lobbyResult(w, r, 200, list, err)
+	})
+	register("POST /api/v1/rooms/{roomId}/dev/fill", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		err := s.options.Access.FillDevLobby(r.Context(), id.User.Id, r.PathValue("roomId"))
+		s.lobbyResult(w, r, http.StatusNoContent, nil, err)
 	})
 	register("POST /api/v1/rooms", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
 		var c contracts.CreateRoom

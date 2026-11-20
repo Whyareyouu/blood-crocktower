@@ -220,6 +220,9 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		}
 		state.CandidateVoting = true
 		state.EnableRoleDeal()
+		if err := p.advanceDevRoleDeal(state); err != nil {
+			return err
+		}
 		for _, player := range players {
 			if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: player.ID}).Update("seat", player.Seat).Error; err != nil {
 				return err
@@ -314,6 +317,11 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 				return ErrDenied
 			}
 			return ErrConflict
+		}
+		if c.Kind == "take_card" {
+			if err := p.advanceDevRoleDeal(record.State); err != nil {
+				return err
+			}
 		}
 		if c.Kind == "admit_traveler" {
 			var seat *int

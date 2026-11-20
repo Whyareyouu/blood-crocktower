@@ -59,9 +59,16 @@ const (
 	ReadGrimoire Permission = "read_grimoire"
 )
 
-type Policy struct{ db *gorm.DB }
+type Policy struct {
+	db      *gorm.DB
+	devMode bool
+}
 
-func New(db *gorm.DB) *Policy { return &Policy{db: db} }
+func New(db *gorm.DB) *Policy { return NewWithDevMode(db, false) }
+
+func NewWithDevMode(db *gorm.DB, enabled bool) *Policy {
+	return &Policy{db: db, devMode: enabled}
+}
 
 func (p *Policy) Room(ctx context.Context, userID, roomID string, permission Permission) error {
 	// GORM пропускает нулевые поля struct в Where: пустой ID не должен

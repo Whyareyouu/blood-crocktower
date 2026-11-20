@@ -31,6 +31,17 @@ func TestDatabaseURLPreservesSpecialCharacters(t *testing.T) {
 	}
 }
 
+func TestDevModeRequiresExplicitSetting(t *testing.T) {
+	configure(t)
+	for _, mode := range []string{"", "production", "dev"} {
+		t.Setenv("mode", mode)
+		cfg, err := Load()
+		if err != nil || cfg.DevMode != (mode == "dev") {
+			t.Fatalf("неожиданный режим для %q: %v", mode, err)
+		}
+	}
+}
+
 func TestInvalidConfiguration(t *testing.T) {
 	for _, tc := range []struct{ key, value string }{
 		{"DB_PASSWORD", ""}, {"API_PORT", "0"}, {"DB_PORT", "65536"},

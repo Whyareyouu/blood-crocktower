@@ -336,6 +336,9 @@
             "$ref": "#/$defs/Participant"
           }
         },
+        "canFillDevLobby": {
+          "type": "boolean"
+        },
         "storytellerId": {
           "type": "string",
           "minLength": 1,

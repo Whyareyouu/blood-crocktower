@@ -63,6 +63,11 @@ export const WaitingRoom = () => {
 
   const handleBack = () => selectRoom('');
 
+  const handleFillDevLobby = () =>
+    void action(async () => {
+      await change(`/rooms/${roomId}/dev/fill`, 'POST');
+    });
+
   const handleReady = () => {
     if (me)
       void action(async () => {
@@ -200,6 +205,16 @@ export const WaitingRoom = () => {
             распределит игровые места при старте.
           </Text>
           <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-0 border-t border-solid border-(--border) pt-4">
+            {room.canFillDevLobby && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={blocked}
+                onClick={handleFillDevLobby}
+              >
+                Заполнить тестовыми игроками
+              </Button>
+            )}
             {me && room.storytellerId !== me.user.id && (
               <Button
                 type="button"

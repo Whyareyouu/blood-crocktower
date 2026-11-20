@@ -3,6 +3,7 @@ package access
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -42,6 +43,8 @@ type TravellerRequest struct {
 	User      auth.User `gorm:"constraint:OnDelete:CASCADE"`
 	CreatedAt time.Time
 }
+
+var ErrActiveLobby = fmt.Errorf("%w: уже есть активное лобби", ErrConflict)
 
 var ErrRoomPassword = errors.New("неверный пароль лобби")
 
@@ -154,6 +157,10 @@ func (p *Policy) View(ctx context.Context, userID, roomID string) (contracts.Roo
 		}
 		var err error
 		result, err = roomView(tx, r)
+		if err == nil && p.devMode && r.CreatorID == userID && r.State == contracts.RoomStateWaiting {
+			enabled := true
+			result.CanFillDevLobby = &enabled
+		}
 		return err
 	})
 	return result, err
@@ -189,8 +196,8 @@ func (p *Policy) CreateRoom(ctx context.Context, userID string, c contracts.Crea
 		if err := tx.Model(&Room{}).Where(&Room{CreatorID: userID}).Where(clause.Neq{Column: "state", Value: contracts.RoomStateFinished}).Count(&count).Error; err != nil {
 			return err
 		}
-		if count >= 5 {
-			return ErrConflict
+		if count >= 1 {
+			return ErrActiveLobby
 		}
 		r := Room{PasswordHash: passwordHash, ID: auth.RandomToken(), Name: c.Name, CreatorID: userID, Mode: c.Mode, Script: c.Script, Capacity: c.Capacity, State: contracts.RoomStateWaiting}
 		player := c.Mode == contracts.ModeProgramStoryteller

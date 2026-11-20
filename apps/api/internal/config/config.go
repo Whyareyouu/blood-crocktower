@@ -19,6 +19,7 @@ type Config struct {
 	DBSSLMode    string
 	PublicOrigin string
 	CookieSecure bool
+	DevMode      bool
 }
 
 func Load() (Config, error) {
@@ -35,6 +36,7 @@ func Load() (Config, error) {
 		DBName: value("DB_NAME", "blood"), DBUser: value("DB_USER", "blood"),
 		DBPassword: os.Getenv("DB_PASSWORD"), DBSSLMode: value("DB_SSLMODE", "disable"),
 		PublicOrigin: value("PUBLIC_ORIGIN", "http://localhost:3000"),
+		DevMode:      os.Getenv("mode") == "dev",
 	}
 	if cfg.DBPassword == "" {
 		return Config{}, fmt.Errorf("не задана переменная DB_PASSWORD")

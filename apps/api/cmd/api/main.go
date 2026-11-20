@@ -56,7 +56,7 @@ func run() error {
 	if err != nil {
 		return errors.New("не удалось инициализировать авторизацию")
 	}
-	policy := access.New(db)
+	policy := access.NewWithDevMode(db, cfg.DevMode)
 	recoveryContext, cancelRecovery := context.WithTimeout(context.Background(), 30*time.Second)
 	err = policy.RecoverGames(recoveryContext)
 	cancelRecovery()

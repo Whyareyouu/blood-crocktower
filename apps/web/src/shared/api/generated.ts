@@ -78,6 +78,7 @@ export interface Participant {
 export interface RoomView {
   room: RoomSummary;
   participants: Array<Participant>;
+  canFillDevLobby?: boolean;
   storytellerId?: string;
   travellerRequests: Array<TravellerApplication>;
 }
