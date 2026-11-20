@@ -108,7 +108,7 @@ export const WaitingRoom = () => {
         </Button>
       </div>
       <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col rounded-xl bg-card p-4 md:p-6">
+        <div className="@container flex min-w-0 flex-col rounded-xl bg-card p-4 md:p-6">
           <div className="flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">
             <Text className="m-0 tabular-nums">
               Игроки: {players.length} / {room.room.capacity}
@@ -117,8 +117,12 @@ export const WaitingRoom = () => {
               Готовы: {players.filter((participant) => participant.ready).length} / {players.length}
             </Text>
           </div>
-          <div className="relative my-6 lg:aspect-square">
-            <div className="mb-6 text-center lg:absolute lg:left-1/2 lg:top-1/2 lg:w-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
+          <div
+            className={`relative my-6 ${room.room.capacity <= 12 ? '@min-[40rem]:aspect-square' : ''}`}
+          >
+            <div
+              className={`mb-6 text-center ${room.room.capacity <= 12 ? '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:w-1/2 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
+            >
               <Hourglass
                 className="mx-auto mb-3 size-8 text-link"
                 strokeWidth={1.5}
@@ -130,7 +134,7 @@ export const WaitingRoom = () => {
               </Text>
             </div>
             <ol
-              className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-5 lg:block"
+              className={`m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-3 p-0 ${room.room.capacity <= 12 ? '@min-[40rem]:block' : ''}`}
               aria-label="Места в лобби"
             >
               {Array.from({ length: room.room.capacity }, (_, index) => (

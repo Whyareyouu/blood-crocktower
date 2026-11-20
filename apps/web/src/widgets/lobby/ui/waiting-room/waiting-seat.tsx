@@ -29,7 +29,7 @@ export const WaitingSeat = ({
   return (
     <li
       style={position}
-      className="min-w-0 text-center lg:absolute lg:left-(--seat-x) lg:top-(--seat-y) lg:w-20 lg:-translate-x-1/2 lg:-translate-y-1/2"
+      className={`min-w-0 text-center ${capacity <= 12 ? '@min-[40rem]:absolute @min-[40rem]:left-(--seat-x) @min-[40rem]:top-(--seat-y) @min-[40rem]:w-20 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
     >
       {participant ? (
         <Dialog>

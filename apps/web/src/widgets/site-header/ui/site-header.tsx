@@ -50,14 +50,14 @@ export const SiteHeader = () => {
           <Link
             href="/"
             aria-current={pathname === '/' ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center border-0 border-b-2 border-solid border-transparent px-2 text-muted-foreground no-underline aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+            className="inline-flex min-h-11 items-center border-0 border-b-2 border-solid border-transparent px-2 text-muted-foreground no-underline aria-[current=page]:border-ring aria-[current=page]:text-foreground"
           >
             Играть
           </Link>
           <Link
             href="/rules"
             aria-current={pathname === '/rules' ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center border-0 border-b-2 border-solid border-transparent px-2 text-muted-foreground no-underline aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+            className="inline-flex min-h-11 items-center border-0 border-b-2 border-solid border-transparent px-2 text-muted-foreground no-underline aria-[current=page]:border-ring aria-[current=page]:text-foreground"
           >
             Правила
           </Link>

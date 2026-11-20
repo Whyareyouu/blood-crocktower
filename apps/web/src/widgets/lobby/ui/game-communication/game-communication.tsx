@@ -40,13 +40,13 @@ export const GameCommunication = () => {
     <aside className="min-w-0 rounded-xl bg-card p-4 sm:p-6" aria-label="Общение и журнал">
       <Tabs value={tab} onValueChange={handleTab}>
         <TabsList variant="line" aria-label="Общение и журнал" className="w-full">
-          <TabsTrigger className="basis-0 px-2 text-sm" value="public">
+          <TabsTrigger className="basis-20 px-2 text-sm" value="public">
             Общий чат
           </TabsTrigger>
-          <TabsTrigger className="basis-0 px-2 text-sm" value="private">
+          <TabsTrigger className="basis-20 px-2 text-sm" value="private">
             Личные
           </TabsTrigger>
-          <TabsTrigger className="basis-0 px-2 text-sm" value="history">
+          <TabsTrigger className="basis-20 px-2 text-sm" value="history">
             Журнал
           </TabsTrigger>
         </TabsList>

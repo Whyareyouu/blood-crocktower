@@ -116,7 +116,7 @@ const RulesReference = () => {
             Оригинальные правила ↗
           </Anchor>
         </aside>
-        <div ref={content} tabIndex={-1} className="min-w-0 rounded-xl bg-card p-5 md:p-8">
+        <div ref={content} tabIndex={-1} className="min-w-0 rounded-xl bg-card p-3 sm:p-5 md:p-8">
           <TabsContent value="intro">
             <Introduction />
           </TabsContent>

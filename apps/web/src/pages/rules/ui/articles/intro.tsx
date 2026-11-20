@@ -2,7 +2,7 @@ import { Title, Text, Anchor } from '@shared/ui';
 
 export const Introduction = () => (
   <section id="intro" aria-labelledby="intro-title" className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-secondary p-6">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-secondary p-3 sm:p-6">
       <div className="min-w-0">
         <Text className="my-3 text-sm font-semibold text-link">Кровь на часовой башне</Text>
         <Title id="intro-title" as="h2" variant="section" className="mb-4 font-heading text-2xl">
@@ -20,7 +20,7 @@ export const Introduction = () => (
         aria-hidden="true"
         stroke="currentColor"
         strokeWidth="1.5"
-        className="w-40 shrink-0 text-link"
+        className="w-40 max-w-full shrink-0 text-link"
       >
         <circle cx="141" cy="115" r="86"></circle> <circle cx="141" cy="115" r="72"></circle>{' '}
         <path d="M141 16v17m0 164v17M42 115h17m164 0h17M71 45l12 12m116 116 12 12M71 185l12-12M199 57l12-12"></path>{' '}
@@ -49,7 +49,7 @@ export const Introduction = () => (
       Две стороны. Разные цели.
     </Title>
     <div className="grid gap-4 sm:grid-cols-2">
-      <article className="rounded-lg p-5 bg-(--good-surface) text-(--good)">
+      <article className="rounded-lg p-3 sm:p-5 bg-(--good-surface) text-(--good)">
         <Text className="my-3 text-sm font-semibold text-link">Добрая сторона</Text>
         <Title as="h3" variant="subsection" className="mb-2 mt-6 font-semibold">
           Найти и остановить Демона
@@ -62,7 +62,7 @@ export const Introduction = () => (
           Победа: нет живого Демона
         </div>
       </article>
-      <article className="rounded-lg p-5 bg-(--evil-surface) text-(--evil)">
+      <article className="rounded-lg p-3 sm:p-5 bg-(--evil-surface) text-(--evil)">
         <Text className="my-3 text-sm font-semibold text-link">Злая сторона</Text>
         <Title as="h3" variant="subsection" className="mb-2 mt-6 font-semibold">
           Сохранить тайну Демона

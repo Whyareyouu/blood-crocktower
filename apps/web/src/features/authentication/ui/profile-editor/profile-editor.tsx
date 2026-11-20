@@ -105,7 +105,9 @@ export const ProfileEditor = ({ profile }: { profile: UserProfile }) => {
                 autoComplete="nickname"
                 disabled={saving}
                 aria-invalid={!!methods.formState.errors.displayName}
-                aria-describedby="profile-name-error"
+                aria-describedby={
+                  methods.formState.errors.displayName ? 'profile-name-error' : undefined
+                }
               />
               <FieldError id="profile-name-error" errors={[methods.formState.errors.displayName]} />
             </Field>

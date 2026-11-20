@@ -89,7 +89,7 @@ const GamePanel = ({
   const handleResumeRecovery = () => send({ kind: 'resume' });
 
   return (
-    <div className="grid min-w-0 gap-6" aria-labelledby="game-title">
+    <section className="grid min-w-0 gap-6" aria-labelledby="game-title">
       <div className="sr-only">
         <Title as="h3" variant="subsection" id="game-title" tabIndex={-1}>
           Партия
@@ -117,7 +117,7 @@ const GamePanel = ({
           )}
         </div>
       )}
-      <GameTable view={view} />
+      {!storyteller && <GameTable view={view} />}
       {view.deal?.turnId && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} />
       )}
@@ -172,7 +172,7 @@ const GamePanel = ({
           })}
         </div>
       )}
-      <div className="flex flex-wrap gap-3" aria-label="Личные действия">
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} name={name} />}
         {playing && <GameNotes />}
         {playing && !finished && view.phase === 'nominations' && (
@@ -251,6 +251,12 @@ const GamePanel = ({
           night={night}
         />
       )}
+      {storyteller && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">Публичная площадь</summary>
+          <GameTable view={view} />
+        </details>
+      )}
 
       <Text>
         <Link href="/rules" target="_blank" rel="noreferrer">
@@ -272,7 +278,7 @@ const GamePanel = ({
           ))}
         </dl>
       </details>
-    </div>
+    </section>
   );
 };
 
