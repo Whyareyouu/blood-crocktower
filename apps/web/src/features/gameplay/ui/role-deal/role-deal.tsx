@@ -103,13 +103,13 @@ export const RoleDeal = ({
       <DialogContent className="@container max-w-5xl sm:p-8">
         <DialogHeader>
           <DialogTitle>{role ? 'Ваша роль' : 'Раздача ролей'}</DialogTitle>
-          <DialogDescription>
-            {role
-              ? 'Эта карта видна только вам.'
-              : myTurn
+          {!role && (
+            <DialogDescription>
+              {myTurn
                 ? 'Ваш ход. Выберите одну из закрытых карт.'
                 : `Выбирает игрок №${(turn?.seat ?? 0) + 1} · ${turn?.name ?? 'Игрок'}`}
-          </DialogDescription>
+            </DialogDescription>
+          )}
         </DialogHeader>
         {role ? (
           <>

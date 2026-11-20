@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   Text,
 } from '@shared/ui';
 import { InformationList } from '../information-list';
@@ -25,10 +24,9 @@ export const PrivateCharacter = ({
   const [open, setOpen] = useClientState(false);
   const [revealed, setRevealed] = useClientState(false);
   const [entering, setEntering] = useClientState(false);
-  const [withoutMotion, setWithoutMotion] = useClientState(false);
 
   const handleReveal = () => {
-    setEntering(!withoutMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setEntering(!matchMedia('(prefers-reduced-motion: reduce)').matches);
     setRevealed(true);
   };
 
@@ -39,11 +37,6 @@ export const PrivateCharacter = ({
     setOpen(value);
   };
 
-  const handleMotion = () => {
-    setEntering(false);
-    setWithoutMotion((value) => !value);
-  };
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button type="button" variant="outline" />}>
@@ -52,32 +45,12 @@ export const PrivateCharacter = ({
       <DialogContent className="@container max-w-(--role-dialog-width)">
         <DialogHeader>
           <DialogTitle>{revealed ? 'Ваша роль' : 'Ваша карта готова'}</DialogTitle>
-          <DialogDescription>
-            Эта информация видна только вам. Закройте окно, прежде чем показывать экран другим.
-          </DialogDescription>
         </DialogHeader>
         {open && (
           <>
-            <Button
-              type="button"
-              variant="outline"
-              className="justify-self-start"
-              aria-pressed={withoutMotion}
-              onClick={handleMotion}
-            >
-              Без движения
-            </Button>
             {revealed ? (
               <>
-                <RoleReveal
-                  self={self}
-                  entering={entering}
-                  withoutMotion={withoutMotion}
-                  onRevealEnd={handleRevealEnd}
-                />
-                <Text className="m-0 text-center text-sm text-muted-foreground">
-                  Карточку можно открыть снова: «Роль и способность».
-                </Text>
+                <RoleReveal self={self} entering={entering} onRevealEnd={handleRevealEnd} />
                 {self.choice && (
                   <Text>
                     Последний отправленный выбор: {roleName(self.choice.role)};{' '}
