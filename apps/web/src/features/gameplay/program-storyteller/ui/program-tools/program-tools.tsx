@@ -1,8 +1,15 @@
 'use client';
 
-import styles from './style.module.css';
-
-import { Button, Text } from '@shared/ui';
+import {
+  Button,
+  Text,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@shared/ui';
 import { Props } from '../../model/types';
 import { ModeratorControls } from '../moderator-controls';
 import { ModeratorProposal } from '../moderator-proposal';
@@ -13,7 +20,7 @@ import { CorrectionVote } from '../correction-vote';
 
 const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
   const arbitration = view.arbitration;
-  if (!arbitration || view.winner) return null;
+  if (!arbitration || view.winner || view.phase === 'role_deal') return null;
   const night = ['first_night', 'night'].includes(view.phase);
   const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
   const frozen =
@@ -25,7 +32,16 @@ const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
   };
 
   return (
-    <section className={styles.elementsection} aria-label="Программный Рассказчик">
+    <section
+      className={'grid min-w-0 gap-4 rounded-xl bg-card p-4 sm:p-6'}
+      aria-label="Программный Рассказчик"
+    >
+      <Text className="m-0 font-heading text-2xl">
+        {arbitration.moderator ? 'Управление партией' : 'Программный Рассказчик'}
+      </Text>
+      <Text className="m-0 text-sm text-muted-foreground">
+        Модератор управляет ходом партии. Скрытые роли и чужие сообщения остаются закрытыми.
+      </Text>
       <Text role="status">{arbitration.message}</Text>
       {arbitration.note && <Text role="status">{arbitration.note}</Text>}
       {arbitration.moderator && !view.winner && (
@@ -38,7 +54,20 @@ const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
         />
       )}
       {night && !view.winner && (
-        <NightOrders arbitration={arbitration} view={view} send={send} disabled={frozen} />
+        <Dialog>
+          <DialogTrigger render={<Button type="button" variant="outline" />}>
+            Ночная способность
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Личные ночные заявки</DialogTitle>
+              <DialogDescription>
+                Выбор скрыт от других игроков. Эта форма не подтверждает вашу настоящую роль.
+              </DialogDescription>
+            </DialogHeader>
+            <NightOrders arbitration={arbitration} view={view} send={send} disabled={frozen} />
+          </DialogContent>
+        </Dialog>
       )}
       <StatementForm send={send} disabled={frozen} day={day} view={view} />
       {day && !view.winner && <PublicReactions send={send} view={view} disabled={frozen} />}

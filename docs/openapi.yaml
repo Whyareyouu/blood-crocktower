@@ -2296,6 +2296,41 @@
           }
         }
       }
+    },
+    "/api/v1/rooms/{roomId}/watch": {
+      "get": {
+        "operationId": "watchGame",
+        "summary": "Наблюдать публичную партию без членства и права игровых действий",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Получить персональное состояние партии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/SpectatorView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка доступа, состояния или ввода",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

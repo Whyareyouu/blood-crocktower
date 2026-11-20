@@ -66,6 +66,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const { mutateAsync: runAction, isPending: busy } = useMutation({
     mutationFn: (task: () => Promise<void>) => task(),
   });
+  const [watchRoomId, setWatchRoomId] = useClientState('');
   const [search, setSearch] = useClientState('');
   const [script, setScript] = useClientState('');
   const [mode, setMode] = useClientState('');
@@ -385,6 +386,8 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   };
 
   return {
+    watchRoomId,
+    setWatchRoomId,
     connection,
     busy,
     online,

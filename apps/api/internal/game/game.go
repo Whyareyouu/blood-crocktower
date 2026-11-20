@@ -253,6 +253,9 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	if !storyteller && (actor == nil || actor.Exiled) {
 		return ErrDenied
 	}
+	if s.Deal != nil && s.Deal.TurnID != "" && !(storyteller && c.Kind == "configure" && len(s.Deal.Taken) == 0) {
+		return s.takeRoleCard(actorID, c)
+	}
 	if c.Kind == "claim" {
 		text := strings.TrimSpace(c.Text)
 		if text == "" || utf8.RuneCountInString(text) > 2000 {
@@ -342,6 +345,9 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		}
 		return s.resolveSlayer(c)
 	case "vote":
+		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
+			return s.castCandidateVote(actor, c)
+		}
 		if actor == nil || s.Phase != "voting" || s.Ballot == nil {
 			return invalid("Голосование сейчас недоступно.")
 		}
@@ -363,6 +369,9 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	case "count_vote":
 		if !storyteller {
 			return ErrDenied
+		}
+		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
+			return s.closeCandidateWindow()
 		}
 		return s.countVote()
 	default:
@@ -430,7 +439,15 @@ func (s *State) advance() error {
 	case "day":
 		s.Phase = "nominations"
 	case "nominations":
+		if s.CandidateVoting {
+			return s.openCandidateWindow()
+		}
 		s.Phase = "execution"
+	case "voting":
+		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
+			return s.closeCandidateWindow()
+		}
+		return invalid("Сначала завершите подсчёт голосов.")
 	case "execution":
 		if s.BlockID != "" && !s.Tied {
 			s.execute(s.player(s.BlockID))
@@ -467,6 +484,8 @@ func (s *State) advance() error {
 		s.Tied = false
 		s.Nominated = map[string]bool{}
 		s.Nominators = map[string]bool{}
+		s.Nominees = nil
+		s.RoundVotes = nil
 		s.Choices = map[string]Command{}
 		s.RavenkeeperID = ""
 		for i := range s.Players {
@@ -521,6 +540,13 @@ func Project(s *State, userID string, storyteller bool) View {
 		storyteller = false
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	v.CandidateVoting = s.CandidateVoting
+	v.Deal = s.Deal
+	if s.Deal != nil && s.Deal.TurnID != "" {
+		v.Phase = "role_deal"
+	}
+	v.Nominees = append([]Nominee{}, s.Nominees...)
+	v.VoteTargetID = s.RoundVotes[userID]
 	// Stage 9: reveal only the final roles and sides to room members after victory.
 	// Keep choices, private information and chat permissions unchanged.
 	if s.Phase == "finished" && s.Winner != "" {
@@ -558,6 +584,11 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.Grimoire.BMR = s.BMR
 		v.Grimoire.SNV = s.SNV
 		v.Grimoire.Extra = s.Extra
+	}
+	if s.Deal != nil && s.Deal.TurnID != "" {
+		if _, picked := s.Deal.Taken[userID]; !picked {
+			v.Self = nil
+		}
 	}
 	// Detach nested maps and slices: a view cannot mutate authoritative state.
 	data, _ := json.Marshal(v)

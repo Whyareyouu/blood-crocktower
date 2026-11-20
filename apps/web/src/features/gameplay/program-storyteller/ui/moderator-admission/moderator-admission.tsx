@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import type { TravellerApplication } from '@shared/api';
@@ -28,7 +27,7 @@ export const ModeratorAdmission = ({
 
   return (
     <Form onSubmit={handleAdmitTraveler}>
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Публичная роль для {request.user.login}
         <Select name="role" disabled={disabled}>
           {travelerRoles.map((r) => (

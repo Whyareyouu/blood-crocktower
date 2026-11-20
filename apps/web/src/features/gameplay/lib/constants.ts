@@ -1,4 +1,5 @@
 export const phases: Record<string, string> = {
+  role_deal: 'Раздача ролей',
   preparation: 'Подготовка',
   first_night: 'Первая ночь',
   night: 'Ночь',

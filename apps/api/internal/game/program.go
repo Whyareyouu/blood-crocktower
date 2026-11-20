@@ -290,6 +290,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	if actor == nil || (actor.Exiled && !moderator) {
 		return ErrDenied
 	}
+	if s.Deal != nil && s.Deal.TurnID != "" {
+		return s.takeRoleCard(id, c)
+	}
 	if s.activeProposal() != nil {
 		switch c.Kind {
 		case "proposal_vote":
@@ -461,6 +464,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	case "ability":
 		return s.programAbility(actor, c)
 	case "vote":
+		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
+			return s.castCandidateVote(actor, c)
+		}
 		if s.Phase != "voting" || s.Ballot == nil {
 			return ErrInvalid
 		}
@@ -588,6 +594,9 @@ func (s *State) programAdvance() error {
 		return nil
 	}
 	if s.Phase == "voting" {
+		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
+			return s.closeCandidateWindow()
+		}
 		b := s.Ballot
 		if b != nil && b.Index < len(b.Order) && b.Kind != "exile" {
 			voter := s.player(b.Order[b.Index])

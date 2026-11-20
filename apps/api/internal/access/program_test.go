@@ -27,6 +27,7 @@ func TestProgramPersistencePermissionsAndReceipts(t *testing.T) {
 	}
 	view, err := p.StartGame(ctx, "owner", r.Room.Id, "program-start", access.StartGame{})
 	must(t, err)
+	view = finishRoleDeal(t, p, ctx, r.Room.Id, "owner")
 	if view.Self == nil || view.Grimoire != nil || view.Arbitration == nil || !view.Arbitration.Moderator {
 		t.Fatal("Создатель не стал обычным игроком-модератором")
 	}

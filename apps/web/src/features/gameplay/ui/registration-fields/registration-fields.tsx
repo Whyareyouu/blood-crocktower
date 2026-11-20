@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GamePlayer } from '@shared/api';
 import { Select } from '@shared/ui';
@@ -32,7 +31,7 @@ export const RegistrationFields = ({
         )
         .map((p) => (
           <div key={p.id}>
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Регистрация {p.name}
               <Select
                 name={`registration:${p.id}`}
@@ -65,12 +64,16 @@ export const RegistrationFields = ({
               </Select>
             </label>
             {chef && !p.poisoned && (
-              <div className={styles['game-grid']}>
+              <div
+                className={
+                  'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'
+                }
+              >
                 {[-1, 1].map((direction) => {
                   const index = players.findIndex((player) => player.id === p.id);
                   const neighbor = players[(index + direction + players.length) % players.length];
                   return (
-                    <label className={styles.elementlabel} key={neighbor.id}>
+                    <label className={'my-4 grid min-w-0 gap-2'} key={neighbor.id}>
                       Сторона {p.name} для пары с {neighbor.name}
                       <Select name={`registration:${p.id}|${neighbor.id}`} defaultValue="">
                         <option value="">Как в общей регистрации</option>

@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useClientState } from '@shared/model';
 import { useRoleCatalog } from '@entities/role';
@@ -53,7 +52,7 @@ export const StorytellerTools = ({
 
   if (view.phase === 'fiddler')
     return (
-      <div className={styles['storyteller-tools']}>
+      <div className={'grid gap-4'}>
         <Text>Игроки голосуют в состязании Скрипача. Остальные способности приостановлены.</Text>
         <Button disabled={disabled} onClick={handleFiddlerResolve}>
           Завершить выбор Скрипача и определить победителя
@@ -104,10 +103,10 @@ export const StorytellerTools = ({
   };
 
   return (
-    <div className={styles['storyteller-tools']}>
+    <div className={'grid gap-4'}>
       {room.travellerRequests.length > 0 && (
         <details open>
-          <summary className={styles.elementsummary}>Принять Странника</summary>
+          <summary className={'min-h-11 cursor-pointer py-2 text-link'}>Принять Странника</summary>
           <Text>
             Публична только роль. Сторону видят Странник и Рассказчик. Злой Странник узнаёт Демона.
           </Text>
@@ -122,7 +121,7 @@ export const StorytellerTools = ({
         </details>
       )}
       <details>
-        <summary className={styles.elementsummary}>Сказочники</summary>
+        <summary className={'min-h-11 cursor-pointer py-2 text-link'}>Сказочники</summary>
         <Text>
           Сказочник меняет правила стола и объявляется публично. Решения, зависящие от поведения
           людей, подтверждает Рассказчик.
@@ -132,11 +131,11 @@ export const StorytellerTools = ({
         ))}
       </details>
       <details>
-        <summary className={styles.elementsummary}>
+        <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
           Разрешить особую способность или последствие
         </summary>
         <Form key={kind} onSubmit={handleSubmit}>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Решение
             <Select value={kind} onChange={handleKind} disabled={disabled}>
               {actions.map(([id, name]) => (
@@ -146,13 +145,13 @@ export const StorytellerTools = ({
               ))}
             </Select>
           </label>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Чей персонаж / получатель информации
             <Select name="playerId" disabled={disabled}>
               <PlayerOptions view={view} optional />
             </Select>
           </label>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Способность персонажа
             <Select name="role" value={role} onChange={handleRole} disabled={disabled}>
               <option value="">Не требуется</option>
@@ -164,15 +163,19 @@ export const StorytellerTools = ({
             </Select>
           </label>
           <Text>{roleDescription(role)}</Text>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Цель последствия / штрафа
             <Select name="targetId" disabled={disabled}>
               <PlayerOptions view={view} optional />
             </Select>
           </label>
-          <div className={styles['game-grid']}>
+          <div
+            className={
+              'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'
+            }
+          >
             {['first', 'second', 'third'].map((key, index) => (
-              <label className={styles.elementlabel} key={key}>
+              <label className={'my-4 grid min-w-0 gap-2'} key={key}>
                 Цель {index + 1}
                 <Select name={key} disabled={disabled}>
                   <PlayerOptions view={view} optional />
@@ -181,7 +184,7 @@ export const StorytellerTools = ({
             ))}
           </div>
           {kind === 'fabled_action' && role === 'fibbin' && (
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Какую информацию заменить
               <Select name="replacement-kind" disabled={disabled}>
                 <option value="number">Число</option>
@@ -193,7 +196,7 @@ export const StorytellerTools = ({
             </label>
           )}
           {kind === 'fabled_action' && role === 'fibbin' && (
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Ложная узнанная роль (при замене роли)
               <Select name="replacement-role" disabled={disabled}>
                 <RoleOptions />
@@ -201,7 +204,7 @@ export const StorytellerTools = ({
             </label>
           )}
           {kind === 'arbitrary_deaths' && (
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Игроки, которые умирают этой ночью
               <Select
                 name="arbitrary-targets"
@@ -220,7 +223,7 @@ export const StorytellerTools = ({
             </label>
           )}
           {kind === 'fabled_action' && role === 'duchess' && (
-            <Text className={styles['field-help']}>
+            <Text className={'my-2 text-sm text-muted-foreground'}>
               Днём запишите посетителей. Следующей ночью выберите одного из них в поле получателя,
               укажите ложное число 0–3 и примените решение: остальные двое получат истинное число.
             </Text>
@@ -228,7 +231,7 @@ export const StorytellerTools = ({
           {kind === 'fabled_action' &&
             role === 'duchess' &&
             ['day', 'nominations', 'voting', 'execution'].includes(view.phase) && (
-              <label className={styles.elementlabel}>
+              <label className={'my-4 grid min-w-0 gap-2'}>
                 Посетители Герцогини (днём)
                 <Select
                   name="visitors"
@@ -246,7 +249,7 @@ export const StorytellerTools = ({
             )}
           {kind === 'resolve_ability' && (
             <>
-              <Text className={styles['field-help']}>
+              <Text className={'my-2 text-sm text-muted-foreground'}>
                 Для Художника запишите вопрос и его фактическую истинность; отметка «Да» задаёт
                 выданный ответ при опьянении, отравлении или Вортоксе. Для Учёного запишите ровно
                 два утверждения на разных строках и оцените каждое.
@@ -256,7 +259,7 @@ export const StorytellerTools = ({
                 ['truth-first', 'Первое утверждение Учёного'],
                 ['truth-second', 'Второе утверждение Учёного'],
               ].map(([id, label]) => (
-                <label className={styles.elementlabel} key={id}>
+                <label className={'my-4 grid min-w-0 gap-2'} key={id}>
                   {label}
                   <Select name={id} disabled={disabled}>
                     <option value="true">Истина</option>
@@ -267,11 +270,11 @@ export const StorytellerTools = ({
             </>
           )}
           {view.grimoire && <RegistrationFields grimoire={view.grimoire} />}
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Информация, заявление или пояснение
             <Textarea name="text" maxLength={2000} rows={3} disabled={disabled} />
           </label>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Число
             <Input
               name="number"
@@ -282,7 +285,14 @@ export const StorytellerTools = ({
               disabled={disabled}
             />
           </label>
-          <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+          <label
+            className={[
+              'my-4 grid min-w-0 gap-2',
+              'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             <Input name="yes" type="checkbox" disabled={disabled} />
             Да / подтверждено / применить последствие
           </label>

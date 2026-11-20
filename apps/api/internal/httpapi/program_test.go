@@ -62,9 +62,10 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				return result
 			}
 			initial := request(owner, base+"/game/start", access.StartGame{}, 200)
-			if initial.Self == nil || initial.Grimoire != nil || initial.Arbitration == nil || initial.Phase != "first_night" {
+			if initial.Deal == nil || initial.Self != nil || initial.Grimoire != nil || initial.Arbitration == nil || initial.Phase != "role_deal" {
 				t.Fatal("Не работает автоматический старт")
 			}
+			finishHTTPDeal(t, h, base, players, users)
 			request(players[1], base+"/game/commands", game.Command{Kind: "night_resolve"}, 403)
 			request(owner, base+"/game/commands", game.Command{Kind: "configure"}, 403)
 			var record access.GameRecord

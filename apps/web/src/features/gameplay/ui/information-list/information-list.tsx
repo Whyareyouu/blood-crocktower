@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { useRoleCatalog } from '@entities/role';
 import type { GameInformation } from '@shared/api';
 import { Text } from '@shared/ui';
@@ -34,7 +33,9 @@ export const InformationList = ({
               ) : null}
               {info.grimoire && (
                 <details>
-                  <summary className={styles.elementsummary}>Увиденный Гримуар</summary>
+                  <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+                    Увиденный Гримуар
+                  </summary>
                   <GrimoirePlayers players={info.grimoire} />
                   {info.redHerring && <Text>Ложная цель Гадалки: {name(info.redHerring)}.</Text>}
                 </details>

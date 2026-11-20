@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { useRoleCatalog } from '@entities/role';
 import type { GameGrimoire, GamePublicPlayer, Script } from '@shared/api';
 import { Select } from '@shared/ui';
@@ -27,15 +26,15 @@ export const RoleAssignment = ({
   };
 
   return (
-    <div className={styles['assignment']}>
-      <label className={styles.elementlabel}>
+    <div className={'grid min-w-0 gap-4 rounded-lg bg-background p-4'}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Роль: {p.name}
         <Select value={roles[p.id] ?? ''} required disabled={disabled} onChange={handleRoles}>
           <RoleOptions optional script={script} />
         </Select>
       </label>
       {travelerRoles.some((r) => r.id === roles[p.id]) && (
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Сторона Странника {p.name}
           <Select
             name={`alignment:${p.id}`}
@@ -50,7 +49,7 @@ export const RoleAssignment = ({
         </label>
       )}
       {['drunk', 'lunatic'].includes(roles[p.id]) && (
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Показанная роль {p.name}
           <Select
             name={`shown:${p.id}`}

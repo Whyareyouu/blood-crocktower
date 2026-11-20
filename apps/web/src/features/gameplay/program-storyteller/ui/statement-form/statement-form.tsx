@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useRoleCatalog } from '@entities/role';
@@ -71,7 +70,7 @@ export const StatementForm = ({
 
   return (
     <details>
-      <summary className={styles.elementsummary}>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
         Зафиксировать голосовое заявление или задать проверяемый вопрос
       </summary>
       <Text>
@@ -80,7 +79,7 @@ export const StatementForm = ({
         сплетня без проверяемого утверждения сохраняют партию на паузе.
       </Text>
       <Form methods={methods} onSubmit={handleVoiceClaim}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Назначение
           <Select name="purpose" value={purpose} onChange={handlePurpose} disabled={disabled}>
             <option value="voice_claim">Моё заявление из внешнего голоса</option>
@@ -95,11 +94,11 @@ export const StatementForm = ({
         </label>
         {purpose !== 'savant' && (
           <>
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Игрок
               <PlayerSelect view={view} name="player" disabled={disabled} />
             </label>
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Проверяемый признак
               <Select name="kind" value={kind} onChange={handleKind} disabled={disabled}>
                 <option value="role">Настоящая роль</option>
@@ -108,7 +107,7 @@ export const StatementForm = ({
                 <option value="executed">Казнён сегодня</option>
               </Select>
             </label>
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Значение
               <Select name="value" key={kind} disabled={disabled}>
                 {kind === 'role' ? (
@@ -130,13 +129,20 @@ export const StatementForm = ({
                 )}
               </Select>
             </label>
-            <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+            <label
+              className={[
+                'my-4 grid min-w-0 gap-2',
+                'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               <Input name="not" type="checkbox" disabled={disabled} />
               Неверно, что это утверждение истинно
             </label>
           </>
         )}
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Заявление или пояснение
           <Textarea
             name="text"

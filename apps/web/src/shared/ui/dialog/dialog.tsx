@@ -45,7 +45,7 @@ export const DialogContent = ({
         {...props}
         data-slot="dialog-content"
         className={cn(
-          'relative box-border grid max-h-[calc(100dvh-2rem)] w-full max-w-(--dialog-max-width) min-w-0 gap-6 overflow-y-auto overscroll-contain rounded-xl border border-solid border-(--border) bg-popover p-6 font-sans text-base text-popover-foreground shadow-(--shadow-dialog) [overflow-wrap:anywhere]',
+          'relative box-border grid grid-cols-1 max-h-[calc(100dvh-2rem)] w-full max-w-(--dialog-max-width) min-w-0 gap-6 overflow-y-auto overscroll-contain rounded-xl border border-solid border-(--border) bg-popover p-4 sm:p-6 font-sans text-base text-popover-foreground shadow-(--shadow-dialog) [overflow-wrap:anywhere]',
           className,
         )}
       >

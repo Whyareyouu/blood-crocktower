@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
@@ -39,13 +38,16 @@ export const StorytellerPanel = ({
   const grimoire = view.grimoire;
   if (!grimoire) return null;
   return (
-    <details className={styles['grimoire']} open>
-      <summary className={styles.elementsummary}>Закрытый Гримуар Рассказчика</summary>
-      <Text className={styles['field-help']}>
+    <details className={'min-w-0 rounded-xl bg-card p-4 sm:p-6'} open>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+        Закрытый Гримуар Рассказчика
+      </summary>
+      <Text className={'my-2 text-sm text-muted-foreground'}>
         Эти сведения получает только отдельный Рассказчик. Фактическая смерть ночью объявляется
         игрокам на рассвете.
       </Text>
-      {view.phase === 'preparation' && (
+      {(view.phase === 'preparation' ||
+        (view.phase === 'role_deal' && !Object.keys(view.deal?.taken ?? {}).length)) && (
         <Setup
           key={grimoire.players.map((p) => `${p.id}:${p.role}`).join(',')}
           view={view}
@@ -59,7 +61,9 @@ export const StorytellerPanel = ({
       <PrivateReminders grimoire={grimoire} name={name} />
       {!finished && <StorytellerTools room={room} view={view} disabled={disabled} send={send} />}
       <details>
-        <summary className={styles.elementsummary}>Выданная игрокам информация</summary>
+        <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+          Выданная игрокам информация
+        </summary>
         {Object.entries(grimoire.information ?? {}).map(([id, information]) => (
           <div key={id}>
             <Title as="h4" variant="subtitle">
@@ -99,7 +103,7 @@ export const StorytellerPanel = ({
         />
       )}
       {!finished && !view.pending && nextPhase[view.phase] && (
-        <Button disabled={disabled} onClick={handleAdvance}>
+        <Button variant="default" disabled={disabled} onClick={handleAdvance}>
           {nextPhase[view.phase]}
         </Button>
       )}

@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
@@ -64,7 +63,7 @@ export const Setup = ({
   };
 
   return (
-    <Form methods={methods} className={styles['game-setup']} onSubmit={configure}>
+    <Form methods={methods} className={'grid min-w-0 gap-4'} onSubmit={configure}>
       <Title as="h4" variant="subtitle">
         Состав партии
       </Title>
@@ -84,9 +83,11 @@ export const Setup = ({
           grimoire={grimoire}
         />
       ))}
-      <div className={styles['game-grid']}>
+      <div
+        className={'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'}
+      >
         {[1, 2, 3].map((n) => (
-          <label className={styles.elementlabel} key={n}>
+          <label className={'my-4 grid min-w-0 gap-2'} key={n}>
             Блеф Демона {n}
             <Select
               name={`bluff${n}`}
@@ -99,13 +100,13 @@ export const Setup = ({
           </label>
         ))}
       </div>
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Ложная цель для Гадалки (добрый игрок)
         <Select name="redHerring" defaultValue={grimoire.redHerring || ''} disabled={disabled}>
           <PlayerOptions view={view} optional />
         </Select>
       </label>
-      <Text className={styles['field-help']}>
+      <Text className={'my-2 text-sm text-muted-foreground'}>
         Укажите цель, если в составе есть Гадалка или Пьяница с показанной ролью Гадалки.
       </Text>
       <Button disabled={disabled}>{submitLabel}</Button>

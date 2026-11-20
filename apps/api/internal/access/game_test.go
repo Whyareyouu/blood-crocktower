@@ -125,6 +125,7 @@ func TestGameCommandsPrivacyDeduplicationAndRestart(t *testing.T) {
 	}
 	v, err := p.StartGame(ctx, "alice", room.Room.Id, "start", start)
 	must(t, err)
+	v = finishRoleDeal(t, p, ctx, room.Room.Id, "alice")
 	if v.Grimoire == nil || v.Self != nil {
 		t.Fatal("Рассказчик получил игровую роль или потерял Гримуар")
 	}

@@ -50,6 +50,7 @@ func TestCorrectionVotingHTTPWebSocketAndAutomaticTimeout(t *testing.T) {
 		return view
 	}
 	request(players[0], base+"/game/start", access.StartGame{}, 200)
+	finishHTTPDeal(t, h, base, players, users)
 	connection, _, err := dial(t, srv.URL, players[1], testOrigin, []string{"blood.v1"})
 	if err != nil {
 		t.Fatal(err)

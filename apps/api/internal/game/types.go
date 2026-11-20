@@ -87,6 +87,10 @@ type Ballot struct {
 	Threshold   int             `json:"threshold"`
 }
 type State struct {
+	Deal                *RoleDeal                `json:"deal,omitempty"`
+	CandidateVoting     bool                     `json:"candidateVoting,omitempty"`
+	Nominees            []Nominee                `json:"nominees,omitempty"`
+	RoundVotes          map[string]string        `json:"roundVotes,omitempty"`
 	RecoveryPaused      bool                     `json:"recoveryPaused,omitempty"`
 	Program             *ProgramState            `json:"program,omitempty"`
 	Script              string                   `json:"script,omitempty"`
@@ -157,23 +161,43 @@ type RevealedPlayer struct {
 }
 
 type View struct {
-	Result         *Result          `json:"result,omitempty"`
-	RecoveryPaused bool             `json:"recoveryPaused,omitempty"`
-	Arbitration    *ArbitrationView `json:"arbitration,omitempty"`
-	Fiddler        []string         `json:"fiddler,omitempty"`
-	Fabled         []string         `json:"fabled,omitempty"`
-	Phase          string           `json:"phase"`
-	Day            int              `json:"day"`
-	Players        []PublicPlayer   `json:"players"`
-	History        []PublicEvent    `json:"history"`
-	Ballot         *Ballot          `json:"ballot,omitempty"`
-	Pending        *PublicAction    `json:"pending,omitempty"`
-	BlockID        string           `json:"blockId,omitempty"`
-	BlockVotes     int              `json:"blockVotes"`
-	Tied           bool             `json:"tied"`
-	Winner         string           `json:"winner,omitempty"`
-	Self           *Self            `json:"self,omitempty"`
-	Grimoire       *Grimoire        `json:"grimoire,omitempty"`
+	Deal            *RoleDeal        `json:"deal,omitempty"`
+	CandidateVoting bool             `json:"candidateVoting,omitempty"`
+	Nominees        []Nominee        `json:"nominees,omitempty"`
+	VoteTargetID    string           `json:"voteTargetId,omitempty"`
+	Result          *Result          `json:"result,omitempty"`
+	RecoveryPaused  bool             `json:"recoveryPaused,omitempty"`
+	Arbitration     *ArbitrationView `json:"arbitration,omitempty"`
+	Fiddler         []string         `json:"fiddler,omitempty"`
+	Fabled          []string         `json:"fabled,omitempty"`
+	Phase           string           `json:"phase"`
+	Day             int              `json:"day"`
+	Players         []PublicPlayer   `json:"players"`
+	History         []PublicEvent    `json:"history"`
+	Ballot          *Ballot          `json:"ballot,omitempty"`
+	Pending         *PublicAction    `json:"pending,omitempty"`
+	BlockID         string           `json:"blockId,omitempty"`
+	BlockVotes      int              `json:"blockVotes"`
+	Tied            bool             `json:"tied"`
+	Winner          string           `json:"winner,omitempty"`
+	Self            *Self            `json:"self,omitempty"`
+	Grimoire        *Grimoire        `json:"grimoire,omitempty"`
+}
+
+// RoleDeal содержит только выбор закрытой карты. Роль назначена сервером
+// при старте и не зависит от порядкового номера выбранной обложки.
+type RoleDeal struct {
+	Taken  map[string]int `json:"taken"`
+	Total  int            `json:"total"`
+	TurnID string         `json:"turnId,omitempty"`
+}
+
+// Nominee хранит публичный итог окна кандидата; скрытых ролей здесь нет.
+type Nominee struct {
+	NominatorID string `json:"nominatorId"`
+	NomineeID   string `json:"nomineeId"`
+	Votes       int    `json:"votes"`
+	Completed   bool   `json:"completed"`
 }
 
 type PublicAction struct {

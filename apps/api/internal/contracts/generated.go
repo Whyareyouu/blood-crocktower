@@ -543,23 +543,27 @@ type GameResult struct {
 }
 
 type GameView struct {
-	Result         *GameResult        `json:"result,omitempty"`
-	RecoveryPaused *bool              `json:"recoveryPaused,omitempty"`
-	Phase          string             `json:"phase"`
-	Day            int                `json:"day"`
-	Players        []GamePublicPlayer `json:"players"`
-	History        []GamePublicEvent  `json:"history"`
-	Ballot         *GameBallot        `json:"ballot,omitempty"`
-	Pending        *GamePublicAction  `json:"pending,omitempty"`
-	BlockID        *string            `json:"blockId,omitempty"`
-	BlockVotes     int                `json:"blockVotes"`
-	Tied           bool               `json:"tied"`
-	Winner         *string            `json:"winner,omitempty"`
-	Self           *GameSelf          `json:"self,omitempty"`
-	Grimoire       *GameGrimoire      `json:"grimoire,omitempty"`
-	Fabled         *[]string          `json:"fabled,omitempty"`
-	Fiddler        *[]string          `json:"fiddler,omitempty"`
-	Arbitration    *GameArbitration   `json:"arbitration,omitempty"`
+	Result          *GameResult        `json:"result,omitempty"`
+	RecoveryPaused  *bool              `json:"recoveryPaused,omitempty"`
+	Phase           string             `json:"phase"`
+	Day             int                `json:"day"`
+	Players         []GamePublicPlayer `json:"players"`
+	History         []GamePublicEvent  `json:"history"`
+	Ballot          *GameBallot        `json:"ballot,omitempty"`
+	Pending         *GamePublicAction  `json:"pending,omitempty"`
+	BlockID         *string            `json:"blockId,omitempty"`
+	BlockVotes      int                `json:"blockVotes"`
+	Tied            bool               `json:"tied"`
+	Winner          *string            `json:"winner,omitempty"`
+	Self            *GameSelf          `json:"self,omitempty"`
+	Grimoire        *GameGrimoire      `json:"grimoire,omitempty"`
+	Fabled          *[]string          `json:"fabled,omitempty"`
+	Fiddler         *[]string          `json:"fiddler,omitempty"`
+	Arbitration     *GameArbitration   `json:"arbitration,omitempty"`
+	CandidateVoting *bool              `json:"candidateVoting,omitempty"`
+	Nominees        *[]GameNominee     `json:"nominees,omitempty"`
+	VoteTargetID    *string            `json:"voteTargetId,omitempty"`
+	Deal            *GameRoleDeal      `json:"deal,omitempty"`
 }
 
 type StartGame struct {
@@ -795,4 +799,23 @@ type AccountHistoryEntry struct {
 
 type AccountHistory struct {
 	Entries []AccountHistoryEntry `json:"entries"`
+}
+
+type GameNominee struct {
+	NominatorID string `json:"nominatorId"`
+	NomineeID   string `json:"nomineeId"`
+	Votes       int    `json:"votes"`
+	Completed   bool   `json:"completed"`
+}
+
+type SpectatorView struct {
+	Room     RoomSummary `json:"room"`
+	Game     GameView    `json:"game"`
+	Messages MessageList `json:"messages"`
+}
+
+type GameRoleDeal struct {
+	Taken  map[string]int `json:"taken"`
+	Total  int            `json:"total"`
+	TurnID *string        `json:"turnId,omitempty"`
 }

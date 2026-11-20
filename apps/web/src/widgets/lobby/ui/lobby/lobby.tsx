@@ -5,6 +5,7 @@ import { Button, Text } from '@shared/ui';
 import { CatalogProvider } from '@entities/role';
 import { useLobby } from '../../model/use-lobby';
 import { LobbyContext, useLobbyContext } from '../../model/context';
+import { WatchRoom } from '../watch-room/watch-room';
 import { ActiveRoom } from '../active-room';
 import { RoomBrowser } from '../room-browser';
 import { AccountView } from '../account-view/account-view';
@@ -18,7 +19,7 @@ const LobbyContent = ({
   onLogout: () => Promise<void>;
   logoutPending: boolean;
 }) => {
-  const { connection, online, handleReconnect, error, roomId } = useLobbyContext();
+  const { connection, online, handleReconnect, error, roomId, watchRoomId } = useLobbyContext();
 
   return (
     <div className="grid gap-6">
@@ -35,7 +36,11 @@ const LobbyContent = ({
       <Text role="alert" className="m-0 text-destructive">
         {error}
       </Text>
-      {roomId ? (
+      {watchRoomId ? (
+        <CatalogProvider>
+          <WatchRoom />
+        </CatalogProvider>
+      ) : roomId ? (
         <CatalogProvider>
           <ActiveRoom />
         </CatalogProvider>

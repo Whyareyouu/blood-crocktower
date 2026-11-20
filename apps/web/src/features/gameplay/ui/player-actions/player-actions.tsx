@@ -1,11 +1,9 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Button, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
-import {} from 'react';
 import { values } from '../../lib/helpers';
 import { Change, Perform, Send } from '../../model/types';
 import { PlayerOptions } from '../player-options';
@@ -43,11 +41,6 @@ export const PlayerActions = ({
 
   const setNightRole = (role: string) => methods.setValue('nightRole', role);
 
-  const handleNominate = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    send({ kind: 'nominate', targetId: String(new FormData(e.currentTarget).get('target')) });
-  };
-
   const handleSlayer = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     send({ kind: 'slayer', targetId: String(new FormData(e.currentTarget).get('target')) });
@@ -84,27 +77,25 @@ export const PlayerActions = ({
   };
 
   return (
-    <div className={styles['game-actions']}>
-      {day && <PublicAbilities view={view} disabled={disabled} send={send} />}
-      {view.phase === 'nominations' && (
-        <Form onSubmit={handleNominate}>
-          <label className={styles.elementlabel}>
-            Кого номинировать
-            <Select name="target" required disabled={disabled}>
-              <PlayerOptions view={view} />
-            </Select>
-          </label>
-          <Button disabled={disabled}>Номинировать</Button>
-        </Form>
+    <div className="grid gap-6 rounded-xl bg-card p-4 sm:p-6">
+      {day && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">
+            Другие публичные способности
+          </summary>
+          <PublicAbilities view={view} disabled={disabled} send={send} />
+        </details>
       )}
       {['day', 'nominations', 'voting', 'execution'].includes(view.phase) && (
         <details>
-          <summary className={styles.elementsummary}>Публичное действие Истребителя</summary>
-          <Text className={styles['field-help']}>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">
+            Публичное действие Истребителя
+          </summary>
+          <Text className="text-sm text-muted-foreground">
             Любой игрок может заявить это действие для блефа. Результат определяет сервер.
           </Text>
           <Form onSubmit={handleSlayer}>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Цель выстрела
               <Select name="target" required disabled={disabled}>
                 <PlayerOptions view={view} />
@@ -116,13 +107,15 @@ export const PlayerActions = ({
       )}
       {night && room.room.mode === 'human_storyteller' && (
         <details>
-          <summary className={styles.elementsummary}>Отправить ночной выбор Рассказчику</summary>
-          <Text className={styles['field-help']}>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">
+            Отправить ночной выбор Рассказчику
+          </summary>
+          <Text className="text-sm text-muted-foreground">
             Выбор приватен. Возможность отправить его не подтверждает настоящую роль. Рассказчик
             разрешает действия в ночном порядке.
           </Text>
           <Form methods={methods} onSubmit={handleNightChoice}>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Заявленная способность
               <Select
                 name="nightRole"
@@ -134,25 +127,25 @@ export const PlayerActions = ({
               </Select>
             </label>
             <Text>{roleDescription(nightRole)}</Text>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Первая цель
               <Select name="first" disabled={disabled} defaultValue="">
                 <PlayerOptions view={view} optional />
               </Select>
             </label>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Вторая цель
               <Select name="second" disabled={disabled} defaultValue="">
                 <PlayerOptions view={view} optional />
               </Select>
             </label>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Третья цель
               <Select name="third" disabled={disabled} defaultValue="">
                 <PlayerOptions view={view} optional />
               </Select>
             </label>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Пояснение выбора
               <Textarea name="text" rows={2} maxLength={2000} disabled={disabled} />
             </label>
@@ -160,20 +153,23 @@ export const PlayerActions = ({
           </Form>
         </details>
       )}
-      <Form onSubmit={handleClaim}>
-        <label className={styles.elementlabel}>
-          Публичное заявление
-          <Textarea
-            name="text"
-            required
-            maxLength={2000}
-            rows={2}
-            disabled={disabled}
-            placeholder="Ваше заявление о роли или действии"
-          />
-        </label>
-        <Button disabled={disabled}>Опубликовать заявление</Button>
-      </Form>
+      <details>
+        <summary className="min-h-11 cursor-pointer py-2 text-link">Публичное заявление</summary>
+        <Form onSubmit={handleClaim}>
+          <label className="my-4 grid gap-2">
+            Публичное заявление
+            <Textarea
+              name="text"
+              required
+              maxLength={2000}
+              rows={2}
+              disabled={disabled}
+              placeholder="Ваше заявление о роли или действии"
+            />
+          </label>
+          <Button disabled={disabled}>Опубликовать заявление</Button>
+        </Form>
+      </details>
     </div>
   );
 };

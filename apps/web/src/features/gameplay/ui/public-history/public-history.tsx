@@ -2,7 +2,6 @@ import type { GamePublicEvent, GamePublicPlayer } from '@shared/api';
 import { useRoleCatalog } from '@entities/role';
 import { Text } from '@shared/ui';
 import { eventText } from '../../lib/helpers';
-import styles from './style.module.css';
 
 export const PublicHistory = ({
   history,
@@ -18,14 +17,24 @@ export const PublicHistory = ({
   const name = (id?: string) => players.find((p) => p.id === id)?.name ?? '—';
 
   return (
-    <details className={styles.root} open={expanded}>
+    <details
+      className={
+        'min-w-0 py-3 [&_summary]:min-h-11 [&_summary]:cursor-pointer [&_summary]:text-link'
+      }
+      open={expanded}
+    >
       <summary>Публичная история партии ({history.length})</summary>
-      <div className={styles.history} tabIndex={0} role="region" aria-label="Публичные события">
+      <div
+        className={'max-h-96 overflow-y-auto overscroll-contain [&_ol]:ps-6 [&_li]:py-2'}
+        tabIndex={0}
+        role="region"
+        aria-label="Публичные события"
+      >
         {history.length ? (
           <ol>
             {history.map((event, index) => (
               <li key={index}>
-                <span className={styles.day}>День {event.day}</span>
+                <span className={'block text-sm text-muted-foreground'}>День {event.day}</span>
                 <span>{eventText(event, name, roleName)}</span>
               </li>
             ))}
