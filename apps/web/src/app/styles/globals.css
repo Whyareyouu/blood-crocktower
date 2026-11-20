@@ -163,6 +163,10 @@ body {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
+/* Основной контейнер принимает фокус при навигации, но не является контролом. */
+main#main-content:focus-visible {
+  outline: none;
+}
 :where(main, section, form, fieldset) {
   min-width: 0;
 }
