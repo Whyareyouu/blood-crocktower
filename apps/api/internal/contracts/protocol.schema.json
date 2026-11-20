@@ -191,6 +191,23 @@
           "type": "integer",
           "minimum": 5,
           "maximum": 20
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      }
+    },
+    "JoinRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
         }
       }
     },
@@ -206,7 +223,8 @@
         "capacity",
         "playerCount",
         "state",
-        "joinable"
+        "joinable",
+        "private"
       ],
       "properties": {
         "id": {
@@ -241,6 +259,9 @@
         },
         "state": {
           "$ref": "#/$defs/RoomState"
+        },
+        "private": {
+          "type": "boolean"
         },
         "joinable": {
           "type": "boolean"
@@ -314,6 +335,9 @@
           "items": {
             "$ref": "#/$defs/Participant"
           }
+        },
+        "canFillDevLobby": {
+          "type": "boolean"
         },
         "storytellerId": {
           "type": "string",
@@ -717,6 +741,35 @@
         "serverTime": {
           "type": "string",
           "format": "date-time"
+        }
+      }
+    },
+    "GamePhaseTimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "night_turn",
+            "discussion",
+            "nominations",
+            "voting"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверный срок текущего окна. На паузе поле отсутствует."
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Очередь по публичной рассадке. Поле присутствует только в ночном окне."
         }
       }
     },
@@ -1489,7 +1542,8 @@
             "retry_step",
             "visit_consent",
             "proposal_vote",
-            "take_card"
+            "take_card",
+            "end_day_vote"
           ]
         },
         "playerId": {
@@ -2813,6 +2867,27 @@
         "serverTime": {
           "type": "string",
           "format": "date-time"
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "nightInputOpen": {
+          "type": "boolean",
+          "description": "Доступность ночного ввода для получателя."
+        },
+        "timer": {
+          "$ref": "#/$defs/GamePhaseTimer"
+        },
+        "endDayVotes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endDayThreshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endDayVoted": {
+          "type": "boolean"
         }
       }
     },

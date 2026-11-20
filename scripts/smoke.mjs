@@ -26,10 +26,10 @@ assert.deepEqual(await (await get(web, "/api/v1/status")).json(), expectedStatus
 const page = await get(web, "/");
 assert.match(page.headers.get("content-type") || "", /text\/html/);
 const html = await page.text();
-assert.match(html, /API и база данных готовы/);
+assert.ok(/<h1\b[^>]*\bid="rooms-title"[^>]*>Игры<\/h1>/.test(html), "главная страница должна содержать заголовок каталога игр");
 const asset = html.match(/(?:src|href)="([^" ]*\/_next\/static\/[^" ]+\.(?:js|css))"/);
 assert.ok(asset, "страница должна подключать статический ресурс Next.js");
 const staticResponse = await get(web, asset[1].replaceAll("&amp;", "&"));
 assert.match(staticResponse.headers.get("content-type") || "", /javascript|text\/css/);
 assert.ok((await staticResponse.arrayBuffer()).byteLength > 0, "статический ресурс пуст");
-console.log("Проверено: PostgreSQL через GORM readiness, API, прокси Next.js, страница готовности и статический ресурс.");
+console.log("Проверено: PostgreSQL через GORM readiness, API, прокси Next.js, каталог игр и статический ресурс.");

@@ -14,6 +14,7 @@ var ErrDenied = errors.New("нет доступа")
 
 // Эти записи задают членство и полномочия; изменения проходят серверную проверку.
 type Room struct {
+	PasswordHash  string           `gorm:"size:128;not null;default:''" json:"-"`
 	ID            string           `gorm:"primaryKey;size:128"`
 	Name          string           `gorm:"size:80;not null"`
 	CreatorID     string           `gorm:"size:64;not null;index"`
@@ -58,9 +59,16 @@ const (
 	ReadGrimoire Permission = "read_grimoire"
 )
 
-type Policy struct{ db *gorm.DB }
+type Policy struct {
+	db      *gorm.DB
+	devMode bool
+}
 
-func New(db *gorm.DB) *Policy { return &Policy{db: db} }
+func New(db *gorm.DB) *Policy { return NewWithDevMode(db, false) }
+
+func NewWithDevMode(db *gorm.DB, enabled bool) *Policy {
+	return &Policy{db: db, devMode: enabled}
+}
 
 func (p *Policy) Room(ctx context.Context, userID, roomID string, permission Permission) error {
 	// GORM пропускает нулевые поля struct в Where: пустой ID не должен

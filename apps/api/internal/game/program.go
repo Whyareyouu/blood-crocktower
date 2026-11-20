@@ -30,6 +30,7 @@ type ProgramState struct {
 	Consents       map[string]bool      `json:"consents"`
 	Requests       map[string][]Command `json:"requests"`
 	Correction     *Correction          `json:"correction,omitempty"`
+	Timing         *ProgramTiming       `json:"timing,omitempty"`
 }
 
 type Proposal struct {
@@ -46,15 +47,21 @@ type Proposal struct {
 }
 
 type ArbitrationView struct {
-	ServerTime string          `json:"serverTime"`
-	Paused     bool            `json:"paused"`
-	Moderator  bool            `json:"moderator"`
-	Ready      bool            `json:"ready"`
-	Message    string          `json:"message"`
-	Proposals  []Proposal      `json:"proposals"`
-	Orders     []Command       `json:"orders"`
-	Note       string          `json:"note,omitempty"`
-	Consents   map[string]bool `json:"consents"`
+	ServerTime      string          `json:"serverTime"`
+	Paused          bool            `json:"paused"`
+	Moderator       bool            `json:"moderator"`
+	Ready           bool            `json:"ready"`
+	Message         string          `json:"message"`
+	Proposals       []Proposal      `json:"proposals"`
+	Orders          []Command       `json:"orders"`
+	Note            string          `json:"note,omitempty"`
+	Consents        map[string]bool `json:"consents"`
+	Timed           bool            `json:"timed,omitempty"`
+	NightInputOpen  bool            `json:"nightInputOpen,omitempty"`
+	Timer           *PhaseTimerView `json:"timer,omitempty"`
+	EndDayVotes     int             `json:"endDayVotes,omitempty"`
+	EndDayThreshold int             `json:"endDayThreshold,omitempty"`
+	EndDayVoted     bool            `json:"endDayVoted,omitempty"`
 }
 
 const blindPause = "Партия на паузе. Проверьте формулировки и свои заявки. Скрытые обстоятельства не раскрываются. Неразрешимый вопрос требует согласованного исправления."
@@ -72,7 +79,10 @@ func (s *State) programView(id string) *ArbitrationView {
 			consents[q.ID] = yes
 		}
 	}
-	return &ArbitrationView{ServerTime: time.Now().UTC().Format(time.RFC3339Nano), Paused: p.Paused || s.RecoveryPaused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
+	now := time.Now()
+	view := &ArbitrationView{ServerTime: now.UTC().Format(time.RFC3339Nano), Paused: p.Paused || s.RecoveryPaused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
+	s.projectProgramTiming(view, id, now)
+	return view
 }
 
 func NewProgram(script string, players []Player, moderatorID string) (*State, error) {
@@ -240,7 +250,11 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 		return ErrDenied
 	}
 	if s.RecoveryPaused {
-		return resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c)
+		if err := resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c); err != nil {
+			return err
+		}
+		s.syncProgramWindow(now)
+		return nil
 	}
 	data, err := json.Marshal(s)
 	if err != nil {
@@ -254,6 +268,7 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 		return err
 	}
 	next.fabledAfterCommand()
+	next.settleTimedProgram(c, now)
 	*s = next
 	return nil
 }
@@ -317,6 +332,22 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			return err
 		}
 	}
+	if timing := p.Timing; timing != nil {
+		switch c.Kind {
+		case "night_choice", "clear_orders", "visit_consent":
+			if !s.nightInputOpen(id, now) {
+				return ErrInvalid
+			}
+		case "reaction_choice":
+			if s.isNight() && !s.nightInputOpen(id, now) {
+				return ErrInvalid
+			}
+		case "end_day_vote", "nominate", "vote", "exile", "slayer", "ability", "traveler_action", "donate_vote", "gossip", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
+			if w := timing.Window; w != nil && !p.Paused && !now.Before(w.ExpiresAt) {
+				return ErrInvalid
+			}
+		}
+	}
 	switch c.Kind {
 	case "visit_consent":
 		if !s.isNight() || p.Ready[id] || s.player(c.TargetID) == nil {
@@ -339,24 +370,33 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		if !p.Paused || len(p.Clarifications) > 0 {
 			return ErrInvalid
 		}
-		if s.isNight() {
+		if s.isNight() && p.Timing == nil {
 			for _, q := range s.Players {
 				if !q.Exiled && !p.Ready[q.ID] {
 					return ErrInvalid
 				}
 			}
-			// Only the unprocessed step may be regenerated after its owner changes
-			// the order; the same seed/key preserves Storyteller randomness.
+		}
+		if s.isNight() {
+			// Use the same seed and key when retrying the unprocessed step.
 			delete(p.Decisions, s.decisionKey())
 		}
 		blocked := p.BlockedStep
 		p.BlockedStep = false
 		p.Paused = false
 		p.Unresolved = false
-		s.event("correction", id, "", "Повторно обработан незавершённый шаг. Ранее выданная информация сохранена; её замена требует отдельного явного уточнения.")
-		if blocked {
-			return s.programAdvance()
+		if !blocked {
+			s.event("correction", id, "", "Партия возобновлена.")
+			return nil
 		}
+		if err := s.programAdvance(); err != nil {
+			return err
+		}
+		message := "Повторная обработка завершена. Ранее выданная информация сохранена."
+		if s.Program.Paused {
+			message = "После повторной обработки партия остаётся на паузе."
+		}
+		s.event("correction", id, "", message)
 		return nil
 	case "rule_query":
 		p.Notes[id] = blindRule
@@ -451,7 +491,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		p.Orders[id] = []Command{}
 		return nil
 	case "night_ready":
-		if !s.isNight() {
+		if !s.isNight() || p.Timing != nil {
 			return ErrInvalid
 		}
 		p.Ready[id] = c.Yes
@@ -460,7 +500,12 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		if !moderator {
 			return ErrDenied
 		}
+		if p.Timing != nil {
+			return ErrInvalid
+		}
 		return s.programAdvance()
+	case "end_day_vote":
+		return s.voteEndDay(actor, c.Yes)
 	case "ability":
 		return s.programAbility(actor, c)
 	case "vote":
@@ -553,9 +598,11 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 func (s *State) programAdvance() error {
 	p := s.Program
 	if s.isNight() {
-		for _, q := range s.Players {
-			if !q.Exiled && !p.Ready[q.ID] {
-				return ErrInvalid
+		if p.Timing == nil {
+			for _, q := range s.Players {
+				if !q.Exiled && !p.Ready[q.ID] {
+					return ErrInvalid
+				}
 			}
 		}
 		if !s.programNight() {
@@ -582,15 +629,7 @@ func (s *State) programAdvance() error {
 		return nil
 	}
 	if s.Pending != nil {
-		var err error
-		if s.Pending.Kind == "nomination" {
-			err = s.resolveNomination(Command{})
-		} else {
-			err = s.resolveSlayer(Command{})
-		}
-		if err != nil {
-			s.pauseProgram()
-		}
+		s.resolveProgramPending()
 		return nil
 	}
 	if s.Phase == "voting" {

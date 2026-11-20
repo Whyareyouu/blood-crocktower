@@ -56,6 +56,14 @@ func TestLobbyHTTPRoutesAndValidation(t *testing.T) {
 		t.Fatal("каталог не обновлён")
 	}
 	expectLobby(t, eve, h, "GET", base, "", 403, "APIError")
+	chunked := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.ContentLength = -1
+		r.TransferEncoding = []string{"chunked"}
+		h.ServeHTTP(w, r)
+	})
+	expectLobby(t, alice, h, "PUT", base+"/members/me", "{", 400, "APIError")
+	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "{", 400, "APIError")
+	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "", 200, "RoomView")
 	expectLobby(t, alice, h, "PUT", base+"/members/me", "", 200, "RoomView")
 	expectLobby(t, alice, h, "PUT", base+"/ready", `{"ready":true}`, 409, "APIError")
 	expectLobby(t, alice, h, "PUT", base+"/members/"+a.User.Id+"/seat", `{"seat":0}`, 204, "")
@@ -82,6 +90,52 @@ func TestLobbyHTTPRoutesAndValidation(t *testing.T) {
 	expectLobby(t, eve, h, "PUT", base+"/traveller-requests/me", "", 409, "APIError")
 	expectLobby(t, eve, h, "GET", "/api/v1/users/me/traveller-requests", "", 200, "TravellerRequestList")
 	expectLobby(t, owner, h, "DELETE", base+"/members/me", "", 204, "")
+}
+
+func TestGuestCatalogDoesNotGrantRoomAccess(t *testing.T) {
+	h, _ := setup(t)
+	owner, guest := newBrowser(), newBrowser()
+	owner.signIn(t, h, "public_catalog_owner", true)
+	view := createLobby(t, owner, h)
+	base := "/api/v1/rooms/" + view.Room.Id
+	body := expectLobby(t, guest, h, "GET", "/api/v1/rooms", "", 200, "RoomList")
+	if !strings.Contains(string(body), view.Room.Id) {
+		t.Fatal("гостю не показана публичная комната")
+	}
+	expectLobby(t, guest, h, "GET", "/api/v1/rooms?search=несуществующая", "", 200, "RoomList")
+	for _, path := range []string{base, base + "/game", base + "/messages", base + "/conversations"} {
+		expectLobby(t, guest, h, "GET", path, "", 401, "APIError")
+	}
+	guest.prepare(t, h)
+	expectLobby(t, guest, h, "PUT", base+"/members/me", "", 401, "APIError")
+	expectLobby(t, guest, h, "POST", "/api/v1/rooms", `{"name":"Гостевая","mode":"program_storyteller","script":"trouble_brewing","capacity":5}`, 401, "APIError")
+}
+
+func TestPrivateRoomRequiresPasswordAndStaysOutOfCatalog(t *testing.T) {
+	h, _ := setup(t)
+	owner, player, guest := newBrowser(), newBrowser(), newBrowser()
+	owner.signIn(t, h, "private_room_owner", true)
+	player.signIn(t, h, "private_room_player", true)
+	const password = "пароль лобби 123"
+	request := fmt.Sprintf(`{"name":"Приватное лобби","mode":"human_storyteller","script":"trouble_brewing","capacity":5,"password":%q}`, password)
+	body := expectLobby(t, owner, h, "POST", "/api/v1/rooms", request, 201, "RoomView")
+	var view contracts.RoomView
+	if err := json.Unmarshal(body, &view); err != nil || !view.Room.Private || strings.Contains(string(body), password) || strings.Contains(string(body), "argon2id") {
+		t.Fatal("неверная проекция приватной комнаты")
+	}
+	base := "/api/v1/rooms/" + view.Room.Id
+	for _, browser := range []*browser{owner, player, guest} {
+		list := expectLobby(t, browser, h, "GET", "/api/v1/rooms", "", 200, "RoomList")
+		if strings.Contains(string(list), view.Room.Id) {
+			t.Fatal("приватная комната попала в общий каталог")
+		}
+	}
+	expectLobby(t, player, h, "GET", base, "", 403, "APIError")
+	expectLobby(t, player, h, "GET", base+"/watch", "", 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", "", 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", `{"password":"неверный пароль"}`, 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", fmt.Sprintf(`{"password":%q}`, password), 200, "RoomView")
+	expectLobby(t, player, h, "GET", base, "", 200, "RoomView")
 }
 
 func readLive(t *testing.T, c *websocket.Conn, predicate func(string, json.RawMessage) bool) json.RawMessage {

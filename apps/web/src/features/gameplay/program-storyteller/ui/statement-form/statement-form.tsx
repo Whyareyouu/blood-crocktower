@@ -4,7 +4,6 @@ import { useRoleCatalog } from '@entities/role';
 import type { GameStatement, GameView } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
-import {} from 'react';
 import { Send } from '../../model/types';
 import { PlayerSelect } from '../player-select';
 
@@ -21,9 +20,12 @@ export const StatementForm = ({
 }) => {
   const { playableRoles } = useRoleCatalog();
 
+  const role = view.self?.role;
+  const initialPurpose =
+    day && (role === 'artist' || role === 'savant' || role === 'gossip') ? role : 'voice_claim';
   const methods = useForm<{ kind: GameStatement['kind']; purpose: string }>({
     shouldUseNativeValidation: true,
-    defaultValues: { kind: 'role', purpose: 'voice_claim' },
+    defaultValues: { kind: 'role', purpose: initialPurpose },
   });
   const kind = useWatch({ control: methods.control, name: 'kind' });
   const purpose = useWatch({ control: methods.control, name: 'purpose' });
@@ -69,7 +71,7 @@ export const StatementForm = ({
   };
 
   return (
-    <details>
+    <details open={initialPurpose !== 'voice_claim' || undefined}>
       <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
         Зафиксировать голосовое заявление или задать проверяемый вопрос
       </summary>

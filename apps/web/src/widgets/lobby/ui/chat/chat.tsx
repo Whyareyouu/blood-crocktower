@@ -1,3 +1,4 @@
+import { ChatMessage } from '../chat-message/chat-message';
 import { Title } from '@shared/ui';
 import type { MessageList } from '@shared/api';
 import { Button, Form, Text, Textarea } from '@shared/ui';
@@ -7,6 +8,7 @@ import { Send } from 'lucide-react';
 
 export const Chat = ({
   title,
+  showTitle = true,
   list,
   disabled,
   path,
@@ -14,6 +16,7 @@ export const Chat = ({
   change,
 }: {
   title: string;
+  showTitle?: boolean;
   list: MessageList | null;
   disabled: boolean;
   path: string;
@@ -34,9 +37,11 @@ export const Chat = ({
 
   return (
     <div className="flex min-w-0 grow flex-col gap-4">
-      <Title as="h3" variant="subsection">
-        {title}
-      </Title>
+      {showTitle && (
+        <Title as="h3" variant="subsection">
+          {title}
+        </Title>
+      )}
       {cursorValue && (
         <Button disabled={disabled} onClick={handleLoadHistory}>
           Загрузить более ранние сообщения
@@ -54,18 +59,7 @@ export const Chat = ({
         >
           {displayed.length === 0 && <Text>Сообщений пока нет.</Text>}
           {displayed.map((m) => (
-            <article key={m.id}>
-              <Text className="mb-1 text-sm text-muted-foreground">
-                <strong>{m.sender.login}</strong> ·{' '}
-                <time dateTime={m.sentAt}>
-                  {new Date(m.sentAt).toLocaleTimeString('ru', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </Text>
-              <Text className="mt-0 whitespace-pre-wrap">{m.text}</Text>
-            </article>
+            <ChatMessage key={m.id} entry={m} />
           ))}
           <div ref={end} />
         </div>

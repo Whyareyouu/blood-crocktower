@@ -1,44 +1,74 @@
-import { Title, Button, Text } from '@shared/ui';
+import { Title, Button, Text, TableCell, TableRow } from '@shared/ui';
 import type { RoomSummary } from '@shared/api';
 import { modes, scripts, states } from '../../lib/constants';
-import { useLobbyContext } from '../../model/context';
+import { useContext } from 'react';
+import { LobbyContext } from '../../model/context';
 
-export const RoomCard = ({ r }: { r: RoomSummary }) => {
-  const { mine, blocked, selectRoom, join, action, applications, change, setApplications } =
-    useLobbyContext();
+export const RoomCard = ({
+  r,
+  watch,
+  onSignIn,
+}: {
+  r: RoomSummary;
+  watch: boolean;
+  onSignIn: () => void;
+}) => {
+  const model = useContext(LobbyContext);
 
-  const handleOpenRoom = () => selectRoom(r.id);
+  const mine = model?.mine ?? [];
+  const blocked = model?.blocked ?? false;
+  const applications = model?.applications ?? [];
 
-  const handleJoinRoom = () => void join(r.id);
+  const handleOpenRoom = () => model?.selectRoom(r.id);
 
-  const handleTravellerApplication = () =>
-    void action(async () => {
+  const handleWatch = () => {
+    if (!model) return onSignIn();
+    model.setWatchRoomId(r.id);
+  };
+
+  const handleJoinRoom = () => {
+    if (!model) return onSignIn();
+    void model.join(r.id);
+  };
+
+  const handleTravellerApplication = () => {
+    if (!model) return onSignIn();
+    void model.action(async () => {
       const cancel = applications.includes(r.id);
-      await change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
-      setApplications((list) => (cancel ? list.filter((id) => id !== r.id) : [...list, r.id]));
+      await model.change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
+      model.setApplications((list) =>
+        cancel ? list.filter((id) => id !== r.id) : [...list, r.id],
+      );
     });
+  };
 
   return (
-    <li className="grid items-center gap-4 border-0 border-t border-solid border-(--border) py-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,.65fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="min-w-0">
+    <TableRow className="relative">
+      <TableCell className="min-w-44 whitespace-normal">
         <Title as="h2" variant="subsection" className="m-0 font-semibold">
           {r.name}
         </Title>
         <Text className="mb-0 mt-1 text-sm text-muted-foreground">{scripts[r.script]}</Text>
-        <Text className="m-0 text-sm text-muted-foreground">Создатель: {r.creator.login}</Text>
-      </div>
-      <Text className="m-0 tabular-nums">
-        <span className="lg:sr-only">Игроки: </span>
+        <Text className="m-0 text-sm text-muted-foreground">
+          Создатель: {r.creator.login}
+          {r.private && ' · Приватное лобби'}
+        </Text>
+      </TableCell>
+      <TableCell className="tabular-nums">
         {r.playerCount} / {r.capacity}
-      </Text>
-      <Text className="m-0 text-sm text-muted-foreground">{modes[r.mode]}</Text>
-      <Text className="m-0">
+      </TableCell>
+      <TableCell className="whitespace-normal text-muted-foreground">{modes[r.mode]}</TableCell>
+      <TableCell>
         <span className="inline-flex rounded-lg bg-secondary px-3 py-2 text-sm">
           {states[r.state]}
         </span>
-      </Text>
-      <div className="min-w-0">
-        {mine.includes(r.id) ? (
+      </TableCell>
+      <TableCell>
+        {watch ? (
+          <Button type="button" variant="outline" className="w-full" onClick={handleWatch}>
+            Смотреть партию
+          </Button>
+        ) : mine.includes(r.id) ? (
           <Button
             type="button"
             variant="outline"
@@ -52,7 +82,7 @@ export const RoomCard = ({ r }: { r: RoomSummary }) => {
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className={model ? 'w-full' : 'w-full after:absolute after:inset-0'}
             disabled={blocked || !r.joinable}
             onClick={handleJoinRoom}
           >
@@ -62,14 +92,14 @@ export const RoomCard = ({ r }: { r: RoomSummary }) => {
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className={model ? 'w-full' : 'w-full after:absolute after:inset-0'}
             disabled={blocked}
             onClick={handleTravellerApplication}
           >
             {applications.includes(r.id) ? 'Отменить заявку' : 'Стать Странником'}
           </Button>
         )}
-      </div>
-    </li>
+      </TableCell>
+    </TableRow>
   );
 };

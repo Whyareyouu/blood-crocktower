@@ -61,7 +61,7 @@ export const Nomination = ({
   };
 
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2 sm:ms-auto">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger render={<Button type="button" variant="default" disabled={!!reason} />}>
           Номинировать
@@ -113,9 +113,11 @@ export const Nomination = ({
           </Form>
         </DialogContent>
       </Dialog>
-      <Text className="m-0 text-sm text-muted-foreground" role="status">
-        {reason}
-      </Text>
+      {reason && (
+        <Text className="m-0 text-sm text-muted-foreground" role="status">
+          {reason}
+        </Text>
+      )}
     </div>
   );
 };

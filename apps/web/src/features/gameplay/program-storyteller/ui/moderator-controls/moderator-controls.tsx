@@ -33,23 +33,25 @@ export const ModeratorControls = ({
 
   return (
     <div className={'flex flex-wrap items-center gap-3'}>
-      <Button disabled={disabled || arbitration.paused} onClick={handleAdvance}>
-        {night
-          ? 'Завершить общий ночной шаг'
-          : view.ballot
-            ? view.candidateVoting && view.ballot.kind !== 'exile'
-              ? 'Закрыть окно кандидата'
-              : 'Подсчитать следующий голос'
-            : view.pending
-              ? 'Разрешить публичную заявку'
-              : view.phase === 'day'
-                ? 'Открыть номинации'
-                : view.phase === 'nominations'
-                  ? view.candidateVoting
-                    ? 'Закрыть номинации и начать голосование'
-                    : 'Завершить номинации и провести казнь'
-                  : 'Продолжить партию'}
-      </Button>
+      {!arbitration.timed && (
+        <Button disabled={disabled || arbitration.paused} onClick={handleAdvance}>
+          {night
+            ? 'Завершить общий ночной шаг'
+            : view.ballot
+              ? view.candidateVoting && view.ballot.kind !== 'exile'
+                ? 'Закрыть окно кандидата'
+                : 'Подсчитать следующий голос'
+              : view.pending
+                ? 'Разрешить публичную заявку'
+                : view.phase === 'day'
+                  ? 'Открыть номинации'
+                  : view.phase === 'nominations'
+                    ? view.candidateVoting
+                      ? 'Закрыть номинации и начать голосование'
+                      : 'Завершить номинации и провести казнь'
+                    : 'Продолжить партию'}
+        </Button>
+      )}
       <Button disabled={disabled || arbitration.paused} onClick={handlePause}>
         Техническая пауза
       </Button>

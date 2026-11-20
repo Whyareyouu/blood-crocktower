@@ -15,10 +15,14 @@ import (
 
 func lobbyError(err error) contracts.APIError {
 	switch {
+	case errors.Is(err, access.ErrRoomPassword):
+		return contracts.APIError{Code: contracts.ErrorCodeForbidden, Message: "Неверный пароль лобби."}
 	case errors.Is(err, access.ErrDenied):
 		return contracts.APIError{Code: contracts.ErrorCodeForbidden, Message: "Нет доступа к операции."}
 	case errors.Is(err, access.ErrInvalid):
 		return contracts.APIError{Code: contracts.ErrorCodeInvalidRequest, Message: "Проверьте введённые данные."}
+	case errors.Is(err, access.ErrActiveLobby):
+		return contracts.APIError{Code: contracts.ErrorCodeConflict, Message: "У вас уже есть активное лобби."}
 	case errors.Is(err, access.ErrConflict):
 		return contracts.APIError{Code: contracts.ErrorCodeConflict, Message: "Действие недоступно: состояние комнаты изменилось, место занято или достигнут лимит."}
 	default:
@@ -81,7 +85,14 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 			handler(w, r.WithContext(ctx), id)
 		})
 	}
-	register("GET /api/v1/rooms", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+	mux.HandleFunc("GET /api/v1/rooms", func(w http.ResponseWriter, r *http.Request) {
+		if s.options.Access == nil {
+			s.lobbyResult(w, r, 0, nil, errors.New("сервис недоступен"))
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		r = r.WithContext(ctx)
 		list, err := s.options.Access.Rooms(r.Context())
 		if err == nil {
 			filtered := contracts.RoomList{Rooms: []contracts.RoomSummary{}}
@@ -96,6 +107,10 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 		}
 		s.lobbyResult(w, r, 200, list, err)
 	})
+	register("POST /api/v1/rooms/{roomId}/dev/fill", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		err := s.options.Access.FillDevLobby(r.Context(), id.User.Id, r.PathValue("roomId"))
+		s.lobbyResult(w, r, http.StatusNoContent, nil, err)
+	})
 	register("POST /api/v1/rooms", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
 		var c contracts.CreateRoom
 		if !decodeJSON(w, r, "CreateRoom", &c) {
@@ -109,7 +124,15 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 		s.lobbyResult(w, r, 200, view, err)
 	})
 	register("PUT /api/v1/rooms/{roomId}/members/me", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
-		err := s.options.Access.Join(r.Context(), id.User.Id, r.PathValue("roomId"))
+		var join contracts.JoinRoom
+		if !decodeOptionalJSON(w, r, "JoinRoom", &join) {
+			return
+		}
+		password := ""
+		if join.Password != nil {
+			password = *join.Password
+		}
+		err := s.options.Access.JoinWithPassword(r.Context(), id.User.Id, r.PathValue("roomId"), password)
 		var view contracts.RoomView
 		if err == nil {
 			view, err = s.roomView(r.Context(), id.User.Id, r.PathValue("roomId"))

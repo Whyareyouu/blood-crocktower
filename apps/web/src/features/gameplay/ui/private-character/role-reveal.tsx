@@ -9,14 +9,14 @@ import styles from './role-reveal.module.css';
 
 export const RoleReveal = ({
   self,
-  entering,
-  withoutMotion,
+  entering = false,
+  withoutMotion = false,
   onRevealEnd,
 }: {
   self: GameSelf;
-  entering: boolean;
-  withoutMotion: boolean;
-  onRevealEnd: () => void;
+  entering?: boolean;
+  withoutMotion?: boolean;
+  onRevealEnd?: () => void;
 }) => {
   const { roleDescription, roleName, allRoles } = useRoleCatalog();
   const { stageRef, cardRef, canvasRef, hasAura } = useRoleAura(self.auraColor, withoutMotion);

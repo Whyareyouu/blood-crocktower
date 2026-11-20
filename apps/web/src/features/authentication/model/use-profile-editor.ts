@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useClientState } from '@shared/model';
 import type { UserProfile, ProfileUpdate } from '@shared/api';
@@ -46,9 +46,9 @@ export const useProfileEditor = (profile: UserProfile) => {
     setAvatar({ url: '', data: '' });
   };
 
-  const handlePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handlePhoto = async (file: File) => {
+    if (saving) return;
+    if (!open) handleOpen(true);
     const epoch = ++photoEpoch.current;
     setError('');
     setPreparing(true);

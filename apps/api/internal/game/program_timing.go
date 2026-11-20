@@ -1,0 +1,256 @@
+package game
+
+import "time"
+
+const (
+	programNightTurn   = 15 * time.Second
+	programDiscussion  = 15 * time.Minute
+	programNominations = time.Minute
+	programVoting      = 30 * time.Second
+)
+
+type ProgramTiming struct {
+	Window      *ProgramWindow  `json:"window,omitempty"`
+	Interrupted *ProgramWindow  `json:"interrupted,omitempty"`
+	DayVotes    map[string]bool `json:"dayVotes,omitempty"`
+}
+
+type ProgramWindow struct {
+	Kind      string    `json:"kind"`
+	BallotID  string    `json:"ballotId,omitempty"`
+	ExpiresAt time.Time `json:"expiresAt"`
+	PausedAt  time.Time `json:"pausedAt"`
+	Seats     []string  `json:"seats,omitempty"`
+	Index     int       `json:"index,omitempty"`
+}
+
+type PhaseTimerView struct {
+	Kind      string `json:"kind"`
+	ExpiresAt string `json:"expiresAt,omitempty"`
+	PlayerID  string `json:"playerId,omitempty"`
+}
+
+// StartProgramTiming is used for new rooms. Games saved without timing keep
+// the command-driven flow, including an in-progress manual night.
+func (s *State) StartProgramTiming(now time.Time) {
+	if s.Program == nil {
+		return
+	}
+	if s.Program.Timing == nil {
+		s.Program.Timing = &ProgramTiming{}
+	}
+	s.syncProgramWindow(now)
+}
+
+func (w *ProgramWindow) playerID() string {
+	if w.Kind == "night_turn" && w.Index < len(w.Seats) {
+		return w.Seats[w.Index]
+	}
+	return ""
+}
+
+func (w *ProgramWindow) setPaused(paused bool, now time.Time) {
+	if paused && w.PausedAt.IsZero() {
+		w.PausedAt = now
+	}
+	if !paused && !w.PausedAt.IsZero() {
+		w.ExpiresAt = w.ExpiresAt.Add(now.Sub(w.PausedAt))
+		w.PausedAt = time.Time{}
+	}
+}
+
+func (s *State) syncProgramWindow(now time.Time) {
+	timing := s.Program.Timing
+	if timing == nil || (s.Deal != nil && s.Deal.TurnID != "") {
+		return
+	}
+	var kind, ballotID string
+	var duration time.Duration
+	switch s.Phase {
+	case "first_night", "night":
+		kind, duration = "night_turn", programNightTurn
+	case "day":
+		kind, duration = "discussion", programDiscussion
+	case "nominations":
+		kind, duration = "nominations", programNominations
+	case "voting":
+		kind, duration = "voting", programVoting
+		if s.Ballot != nil {
+			ballotID = s.Ballot.Kind + "/" + s.Ballot.NomineeID
+		}
+	}
+	if kind == "" {
+		timing.Window, timing.Interrupted = nil, nil
+		return
+	}
+	w := timing.Window
+	if w == nil || w.Kind != kind || w.BallotID != ballotID {
+		if s.Ballot != nil && s.Ballot.Kind == "exile" && w != nil {
+			w.setPaused(true, now)
+			timing.Interrupted = w
+		}
+		w = timing.Interrupted
+		if w == nil || w.Kind != kind {
+			w = &ProgramWindow{Kind: kind, BallotID: ballotID, ExpiresAt: now.Add(duration)}
+			if kind == "night_turn" {
+				// Living status and seat order are public. Changes made while
+				// resolving the night never change this round's schedule.
+				for _, player := range s.Players {
+					if player.PublicAlive && !player.Exiled {
+						w.Seats = append(w.Seats, player.ID)
+					}
+				}
+			}
+		} else {
+			timing.Interrupted = nil
+		}
+		timing.Window = w
+		if kind == "night_turn" || kind == "nominations" {
+			timing.DayVotes = nil
+		}
+	}
+	w.setPaused(s.Program.Paused || s.RecoveryPaused, now)
+}
+
+func (s *State) nightInputOpen(id string, now time.Time) bool {
+	w := s.Program.Timing.Window
+	player := s.player(id)
+	if !s.isNight() || w == nil || player == nil || player.Exiled || s.RecoveryPaused || s.activeProposal() != nil {
+		return false
+	}
+	if s.Program.Paused {
+		return s.Program.BlockedStep && w.playerID() == ""
+	}
+	return id == w.playerID() && now.Before(w.ExpiresAt)
+}
+
+func (s *State) endDayVotes() (votes, threshold int) {
+	living := 0
+	for _, player := range s.Players {
+		if player.PublicAlive && !player.Exiled {
+			living++
+			if s.Program.Timing.DayVotes[player.ID] {
+				votes++
+			}
+		}
+	}
+	return votes, living/2 + 1
+}
+
+func (s *State) voteEndDay(actor *Player, yes bool) error {
+	timing := s.Program.Timing
+	if timing == nil || s.Phase != "day" || !actor.PublicAlive || actor.Exiled {
+		return ErrInvalid
+	}
+	if timing.DayVotes == nil {
+		timing.DayVotes = map[string]bool{}
+	}
+	timing.DayVotes[actor.ID] = yes
+	if votes, threshold := s.endDayVotes(); votes >= threshold {
+		if err := s.programAdvance(); err != nil {
+			return err
+		}
+		if s.Phase != "day" {
+			s.event("day_end_vote", "", "", "Обсуждение завершено голосованием.")
+		}
+	}
+	return nil
+}
+
+func (s *State) resolveProgramPending() {
+	var err error
+	if s.Pending.Kind == "nomination" {
+		err = s.resolveNomination(Command{})
+	} else {
+		err = s.resolveSlayer(Command{})
+	}
+	if err != nil {
+		s.pauseProgram()
+	}
+}
+
+func (s *State) settleTimedProgram(c Command, now time.Time) {
+	if s.Program.Timing == nil {
+		return
+	}
+	p := s.Program
+	if p.BlockedStep && len(p.Clarifications) == 0 && s.activeProposal() == nil {
+		switch c.Kind {
+		case "night_choice", "reaction_choice", "moonchild", "visit_consent":
+			if s.isNight() {
+				delete(p.Decisions, s.decisionKey())
+			}
+			p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+			if err := s.programAdvance(); err != nil {
+				s.pauseProgram()
+			}
+		}
+	}
+	if !s.Program.Paused && s.Winner == "" {
+		if s.Pending != nil {
+			s.resolveProgramPending()
+			s.fabledAfterCommand()
+		}
+		if !s.Program.Paused && (s.Phase == "execution" || s.Phase == "dusk" || s.Phase == "dawn") {
+			if err := s.programAdvance(); err != nil {
+				s.pauseProgram()
+			}
+		}
+	}
+	s.syncProgramWindow(now)
+}
+
+// AdvanceProgramTimer performs at most one public window transition. Called
+// under the room lock; late ticks give the next seat a full 15 seconds.
+func AdvanceProgramTimer(s *State, now time.Time) bool {
+	if s == nil || s.Program == nil || s.Program.Timing == nil ||
+		s.Program.Paused || s.RecoveryPaused || s.Winner != "" {
+		return false
+	}
+	w := s.Program.Timing.Window
+	if w == nil || !w.PausedAt.IsZero() || now.Before(w.ExpiresAt) {
+		return false
+	}
+	if w.Kind == "night_turn" {
+		w.Index++
+		if w.Index < len(w.Seats) {
+			w.ExpiresAt = now.Add(programNightTurn)
+			return true
+		}
+	}
+	if s.Ballot != nil && s.Ballot.Kind == "exile" {
+		for s.Ballot != nil && !s.Program.Paused {
+			if err := s.programAdvance(); err != nil {
+				s.pauseProgram()
+			}
+		}
+	} else if err := s.programAdvance(); err != nil {
+		s.pauseProgram()
+	}
+	s.fabledAfterCommand()
+	s.settleTimedProgram(Command{}, now)
+	return true
+}
+
+func (s *State) projectProgramTiming(view *ArbitrationView, id string, now time.Time) {
+	timing := s.Program.Timing
+	if timing == nil {
+		return
+	}
+	view.Timed = true
+	view.NightInputOpen = s.nightInputOpen(id, now)
+	view.Message = ""
+	if view.Paused {
+		view.Message = blindPause
+	}
+	if w := timing.Window; w != nil {
+		view.Timer = &PhaseTimerView{Kind: w.Kind, PlayerID: w.playerID()}
+		if !view.Paused {
+			view.Timer.ExpiresAt = w.ExpiresAt.UTC().Format(time.RFC3339Nano)
+		}
+	}
+	if s.Phase == "day" {
+		view.EndDayVotes, view.EndDayThreshold = s.endDayVotes()
+		view.EndDayVoted = timing.DayVotes[id]
+	}
+}

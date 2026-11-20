@@ -17,9 +17,14 @@ type SpectatorView struct {
 	Messages contracts.MessageList `json:"messages"`
 }
 
-func (p *Policy) Spectate(ctx context.Context, roomID string) (SpectatorView, error) {
+func (p *Policy) Spectate(ctx context.Context, userID, roomID string) (SpectatorView, error) {
 	result := SpectatorView{Messages: contracts.MessageList{Messages: []contracts.Message{}}}
 	err := p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
+		if r.PasswordHash != "" {
+			if _, err := membership(tx, userID, roomID); err != nil {
+				return err
+			}
+		}
 		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused && r.State != contracts.RoomStateFinished {
 			return ErrDenied
 		}

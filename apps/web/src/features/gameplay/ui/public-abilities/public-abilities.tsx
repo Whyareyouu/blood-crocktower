@@ -16,6 +16,12 @@ export const PublicAbilities = ({
   disabled: boolean;
   send: Send;
 }) => {
+  const role = view.self?.role;
+  const showByDefault =
+    role === 'moonchild' ||
+    role === 'juggler' ||
+    (!view.arbitration && (role === 'artist' || role === 'savant' || role === 'gossip'));
+
   const handleDonateVote = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     send({
@@ -61,7 +67,7 @@ export const PublicAbilities = ({
   };
 
   return (
-    <details>
+    <details open={showByDefault || undefined}>
       <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
         Заявления и особые дневные действия
       </summary>
@@ -96,13 +102,15 @@ export const PublicAbilities = ({
           </Button>
         </div>
       )}
-      <Form onSubmit={handleGossip}>
-        <label className={'my-4 grid min-w-0 gap-2'}>
-          Публичная сплетня
-          <Textarea name="text" required maxLength={2000} disabled={disabled} />
-        </label>
-        <Button disabled={disabled}>Заявить сплетню</Button>
-      </Form>
+      {!view.arbitration && (
+        <Form onSubmit={handleGossip}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
+            Публичная сплетня
+            <Textarea name="text" required maxLength={2000} disabled={disabled} />
+          </label>
+          <Button disabled={disabled}>Заявить сплетню</Button>
+        </Form>
+      )}
       <Form onSubmit={handleMoonchild}>
         <label className={'my-4 grid min-w-0 gap-2'}>
           Публичный выбор Лунного дитя
@@ -112,20 +120,26 @@ export const PublicAbilities = ({
         </label>
         <Button disabled={disabled}>Объявить выбор</Button>
       </Form>
-      <Form onSubmit={handleAbility}>
-        <label className={'my-4 grid min-w-0 gap-2'}>
-          Приватное обращение
-          <Select name="role" disabled={disabled}>
-            <option value="artist">Вопрос Художника</option>
-            <option value="savant">Два утверждения Учёного</option>
-          </Select>
-        </label>
-        <label className={'my-4 grid min-w-0 gap-2'}>
-          Вопрос или пояснение
-          <Textarea name="text" maxLength={2000} rows={2} disabled={disabled} />
-        </label>
-        <Button disabled={disabled}>Передать Рассказчику</Button>
-      </Form>
+      {!view.arbitration && (
+        <Form onSubmit={handleAbility}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
+            Приватное обращение
+            <Select
+              name="role"
+              defaultValue={view.self?.role === 'savant' ? 'savant' : 'artist'}
+              disabled={disabled}
+            >
+              <option value="artist">Вопрос Художника</option>
+              <option value="savant">Два утверждения Учёного</option>
+            </Select>
+          </label>
+          <label className={'my-4 grid min-w-0 gap-2'}>
+            Вопрос или пояснение
+            <Textarea name="text" required maxLength={2000} rows={2} disabled={disabled} />
+          </label>
+          <Button disabled={disabled}>Передать Рассказчику</Button>
+        </Form>
+      )}
       <Form onSubmit={handleJuggle}>
         <Title as="h4" variant="subtitle">
           Публичное жонглирование: до пяти пар

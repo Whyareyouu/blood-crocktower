@@ -24,6 +24,9 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 		t.Run(string(script), func(t *testing.T) {
 			h, db := setup(t)
 			defer h.(*Handler).Close()
+			server := h.(*Handler).server
+			server.stopTimers()
+			<-server.timersDone
 			srv := httptest.NewServer(h)
 			defer srv.Close()
 			actors := newGameMatchActors(t, h)
@@ -62,7 +65,7 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				return result
 			}
 			initial := request(owner, base+"/game/start", access.StartGame{}, 200)
-			if initial.Deal == nil || initial.Self != nil || initial.Grimoire != nil || initial.Arbitration == nil || initial.Phase != "role_deal" {
+			if initial.Deal == nil || initial.Self != nil || initial.Grimoire != nil || initial.Arbitration == nil || !initial.Arbitration.Timed || initial.Arbitration.Timer != nil || initial.Phase != "role_deal" {
 				t.Fatal("Не работает автоматический старт")
 			}
 			finishHTTPDeal(t, h, base, players, users)
@@ -95,11 +98,29 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			}
 			state.Program = record.State.Program
 			state.Program.Decisions = map[string]game.Command{}
+			state.Program.Timing = nil
+			state.CandidateVoting = true
+			state.StartProgramTiming(time.Now())
 			record.State = state
 			if err = db.Save(&record).Error; err != nil {
 				t.Fatal(err)
 			}
-			connection, _, err := dial(t, srv.URL, owner, testOrigin, []string{"blood.v1"})
+			turn := state.Program.Timing.Window.Seats[0]
+			watcher := owner
+			if turn == users[0] {
+				watcher = players[1]
+			}
+			playerAt := func(id string) int {
+				t.Helper()
+				for i, player := range users {
+					if player == id {
+						return i
+					}
+				}
+				t.Fatal("Неизвестный игрок в окне")
+				return -1
+			}
+			connection, _, err := dial(t, srv.URL, watcher, testOrigin, []string{"blood.v1"})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -110,8 +131,14 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			}
 			readLive(t, connection, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
 			exchange(t, connection, command("ping", `{}`))
-			// A hidden order or confirmation must not produce a public snapshot.
-			request(players[1], base+"/game/commands", game.Command{Kind: "night_choice", Ability: "monk", Targets: []string{users[0]}}, 200)
+			// A hidden order must not produce a public snapshot or shorten its slot.
+			order := game.Command{Kind: "night_choice", Ability: "monk", Targets: []string{users[0]}}
+			request(watcher, base+"/game/commands", order, 409)
+			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 409)
+			private := request(players[playerAt(turn)], base+"/game/commands", order, 200)
+			if private.Arbitration.Timer.PlayerID != turn || !private.Arbitration.NightInputOpen {
+				t.Fatal("Заявка досрочно закрыла окно")
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			if err = connection.Write(ctx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
 				t.Fatal(err)
@@ -121,7 +148,39 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if err != nil || !strings.Contains(string(frame), `"type":"pong"`) {
 				t.Fatalf("Чужой выбор изменил проекцию: %s %v", frame, err)
 			}
-			for i, role := range roles {
+			policy := access.New(db)
+			read := func() *game.View {
+				t.Helper()
+				view, err := policy.GameView(context.Background(), users[0], room.Room.Id)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return view
+			}
+			due := func() {
+				t.Helper()
+				var latest access.GameRecord
+				if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&latest).Error; err != nil {
+					t.Fatal(err)
+				}
+				latest.State.Program.Timing.Window.ExpiresAt = time.Now().Add(-time.Second)
+				if err := db.Save(&latest).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			tick := func() {
+				t.Helper()
+				due()
+				if changed, err := policy.AdvanceProgramTimers(context.Background()); err != nil || !changed {
+					t.Fatal("Таймер не продвинул окно", err)
+				}
+			}
+			for _, public := range state.Players {
+				if window := read().Arbitration.Timer; window.Kind != "night_turn" || window.PlayerID != public.ID {
+					t.Fatal("Нарушена очередность рассадки", window)
+				}
+				i := playerAt(public.ID)
+				role := roles[i]
 				c := game.Command{Kind: "night_choice", Ability: role}
 				switch role {
 				case "poisoner":
@@ -133,10 +192,12 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				case "dreamer":
 					c.Targets = []string{users[6]}
 				}
-				request(players[i], base+"/game/commands", c, 200)
-				request(players[i], base+"/game/commands", game.Command{Kind: "night_ready", Yes: true}, 200)
+				if len(c.Targets) > 0 {
+					request(players[i], base+"/game/commands", c, 200)
+				}
+				tick()
 			}
-			view := request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			view := *read()
 			if view.Phase != "day" || view.Arbitration.Paused {
 				t.Fatalf("Не завершена ночь: %+v", view.Arbitration)
 			}
@@ -152,19 +213,22 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if view.Phase != "day" || view.Arbitration.Paused {
 				t.Fatal("Не разрешена уточнённая формулировка")
 			}
-			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
-			request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
-			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
+			for _, b := range players[:4] {
+				view = request(b, base+"/game/commands", game.Command{Kind: "end_day_vote", Yes: true}, 200)
+			}
+			if view.Phase != "nominations" {
+				t.Fatal("Голосование большинства не открыло номинации")
+			}
+			view = request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+			if view.Pending != nil || len(view.Nominees) != 1 {
+				t.Fatal("Номинация требует отдельного подтверждения")
+			}
+			tick()
 			for _, b := range players {
-				request(b, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+				request(b, base+"/game/commands", game.Command{Kind: "vote", Yes: true, TargetID: users[0]}, 200)
 			}
-			for range players {
-				request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
-			}
-			view = request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 200)
-			if view.Winner != "good" || view.Grimoire != nil {
-				t.Fatal("Программа не завершила партию")
-			}
+			due()
+			server.startGameTimers()
 			final := readLive(t, connection, func(kind string, payload json.RawMessage) bool {
 				return kind == "game.snapshot" && strings.Contains(string(payload), `"winner":"good"`)
 			})
@@ -175,6 +239,10 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			}
 			if !strings.Contains(string(final), `"result"`) {
 				t.Fatal("WebSocket не доставил программный итог")
+			}
+			view = *read()
+			if view.Winner != "good" || view.Grimoire != nil {
+				t.Fatal("Программа не завершила партию")
 			}
 			verifyResult(view)
 		})

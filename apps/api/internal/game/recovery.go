@@ -1,5 +1,7 @@
 package game
 
+import "time"
+
 // PauseForRecovery не продвигает фазу и не меняет роли, готовность, решения
 // и сроки. Это политика приложения из этапа 8, а не способность персонажа.
 func PauseForRecovery(s *State) bool {
@@ -7,6 +9,9 @@ func PauseForRecovery(s *State) bool {
 		return false
 	}
 	s.RecoveryPaused = true
+	if s.Program != nil {
+		s.syncProgramWindow(time.Now())
+	}
 	s.event("recovery_pause", "", "", "Партия восстановлена после перезапуска сервера и ожидает возобновления ведущим.")
 	return true
 }

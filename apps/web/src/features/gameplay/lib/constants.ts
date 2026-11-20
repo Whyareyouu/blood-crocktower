@@ -13,6 +13,16 @@ export const phases: Record<string, string> = {
   fiddler: 'Состязание Скрипача',
   finished: 'Партия завершена',
 };
+
+export const gamePhaseLabel = (phase: string, day: number) => {
+  const label = phases[phase] ?? phase;
+  if (phase === 'day' || phase === 'night') return `${label} ${day}`;
+  if (['nominations', 'nomination_pending', 'voting', 'execution'].includes(phase)) {
+    return `День ${day} · ${label}`;
+  }
+  return label;
+};
+
 export const nextPhase: Record<string, string> = {
   preparation: 'Начать первую ночь',
   first_night: 'Перейти к рассвету',

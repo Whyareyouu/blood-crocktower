@@ -2,11 +2,19 @@
 
 import type { AuthMode } from '@features/authentication';
 import { useEffect } from 'react';
-import { Lobby } from '@widgets/lobby';
+import { Lobby, RoomBrowser } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
-import { Link, Text, Title } from '@shared/ui';
+import { Text } from '@shared/ui';
 
-const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean }) => {
+const AccountWorkspace = ({
+  mode,
+  account,
+  invite,
+}: {
+  mode?: AuthMode;
+  account: boolean;
+  invite?: string;
+}) => {
   const { loading, busy, heading, session, logout, authenticate, error, expire } = useAccount(
     mode ?? 'login',
   );
@@ -26,53 +34,21 @@ const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean
           session={session}
           onExpired={expire}
           account={account}
+          invite={invite}
           onLogout={logout}
           logoutPending={busy}
         />
       ) : (
-        <>
-          <Title as="h1" variant="main" ref={heading}>
-            Найдите свою историю
-          </Title>
-          <Text className="max-w-(--text-measure) text-muted-foreground">
-            Соберите жителей Вранского Леса, раскройте тайны города и найдите Демона. Три сценария,
-            человек-Рассказчик или программное ведение.
-          </Text>
-          <section
-            className="mt-8 grid gap-4 rounded-xl bg-card p-6 md:p-10"
-            aria-labelledby="welcome-title"
-            aria-busy={loading}
-          >
-            <Title as="h2" id="welcome-title">
-              {loading ? 'Восстанавливаем сессию…' : 'Присоединяйтесь к игре'}
-            </Title>
-            <Text className="m-0 text-muted-foreground">
-              Войдите, чтобы увидеть комнаты, создать своё лобби и продолжить сохранённые партии.
-            </Text>
-            <div className="flex flex-wrap gap-4">
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-6 py-2 text-primary-foreground no-underline hover:bg-primary-hover"
-              >
-                Войти
-              </Link>
-              <Link href="/register" className="inline-flex min-h-11 items-center px-4">
-                Создать аккаунт
-              </Link>
-            </div>
-          </section>
-          <Text role="alert" className="text-destructive">
-            {error}
-          </Text>
-        </>
+        <RoomBrowser />
       )}
-      {session && (
+      {session && error && (
         <Text role="alert" className="text-destructive">
           {error}
         </Text>
       )}
       {(mode || (account && !session)) && (
         <AccountPanel
+          invite={invite}
           loading={loading}
           busy={busy}
           heading={heading}

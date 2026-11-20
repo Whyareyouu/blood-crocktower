@@ -1,34 +1,12 @@
+import { ChatMessage } from '../chat-message/chat-message';
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { GameTable, PublicHistory } from '@features/gameplay';
-import type { RoomSummary, SpectatorView } from '@shared/api';
+import type { SpectatorView } from '@shared/api';
 import { api } from '@shared/api';
 import { useClientState } from '@shared/model';
 import { Button, Text, Title, Tabs, TabsList, TabsTrigger, TabsContent } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
-import { scripts, modes } from '../../lib/constants';
-
-export const WatchRoomCard = ({ room }: { room: RoomSummary }) => {
-  const { setWatchRoomId } = useLobbyContext();
-
-  const handleWatch = () => setWatchRoomId(room.id);
-
-  return (
-    <li className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-0 border-t border-solid border-(--border) py-5">
-      <div className="min-w-0">
-        <Title as="h2" variant="subsection" className="m-0">
-          {room.name}
-        </Title>
-        <Text className="mb-0 text-sm text-muted-foreground">
-          {scripts[room.script]} · {modes[room.mode]} · Игроков: {room.playerCount}
-        </Text>
-      </div>
-      <Button type="button" variant="outline" onClick={handleWatch}>
-        Смотреть партию
-      </Button>
-    </li>
-  );
-};
 
 export const WatchRoom = () => {
   const { watchRoomId, setWatchRoomId, session } = useLobbyContext();
@@ -112,18 +90,7 @@ export const WatchRoom = () => {
                 >
                   {data.messages.messages.length ? (
                     data.messages.messages.map((message) => (
-                      <article key={message.id}>
-                        <Text className="mb-1 text-sm text-muted-foreground">
-                          <strong>{message.sender.login}</strong> ·{' '}
-                          <time dateTime={message.sentAt}>
-                            {new Date(message.sentAt).toLocaleTimeString('ru', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </time>
-                        </Text>
-                        <Text className="mt-0 whitespace-pre-wrap">{message.text}</Text>
-                      </article>
+                      <ChatMessage key={message.id} entry={message} />
                     ))
                   ) : (
                     <Text>Сообщений пока нет. Здесь появится публичное обсуждение.</Text>

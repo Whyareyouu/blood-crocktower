@@ -26,6 +26,18 @@
     "valid": true
   },
   {
+    "name": "Создание приватного лобби с автоматическим ведущим",
+    "schema": "CreateRoom",
+    "value": {
+      "name": "98765432",
+      "script": "sects_and_violets",
+      "mode": "program_storyteller",
+      "capacity": 15,
+      "password": "987654321"
+    },
+    "valid": true
+  },
+  {
     "name": "Комната",
     "schema": "RoomView",
     "value": {
@@ -41,7 +53,8 @@
         "capacity": 10,
         "playerCount": 1,
         "state": "waiting",
-        "joinable": true
+        "joinable": true,
+        "private": false
       },
       "participants": [
         {
@@ -210,7 +223,8 @@
               "capacity": 10,
               "playerCount": 1,
               "state": "waiting",
-              "joinable": true
+              "joinable": true,
+              "private": false
             }
           ]
         }
@@ -240,7 +254,8 @@
             "capacity": 10,
             "playerCount": 1,
             "state": "waiting",
-            "joinable": true
+            "joinable": true,
+            "private": false
           },
           "participants": [
             {
@@ -348,7 +363,8 @@
         "capacity": 10,
         "playerCount": 1,
         "state": "waiting",
-        "joinable": true
+        "joinable": true,
+        "private": false
       },
       "participants": [
         {
@@ -383,7 +399,8 @@
         "capacity": 10,
         "playerCount": 1,
         "state": "waiting",
-        "joinable": true
+        "joinable": true,
+        "private": false
       },
       "participants": [
         {

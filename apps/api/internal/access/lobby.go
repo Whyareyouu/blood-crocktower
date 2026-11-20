@@ -3,6 +3,7 @@ package access
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -10,6 +11,7 @@ import (
 	"blood/apps/api/internal/auth"
 	"blood/apps/api/internal/contracts"
 	"blood/apps/api/internal/game"
+	"github.com/alexedwards/argon2id"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -42,16 +44,20 @@ type TravellerRequest struct {
 	CreatedAt time.Time
 }
 
+var ErrActiveLobby = fmt.Errorf("%w: уже есть активное лобби", ErrConflict)
+
+var ErrRoomPassword = errors.New("неверный пароль лобби")
+
 func summary(r Room, count int) contracts.RoomSummary {
 	return contracts.RoomSummary{Id: r.ID, Name: r.Name, Creator: contracts.User{Id: r.Creator.ID, Login: r.Creator.Login},
 		Script: r.Script, Mode: r.Mode, Capacity: r.Capacity, PlayerCount: count, State: r.State,
-		Joinable: r.State == contracts.RoomStateWaiting && count < r.Capacity}
+		Private: r.PasswordHash != "", Joinable: r.State == contracts.RoomStateWaiting && count < r.Capacity}
 }
 
 func (p *Policy) Rooms(ctx context.Context) (contracts.RoomList, error) {
 	result := contracts.RoomList{Rooms: []contracts.RoomSummary{}}
 	var rooms []Room
-	err := p.db.WithContext(ctx).Preload("Creator").Where(clause.Neq{Column: "state", Value: contracts.RoomStateFinished}).Order("id").Find(&rooms).Error
+	err := p.db.WithContext(ctx).Preload("Creator").Where(clause.Eq{Column: "password_hash", Value: ""}).Where(clause.Neq{Column: "state", Value: contracts.RoomStateFinished}).Order("id").Find(&rooms).Error
 	if err != nil {
 		return result, err
 	}
@@ -151,6 +157,10 @@ func (p *Policy) View(ctx context.Context, userID, roomID string) (contracts.Roo
 		}
 		var err error
 		result, err = roomView(tx, r)
+		if err == nil && p.devMode && r.CreatorID == userID && r.State == contracts.RoomStateWaiting {
+			enabled := true
+			result.CanFillDevLobby = &enabled
+		}
 		return err
 	})
 	return result, err
@@ -164,6 +174,18 @@ func (p *Policy) CreateRoom(ctx context.Context, userID string, c contracts.Crea
 		(c.Script != contracts.ScriptTroubleBrewing && c.Script != contracts.ScriptBadMoonRising && c.Script != contracts.ScriptSectsAndViolets) {
 		return result, ErrInvalid
 	}
+	var passwordHash string
+	if c.Password != nil {
+		length := utf8.RuneCountInString(*c.Password)
+		if length < 8 || length > 128 || strings.TrimSpace(*c.Password) == "" {
+			return result, ErrInvalid
+		}
+		var err error
+		passwordHash, err = argon2id.CreateHash(*c.Password, argon2id.DefaultParams)
+		if err != nil {
+			return result, err
+		}
+	}
 	err := p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Сериализует лимит комнат, создаваемых одним аккаунтом.
 		var user auth.User
@@ -174,10 +196,10 @@ func (p *Policy) CreateRoom(ctx context.Context, userID string, c contracts.Crea
 		if err := tx.Model(&Room{}).Where(&Room{CreatorID: userID}).Where(clause.Neq{Column: "state", Value: contracts.RoomStateFinished}).Count(&count).Error; err != nil {
 			return err
 		}
-		if count >= 5 {
-			return ErrConflict
+		if count >= 1 {
+			return ErrActiveLobby
 		}
-		r := Room{ID: auth.RandomToken(), Name: c.Name, CreatorID: userID, Mode: c.Mode, Script: c.Script, Capacity: c.Capacity, State: contracts.RoomStateWaiting}
+		r := Room{PasswordHash: passwordHash, ID: auth.RandomToken(), Name: c.Name, CreatorID: userID, Mode: c.Mode, Script: c.Script, Capacity: c.Capacity, State: contracts.RoomStateWaiting}
 		player := c.Mode == contracts.ModeProgramStoryteller
 		if !player {
 			r.StorytellerID = &userID
@@ -200,11 +222,27 @@ func resetReady(tx *gorm.DB, roomID string) error {
 }
 
 func (p *Policy) Join(ctx context.Context, userID, roomID string) error {
+	return p.JoinWithPassword(ctx, userID, roomID, "")
+}
+
+func (p *Policy) JoinWithPassword(ctx context.Context, userID, roomID, password string) error {
 	return p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
 		if _, err := membership(tx, userID, roomID); err == nil {
 			return nil
 		} else if !errors.Is(err, ErrDenied) {
 			return err
+		}
+		if r.PasswordHash != "" {
+			if length := utf8.RuneCountInString(password); length < 8 || length > 128 {
+				return ErrRoomPassword
+			}
+			valid, err := argon2id.ComparePasswordAndHash(password, r.PasswordHash)
+			if err != nil {
+				return err
+			}
+			if !valid {
+				return ErrRoomPassword
+			}
 		}
 		if r.State != contracts.RoomStateWaiting {
 			return ErrConflict
@@ -346,6 +384,9 @@ func (p *Policy) Storyteller(ctx context.Context, userID, roomID, target string)
 
 func (p *Policy) ApplyTraveller(ctx context.Context, userID, roomID string, cancel bool) error {
 	return p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
+		if r.PasswordHash != "" {
+			return ErrDenied
+		}
 		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused {
 			return ErrConflict
 		}

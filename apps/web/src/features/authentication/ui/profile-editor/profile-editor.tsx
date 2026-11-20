@@ -1,8 +1,12 @@
 'use client';
 
-import Image from 'next/image';
+import { useRef } from 'react';
+import type { ChangeEvent } from 'react';
 import type { UserProfile } from '@shared/api';
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Button,
   Dialog,
   DialogTrigger,
@@ -21,8 +25,62 @@ import {
   Textarea,
   Text,
 } from '@shared/ui';
-import { Settings } from 'lucide-react';
+import { Camera, Settings } from 'lucide-react';
 import { useProfileEditor } from '../../model/use-profile-editor';
+
+const AvatarPicker = ({
+  name,
+  photo,
+  busy,
+  onPick,
+}: {
+  name: string;
+  photo?: string;
+  busy: boolean;
+  onPick: (file: File) => Promise<void>;
+}) => {
+  const input = useRef<HTMLInputElement>(null);
+
+  const handleChoose = () => input.current?.click();
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (file) void onPick(file);
+  };
+
+  return (
+    <div className="shrink-0">
+      <Button
+        type="button"
+        variant="ghost"
+        className="group relative size-24 rounded-full p-0"
+        aria-label="Выбрать аватар"
+        onClick={handleChoose}
+        loading={busy}
+      >
+        <Avatar className="size-full">
+          {photo && <AvatarImage src={photo} alt="" />}
+          <AvatarFallback className="font-heading text-2xl" aria-hidden="true">
+            {name.slice(0, 1).toLocaleUpperCase('ru')}
+          </AvatarFallback>
+        </Avatar>
+        <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border border-solid border-background bg-secondary text-secondary-foreground group-hover:bg-primary group-hover:text-primary-foreground">
+          <Camera aria-hidden="true" />
+        </span>
+      </Button>
+      <Input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleChange}
+        disabled={busy}
+        hidden
+        className="hidden"
+      />
+    </div>
+  );
+};
 
 export const ProfileEditor = ({ profile }: { profile: UserProfile }) => {
   const {
@@ -42,13 +100,17 @@ export const ProfileEditor = ({ profile }: { profile: UserProfile }) => {
 
   return (
     <>
+      <AvatarPicker
+        name={profile.displayName}
+        photo={profile.avatarUrl}
+        busy={saving || preparing}
+        onPick={handlePhoto}
+      />
       <Text role="status" className="sr-only">
         {success}
       </Text>
       <Dialog open={open} onOpenChange={handleOpen}>
-        <DialogTrigger
-          render={<Button type="button" variant="outline" aria-label="Редактировать профиль" />}
-        >
+        <DialogTrigger render={<Button type="button" variant="outline" className="order-2" />}>
           <Settings aria-hidden="true" />
           Редактировать профиль
         </DialogTrigger>
@@ -61,16 +123,12 @@ export const ProfileEditor = ({ profile }: { profile: UserProfile }) => {
           </DialogHeader>
           <Form methods={methods} onSubmit={handleSubmit} className="grid gap-5">
             <div className="flex flex-wrap items-center gap-4">
-              {photo && (
-                <Image
-                  src={photo}
-                  width={80}
-                  height={80}
-                  unoptimized
-                  className="size-20 rounded-full object-cover"
-                  alt="Фотография профиля"
-                />
-              )}
+              <AvatarPicker
+                name={profile.displayName}
+                photo={photo}
+                busy={saving || preparing}
+                onPick={handlePhoto}
+              />
               <Button
                 type="button"
                 variant="ghost"
@@ -80,20 +138,9 @@ export const ProfileEditor = ({ profile }: { profile: UserProfile }) => {
                 Удалить фото
               </Button>
             </div>
-            <Field>
-              <FieldLabel htmlFor="profile-photo">Фотография</FieldLabel>
-              <Input
-                id="profile-photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handlePhoto}
-                disabled={saving}
-                aria-describedby="photo-help"
-              />
-              <FieldDescription id="photo-help">
-                JPG, PNG или WebP до 5 МБ. Фото будет уменьшено до 512×512.
-              </FieldDescription>
-            </Field>
+            <FieldDescription>
+              JPG, PNG или WebP до 5 МБ. Фото будет уменьшено до 512×512.
+            </FieldDescription>
             <Field>
               <FieldLabel htmlFor="profile-name">Имя</FieldLabel>
               <Input

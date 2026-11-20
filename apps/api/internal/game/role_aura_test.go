@@ -6,25 +6,37 @@ import (
 	"testing"
 )
 
-func TestRoleAuraUsesOnlyShownAlignment(t *testing.T) {
+func TestRoleAuraUsesOnlyShownRoleType(t *testing.T) {
 	s := fixture(t, "drunk", "saint", "chef", "baron", "imp")
 	for _, tc := range []struct {
 		role, shown, alignment, wantSide, wantColor string
 	}{
 		{"drunk", "empath", "good", "good", "#3f9d65"},
+		{"empath", "empath", "good", "good", "#3f9d65"},
+		{"empath", "empath", "evil", "evil", "#3f9d65"},
+		{"saint", "saint", "good", "good", "#528fc5"},
+		{"baron", "baron", "evil", "evil", "#b14767"},
 		{"lunatic", "imp", "good", "evil", "#8341b4"},
 		{"imp", "imp", "evil", "evil", "#8341b4"},
-		{"empath", "empath", "evil", "evil", "#8341b4"},
-		{"empath", "empath", "", "", ""},
+		{"barista", "barista", "good", "good", "#b98a42"},
+		{"barista", "barista", "evil", "evil", "#b98a42"},
+		{"empath", "", "good", "good", ""},
+		{"empath", "unknown", "good", "good", ""},
 	} {
-		t.Run(tc.role+tc.alignment, func(t *testing.T) {
+		t.Run(tc.role+"/"+tc.shown+"/"+tc.alignment, func(t *testing.T) {
 			p := s.player("0")
 			p.Role, p.ShownRole, p.Alignment = tc.role, tc.shown, tc.alignment
 			self := Project(s, "0", false).Self
 			if self.Role != tc.shown || self.Alignment != tc.wantSide || self.AuraColor != tc.wantColor {
-				t.Fatalf("оформление раскрыло скрытую сторону: %+v", self)
+				t.Fatalf("оформление не соответствует показанной карте: %+v", self)
 			}
-			// Чужая скрытая роль не должна менять моё приватное оформление.
+			// Публичная роль Странника видна всем, приватное оформление остаётся у владельца.
+			if RoleType(tc.role) == "traveller" {
+				if guest := Project(s, "spectator", false); guest.Self != nil {
+					t.Fatal("зритель получил чужую карту")
+				}
+				return
+			}
 			before, _ := json.Marshal(Project(s, "1", false))
 			p.Role, p.ShownRole, p.Alignment = "soldier", "soldier", "good"
 			after, _ := json.Marshal(Project(s, "1", false))

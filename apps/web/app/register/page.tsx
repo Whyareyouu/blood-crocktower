@@ -5,6 +5,11 @@ export const metadata: Metadata = { title: 'Регистрация · Кровь
 
 export const dynamic = 'force-dynamic';
 
-const Page = () => <Home mode="register" />;
+const Page = async ({ searchParams }: PageProps<'/register'>) => {
+  const { invite } = await searchParams;
+  const roomId =
+    typeof invite === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(invite) ? invite : undefined;
+  return <Home mode="register" invite={roomId} />;
+};
 
 export default Page;

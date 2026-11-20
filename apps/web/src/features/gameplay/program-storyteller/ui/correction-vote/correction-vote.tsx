@@ -1,7 +1,7 @@
 import type { GameProposal, GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import type { Send } from '../../model/types';
-import { useCorrectionClock } from '../../model/use-correction-clock';
+import { useDeadlineClock } from '../../model/use-deadline-clock';
 
 export const CorrectionVote = ({
   proposal,
@@ -17,7 +17,7 @@ export const CorrectionVote = ({
   send: Send;
 }) => {
   const active = proposal.status === 'pending' && !!proposal.id;
-  const remaining = useCorrectionClock(proposal.expiresAt, view.arbitration?.serverTime, active);
+  const remaining = useDeadlineClock(proposal.expiresAt, view.arbitration?.serverTime, active);
 
   const eligible = proposal.eligible ?? [];
   const votes = proposal.votes ?? {};

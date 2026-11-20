@@ -17,6 +17,7 @@ import { AuthenticationForm } from '../authentication-form';
 
 export const AccountPanel = ({
   loading,
+  invite,
   busy,
   heading,
   session,
@@ -25,6 +26,7 @@ export const AccountPanel = ({
   error,
 }: {
   loading: boolean;
+  invite?: string;
   busy: boolean;
   heading: RefObject<HTMLHeadingElement | null>;
   session: Session | null;
@@ -34,6 +36,8 @@ export const AccountPanel = ({
   error: string;
 }) => {
   const router = useRouter();
+
+  const otherAuthPath = mode === 'register' ? '/login' : '/register';
 
   const handleOpenChange = (open: boolean) => {
     if (!open) router.push('/');
@@ -50,7 +54,7 @@ export const AccountPanel = ({
           </DialogTitle>
           <DialogDescription>
             {mode === 'register' ? 'Уже есть аккаунт?' : 'Ещё нет аккаунта?'}{' '}
-            <Link href={mode === 'register' ? '/login' : '/register'}>
+            <Link href={invite ? { pathname: otherAuthPath, query: { invite } } : otherAuthPath}>
               {mode === 'register' ? 'Войти' : 'Зарегистрироваться'}
             </Link>
           </DialogDescription>

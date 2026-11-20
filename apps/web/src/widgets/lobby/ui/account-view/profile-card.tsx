@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import { ProfileEditor, useProfile } from '@features/authentication';
-import { Button, Card, Text, Title } from '@shared/ui';
+import { Avatar, AvatarFallback, Button, Card, Text, Title } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
 
 export const ProfileCard = ({
@@ -15,24 +14,16 @@ export const ProfileCard = ({
 
   return (
     <Card className="flex-row flex-wrap items-center gap-6 md:p-8" aria-busy={isPending}>
-      {profile?.avatarUrl ? (
-        <Image
-          src={profile.avatarUrl}
-          width={96}
-          height={96}
-          unoptimized
-          className="size-24 rounded-full object-cover"
-          alt=""
-        />
+      {profile ? (
+        <ProfileEditor profile={profile} />
       ) : (
-        <span
-          className="grid size-24 shrink-0 place-items-center rounded-full bg-secondary font-heading text-2xl"
-          aria-hidden="true"
-        >
-          {(profile?.displayName ?? session.user.login).slice(0, 1).toLocaleUpperCase('ru')}
-        </span>
+        <Avatar className="size-24">
+          <AvatarFallback className="font-heading text-2xl" aria-hidden="true">
+            {session.user.login.slice(0, 1).toLocaleUpperCase('ru')}
+          </AvatarFallback>
+        </Avatar>
       )}
-      <div className="min-w-0 grow">
+      <div className="order-1 min-w-0 grow">
         <Title as="h2" id="profile-title">
           {profile?.displayName ?? session.user.login}
         </Title>
@@ -66,12 +57,15 @@ export const ProfileCard = ({
           )
         )}
       </div>
-      <div className="flex flex-wrap gap-3">
-        {profile && <ProfileEditor profile={profile} />}
-        <Button type="button" variant="ghost" onClick={onLogout} loading={logoutPending}>
-          {logoutPending ? 'Выходим…' : 'Выйти из аккаунта'}
-        </Button>
-      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        className="order-3"
+        onClick={onLogout}
+        loading={logoutPending}
+      >
+        {logoutPending ? 'Выходим…' : 'Выйти из аккаунта'}
+      </Button>
     </Card>
   );
 };
