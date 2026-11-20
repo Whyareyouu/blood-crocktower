@@ -15,3 +15,4 @@ export * from './card';
 export * from './accordion';
 export * from './table';
 export * from './message';
+export * from './avatar';
