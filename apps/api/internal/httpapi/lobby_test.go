@@ -56,7 +56,14 @@ func TestLobbyHTTPRoutesAndValidation(t *testing.T) {
 		t.Fatal("каталог не обновлён")
 	}
 	expectLobby(t, eve, h, "GET", base, "", 403, "APIError")
+	chunked := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.ContentLength = -1
+		r.TransferEncoding = []string{"chunked"}
+		h.ServeHTTP(w, r)
+	})
 	expectLobby(t, alice, h, "PUT", base+"/members/me", "{", 400, "APIError")
+	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "{", 400, "APIError")
+	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "", 200, "RoomView")
 	expectLobby(t, alice, h, "PUT", base+"/members/me", "", 200, "RoomView")
 	expectLobby(t, alice, h, "PUT", base+"/ready", `{"ready":true}`, 409, "APIError")
 	expectLobby(t, alice, h, "PUT", base+"/members/"+a.User.Id+"/seat", `{"seat":0}`, 204, "")

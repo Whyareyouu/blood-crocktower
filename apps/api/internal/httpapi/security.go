@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bufio"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -87,6 +88,24 @@ func apiError(w http.ResponseWriter, status int, code contracts.ErrorCode, messa
 func limited(w http.ResponseWriter) {
 	w.Header().Set("Retry-After", "60")
 	apiError(w, 429, contracts.ErrorCodeRateLimited, "Слишком много запросов. Повторите через минуту.")
+}
+
+func decodeOptionalJSON(w http.ResponseWriter, r *http.Request, schema string, value any) bool {
+	if r.ContentLength == 0 {
+		return true
+	}
+	if r.ContentLength < 0 {
+		// Chunked encoding can carry an empty body without a Content-Length.
+		reader := bufio.NewReader(r.Body)
+		if _, err := reader.Peek(1); err == io.EOF {
+			return true
+		}
+		r.Body = struct {
+			io.Reader
+			io.Closer
+		}{reader, r.Body}
+	}
+	return decodeJSON(w, r, schema, value)
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, schema string, value any) bool {
