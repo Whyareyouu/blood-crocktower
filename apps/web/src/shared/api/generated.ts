@@ -420,6 +420,7 @@ export interface GamePublicPlayer {
 }
 
 export interface GameSelf {
+  auraColor?: string;
   role: string;
   alignment: string;
   information: Array<GameInformation>;

@@ -1,0 +1,96 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, var(--role-stage-width));
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--role-aura-gutter);
+  overflow: clip;
+  contain: paint;
+}
+
+.aura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  border: var(--focus-width) solid var(--paper-border);
+  outline: 1px solid var(--paper-border);
+  outline-offset: calc(-1 * var(--space-sm));
+  border-radius: var(--role-card-radius);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  background: radial-gradient(ellipse at top, var(--paper-highlight), var(--parchment));
+  color: var(--paper-ink);
+  text-align: center;
+  box-shadow: var(--shadow-dialog);
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  width: min(75%, var(--role-seal-size));
+  aspect-ratio: 1;
+  margin: 0 auto var(--space-md);
+  border: 1px solid var(--paper-border);
+  border-radius: 50%;
+  color: var(--paper-muted);
+}
+
+.card:focus-visible {
+  outline-color: var(--paper-ink);
+  outline-offset: calc(-1 * var(--space-sm));
+}
+
+.seal svg {
+  width: 50%;
+  height: 50%;
+}
+
+.seal[data-artwork] {
+  background-size: 250% 125%;
+  background-position: 8% 50%;
+}
+
+.seal[data-artwork='imp'] {
+  background-position: 92% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-entering='true'][data-still='false'] .card {
+    animation: reveal var(--duration-role-reveal) var(--ease-role-reveal) both;
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-4)) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .stage {
+    padding: var(--space-xl) var(--space-lg);
+  }
+
+  .card {
+    padding: var(--space-lg) var(--space-4);
+  }
+}
+
+@container (max-width: 16rem) {
+  .stage,
+  .card {
+    padding-inline: var(--space-sm);
+  }
+}

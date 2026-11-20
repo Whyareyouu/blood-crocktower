@@ -140,6 +140,8 @@ func TestWireFixturesRoundTrip(t *testing.T) {
 				target = &contracts.GameCommand{}
 			case "GameProposal":
 				target = &contracts.GameProposal{}
+			case "GameSelf":
+				target = &contracts.GameSelf{}
 			case "ClientMessage", "ServerMessage":
 				var tag struct {
 					Type string `json:"type"`

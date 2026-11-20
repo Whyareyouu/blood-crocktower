@@ -132,6 +132,7 @@ type PublicPlayer struct {
 type Self struct {
 	Role        string        `json:"role"`
 	Alignment   string        `json:"alignment"`
+	AuraColor   string        `json:"auraColor,omitempty"`
 	Information []Information `json:"information"`
 	Choice      *Command      `json:"choice,omitempty"`
 }

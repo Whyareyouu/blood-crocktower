@@ -574,6 +574,14 @@ func Project(s *State, userID string, storyteller bool) View {
 		if p.Role == "lunatic" {
 			v.Self.Alignment = "evil"
 		}
+		// Оформление зависит только от стороны, разрешённой владельцу.
+		// Истинная роль Пьяницы, Безумца и других скрытых персонажей не используется.
+		switch v.Self.Alignment {
+		case "good":
+			v.Self.AuraColor = "#3f9d65"
+		case "evil":
+			v.Self.AuraColor = "#8341b4"
+		}
 		if c, ok := s.Choices[userID]; ok {
 			cc := c
 			v.Self.Choice = &cc
