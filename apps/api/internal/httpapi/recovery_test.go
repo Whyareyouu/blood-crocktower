@@ -58,6 +58,7 @@ func TestRecoveryHTTPWebSocketSnapshotsAndHiddenRevisions(t *testing.T) {
 		return view
 	}
 	request(players[0], base+"/game/start", access.StartGame{}, "", 200)
+	finishHTTPDeal(t, h, base, players, users)
 	dialRoom := func(b *browser) *websocket.Conn {
 		t.Helper()
 		c, _, err := dial(t, srv.URL, b, testOrigin, []string{"blood.v1"})

@@ -41,6 +41,7 @@ func TestStage5TwentyPlayerPreparationPersistsTravellerAssignments(t *testing.T)
 	must(t, contracts.Validate("StartGame", payload))
 	view, err := p.StartGame(ctx, "owner", room.Room.Id, "twenty-start", start)
 	must(t, err)
+	view = finishRoleDeal(t, p, ctx, room.Room.Id, "owner")
 	if len(view.Players) != 20 || view.Grimoire == nil {
 		t.Fatal("не сохранена подготовка двадцати участников")
 	}
@@ -81,6 +82,7 @@ func TestStage5ScriptsStartAndTravellerAdmission(t *testing.T) {
 			}
 			_, err = p.StartGame(ctx, "owner", room.Room.Id, "start", access.StartGame{})
 			must(t, err)
+			finishRoleDeal(t, p, ctx, room.Room.Id, "owner")
 			var record access.GameRecord
 			must(t, db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&record).Error)
 			record.State.Phase = "day"

@@ -125,6 +125,7 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 			t.Fatal("повторный старт изменил места")
 		}
 	}
+	finishHTTPDeal(t, h, base, players, users)
 	connection, _, err := dial(t, wsBase, players[2], testOrigin, []string{"blood.v1"})
 	if err != nil {
 		t.Fatal(err)
@@ -234,11 +235,12 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	}
 	request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: nominee}, 200)
 	apply(game.Command{Kind: "resolve_nomination"})
+	apply(game.Command{Kind: "advance"})
 	if view.Phase != "voting" || view.Ballot == nil {
 		t.Fatal("голосование не началось")
 	}
 	for _, b := range players {
-		request(b, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+		request(b, base+"/game/commands", game.Command{Kind: "vote", TargetID: view.Ballot.NomineeID, Yes: true}, 200)
 	}
 	for view.Ballot != nil {
 		apply(game.Command{Kind: "count_vote"})
@@ -246,7 +248,6 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	if view.BlockID != nominee || view.BlockVotes != 7 {
 		t.Fatal("не подсчитаны голоса по кругу")
 	}
-	apply(game.Command{Kind: "advance"})
 	apply(game.Command{Kind: "advance"})
 	if script != contracts.ScriptTroubleBrewing {
 		if view.Winner != "" {
@@ -264,13 +265,13 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 		apply(game.Command{Kind: "advance"})
 		request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
 		apply(game.Command{Kind: "resolve_nomination"})
+		apply(game.Command{Kind: "advance"})
 		for _, browser := range players {
-			request(browser, base+"/game/commands", game.Command{Kind: "vote", Yes: true}, 200)
+			request(browser, base+"/game/commands", game.Command{Kind: "vote", TargetID: view.Ballot.NomineeID, Yes: true}, 200)
 		}
 		for view.Ballot != nil {
 			apply(game.Command{Kind: "count_vote"})
 		}
-		apply(game.Command{Kind: "advance"})
 		apply(game.Command{Kind: "advance"})
 	}
 	if view.Winner != "good" || view.Phase != "finished" {

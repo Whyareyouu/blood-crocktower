@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import type { GameView } from '@shared/api';
 import { Button, Input, Text } from '@shared/ui';
@@ -34,9 +33,11 @@ export const PublicReactions = ({
 
   return (
     <details>
-      <summary className={styles.elementsummary}>Публичные и отложенные способности</summary>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+        Публичные и отложенные способности
+      </summary>
       <Form onSubmit={handleReactionChoice}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Публичный выбор Олуха после смерти
           <PlayerSelect view={view} name="target" disabled={disabled} />
         </label>
@@ -48,19 +49,26 @@ export const PublicReactions = ({
           основную цель; Судья отмечает решение о казни. Заявка не проверяет скрытые условия
           способности.
         </Text>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Основная цель
           <PlayerSelect view={view} name="target" disabled={disabled} optional />
         </label>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Первая цель Матроны
           <PlayerSelect view={view} name="first" disabled={disabled} optional />
         </label>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Вторая цель Матроны
           <PlayerSelect view={view} name="second" disabled={disabled} optional />
         </label>
-        <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+        <label
+          className={[
+            'my-4 grid min-w-0 gap-2',
+            'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Input type="checkbox" name="yes" disabled={disabled} />
           Подтвердить решение
         </label>

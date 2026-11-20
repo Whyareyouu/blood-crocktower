@@ -480,7 +480,10 @@ func TestProgramVoteAcceptanceDoesNotRevealVoudonImpairment(t *testing.T) {
 	poisoned.player("1").Poisoned = true
 	programOK(t, s, "0", Command{Kind: "vote", Yes: true})
 	programOK(t, poisoned, "0", Command{Kind: "vote", Yes: true})
-	if !reflect.DeepEqual(Project(s, "0", false), Project(poisoned, "0", false)) {
+	view, poisonedView := Project(s, "0", false), Project(poisoned, "0", false)
+	// Часы синхронизации не зависят от состояния роли и могут перейти границу мс.
+	view.Arbitration.ServerTime, poisonedView.Arbitration.ServerTime = "", ""
+	if !reflect.DeepEqual(view, poisonedView) {
 		t.Fatal("Приём голоса раскрыл отравление Вудуиста")
 	}
 	programOK(t, s, "0", Command{Kind: "advance"})

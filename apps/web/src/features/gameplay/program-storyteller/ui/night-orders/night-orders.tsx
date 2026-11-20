@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import type { GameArbitration, GameView } from '@shared/api';
@@ -54,7 +53,7 @@ export const NightOrders = ({
 
   return (
     <details open>
-      <summary className={styles.elementsummary}>Личные ночные заявки</summary>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>Личные ночные заявки</summary>
       <Text>
         Формы одинаковы у всех. Добавьте выбор для каждой способности, которой хотите
         воспользоваться. Для пропуска необязательной способности отправьте заявку без целей. При
@@ -74,7 +73,7 @@ export const NightOrders = ({
         ))}
       </ol>
       <Form onSubmit={handleNightChoice}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Заявленная способность
           <Select name="ability" disabled={disabled || arbitration.ready}>
             {playableRoles.map((r) => (
@@ -88,9 +87,11 @@ export const NightOrders = ({
           Для обмена Цирюльника Демон сохраняет заявку со способностью «Цирюльник» и двумя целями
           либо без целей для отказа от обмена.
         </Text>
-        <div className={styles['game-grid']}>
+        <div
+          className={'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'}
+        >
           {['first', 'second', 'third'].map((name, i) => (
-            <label className={styles.elementlabel} key={name}>
+            <label className={'my-4 grid min-w-0 gap-2'} key={name}>
               Цель {i + 1}
               <PlayerSelect
                 view={view}
@@ -101,7 +102,7 @@ export const NightOrders = ({
             </label>
           ))}
         </div>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Выбранная / угаданная роль (Философ, Игрок, Ведьма, Цереновус, Придворный)
           <Select name="role" disabled={disabled || arbitration.ready}>
             <option value="">Не требуется</option>
@@ -112,13 +113,20 @@ export const NightOrders = ({
             ))}
           </Select>
         </label>
-        <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+        <label
+          className={[
+            'my-4 grid min-w-0 gap-2',
+            'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Input name="yes" type="checkbox" disabled={disabled || arbitration.ready} />
           Использовать необязательную способность (Профессор, Ассасин, Придворный)
         </label>
         <Button disabled={disabled || arbitration.ready}>Добавить личную заявку</Button>
       </Form>
-      <div className={styles['toolbar']}>
+      <div className={'flex flex-wrap items-center gap-3'}>
         <Button disabled={disabled || arbitration.ready} onClick={handleClearOrders}>
           Очистить мои заявки
         </Button>
@@ -127,11 +135,18 @@ export const NightOrders = ({
         </Button>
       </div>
       <Form onSubmit={handleVisitConsent}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Согласие на визит заявленной Куртизанки
           <PlayerSelect view={view} name="visitor" disabled={disabled || arbitration.ready} />
         </label>
-        <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+        <label
+          className={[
+            'my-4 grid min-w-0 gap-2',
+            'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Input name="yes" type="checkbox" disabled={disabled || arbitration.ready} />Я согласен на
           визит этого игрока этой ночью
         </label>

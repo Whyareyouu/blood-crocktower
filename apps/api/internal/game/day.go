@@ -1,5 +1,93 @@
 package game
 
+import "sort"
+
+// Круг по кандидатам — согласованное изменение правил проекта (макет 06),
+// а не официальная схема поднятых рук. Старые сохранения сохраняют свой порядок.
+func (s *State) openCandidateWindow() error {
+	sort.SliceStable(s.Nominees, func(i, j int) bool {
+		return s.player(s.Nominees[i].NomineeID).Seat < s.player(s.Nominees[j].NomineeID).Seat
+	})
+	for _, candidate := range s.Nominees {
+		if candidate.Completed {
+			continue
+		}
+		order := []string{}
+		for _, player := range s.Players {
+			if !player.Exiled {
+				order = append(order, player.ID)
+			}
+		}
+		threshold := (s.livingVoters() + 1) / 2
+		if s.voudonActive() {
+			threshold = 1
+		}
+		s.Ballot = &Ballot{NominatorID: candidate.NominatorID, NomineeID: candidate.NomineeID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: threshold}
+		s.Phase = "voting"
+		return nil
+	}
+	s.Phase = "execution"
+	return nil
+}
+
+func (s *State) castCandidateVote(actor *Player, c Command) error {
+	if actor == nil || actor.Exiled || s.Phase != "voting" || s.Ballot == nil || !c.Yes || c.TargetID != s.Ballot.NomineeID {
+		return invalid("Выберите кандидата в открытом окне голосования.")
+	}
+	if s.RoundVotes[actor.ID] != "" {
+		return invalid("Голос за этот круг уже использован.")
+	}
+	publicVoudon := false
+	for _, player := range s.Players {
+		if player.Role == "voudon" && player.PublicAlive && !player.Exiled {
+			publicVoudon = true
+		}
+	}
+	if !publicVoudon && !actor.PublicAlive && !actor.GhostVote {
+		return invalid("Посмертный голос уже использован.")
+	}
+	if s.RoundVotes == nil {
+		s.RoundVotes = map[string]string{}
+	}
+	s.RoundVotes[actor.ID] = s.Ballot.NomineeID
+	s.Ballot.Hands[actor.ID] = true
+	return nil
+}
+
+func (s *State) closeCandidateWindow() error {
+	if s.Pending != nil || s.Ballot == nil || s.Phase != "voting" {
+		return invalid("Нет открытого окна кандидата.")
+	}
+	id := s.Ballot.NomineeID
+	// Переиспользуем подсчёт весов, посмертных голосов, порога и равенства.
+	// Скрытые ограничения применяются только при подсчёте в обоих режимах.
+	for s.Ballot != nil {
+		b := s.Ballot
+		if b.Index < len(b.Order) {
+			p := s.player(b.Order[b.Index])
+			voudon := s.voudonActive()
+			if (voudon && p.PublicAlive && p.Role != "voudon") || (!voudon && !p.PublicAlive && !p.GhostVote) || (!voudon && p.Role == "beggar" && s.extras().Tokens[p.ID] < 1) {
+				b.Hands[p.ID] = false
+			}
+		}
+		if err := s.countVote(); err != nil {
+			return err
+		}
+	}
+	for i := range s.Nominees {
+		if s.Nominees[i].NomineeID == id {
+			s.Nominees[i].Completed = true
+			for j := len(s.History) - 1; j >= 0; j-- {
+				if s.History[j].Kind == "ballot" && s.History[j].TargetID == id && s.History[j].Day == s.Day {
+					s.Nominees[i].Votes = s.History[j].Number
+					break
+				}
+			}
+		}
+	}
+	return s.openCandidateWindow()
+}
+
 func (s *State) resolveNomination(c Command) error {
 	pending := s.Pending
 	if pending == nil || pending.Kind != "nomination" || s.Phase != "nominations" {
@@ -24,6 +112,11 @@ func (s *State) resolveNomination(c Command) error {
 			}
 			return nil
 		}
+	}
+	if s.CandidateVoting {
+		s.Nominees = append(s.Nominees, Nominee{NominatorID: nominator.ID, NomineeID: nominee.ID})
+		s.Pending = nil
+		return nil
 	}
 	order := []string{}
 	at := 0

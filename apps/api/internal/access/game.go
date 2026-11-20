@@ -218,6 +218,8 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		if err != nil {
 			return ErrInvalid
 		}
+		state.CandidateVoting = true
+		state.EnableRoleDeal()
 		for _, player := range players {
 			if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: player.ID}).Update("seat", player.Seat).Error; err != nil {
 				return err

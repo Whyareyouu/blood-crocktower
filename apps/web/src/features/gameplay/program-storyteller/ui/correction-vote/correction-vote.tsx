@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import type { GameProposal, GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import type { Send } from '../../model/types';
@@ -39,7 +38,7 @@ export const CorrectionVote = ({
   }[proposal.status];
 
   return (
-    <li className={styles.card}>
+    <li className={'my-4 rounded-xl border border-solid border-(--border) p-4 whitespace-pre-wrap'}>
       <Text>
         <strong>{proposal.text}</strong>
       </Text>
@@ -60,7 +59,7 @@ export const CorrectionVote = ({
           <Text>Партия приостановлена. Отключившиеся участники учитываются.</Text>
           <Text>Голосуют: {eligible.map(nameOf).join(', ')}.</Text>
           {canVote ? (
-            <div className={styles.actions} aria-label="Ваш голос за исправление">
+            <div className={'flex flex-wrap gap-3'} aria-label="Ваш голос за исправление">
               <Button
                 onClick={handleYes}
                 disabled={disabled || remaining === 0}

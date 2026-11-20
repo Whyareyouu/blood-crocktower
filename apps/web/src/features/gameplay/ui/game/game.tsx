@@ -1,6 +1,5 @@
 'use client';
 
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
@@ -16,7 +15,10 @@ import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { StorytellerPanel } from '../storyteller-panel';
 import { GameResult } from '../game-result';
-import { PublicHistory } from '../public-history';
+import { GameTable } from '../game-table/game-table';
+import { Nomination } from '../nomination/nomination';
+import { GameNotes } from '../game-notes/game-notes';
+import { RoleDeal } from '../role-deal/role-deal';
 
 const GamePanel = ({
   room,
@@ -45,6 +47,7 @@ const GamePanel = ({
   const disabled =
     networkDisabled ||
     !!view?.recoveryPaused ||
+    !!view?.arbitration?.paused ||
     !!view?.arbitration?.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
 
   const send: Send = (command) =>
@@ -86,10 +89,10 @@ const GamePanel = ({
   const handleResumeRecovery = () => send({ kind: 'resume' });
 
   return (
-    <div className={styles['game-panel']} aria-labelledby="game-title">
-      <div className={styles['toolbar']}>
+    <div className="grid min-w-0 gap-6" aria-labelledby="game-title">
+      <div className="sr-only">
         <Title as="h3" variant="subsection" id="game-title" tabIndex={-1}>
-          Городская площадь
+          Партия
         </Title>
         <Text role="status">
           {phases[view.phase] ?? view.phase} · день {view.day}
@@ -99,7 +102,10 @@ const GamePanel = ({
         <GameResult result={view.result} winner={view.winner} players={view.players} />
       )}
       {view.recoveryPaused && (
-        <div className={styles['ballot']} role="status">
+        <div
+          className="grid gap-4 rounded-xl border border-solid border-(--border) bg-card p-4"
+          role="status"
+        >
           <Text>
             Партия восстановлена после перезапуска сервера и находится на паузе. Места, персонажи,
             сообщения и сохранённые выборы сохранены. Ведущий может продолжить с прежнего момента.
@@ -111,35 +117,10 @@ const GamePanel = ({
           )}
         </div>
       )}
-      {room.room.mode === 'program_storyteller' && (
-        <ProgramTools
-          room={room}
-          view={view}
-          disabled={networkDisabled || !!view.recoveryPaused}
-          send={send}
-          userId={userId}
-        />
+      <GameTable view={view} />
+      {view.deal?.turnId && (
+        <RoleDeal view={view} userId={userId} send={send} disabled={disabled} />
       )}
-      <ol className={styles['town-circle']} aria-label="Игроки по часовой стрелке">
-        {view.players.map((p) => (
-          <li key={p.id} className={p.alive ? '' : styles['dead']}>
-            <span className={styles['seat-number']} aria-hidden="true">
-              {p.seat + 1}
-            </span>
-            <strong>
-              {p.name}
-              {p.id === userId && ' · вы'}
-            </strong>
-            <span>
-              {p.alive ? 'Жив' : 'Мёртв'}
-              {!p.alive &&
-                (p.ghostVote ? ' · посмертный голос сохранён' : ' · посмертный голос потрачен')}
-              {p.travelerRole && ` · Странник: ${roleName(p.travelerRole)}`}
-              {p.exiled && ' · изгнан'}
-            </span>
-          </li>
-        ))}
-      </ol>
       {view.fabled?.length ? (
         <Text>Сказочники в игре: {view.fabled.map(roleName).join(', ')}</Text>
       ) : null}
@@ -157,7 +138,7 @@ const GamePanel = ({
         </Text>
       )}
       {view.phase === 'fiddler' && playing && !finished && (
-        <div className={styles['ballot']}>
+        <div className="grid gap-4 rounded-xl border border-solid border-(--border) bg-card p-4">
           <Title as="h4" variant="subtitle">
             Финальный выбор Скрипача
           </Title>
@@ -191,15 +172,21 @@ const GamePanel = ({
           })}
         </div>
       )}
-      {self && <PrivateCharacter self={self} name={name} />}
+      <div className="flex flex-wrap gap-3" aria-label="Личные действия">
+        {self && <PrivateCharacter key={self.role} self={self} name={name} />}
+        {playing && <GameNotes />}
+        {playing && !finished && view.phase === 'nominations' && (
+          <Nomination view={view} userId={userId} disabled={disabled} send={send} />
+        )}
+      </div>
       {ballot && !finished && (
         <GameBallotPanel
+          userId={userId}
           ballot={ballot}
           name={name}
           playing={playing}
           finished={finished}
           disabled={disabled}
-          userId={userId}
           publicVoudon={publicVoudon}
           view={view}
           send={send}
@@ -212,7 +199,7 @@ const GamePanel = ({
         view.players.some((p) => p.travelerRole && p.alive && !p.exiled) &&
         !ballot && (
           <Form onSubmit={handleExile}>
-            <label className={styles.elementlabel}>
+            <label className="my-4 grid gap-2">
               Предложить изгнание Странника
               <Select name="target" required disabled={disabled}>
                 {view.players
@@ -224,7 +211,7 @@ const GamePanel = ({
                   ))}
               </Select>
             </label>
-            <Text className={styles['field-help']}>
+            <Text className="text-sm text-muted-foreground">
               За изгнание голосуют и живые, и мёртвые; посмертный голос не расходуется. Изгнание
               может вызвать смерть, но не считается казнью; игрок остаётся участником партии.
             </Text>
@@ -244,6 +231,15 @@ const GamePanel = ({
           change={change}
         />
       )}
+      {room.room.mode === 'program_storyteller' && (
+        <ProgramTools
+          room={room}
+          userId={userId}
+          view={view}
+          disabled={networkDisabled || !!view.recoveryPaused}
+          send={send}
+        />
+      )}
       {storyteller && view.grimoire && (
         <StorytellerPanel
           view={view}
@@ -255,14 +251,14 @@ const GamePanel = ({
           night={night}
         />
       )}
-      <PublicHistory history={view.history} players={view.players} expanded={finished} />
+
       <Text>
         <Link href="/rules" target="_blank" rel="noreferrer">
           Справочник всех 99 персонажей и общих механик
         </Link>
       </Text>
       <details>
-        <summary className={styles.elementsummary}>Способности сценария</summary>
+        <summary className="min-h-11 cursor-pointer py-2 text-link">Способности сценария</summary>
         <dl>
           {scriptRoles(room.room.script).map((role) => (
             <div key={role.id}>

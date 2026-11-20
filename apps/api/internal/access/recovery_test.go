@@ -41,6 +41,7 @@ func recoveryMatch(t *testing.T, mode contracts.Mode) (*access.Policy, *gorm.DB,
 	}
 	_, err = p.StartGame(ctx, "owner", r.Room.Id, "start", start)
 	must(t, err)
+	finishRoleDeal(t, p, ctx, r.Room.Id, "owner")
 	return p, db, ctx, r.Room.Id
 }
 
@@ -56,6 +57,12 @@ func assertJournal(t *testing.T, db *gorm.DB, roomID string, count int) {
 	var events []access.GameEvent
 	must(t, db.Where(&access.GameEvent{RoomID: roomID}).Order("sequence").Find(&events).Error)
 	record := savedGame(t, db, roomID)
+	// Отдельно учитываются сохранённые выборы карт до основных событий сценария.
+	for _, event := range events {
+		if event.Kind == "take_card" {
+			count++
+		}
+	}
 	if len(events) != count || record.Version != uint64(count) {
 		t.Fatalf("Журнал и состояние расходятся: %d/%d, ожидается %d", len(events), record.Version, count)
 	}

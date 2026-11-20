@@ -13,6 +13,7 @@ import type { ChangeEvent } from 'react';
 import { useClientState } from '@shared/model';
 import { modes, scripts, states } from '../../lib/constants';
 import { useLobbyContext } from '../../model/context';
+import { WatchRoomCard } from '../watch-room/watch-room';
 import { RoomCard } from '../room-card';
 import { CreateRoom } from '../create-room/create-room';
 
@@ -190,10 +191,26 @@ export const RoomBrowser = () => {
         <TabsContent value="watch">
           <div className="rounded-xl bg-card p-6">
             <Title as="h2">Наблюдение за партиями</Title>
-            <Text className="text-muted-foreground">
-              Режим зрителя появится вместе с игровым интерфейсом. Сейчас можно присоединиться к
-              открытой игре или подать заявку Странником.
+            <Text className="text-sm text-muted-foreground">
+              Зрителям доступны круг участников, общий чат и публичный журнал. Скрытые роли и личные
+              беседы остаются закрытыми.
             </Text>
+            {rooms === null ? (
+              <Text role="status">Загружаем партии…</Text>
+            ) : rooms.rooms.some((room) => ['running', 'paused'].includes(room.state)) ? (
+              <ul className="m-0 list-none p-0">
+                {rooms.rooms
+                  .filter((room) => ['running', 'paused'].includes(room.state))
+                  .map((room) => (
+                    <WatchRoomCard key={room.id} room={room} />
+                  ))}
+              </ul>
+            ) : (
+              <Text>
+                Сейчас нет начатых партий. Вернитесь позже или присоединитесь к ожидающему лобби во
+                вкладке «Играть».
+              </Text>
+            )}
           </div>
         </TabsContent>
       </Tabs>

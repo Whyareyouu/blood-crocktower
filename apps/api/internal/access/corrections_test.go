@@ -31,6 +31,7 @@ func persistedCorrection(t *testing.T) (*access.Policy, *gorm.DB, context.Contex
 	}
 	_, err = p.StartGame(ctx, "owner", r.Room.Id, "start", access.StartGame{})
 	must(t, err)
+	finishRoleDeal(t, p, ctx, r.Room.Id, "owner")
 	view, err := p.GameCommand(ctx, "owner", r.Room.Id, "proposal", game.Command{Kind: "propose", Ability: "review", Text: "Разбор события", Reason: "Неточное публичное заявление"})
 	must(t, err)
 	return p, db, ctx, r.Room.Id, view.Arbitration.Proposals[0].ID

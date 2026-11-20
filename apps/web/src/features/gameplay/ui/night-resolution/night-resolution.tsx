@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
@@ -48,7 +47,7 @@ export const NightResolution = ({
   };
 
   return (
-    <Form className={styles['night-resolution']} onSubmit={handleNightResolve}>
+    <Form className={'grid gap-4'} onSubmit={handleNightResolve}>
       <Title as="h4" variant="subtitle">
         Ночной шаг {grimoire.nightIndex + 1} из {grimoire.nightQueue.length}: {player?.name} ·{' '}
         {roleName(step.role)}
@@ -61,15 +60,17 @@ export const NightResolution = ({
           : 'ещё не отправлен'}
         .
       </Text>
-      <Text className={styles['field-help']}>
+      <Text className={'my-2 text-sm text-muted-foreground'}>
         Заполните поля текущей способности. Для Прачки, Библиотекаря и Сыщика — две цели и роль; для
         Гадалки — две цели; для Монаха, Отравителя, Беса, Дворецкого и Смотрителя воронов — одна
         цель. При отравлении или опьянении задайте ложный результат числом, ответом или ролью.
         Обязательный выбор отключившегося игрока не отправляется автоматически.
       </Text>
-      <div className={styles['game-grid']}>
+      <div
+        className={'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'}
+      >
         {['first', 'second', 'third'].map((key, i) => (
-          <label className={styles.elementlabel} key={key}>
+          <label className={'my-4 grid min-w-0 gap-2'} key={key}>
             Цель {i + 1}
             <Select name={key} defaultValue={choice?.targets?.[i] ?? ''} disabled={disabled}>
               <PlayerOptions view={view} optional />
@@ -78,14 +79,16 @@ export const NightResolution = ({
         ))}
       </div>
       {step.role === 'dreamer' && (
-        <div className={styles['game-grid']}>
-          <label className={styles.elementlabel}>
+        <div
+          className={'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'}
+        >
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Добрая роль Сновидца
             <Select name="dreamer-good" required disabled={disabled}>
               <RoleOptions good />
             </Select>
           </label>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Злая роль Сновидца
             <Select name="dreamer-evil" required disabled={disabled}>
               {playableRoles
@@ -99,14 +102,16 @@ export const NightResolution = ({
           </label>
         </div>
       )}
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Узнанная или назначаемая роль
         <Select name="role" defaultValue="" disabled={disabled}>
           <RoleOptions optional />
         </Select>
       </label>
-      <div className={styles['game-grid']}>
-        <label className={styles.elementlabel}>
+      <div
+        className={'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'}
+      >
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Числовой результат
           <Input
             name="number"
@@ -117,35 +122,42 @@ export const NightResolution = ({
             disabled={disabled}
           />
         </label>
-        <label className={[styles.elementlabel, styles['check']].filter(Boolean).join(' ')}>
+        <label
+          className={[
+            'my-4 grid min-w-0 gap-2',
+            'flex min-h-11 items-center gap-3 [&_input]:m-0 [&_input]:min-h-5 [&_input]:w-5',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Input name="yes" type="checkbox" disabled={disabled} />
           Ответ «да»
         </label>
       </div>
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Дополнительная цель / перенаправление смерти
         <Select name="targetId" defaultValue="" disabled={disabled}>
           <PlayerOptions view={view} optional />
         </Select>
       </label>
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Преемник / вторая дополнительная цель
         <Select name="successorId" defaultValue="" disabled={disabled}>
           <PlayerOptions view={view} optional />
         </Select>
       </label>
       {step.role === 'chef' && (
-        <Text className={styles['field-help']}>
+        <Text className={'my-2 text-sm text-muted-foreground'}>
           Для Повара сторону Шпиона или Отшельника можно определить отдельно для каждой соседней
           пары.
         </Text>
       )}
       <RegistrationFields grimoire={grimoire} chef={step.role === 'chef'} />
-      <label className={styles.elementlabel}>
+      <label className={'my-4 grid min-w-0 gap-2'}>
         Адресный результат или пояснение
         <Textarea name="text" rows={3} maxLength={2000} disabled={disabled} />
       </label>
-      <Text className={styles['field-help']}>
+      <Text className={'my-2 text-sm text-muted-foreground'}>
         Поля цели перенаправления и преемника также используются специальными способностями.
         Указывайте решение согласно тексту текущего персонажа.
       </Text>

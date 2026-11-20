@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import type { GameArbitration, GameView } from '@shared/api';
 import { Button } from '@shared/ui';
 import { Send } from '../../model/types';
@@ -33,18 +32,22 @@ export const ModeratorControls = ({
   };
 
   return (
-    <div className={styles['toolbar']}>
+    <div className={'flex flex-wrap items-center gap-3'}>
       <Button disabled={disabled || arbitration.paused} onClick={handleAdvance}>
         {night
           ? 'Завершить общий ночной шаг'
           : view.ballot
-            ? 'Подсчитать следующий голос'
+            ? view.candidateVoting && view.ballot.kind !== 'exile'
+              ? 'Закрыть окно кандидата'
+              : 'Подсчитать следующий голос'
             : view.pending
               ? 'Разрешить публичную заявку'
               : view.phase === 'day'
                 ? 'Открыть номинации'
                 : view.phase === 'nominations'
-                  ? 'Завершить номинации и провести казнь'
+                  ? view.candidateVoting
+                    ? 'Закрыть номинации и начать голосование'
+                    : 'Завершить номинации и провести казнь'
                   : 'Продолжить партию'}
       </Button>
       <Button disabled={disabled || arbitration.paused} onClick={handlePause}>

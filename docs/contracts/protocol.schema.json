@@ -1488,7 +1488,8 @@
             "reaction_choice",
             "retry_step",
             "visit_consent",
-            "proposal_vote"
+            "proposal_vote",
+            "take_card"
           ]
         },
         "playerId": {
@@ -2009,6 +2010,23 @@
         },
         "arbitration": {
           "$ref": "#/$defs/GameArbitration"
+        },
+        "candidateVoting": {
+          "type": "boolean"
+        },
+        "nominees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameNominee"
+          },
+          "maxItems": 20
+        },
+        "voteTargetId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "deal": {
+          "$ref": "#/$defs/GameRoleDeal"
         }
       }
     },
@@ -3069,6 +3087,78 @@
           "items": {
             "$ref": "#/$defs/AccountHistoryEntry"
           }
+        }
+      }
+    },
+    "GameNominee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nominatorId",
+        "nomineeId",
+        "votes",
+        "completed"
+      ],
+      "properties": {
+        "nominatorId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "nomineeId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "votes": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SpectatorView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room",
+        "game",
+        "messages"
+      ],
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/RoomSummary"
+        },
+        "game": {
+          "$ref": "#/$defs/GameView"
+        },
+        "messages": {
+          "$ref": "#/$defs/MessageList"
+        }
+      }
+    },
+    "GameRoleDeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taken",
+        "total"
+      ],
+      "properties": {
+        "taken": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "maxProperties": 20
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 20
+        },
+        "turnId": {
+          "type": "string",
+          "maxLength": 4000
         }
       }
     }

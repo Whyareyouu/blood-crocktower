@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Form } from '@shared/ui';
 import type { RoomView } from '@shared/api';
 import { Button, Select, Text, Textarea } from '@shared/ui';
@@ -28,13 +27,15 @@ export const ModeratorProposal = ({
 
   return (
     <details>
-      <summary className={styles.elementsummary}>Безопасное предложение модератора</summary>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+        Безопасное предложение модератора
+      </summary>
       <Text>
         Предложение публикуется до применения. На голосование отводится 60 секунд; создатель не
         голосует. Для принятия достаточно половины допущенных участников с округлением вверх.
       </Text>
       <Form onSubmit={handlePropose}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Предложение
           <Select name="proposal" disabled={disabled}>
             <option value="review">Разбор публичного события</option>
@@ -43,11 +44,11 @@ export const ModeratorProposal = ({
             <option value="cancel">Отмена неразрешённой публичной заявки</option>
           </Select>
         </label>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Описание исправления без скрытых сведений
           <Textarea name="text" required maxLength={2000} disabled={disabled} />
         </label>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Причина без скрытых сведений
           <Textarea name="reason" required maxLength={2000} disabled={disabled} />
         </label>

@@ -1,4 +1,3 @@
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import type { GameAssignment, GameView } from '@shared/api';
@@ -63,14 +62,16 @@ export const PublicAbilities = ({
 
   return (
     <details>
-      <summary className={styles.elementsummary}>Заявления и особые дневные действия</summary>
-      <Text className={styles['field-help']}>
+      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
+        Заявления и особые дневные действия
+      </summary>
+      <Text className={'my-2 text-sm text-muted-foreground'}>
         Формы одинаковы для всех персонажей. Публичное заявление не подтверждает вашу настоящую
         способность.
       </Text>
       {view.players.some((p) => p.travelerRole === 'beggar' && !p.exiled) && (
         <Form onSubmit={handleDonateVote}>
-          <label className={styles.elementlabel}>
+          <label className={'my-4 grid min-w-0 gap-2'}>
             Передать свой посмертный голос Нищему
             <Select name="target" required disabled={disabled}>
               {view.players
@@ -86,7 +87,7 @@ export const PublicAbilities = ({
         </Form>
       )}
       {view.fabled?.includes('duchess') && (
-        <div className={styles['toolbar']}>
+        <div className={'flex flex-wrap items-center gap-3'}>
           <Button disabled={disabled} onClick={handleDuchessVisit}>
             Посетить Герцогиню
           </Button>
@@ -96,14 +97,14 @@ export const PublicAbilities = ({
         </div>
       )}
       <Form onSubmit={handleGossip}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Публичная сплетня
           <Textarea name="text" required maxLength={2000} disabled={disabled} />
         </label>
         <Button disabled={disabled}>Заявить сплетню</Button>
       </Form>
       <Form onSubmit={handleMoonchild}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Публичный выбор Лунного дитя
           <Select name="target" disabled={disabled} required>
             <PlayerOptions view={view} />
@@ -112,14 +113,14 @@ export const PublicAbilities = ({
         <Button disabled={disabled}>Объявить выбор</Button>
       </Form>
       <Form onSubmit={handleAbility}>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Приватное обращение
           <Select name="role" disabled={disabled}>
             <option value="artist">Вопрос Художника</option>
             <option value="savant">Два утверждения Учёного</option>
           </Select>
         </label>
-        <label className={styles.elementlabel}>
+        <label className={'my-4 grid min-w-0 gap-2'}>
           Вопрос или пояснение
           <Textarea name="text" maxLength={2000} rows={2} disabled={disabled} />
         </label>
@@ -130,14 +131,19 @@ export const PublicAbilities = ({
           Публичное жонглирование: до пяти пар
         </Title>
         {[1, 2, 3, 4, 5].map((n) => (
-          <div className={styles['game-grid']} key={n}>
-            <label className={styles.elementlabel}>
+          <div
+            className={
+              'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4'
+            }
+            key={n}
+          >
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Игрок {n}
               <Select name={`juggle-player-${n}`} disabled={disabled}>
                 <PlayerOptions view={view} optional />
               </Select>
             </label>
-            <label className={styles.elementlabel}>
+            <label className={'my-4 grid min-w-0 gap-2'}>
               Предполагаемая роль {n}
               <Select name={`juggle-role-${n}`} disabled={disabled}>
                 <RoleOptions optional />
