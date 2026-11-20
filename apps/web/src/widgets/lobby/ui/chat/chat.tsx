@@ -1,8 +1,9 @@
-import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import type { MessageList } from '@shared/api';
 import { Button, Form, Text, Textarea } from '@shared/ui';
 import { useChat } from '../../model/use-chat';
+import { useId } from 'react';
+import { Send } from 'lucide-react';
 
 export const Chat = ({
   title,
@@ -29,9 +30,10 @@ export const Chat = ({
     text,
     handleTextChange,
   } = useChat({ list, path, action, change });
+  const messageId = useId();
 
   return (
-    <div className={styles['chat']}>
+    <div className="flex min-w-0 grow flex-col gap-4">
       <Title as="h3" variant="subsection">
         {title}
       </Title>
@@ -44,7 +46,7 @@ export const Chat = ({
         <Text role="status">Загружаем сообщения…</Text>
       ) : (
         <div
-          className={styles['messages']}
+          className="max-h-96 min-h-48 grow overflow-y-auto overscroll-contain rounded-lg bg-background p-4"
           role="log"
           aria-label={title}
           aria-live="polite"
@@ -53,7 +55,7 @@ export const Chat = ({
           {displayed.length === 0 && <Text>Сообщений пока нет.</Text>}
           {displayed.map((m) => (
             <article key={m.id}>
-              <Text className={styles['message-meta']}>
+              <Text className="mb-1 text-sm text-muted-foreground">
                 <strong>{m.sender.login}</strong> ·{' '}
                 <time dateTime={m.sentAt}>
                   {new Date(m.sentAt).toLocaleTimeString('ru', {
@@ -62,26 +64,39 @@ export const Chat = ({
                   })}
                 </time>
               </Text>
-              <Text className={styles['message-text']}>{m.text}</Text>
+              <Text className="mt-0 whitespace-pre-wrap">{m.text}</Text>
             </article>
           ))}
           <div ref={end} />
         </div>
       )}
-      <Form methods={methods} onSubmit={handleSendMessage}>
-        <label className={styles.elementlabel}>
+      <Form methods={methods} onSubmit={handleSendMessage} className="mt-auto grid gap-3">
+        <label htmlFor={messageId} className="text-sm">
           Сообщение
+        </label>
+        <div className="flex items-end gap-3">
           <Textarea
+            id={messageId}
+            className="min-h-11"
             name="text"
             value={text}
             onChange={handleTextChange}
             required
             maxLength={2000}
-            rows={3}
+            rows={1}
             disabled={disabled}
           />
-        </label>
-        <Button disabled={disabled || !text.trim()}>Отправить</Button>
+          <Button
+            type="submit"
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            aria-label="Отправить сообщение"
+            disabled={disabled || !text.trim()}
+          >
+            <Send aria-hidden="true" />
+          </Button>
+        </div>
       </Form>
     </div>
   );

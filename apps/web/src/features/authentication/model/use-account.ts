@@ -40,7 +40,7 @@ export const useAccount = (mode: AuthMode) => {
 
   const expire = () => {
     setSession(null);
-    setError('Сессия завершена. Войдите снова.');
+    if (session) setError('Сессия завершена. Войдите снова.');
   };
 
   const sessionExpired = useEffectEvent(expire);

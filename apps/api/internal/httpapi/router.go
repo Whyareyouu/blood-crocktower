@@ -132,6 +132,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 	})
 	mux.HandleFunc("GET /api/v1/ws", s.websocket)
 	s.lobbyRoutes(mux)
+	s.accountRoutes(mux)
 	s.gameRoutes(mux)
 	s.startCorrectionTimer()
 	// Даже ещё не реализованные операции находятся за общей границей входа.

@@ -95,14 +95,22 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, schema string, value any
 		apiError(w, 415, contracts.ErrorCodeInvalidRequest, "Ожидается application/json.")
 		return false
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 8192)
+	limit := int64(8192)
+	if schema == "ProfileUpdate" {
+		limit = 7 * 1024 * 1024
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	data, err := io.ReadAll(r.Body)
 	if err != nil {
 		apiError(w, 400, contracts.ErrorCodeInvalidRequest, "Некорректный JSON или превышен размер запроса.")
 		return false
 	}
 	if contracts.Validate(schema, data) != nil || json.Unmarshal(data, value) != nil {
-		apiError(w, 400, contracts.ErrorCodeInvalidRequest, "Проверьте данные: логин — 3–32 латинских символа, цифры, _ или -; пароль — 12–128 символов.")
+		message := "Проверьте введённые данные и повторите запрос."
+		if schema == "Credentials" {
+			message = "Проверьте данные: логин — 3–32 латинских символа, цифры, _ или -; пароль — 12–128 символов."
+		}
+		apiError(w, 400, contracts.ErrorCodeInvalidRequest, message)
 		return false
 	}
 	return true

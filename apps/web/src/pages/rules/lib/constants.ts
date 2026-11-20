@@ -4,11 +4,4 @@ export const editions: Record<string, string> = {
   snv: 'Секты и Вистерии',
   fabled: 'Сказочники',
 };
-export const teams: Record<string, string> = {
-  townsfolk: 'Горожане',
-  outsider: 'Чужаки',
-  minion: 'Приспешники',
-  demon: 'Демоны',
-  traveller: 'Странники',
-  fabled: 'Сказочники',
-};
+export { teams } from '@entities/role';

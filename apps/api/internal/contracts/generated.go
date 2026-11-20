@@ -767,3 +767,32 @@ type RulesCatalog struct {
 	Roles          []CatalogRole     `json:"roles"`
 	Mechanics      []CatalogMechanic `json:"mechanics"`
 }
+
+type ProfileUpdate struct {
+	DisplayName     string  `json:"displayName"`
+	Description     string  `json:"description"`
+	CharacterGender string  `json:"characterGender"`
+	Avatar          *string `json:"avatar,omitempty"`
+}
+
+type UserProfile struct {
+	User            User    `json:"user"`
+	DisplayName     string  `json:"displayName"`
+	Description     string  `json:"description"`
+	CharacterGender string  `json:"characterGender"`
+	CreatedAt       string  `json:"createdAt"`
+	AvatarUrl       *string `json:"avatarUrl,omitempty"`
+}
+
+type AccountHistoryEntry struct {
+	Room          RoomSummary `json:"room"`
+	FinishedAt    string      `json:"finishedAt"`
+	Participation string      `json:"participation"`
+	Winner        string      `json:"winner"`
+	Role          *string     `json:"role,omitempty"`
+	Alignment     *string     `json:"alignment,omitempty"`
+}
+
+type AccountHistory struct {
+	Entries []AccountHistoryEntry `json:"entries"`
+}

@@ -2937,6 +2937,140 @@
           }
         }
       }
+    },
+    "ProfileUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName",
+        "description",
+        "characterGender"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "characterGender": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "female",
+            "male"
+          ]
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 6990508
+        }
+      }
+    },
+    "UserProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "displayName",
+        "description",
+        "characterGender",
+        "createdAt"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "characterGender": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "female",
+            "male"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "pattern": "^/api/v1/users/me/avatar\\?v=[a-f0-9]{64}$"
+        }
+      }
+    },
+    "AccountHistoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room",
+        "finishedAt",
+        "participation",
+        "winner"
+      ],
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/RoomSummary"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "participation": {
+          "type": "string",
+          "enum": [
+            "player",
+            "storyteller",
+            "spectator"
+          ]
+        },
+        "winner": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        }
+      }
+    },
+    "AccountHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountHistoryEntry"
+          }
+        }
+      }
     }
   }
 }

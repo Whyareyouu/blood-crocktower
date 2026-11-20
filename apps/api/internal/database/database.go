@@ -15,7 +15,7 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-const CurrentVersion = 8
+const CurrentVersion = 9
 
 type SchemaMigration struct {
 	Version   uint `gorm:"primaryKey;autoIncrement:false"`
@@ -89,6 +89,11 @@ func Migrate(ctx context.Context, db *gorm.DB) error {
 					return err
 				}
 				if err := access.InitializeGameJournal(tx); err != nil {
+					return err
+				}
+			}
+			if version == 9 {
+				if err := tx.AutoMigrate(&auth.Profile{}); err != nil {
 					return err
 				}
 			}

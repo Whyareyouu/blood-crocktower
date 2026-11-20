@@ -1,7 +1,16 @@
 import styles from './style.module.css';
 import { Title } from '@shared/ui';
 import type { GameCommand, GameGrimoire, GamePlayer, GameView, RoomView } from '@shared/api';
-import { Button, Text } from '@shared/ui';
+import {
+  Button,
+  Text,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@shared/ui';
 import { Change, Perform } from '../../model/types';
 import { Setup } from '../setup';
 
@@ -12,6 +21,7 @@ export const StartPreparation = ({
   action,
   change,
   onView,
+  compact = false,
 }: {
   room: RoomView;
   canStart: boolean;
@@ -19,6 +29,7 @@ export const StartPreparation = ({
   action: Perform;
   change: Change;
   onView: (view: GameView | null) => void;
+  compact?: boolean;
 }) => {
   const players: GamePlayer[] = room.participants
     .filter((p) => p.user.id !== room.storytellerId)
@@ -71,6 +82,48 @@ export const StartPreparation = ({
   const handleStart = () => {
     return start({});
   };
+
+  const waitingPlayers = room.participants.filter(
+    (participant) => participant.user.id !== room.storytellerId,
+  );
+  const ready =
+    waitingPlayers.length >= 5 &&
+    waitingPlayers.every((participant) => participant.ready && participant.seat !== undefined);
+
+  if (compact) {
+    if (!canStart) return null;
+    if (players.length > 15 && room.room.mode === 'human_storyteller')
+      return (
+        <Dialog>
+          <DialogTrigger
+            render={<Button type="button" variant="default" disabled={disabled || !ready} />}
+          >
+            Подготовить состав
+          </DialogTrigger>
+          <DialogContent className="max-w-(--content-max-width)">
+            <DialogHeader>
+              <DialogTitle>Подготовить состав партии</DialogTitle>
+              <DialogDescription>
+                Для 16–20 участников назначьте 5–15 обычных персонажей и роли Странников остальным.
+              </DialogDescription>
+            </DialogHeader>
+            <Setup
+              view={preview}
+              grimoire={grimoire}
+              script={room.room.script}
+              disabled={disabled}
+              submitLabel="Сохранить состав и начать подготовку"
+              send={handleStartWithAssignments}
+            />
+          </DialogContent>
+        </Dialog>
+      );
+    return (
+      <Button type="button" variant="default" disabled={disabled || !ready} onClick={handleStart}>
+        Начать игру
+      </Button>
+    );
+  }
 
   return (
     <div className={styles['game-panel']}>
