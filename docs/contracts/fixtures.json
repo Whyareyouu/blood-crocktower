@@ -26,6 +26,18 @@
     "valid": true
   },
   {
+    "name": "Создание приватного лобби с автоматическим ведущим",
+    "schema": "CreateRoom",
+    "value": {
+      "name": "98765432",
+      "script": "sects_and_violets",
+      "mode": "program_storyteller",
+      "capacity": 15,
+      "password": "987654321"
+    },
+    "valid": true
+  },
+  {
     "name": "Комната",
     "schema": "RoomView",
     "value": {

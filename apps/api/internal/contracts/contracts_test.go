@@ -134,6 +134,8 @@ func TestWireFixturesRoundTrip(t *testing.T) {
 				target = &contracts.Status{}
 			case "Credentials":
 				target = &contracts.Credentials{}
+			case "CreateRoom":
+				target = &contracts.CreateRoom{}
 			case "RoomView":
 				target = &contracts.RoomView{}
 			case "GameCommand":
