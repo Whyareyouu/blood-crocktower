@@ -45,7 +45,11 @@ export const RoomBrowser = () => {
         Игры
       </Title>
       <Tabs value={tab} onValueChange={handleTab}>
-        <TabsList className="self-start" variant="line" aria-label="Режим каталога">
+        <TabsList
+          className="pb-0 [&>[data-slot=tabs-trigger]]:relative [&>[data-slot=tabs-trigger]]:border-b-0 [&>[data-slot=tabs-trigger]]:pb-4 [&>[data-active]]:after:pointer-events-none [&>[data-active]]:after:absolute [&>[data-active]]:after:inset-x-4 [&>[data-active]]:after:bottom-0 [&>[data-active]]:after:h-2 [&>[data-active]]:after:rounded-t-full [&>[data-active]]:after:bg-ring"
+          variant="line"
+          aria-label="Режим каталога"
+        >
           <TabsTrigger value="play" className="flex-none basis-auto font-heading text-2xl">
             Играть
           </TabsTrigger>
