@@ -14,8 +14,39 @@ import {
 } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import { gamePhaseLabel } from '../../lib/constants';
+import { useDeadlineClock } from '../../program-storyteller';
+import styles from './night-turn-ring.module.css';
 
-const GameSeat = ({ player, count }: { player: GamePublicPlayer; count: number }) => {
+const nightTurnSeconds = 15;
+
+const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTime: string }) => {
+  const remaining = useDeadlineClock(expiresAt, serverTime, true);
+
+  const elapsed = Math.max(0, nightTurnSeconds - remaining);
+  const progress = {
+    '--night-turn-progress': `${(elapsed / nightTurnSeconds) * 100}%`,
+  } as CSSProperties;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute -inset-1 rounded-full ${styles.ring}`}
+      style={progress}
+    />
+  );
+};
+
+const GameSeat = ({
+  player,
+  count,
+  nightTurnEnd,
+  serverTime,
+}: {
+  player: GamePublicPlayer;
+  count: number;
+  nightTurnEnd?: string;
+  serverTime?: string;
+}) => {
   const { roleName } = useRoleCatalog();
 
   const angle = (player.seat / Math.max(count, 1)) * Math.PI * 2 - Math.PI / 2;
@@ -44,12 +75,17 @@ const GameSeat = ({ player, count }: { player: GamePublicPlayer; count: number }
             className={`relative grid size-12 place-items-center rounded-full border border-solid border-(--control-border) font-heading text-2xl ${player.alive ? 'bg-secondary' : 'bg-background text-muted-foreground'}`}
             aria-hidden="true"
           >
+            {nightTurnEnd && serverTime && (
+              <NightTurnRing key={nightTurnEnd} expiresAt={nightTurnEnd} serverTime={serverTime} />
+            )}
             {player.alive ? (
               player.name.slice(0, 1).toLocaleUpperCase('ru')
             ) : (
               <Skull className="size-6" />
             )}
-            <span className="absolute -start-2 -top-2 grid size-6 place-items-center rounded-full bg-background font-sans text-xs tabular-nums">
+            <span
+              className={`absolute grid place-items-center rounded-full bg-background font-sans text-xs tabular-nums ${nightTurnEnd ? '-start-3.5 -top-3.5 size-5' : '-start-2 -top-2 size-6'}`}
+            >
               {player.seat + 1}
             </span>
           </span>
@@ -78,6 +114,9 @@ const GameSeat = ({ player, count }: { player: GamePublicPlayer; count: number }
 
 export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhase?: boolean }) => {
   const night = ['night', 'first_night'].includes(view.phase);
+  const timer = view.arbitration?.timer;
+  const nightTurn =
+    night && timer?.kind === 'night_turn' && !view.arbitration?.paused ? timer : undefined;
   const nominees = view.nominees ?? [];
   const seats = Math.max(...view.players.map((player) => player.seat + 1), 1);
 
@@ -109,7 +148,15 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
             {[...view.players]
               .sort((a, b) => a.seat - b.seat)
               .map((player) => (
-                <GameSeat key={player.id} player={player} count={seats} />
+                <GameSeat
+                  key={player.id}
+                  player={player}
+                  count={seats}
+                  nightTurnEnd={player.id === nightTurn?.playerId ? nightTurn.expiresAt : undefined}
+                  serverTime={
+                    player.id === nightTurn?.playerId ? view.arbitration?.serverTime : undefined
+                  }
+                />
               ))}
           </ol>
         ) : (

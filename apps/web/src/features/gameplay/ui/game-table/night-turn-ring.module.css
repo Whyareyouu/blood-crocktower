@@ -1,0 +1,7 @@
+.ring {
+  background: conic-gradient(
+    var(--accent) 0 var(--night-turn-progress),
+    var(--border) var(--night-turn-progress) 100%
+  );
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 2px));
+}
