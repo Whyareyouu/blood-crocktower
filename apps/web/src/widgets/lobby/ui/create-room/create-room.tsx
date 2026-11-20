@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { CloudLightning, Flower2, MoonStar } from 'lucide-react';
+import { CloudLightning, Flower2, MoonStar, Plus } from 'lucide-react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useClientState } from '@shared/model';
 import {
@@ -89,6 +89,7 @@ export const CreateRoom = () => {
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger render={<Button type="button" variant="default" disabled={blocked} />}>
+        <Plus aria-hidden="true" />
         Создать лобби
       </DialogTrigger>
       <DialogContent className="max-w-(--content-max-width) md:max-w-3xl" aria-busy={busy}>

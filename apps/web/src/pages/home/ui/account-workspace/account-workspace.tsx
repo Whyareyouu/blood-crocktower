@@ -2,7 +2,7 @@
 
 import type { AuthMode } from '@features/authentication';
 import { useEffect } from 'react';
-import { Lobby, PublicRoomBrowser } from '@widgets/lobby';
+import { Lobby, RoomBrowser } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
 import { Text } from '@shared/ui';
 
@@ -30,9 +30,9 @@ const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean
           logoutPending={busy}
         />
       ) : (
-        <PublicRoomBrowser />
+        <RoomBrowser />
       )}
-      {session && (
+      {session && error && (
         <Text role="alert" className="text-destructive">
           {error}
         </Text>

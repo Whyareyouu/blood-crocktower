@@ -20,10 +20,10 @@ export const SiteHeader = () => {
 
   return (
     <header className="border-0 border-b border-solid border-(--border) bg-background">
-      <div className="mx-auto flex max-w-(--content-max-width) flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4 md:px-8">
+      <div className="mx-auto grid max-w-(--content-max-width) items-center gap-3 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link
           href="/"
-          className="flex items-center gap-3 font-heading text-2xl leading-(--line-heading) text-foreground no-underline"
+          className="flex items-center gap-3 justify-self-center font-heading lg:justify-self-start text-2xl leading-(--line-heading) text-foreground no-underline"
           aria-label="Кровь на часовой башне — каталог игр"
         >
           <svg
@@ -46,7 +46,7 @@ export const SiteHeader = () => {
             часовой башне
           </span>
         </Link>
-        <nav aria-label="Основная навигация" className="flex flex-wrap gap-4">
+        <nav aria-label="Основная навигация" className="flex flex-wrap justify-center gap-4">
           <Link
             href="/"
             aria-current={pathname === '/' ? 'page' : undefined}
@@ -62,7 +62,7 @@ export const SiteHeader = () => {
             Правила
           </Link>
         </nav>
-        <div className="ms-auto flex min-w-0 flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-3 lg:justify-end">
           <Button
             type="button"
             variant="outline"

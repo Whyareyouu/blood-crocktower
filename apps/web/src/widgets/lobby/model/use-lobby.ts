@@ -67,12 +67,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     mutationFn: (task: () => Promise<void>) => task(),
   });
   const [watchRoomId, setWatchRoomId] = useClientState('');
-  const [search, setSearch] = useClientState('');
-  const [script, setScript] = useClientState('');
-  const [mode, setMode] = useClientState('');
-  const [state, setState] = useClientState('');
-  const [available, setAvailable] = useClientState(false);
-  const [onlyMine, setOnlyMine] = useClientState(false);
   const [retry, setRetry] = useClientState(0);
   const [connectionEpoch, setConnectionEpoch] = useClientState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -371,15 +365,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const manager = room?.room.creator.id === session.user.id;
   const waiting = room?.room.state === 'waiting';
   const blocked = busy || !online;
-  const filtered = rooms?.rooms.filter(
-    (r) =>
-      (!script || r.script === script) &&
-      (!mode || r.mode === mode) &&
-      (!state || r.state === state) &&
-      (!available || r.joinable) &&
-      (!onlyMine || mine.includes(r.id)) &&
-      r.name.toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru')),
-  );
 
   const handleReconnect = () => {
     return setRetry((v) => v + 1);
@@ -393,20 +378,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     online,
     handleReconnect,
     error,
-    search,
-    setSearch,
-    script,
-    setScript,
-    mode,
-    setMode,
-    state,
-    setState,
-    available,
-    setAvailable,
-    onlyMine,
-    setOnlyMine,
     rooms,
-    filtered,
     archive,
     mine,
     blocked,

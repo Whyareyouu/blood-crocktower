@@ -1,17 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { GameTable, PublicHistory } from '@features/gameplay';
 import type { RoomSummary, SpectatorView } from '@shared/api';
 import { api } from '@shared/api';
 import { useClientState } from '@shared/model';
 import { Button, Text, Title, Tabs, TabsList, TabsTrigger, TabsContent } from '@shared/ui';
-import { useLobbyContext } from '../../model/context';
+import { LobbyContext, useLobbyContext } from '../../model/context';
 import { scripts, modes } from '../../lib/constants';
 
-export const WatchRoomCard = ({ room }: { room: RoomSummary }) => {
-  const { setWatchRoomId } = useLobbyContext();
+export const WatchRoomCard = ({ room, onSignIn }: { room: RoomSummary; onSignIn: () => void }) => {
+  const model = useContext(LobbyContext);
 
-  const handleWatch = () => setWatchRoomId(room.id);
+  const handleWatch = () => {
+    if (!model) return onSignIn();
+    model.setWatchRoomId(room.id);
+  };
 
   return (
     <li className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-0 border-t border-solid border-(--border) py-5">

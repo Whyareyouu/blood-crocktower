@@ -33,18 +33,7 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
     <li className="relative grid items-center gap-4 border-0 border-t border-solid border-(--border) py-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,.65fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="min-w-0">
         <Title as="h2" variant="subsection" className="m-0 font-semibold">
-          {model ? (
-            r.name
-          ) : (
-            <Button
-              type="button"
-              variant="link"
-              onClick={onSignIn}
-              className="text-left font-heading text-inherit after:absolute after:inset-0"
-            >
-              {r.name}
-            </Button>
-          )}
+          {r.name}
         </Title>
         <Text className="mb-0 mt-1 text-sm text-muted-foreground">{scripts[r.script]}</Text>
         <Text className="m-0 text-sm text-muted-foreground">Создатель: {r.creator.login}</Text>
@@ -59,7 +48,7 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
           {states[r.state]}
         </span>
       </Text>
-      <div className="relative z-10 min-w-0">
+      <div className="min-w-0">
         {mine.includes(r.id) ? (
           <Button
             type="button"
@@ -74,7 +63,7 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className={model ? 'w-full' : 'w-full after:absolute after:inset-0'}
             disabled={blocked || !r.joinable}
             onClick={handleJoinRoom}
           >
@@ -84,7 +73,7 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className={model ? 'w-full' : 'w-full after:absolute after:inset-0'}
             disabled={blocked}
             onClick={handleTravellerApplication}
           >
