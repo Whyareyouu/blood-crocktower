@@ -70,7 +70,7 @@ export const DialogHeader = ({ className, ...props }: ComponentProps<'div'>) => 
   <div
     {...props}
     data-slot="dialog-header"
-    className={cn('flex flex-col gap-2 pe-12', className)}
+    className={cn('flex flex-col gap-2 pt-12 sm:pt-0 sm:pe-12', className)}
   />
 );
 

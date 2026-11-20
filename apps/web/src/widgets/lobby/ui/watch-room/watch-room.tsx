@@ -92,10 +92,10 @@ export const WatchRoom = () => {
           <aside className="min-w-0 rounded-xl bg-card p-4 sm:p-6">
             <Tabs defaultValue="chat">
               <TabsList variant="line" aria-label="Публичное наблюдение">
-                <TabsTrigger className="basis-0 px-2 text-sm" value="chat">
+                <TabsTrigger className="basis-20 px-2 text-sm" value="chat">
                   Общий чат
                 </TabsTrigger>
-                <TabsTrigger className="basis-0 px-2 text-sm" value="history">
+                <TabsTrigger className="basis-20 px-2 text-sm" value="history">
                   Журнал
                 </TabsTrigger>
               </TabsList>

@@ -14,7 +14,7 @@ export const Input = (props: ComponentProps<'input'>) => {
       {...(control as ComponentProps<'input'>)}
       data-slot="input"
       className={cn(
-        'block min-h-11 w-full min-w-0 rounded-lg border border-solid border-input bg-background px-3 py-2 font-sans text-base leading-normal text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-destructive',
+        'block min-h-11 w-full min-w-0 rounded-lg border border-solid border-input bg-background px-3 py-2 font-sans text-base leading-normal text-foreground placeholder:text-muted-foreground file:max-w-full file:whitespace-normal file:[overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-destructive',
         props.className,
       )}
     />

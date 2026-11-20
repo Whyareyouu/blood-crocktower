@@ -89,7 +89,7 @@ export const GameTable = ({ view }: { view: GameView }) => {
       aria-label="Городская площадь"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Title as="h3" variant="subsection" className="m-0">
+        <Title as="h3" variant="subsection" className="sr-only">
           Городская площадь
         </Title>
         <Text className="m-0 text-sm text-muted-foreground">
@@ -97,7 +97,7 @@ export const GameTable = ({ view }: { view: GameView }) => {
           {view.players.length}
         </Text>
       </div>
-      <Text className="text-sm text-muted-foreground">
+      <Text className="sr-only">
         Выберите место, чтобы прочитать полное имя и публичное состояние.
       </Text>
       <div className={`relative ${seats <= 12 ? '@min-[40rem]:aspect-[6/5]' : ''}`}>
