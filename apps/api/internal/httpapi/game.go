@@ -47,7 +47,7 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 		s.lobbyResult(w, r, 200, view, err)
 	})
 	register("GET /api/v1/rooms/{roomId}/watch", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
-		view, err := s.options.Access.Spectate(r.Context(), r.PathValue("roomId"))
+		view, err := s.options.Access.Spectate(r.Context(), id.User.Id, r.PathValue("roomId"))
 		s.lobbyResult(w, r, 200, view, err)
 	})
 	register("POST /api/v1/rooms/{roomId}/game/start", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {

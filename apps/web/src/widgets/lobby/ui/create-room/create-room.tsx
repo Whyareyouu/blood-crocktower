@@ -16,10 +16,10 @@ import {
   FieldLabel,
   FieldDescription,
   Input,
+  Select,
   Text,
 } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
-import { modes } from '../../lib/constants';
 
 const scenarios = [
   {
@@ -50,6 +50,7 @@ export const CreateRoom = () => {
   const [open, setOpen] = useClientState(false);
   const [step, setStep] = useClientState(1);
   const [mode, setMode] = useClientState('human_storyteller');
+  const [visibility, setVisibility] = useClientState('public');
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -59,6 +60,7 @@ export const CreateRoom = () => {
     if (value) {
       setStep(1);
       setMode('human_storyteller');
+      setVisibility('public');
     }
   };
 
@@ -77,6 +79,9 @@ export const CreateRoom = () => {
 
   const handleMode = (event: ChangeEvent<HTMLInputElement>) => setMode(event.target.value);
 
+  const handleVisibility = (event: ChangeEvent<HTMLSelectElement>) =>
+    setVisibility(event.target.value);
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (step < 3) {
@@ -92,7 +97,7 @@ export const CreateRoom = () => {
         <Plus aria-hidden="true" />
         Создать лобби
       </DialogTrigger>
-      <DialogContent className="max-w-(--content-max-width) md:max-w-3xl" aria-busy={busy}>
+      <DialogContent className="max-w-(--content-max-width) md:max-w-5xl lg:p-10" aria-busy={busy}>
         <DialogHeader>
           <DialogTitle ref={title} tabIndex={-1}>
             Создать лобби
@@ -103,7 +108,7 @@ export const CreateRoom = () => {
           className="m-0 grid list-none grid-cols-3 gap-3 p-0 text-sm text-muted-foreground"
           aria-label="Шаги создания лобби"
         >
-          {['Сценарий', 'Ведение', 'Лобби'].map((label, index) => (
+          {['Сценарий', 'Ведущий', 'Лобби'].map((label, index) => (
             <li
               key={label}
               aria-current={step === index + 1 ? 'step' : undefined}
@@ -144,8 +149,11 @@ export const CreateRoom = () => {
           <section hidden={step !== 2} className="space-y-6" aria-label="Способ ведения">
             <Field>
               <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">
-                <legend className="mb-5 font-medium">Кто поведёт игру?</legend>
-                {Object.entries(modes).map(([id, label]) => (
+                <legend className="mb-5 font-medium">Ведущий</legend>
+                {Object.entries({
+                  human_storyteller: 'Человек',
+                  program_storyteller: 'Автоматически',
+                }).map(([id, label]) => (
                   <label
                     key={id}
                     className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl border border-solid border-(--border) bg-muted p-5 has-checked:border-ring has-checked:bg-secondary"
@@ -199,14 +207,35 @@ export const CreateRoom = () => {
                 placeholder="Вечер во Вранском Лесу"
                 aria-describedby="create-name-help"
               />
-              <FieldDescription id="create-name-help">
-                До 80 символов. Лобби появится в общем списке игр.
+              <FieldDescription id="create-name-help">До 80 символов.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="create-visibility">Доступность лобби</FieldLabel>
+              <Select id="create-visibility" value={visibility} onChange={handleVisibility}>
+                <option value="public">Публичное</option>
+                <option value="private">Приватное с паролем</option>
+              </Select>
+              <FieldDescription>
+                {visibility === 'private'
+                  ? 'Лобби скрыто из каталога. Для входа нужны ссылка и пароль.'
+                  : 'Лобби видно в каталоге. Игроки могут присоединиться без пароля.'}
               </FieldDescription>
             </Field>
-            <Text className="m-0 rounded-lg bg-muted p-4 text-muted-foreground">
-              Публичное лобби · без пароля. Присоединиться может любой игрок, пока есть свободные
-              места.
-            </Text>
+            {visibility === 'private' && (
+              <Field>
+                <FieldLabel htmlFor="create-room-password">Пароль лобби</FieldLabel>
+                <Input
+                  id="create-room-password"
+                  type="password"
+                  name="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                />
+                <FieldDescription>От 8 до 128 символов.</FieldDescription>
+              </Field>
+            )}
           </section>
           <Text role="alert" className="m-0 text-destructive">
             {error}

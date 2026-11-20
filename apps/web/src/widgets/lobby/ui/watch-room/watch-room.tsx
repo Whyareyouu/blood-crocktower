@@ -1,3 +1,4 @@
+import { ChatMessage } from '../chat-message/chat-message';
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { GameTable, PublicHistory } from '@features/gameplay';
@@ -89,18 +90,7 @@ export const WatchRoom = () => {
                 >
                   {data.messages.messages.length ? (
                     data.messages.messages.map((message) => (
-                      <article key={message.id}>
-                        <Text className="mb-1 text-sm text-muted-foreground">
-                          <strong>{message.sender.login}</strong> ·{' '}
-                          <time dateTime={message.sentAt}>
-                            {new Date(message.sentAt).toLocaleTimeString('ru', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </time>
-                        </Text>
-                        <Text className="mt-0 whitespace-pre-wrap">{message.text}</Text>
-                      </article>
+                      <ChatMessage key={message.id} entry={message} />
                     ))
                   ) : (
                     <Text>Сообщений пока нет. Здесь появится публичное обсуждение.</Text>

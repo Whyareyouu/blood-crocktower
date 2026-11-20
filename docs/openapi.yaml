@@ -595,6 +595,16 @@
       "put": {
         "operationId": "joinRoom",
         "summary": "Войти в ожидающую комнату",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./contracts/protocol.schema.json#/$defs/JoinRoom"
+              }
+            }
+          }
+        },
         "x-implementation-status": "implemented",
         "security": [
           {

@@ -70,10 +70,15 @@ const (
 )
 
 type CreateRoom struct {
-	Name     string `json:"name"`
-	Script   Script `json:"script"`
-	Mode     Mode   `json:"mode"`
-	Capacity int    `json:"capacity"`
+	Name     string  `json:"name"`
+	Script   Script  `json:"script"`
+	Mode     Mode    `json:"mode"`
+	Capacity int     `json:"capacity"`
+	Password *string `json:"password,omitempty"`
+}
+
+type JoinRoom struct {
+	Password *string `json:"password,omitempty"`
 }
 
 type RoomSummary struct {
@@ -85,6 +90,7 @@ type RoomSummary struct {
 	Capacity    int       `json:"capacity"`
 	PlayerCount int       `json:"playerCount"`
 	State       RoomState `json:"state"`
+	Private     bool      `json:"private"`
 	Joinable    bool      `json:"joinable"`
 }
 

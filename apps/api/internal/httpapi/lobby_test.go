@@ -103,6 +103,33 @@ func TestGuestCatalogDoesNotGrantRoomAccess(t *testing.T) {
 	expectLobby(t, guest, h, "POST", "/api/v1/rooms", `{"name":"Гостевая","mode":"program_storyteller","script":"trouble_brewing","capacity":5}`, 401, "APIError")
 }
 
+func TestPrivateRoomRequiresPasswordAndStaysOutOfCatalog(t *testing.T) {
+	h, _ := setup(t)
+	owner, player, guest := newBrowser(), newBrowser(), newBrowser()
+	owner.signIn(t, h, "private_room_owner", true)
+	player.signIn(t, h, "private_room_player", true)
+	const password = "пароль лобби 123"
+	request := fmt.Sprintf(`{"name":"Приватное лобби","mode":"human_storyteller","script":"trouble_brewing","capacity":5,"password":%q}`, password)
+	body := expectLobby(t, owner, h, "POST", "/api/v1/rooms", request, 201, "RoomView")
+	var view contracts.RoomView
+	if err := json.Unmarshal(body, &view); err != nil || !view.Room.Private || strings.Contains(string(body), password) || strings.Contains(string(body), "argon2id") {
+		t.Fatal("неверная проекция приватной комнаты")
+	}
+	base := "/api/v1/rooms/" + view.Room.Id
+	for _, browser := range []*browser{owner, player, guest} {
+		list := expectLobby(t, browser, h, "GET", "/api/v1/rooms", "", 200, "RoomList")
+		if strings.Contains(string(list), view.Room.Id) {
+			t.Fatal("приватная комната попала в общий каталог")
+		}
+	}
+	expectLobby(t, player, h, "GET", base, "", 403, "APIError")
+	expectLobby(t, player, h, "GET", base+"/watch", "", 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", "", 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", `{"password":"неверный пароль"}`, 403, "APIError")
+	expectLobby(t, player, h, "PUT", base+"/members/me", fmt.Sprintf(`{"password":%q}`, password), 200, "RoomView")
+	expectLobby(t, player, h, "GET", base, "", 200, "RoomView")
+}
+
 func readLive(t *testing.T, c *websocket.Conn, predicate func(string, json.RawMessage) bool) json.RawMessage {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

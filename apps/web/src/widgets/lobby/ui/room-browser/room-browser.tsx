@@ -39,7 +39,13 @@ export const RoomBrowser = () => {
   const [search, setSearch] = useClientState('');
 
   const rooms = (model?.online ? model.rooms : (data ?? model?.rooms)) ?? data;
-  const matchingRooms = rooms?.rooms.filter((room) =>
+  const privateRooms =
+    model?.myRooms.rooms.filter(
+      (room) => room.private && room.state !== 'finished' && model.mine.includes(room.id),
+    ) ?? [];
+  const matchingRooms = (
+    rooms || privateRooms.length ? [...(rooms?.rooms ?? []), ...privateRooms] : undefined
+  )?.filter((room) =>
     room.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')),
   );
   const watchable = matchingRooms?.filter((room) => ['running', 'paused'].includes(room.state));

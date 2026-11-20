@@ -15,6 +15,8 @@ import (
 
 func lobbyError(err error) contracts.APIError {
 	switch {
+	case errors.Is(err, access.ErrRoomPassword):
+		return contracts.APIError{Code: contracts.ErrorCodeForbidden, Message: "Неверный пароль лобби."}
 	case errors.Is(err, access.ErrDenied):
 		return contracts.APIError{Code: contracts.ErrorCodeForbidden, Message: "Нет доступа к операции."}
 	case errors.Is(err, access.ErrInvalid):
@@ -116,7 +118,15 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 		s.lobbyResult(w, r, 200, view, err)
 	})
 	register("PUT /api/v1/rooms/{roomId}/members/me", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
-		err := s.options.Access.Join(r.Context(), id.User.Id, r.PathValue("roomId"))
+		var join contracts.JoinRoom
+		if r.Body != http.NoBody && !decodeJSON(w, r, "JoinRoom", &join) {
+			return
+		}
+		password := ""
+		if join.Password != nil {
+			password = *join.Password
+		}
+		err := s.options.Access.JoinWithPassword(r.Context(), id.User.Id, r.PathValue("roomId"), password)
 		var view contracts.RoomView
 		if err == nil {
 			view, err = s.roomView(r.Context(), id.User.Id, r.PathValue("roomId"))

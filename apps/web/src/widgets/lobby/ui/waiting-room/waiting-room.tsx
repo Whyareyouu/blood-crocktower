@@ -1,5 +1,6 @@
 import { Hourglass } from 'lucide-react';
 import { useEffect } from 'react';
+import { useClientState } from '@shared/model';
 import { GamePanel } from '@features/gameplay';
 import type { GameView } from '@shared/api';
 import {
@@ -46,6 +47,19 @@ export const WaitingRoom = () => {
     messages,
     publicMessages,
   } = useLobbyContext();
+
+  const [inviteStatus, setInviteStatus] = useClientState('');
+
+  const handleCopyInvite = async () => {
+    const invite = new URL('/login', window.location.origin);
+    invite.searchParams.set('invite', roomId);
+    try {
+      await navigator.clipboard.writeText(invite.href);
+      setInviteStatus('Ссылка скопирована. Передайте пароль отдельно.');
+    } catch {
+      setInviteStatus(invite.href);
+    }
+  };
 
   const handleBack = () => selectRoom('');
 
@@ -103,10 +117,22 @@ export const WaitingRoom = () => {
             {scripts[room.room.script]} · {modes[room.room.mode]}
           </Text>
         </div>
-        <Button type="button" variant="outline" onClick={handleBack}>
-          К списку игр
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {room.room.private && (
+            <Button type="button" variant="outline" onClick={handleCopyInvite}>
+              Скопировать приглашение
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={handleBack}>
+            К списку игр
+          </Button>
+        </div>
       </div>
+      {room.room.private && inviteStatus && (
+        <Text role="status" className="m-0">
+          {inviteStatus}
+        </Text>
+      )}
       <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="@container flex min-w-0 flex-col rounded-xl bg-card p-4 md:p-6">
           <div className="flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">

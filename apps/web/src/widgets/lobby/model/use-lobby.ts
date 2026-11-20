@@ -33,6 +33,12 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     ['lobby', session.user.id, 'rooms'],
     null,
   );
+  const [myRooms, setMyRooms] = useServerState<RoomList>(
+    ['lobby', session.user.id, 'account-rooms'],
+    {
+      rooms: [],
+    },
+  );
   const [mine, setMine] = useServerState<string[]>(['lobby', session.user.id, 'mine'], []);
   const [archive, setArchive] = useServerState<RoomList>(['lobby', session.user.id, 'archive'], {
     rooms: [],
@@ -118,6 +124,15 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const setMessagesInEffect = useEffectEvent(setMessages);
   const setPublicMessagesInEffect = useEffectEvent(setPublicMessages);
   const setRoomsInEffect = useEffectEvent(setRooms);
+
+  const rememberRoom = (room: RoomView['room']) => {
+    if (!room.private || room.state === 'finished') return;
+    setMyRooms((list) => ({
+      rooms: [...list.rooms.filter((item) => item.id !== room.id), room],
+    }));
+  };
+
+  const rememberRoomInEffect = useEffectEvent(rememberRoom);
   const onExpiredInEffect = useEffectEvent(onExpired);
   const selectRoomInEffect = useEffectEvent(selectRoom);
   useEffect(() => {
@@ -246,7 +261,10 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
               .catch(() => {});
             break;
           case 'room.snapshot':
-            if (message.payload.roomId === current.roomId) setRoomInEffect(message.payload.view);
+            if (message.payload.roomId === current.roomId) {
+              setRoomInEffect(message.payload.view);
+              rememberRoomInEffect(message.payload.view.room);
+            }
             break;
           case 'game.snapshot':
             if (message.payload.roomId === current.roomId) {
@@ -323,12 +341,20 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     }
   };
 
-  const join = async (id: string) => {
+  const join = async (id: string, password?: string) => {
+    let joined = false;
     await action(async () => {
-      await change(`/rooms/${id}/members/me`);
+      const view = await change<RoomView>(
+        `/rooms/${id}/members/me`,
+        'PUT',
+        password ? { password } : undefined,
+      );
+      rememberRoom(view.room);
       setMine((list) => [...new Set([...list, id])]);
       selectRoom(id);
+      joined = true;
     });
+    return joined;
   };
 
   const create = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -341,7 +367,9 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
         script: data.get('script'),
         mode: data.get('mode'),
         capacity: Number(data.get('capacity')),
+        password: data.get('password') ?? undefined,
       });
+      rememberRoom(view.room);
       setMine((list) => [...list, view.room.id]);
       selectRoom(view.room.id);
       form.reset();
@@ -381,6 +409,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     rooms,
     archive,
     mine,
+    myRooms,
     blocked,
     selectRoom,
     join,

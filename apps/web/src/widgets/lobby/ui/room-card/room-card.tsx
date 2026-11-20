@@ -49,7 +49,10 @@ export const RoomCard = ({
           {r.name}
         </Title>
         <Text className="mb-0 mt-1 text-sm text-muted-foreground">{scripts[r.script]}</Text>
-        <Text className="m-0 text-sm text-muted-foreground">Создатель: {r.creator.login}</Text>
+        <Text className="m-0 text-sm text-muted-foreground">
+          Создатель: {r.creator.login}
+          {r.private && ' · Приватное лобби'}
+        </Text>
       </TableCell>
       <TableCell className="tabular-nums">
         {r.playerCount} / {r.capacity}

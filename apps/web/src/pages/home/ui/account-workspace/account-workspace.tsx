@@ -6,7 +6,15 @@ import { Lobby, RoomBrowser } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
 import { Text } from '@shared/ui';
 
-const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean }) => {
+const AccountWorkspace = ({
+  mode,
+  account,
+  invite,
+}: {
+  mode?: AuthMode;
+  account: boolean;
+  invite?: string;
+}) => {
   const { loading, busy, heading, session, logout, authenticate, error, expire } = useAccount(
     mode ?? 'login',
   );
@@ -26,6 +34,7 @@ const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean
           session={session}
           onExpired={expire}
           account={account}
+          invite={invite}
           onLogout={logout}
           logoutPending={busy}
         />
@@ -39,6 +48,7 @@ const AccountWorkspace = ({ mode, account }: { mode?: AuthMode; account: boolean
       )}
       {(mode || (account && !session)) && (
         <AccountPanel
+          invite={invite}
           loading={loading}
           busy={busy}
           heading={heading}

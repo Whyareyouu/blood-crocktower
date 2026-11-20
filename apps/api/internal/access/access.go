@@ -14,6 +14,7 @@ var ErrDenied = errors.New("нет доступа")
 
 // Эти записи задают членство и полномочия; изменения проходят серверную проверку.
 type Room struct {
+	PasswordHash  string           `gorm:"size:128;not null;default:''" json:"-"`
 	ID            string           `gorm:"primaryKey;size:128"`
 	Name          string           `gorm:"size:80;not null"`
 	CreatorID     string           `gorm:"size:64;not null;index"`

@@ -42,6 +42,11 @@ export interface CreateRoom {
   script: Script;
   mode: Mode;
   capacity: number;
+  password?: string;
+}
+
+export interface JoinRoom {
+  password?: string;
 }
 
 export interface RoomSummary {
@@ -53,6 +58,7 @@ export interface RoomSummary {
   capacity: number;
   playerCount: number;
   state: RoomState;
+  private: boolean;
   joinable: boolean;
 }
 

@@ -51,6 +51,10 @@ for (const file of sources) {
       if (name !== "src/shared/ui/table/table.tsx" && /^(table|caption|colgroup|col|thead|tbody|tfoot|tr|th|td)$/.test(tag)) {
         errors.push(`${name}: используйте Table из shadcn/ui вместо ${tag}`);
       }
+      const fieldComponents = { input: "input", select: "select", textarea: "textarea" };
+      if (Object.hasOwn(fieldComponents, tag) && name !== `src/shared/ui/${fieldComponents[tag]}/${fieldComponents[tag]}.tsx`) {
+        errors.push(`${name}: используйте поле shadcn/ui вместо ${tag}`);
+      }
       if (current.layer !== 'shared' && /^(p|button|input|select|textarea|h[1-4]|a|form)$/.test(tag)) {
         errors.push(`${name}: используйте UI-примитив вместо ${tag}`);
       }

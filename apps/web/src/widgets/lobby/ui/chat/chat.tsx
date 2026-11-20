@@ -1,3 +1,4 @@
+import { ChatMessage } from '../chat-message/chat-message';
 import { Title } from '@shared/ui';
 import type { MessageList } from '@shared/api';
 import { Button, Form, Text, Textarea } from '@shared/ui';
@@ -54,18 +55,7 @@ export const Chat = ({
         >
           {displayed.length === 0 && <Text>Сообщений пока нет.</Text>}
           {displayed.map((m) => (
-            <article key={m.id}>
-              <Text className="mb-1 text-sm text-muted-foreground">
-                <strong>{m.sender.login}</strong> ·{' '}
-                <time dateTime={m.sentAt}>
-                  {new Date(m.sentAt).toLocaleTimeString('ru', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </Text>
-              <Text className="mt-0 whitespace-pre-wrap">{m.text}</Text>
-            </article>
+            <ChatMessage key={m.id} entry={m} />
           ))}
           <div ref={end} />
         </div>

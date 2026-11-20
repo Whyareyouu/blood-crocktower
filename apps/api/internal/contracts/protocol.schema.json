@@ -191,6 +191,23 @@
           "type": "integer",
           "minimum": 5,
           "maximum": 20
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      }
+    },
+    "JoinRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
         }
       }
     },
@@ -206,7 +223,8 @@
         "capacity",
         "playerCount",
         "state",
-        "joinable"
+        "joinable",
+        "private"
       ],
       "properties": {
         "id": {
@@ -241,6 +259,9 @@
         },
         "state": {
           "$ref": "#/$defs/RoomState"
+        },
+        "private": {
+          "type": "boolean"
         },
         "joinable": {
           "type": "boolean"

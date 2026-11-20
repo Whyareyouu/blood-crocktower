@@ -8,21 +8,25 @@ import { LobbyContext, useLobbyContext } from '../../model/context';
 import { WatchRoom } from '../watch-room/watch-room';
 import { ActiveRoom } from '../active-room';
 import { RoomBrowser } from '../room-browser';
+import { InviteDialog } from '../invite-dialog/invite-dialog';
 import { AccountView } from '../account-view/account-view';
 
 const LobbyContent = ({
   account,
   onLogout,
   logoutPending,
+  invite,
 }: {
   account: boolean;
   onLogout: () => Promise<void>;
   logoutPending: boolean;
+  invite?: string;
 }) => {
   const { connection, online, handleReconnect, error, roomId, watchRoomId } = useLobbyContext();
 
   return (
     <div className="grid gap-6">
+      {invite && <InviteDialog key={invite} roomId={invite} />}
       {watchRoomId ? (
         <CatalogProvider>
           <WatchRoom />
@@ -63,18 +67,25 @@ const Lobby = ({
   account = false,
   onLogout,
   logoutPending,
+  invite,
 }: {
   session: Session;
   onExpired: () => void;
   account?: boolean;
   onLogout: () => Promise<void>;
   logoutPending: boolean;
+  invite?: string;
 }) => {
   const model = useLobby({ session, onExpired });
 
   return (
     <LobbyContext value={{ ...model, session }}>
-      <LobbyContent account={account} onLogout={onLogout} logoutPending={logoutPending} />
+      <LobbyContent
+        invite={invite}
+        account={account}
+        onLogout={onLogout}
+        logoutPending={logoutPending}
+      />
     </LobbyContext>
   );
 };

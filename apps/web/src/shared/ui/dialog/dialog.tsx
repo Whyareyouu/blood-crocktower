@@ -28,7 +28,7 @@ export const DialogOverlay = ({
   <DialogPrimitive.Backdrop
     {...props}
     data-slot="dialog-overlay"
-    className={cn('fixed inset-0 z-20 bg-(--overlay)', className)}
+    className={cn('fixed inset-0 z-20 bg-(--overlay) backdrop-blur-lg', className)}
   />
 );
 
