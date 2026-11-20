@@ -23,7 +23,6 @@ import { api } from '@shared/api';
 import type { RoomList } from '@shared/api';
 import { useClientState } from '@shared/model';
 import { LobbyContext } from '../../model/context';
-import { WatchRoomCard } from '../watch-room/watch-room';
 import { RoomCard } from '../room-card';
 import { CreateRoom } from '../create-room/create-room';
 
@@ -54,9 +53,9 @@ export const RoomBrowser = () => {
 
   const handleSearch = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
 
-  const renderStatus = (columns: number, loading: string, empty: string) => (
+  const renderStatus = (empty: string) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns} className="h-20 whitespace-normal">
+      <TableCell colSpan={5} className="h-20 whitespace-normal">
         {loadError ? (
           <>
             <Text role="alert">Не удалось загрузить игры.</Text>
@@ -66,7 +65,7 @@ export const RoomBrowser = () => {
           </>
         ) : (
           <Text role="status" className="m-0 max-w-52 text-start sm:max-w-none sm:text-center">
-            {rooms ? empty : loading}
+            {rooms ? empty : 'Загружаем комнаты…'}
           </Text>
         )}
       </TableCell>
@@ -111,56 +110,58 @@ export const RoomBrowser = () => {
               </Button>
             )}
           </div>
-          <TabsContent value="play" className="space-y-4">
-            <div className="rounded-lg border border-solid border-(--border)">
-              <Table aria-label="Игры" className="min-w-[38rem]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">Лобби и сценарий</TableHead>
-                    <TableHead scope="col">Игроки</TableHead>
-                    <TableHead scope="col">Ведение</TableHead>
-                    <TableHead scope="col">Состояние</TableHead>
-                    <TableHead scope="col">Вход</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {matchingRooms?.length
-                    ? matchingRooms.map((room) => (
-                        <RoomCard key={room.id} r={room} onSignIn={handleSignIn} />
-                      ))
-                    : renderStatus(
-                        5,
-                        'Загружаем комнаты…',
-                        search.trim() ? 'По вашему запросу игр не найдено.' : 'Игр пока нет.',
-                      )}
-                </TableBody>
-              </Table>
-            </div>
-            <Text role="status" className="text-sm text-muted-foreground">
-              {matchingRooms ? `Найдено игр: ${matchingRooms.length}` : ''}
-            </Text>
-          </TabsContent>
-          <TabsContent value="watch">
-            <div className="rounded-lg border border-solid border-(--border)">
-              <Table aria-label="Партии для наблюдения">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">Партия</TableHead>
-                    <TableHead scope="col" className="text-end">
-                      Наблюдение
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {watchable?.length
-                    ? watchable.map((room) => (
-                        <WatchRoomCard key={room.id} room={room} onSignIn={handleSignIn} />
-                      ))
-                    : renderStatus(2, 'Загружаем партии…', 'Начатых партий не найдено.')}
-                </TableBody>
-              </Table>
-            </div>
-          </TabsContent>
+          {[
+            { value: 'play', label: 'Игры', rooms: matchingRooms, empty: 'Игр пока нет.' },
+            {
+              value: 'watch',
+              label: 'Партии для наблюдения',
+              rooms: watchable,
+              empty: 'Начатых партий не найдено.',
+            },
+          ].map((panel) => (
+            <TabsContent key={panel.value} value={panel.value} className="space-y-4">
+              <div className="rounded-lg border border-solid border-(--border)">
+                <Table aria-label={panel.label} className="min-w-[42rem] table-fixed">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col" className="w-[31%]">
+                        Лобби и сценарий
+                      </TableHead>
+                      <TableHead scope="col" className="w-[10%]">
+                        Игроки
+                      </TableHead>
+                      <TableHead scope="col" className="w-[17%]">
+                        Ведение
+                      </TableHead>
+                      <TableHead scope="col" className="w-[17%]">
+                        Состояние
+                      </TableHead>
+                      <TableHead scope="col" className="w-1/4">
+                        Вход
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {panel.rooms?.length
+                      ? panel.rooms.map((room) => (
+                          <RoomCard
+                            key={room.id}
+                            r={room}
+                            watch={panel.value === 'watch'}
+                            onSignIn={handleSignIn}
+                          />
+                        ))
+                      : renderStatus(
+                          search.trim() ? 'По вашему запросу игр не найдено.' : panel.empty,
+                        )}
+                  </TableBody>
+                </Table>
+              </div>
+              <Text role="status" className="text-sm text-muted-foreground">
+                {panel.rooms ? `Найдено игр: ${panel.rooms.length}` : ''}
+              </Text>
+            </TabsContent>
+          ))}
         </div>
       </Tabs>
     </section>

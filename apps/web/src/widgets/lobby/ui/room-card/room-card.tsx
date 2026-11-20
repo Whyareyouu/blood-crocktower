@@ -4,7 +4,15 @@ import { modes, scripts, states } from '../../lib/constants';
 import { useContext } from 'react';
 import { LobbyContext } from '../../model/context';
 
-export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => void }) => {
+export const RoomCard = ({
+  r,
+  watch,
+  onSignIn,
+}: {
+  r: RoomSummary;
+  watch: boolean;
+  onSignIn: () => void;
+}) => {
   const model = useContext(LobbyContext);
 
   const mine = model?.mine ?? [];
@@ -13,13 +21,18 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
 
   const handleOpenRoom = () => model?.selectRoom(r.id);
 
+  const handleWatch = () => {
+    if (!model) return onSignIn();
+    model.setWatchRoomId(r.id);
+  };
+
   const handleJoinRoom = () => {
-    if (!model) return onSignIn?.();
+    if (!model) return onSignIn();
     void model.join(r.id);
   };
 
   const handleTravellerApplication = () => {
-    if (!model) return onSignIn?.();
+    if (!model) return onSignIn();
     void model.action(async () => {
       const cancel = applications.includes(r.id);
       await model.change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
@@ -48,7 +61,11 @@ export const RoomCard = ({ r, onSignIn }: { r: RoomSummary; onSignIn?: () => voi
         </span>
       </TableCell>
       <TableCell>
-        {mine.includes(r.id) ? (
+        {watch ? (
+          <Button type="button" variant="outline" className="w-full" onClick={handleWatch}>
+            Смотреть партию
+          </Button>
+        ) : mine.includes(r.id) ? (
           <Button
             type="button"
             variant="outline"
