@@ -223,6 +223,9 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		if err := p.advanceDevRoleDeal(state); err != nil {
 			return err
 		}
+		if r.Mode == contracts.ModeProgramStoryteller {
+			state.StartProgramTiming(time.Now())
+		}
 		for _, player := range players {
 			if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: player.ID}).Update("seat", player.Seat).Error; err != nil {
 				return err
@@ -306,9 +309,10 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			}
 			c.Text = application.User.Login
 		}
+		now := time.Now()
 		var commandErr error
 		if r.Mode == contracts.ModeProgramStoryteller {
-			commandErr = game.ApplyProgram(record.State, userID, c)
+			commandErr = game.ApplyProgramAt(record.State, userID, c, now)
 		} else {
 			commandErr = game.Apply(record.State, userID, isStoryteller(r, member), c)
 		}
@@ -321,6 +325,9 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		if c.Kind == "take_card" {
 			if err := p.advanceDevRoleDeal(record.State); err != nil {
 				return err
+			}
+			if record.State.Program != nil && record.State.Program.Timing != nil {
+				record.State.StartProgramTiming(now)
 			}
 		}
 		if c.Kind == "admit_traveler" {

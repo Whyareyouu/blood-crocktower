@@ -87,8 +87,8 @@ func TestCorrectionVotingHTTPWebSocketAndAutomaticTimeout(t *testing.T) {
 	request(players[0], base+"/game/commands", proposal, 200)
 	// Move the persisted deadline, then wait for the real server worker. No
 	// read or game command is used to trigger expiration.
-	h.(*Handler).server.stopCorrections()
-	<-h.(*Handler).server.correctionsDone
+	h.(*Handler).server.stopTimers()
+	<-h.(*Handler).server.timersDone
 	var record access.GameRecord
 	if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&record).Error; err != nil {
 		t.Fatal(err)
@@ -97,7 +97,7 @@ func TestCorrectionVotingHTTPWebSocketAndAutomaticTimeout(t *testing.T) {
 	if err := db.Save(&record).Error; err != nil {
 		t.Fatal(err)
 	}
-	h.(*Handler).server.startCorrectionTimer()
+	h.(*Handler).server.startGameTimers()
 	readLive(t, connection, func(kind string, payload json.RawMessage) bool {
 		return kind == "game.snapshot" && strings.Contains(string(payload), `"status":"rejected"`)
 	})

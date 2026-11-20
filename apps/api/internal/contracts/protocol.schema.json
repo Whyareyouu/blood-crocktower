@@ -744,6 +744,35 @@
         }
       }
     },
+    "GamePhaseTimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "night_turn",
+            "discussion",
+            "nominations",
+            "voting"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверный срок текущего окна. На паузе поле отсутствует."
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Очередь по публичной рассадке. Поле присутствует только в ночном окне."
+        }
+      }
+    },
     "SubscribeRooms": {
       "type": "object",
       "additionalProperties": false,
@@ -1513,7 +1542,8 @@
             "retry_step",
             "visit_consent",
             "proposal_vote",
-            "take_card"
+            "take_card",
+            "end_day_vote"
           ]
         },
         "playerId": {
@@ -2837,6 +2867,27 @@
         "serverTime": {
           "type": "string",
           "format": "date-time"
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "nightInputOpen": {
+          "type": "boolean",
+          "description": "Доступность ночного ввода для получателя."
+        },
+        "timer": {
+          "$ref": "#/$defs/GamePhaseTimer"
+        },
+        "endDayVotes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endDayThreshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endDayVoted": {
+          "type": "boolean"
         }
       }
     },

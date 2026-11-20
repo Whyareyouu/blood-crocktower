@@ -16,7 +16,12 @@ import {
   Textarea,
 } from '@shared/ui';
 import type { Send } from '../../model/types';
-import { NightOrders, PublicReactions, StatementForm } from '../../program-storyteller';
+import {
+  NightOrders,
+  ProgramClock,
+  PublicReactions,
+  StatementForm,
+} from '../../program-storyteller';
 import { PlayerOptions } from '../player-options';
 import { PublicAbilities } from '../public-abilities';
 
@@ -80,6 +85,9 @@ export const PlayerActions = ({
         )}
         {night ? (
           <>
+            {view.arbitration?.timer && (
+              <ProgramClock view={view} disabled={disabled} send={send} />
+            )}
             <NightOrders key={role} view={view} disabled={privateDisabled} send={send} />
             <Text className="m-0 flex items-center gap-2 text-sm text-muted-foreground">
               <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />

@@ -28,10 +28,7 @@ const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
       <Text className="m-0 font-heading text-2xl">
         {arbitration.moderator ? 'Управление партией' : 'Программный Рассказчик'}
       </Text>
-      <Text className="m-0 text-sm text-muted-foreground">
-        Модератор управляет ходом партии. Скрытые роли и чужие сообщения остаются закрытыми.
-      </Text>
-      <Text role="status">{arbitration.message}</Text>
+      {arbitration.message && <Text role="status">{arbitration.message}</Text>}
       {arbitration.note && <Text role="status">{arbitration.note}</Text>}
       {arbitration.moderator && !view.winner && (
         <ModeratorControls

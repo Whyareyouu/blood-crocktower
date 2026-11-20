@@ -20,7 +20,8 @@ export const NightOrders = ({
   const savedChoice = view.self?.choice;
   const manualChoice = savedChoice?.kind === 'night_choice' ? savedChoice : undefined;
   const orders = arbitration?.orders ?? (manualChoice ? [manualChoice] : []);
-  const locked = disabled || !!arbitration?.ready;
+  const locked =
+    disabled || (arbitration?.timed ? !arbitration.nightInputOpen : !!arbitration?.ready);
 
   const handleNightChoice = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -149,20 +150,26 @@ export const NightOrders = ({
       {arbitration && (
         <>
           <Text className="m-0 text-sm text-muted-foreground" role="status">
-            {arbitration.ready
-              ? 'Вы подтвердили готовность.'
-              : 'Сохраните нужные заявки по порядку. Если действий нет, подтвердите готовность без заявок.'}
+            {arbitration.timed
+              ? arbitration.nightInputOpen
+                ? 'Сохраните свой выбор. Если действий нет, дождитесь конца окна.'
+                : 'Ваше ночное окно сейчас закрыто.'
+              : arbitration.ready
+                ? 'Вы подтвердили готовность.'
+                : 'Сохраните нужные заявки по порядку. Если действий нет, подтвердите готовность без заявок.'}
           </Text>
           <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled}
-              aria-pressed={arbitration.ready}
-              onClick={handleNightReady}
-            >
-              {arbitration.ready ? 'Изменить мои заявки' : 'Мои ночные заявки готовы'}
-            </Button>
+            {!arbitration.timed && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={disabled}
+                aria-pressed={arbitration.ready}
+                onClick={handleNightReady}
+              >
+                {arbitration.ready ? 'Изменить мои заявки' : 'Мои ночные заявки готовы'}
+              </Button>
+            )}
             {orders.length > 0 && (
               <Button type="button" disabled={locked} onClick={handleClearOrders}>
                 Очистить мои заявки

@@ -216,6 +216,12 @@ type PongPayload struct {
 	ServerTime string `json:"serverTime"`
 }
 
+type GamePhaseTimer struct {
+	Kind      string  `json:"kind"`
+	ExpiresAt *string `json:"expiresAt,omitempty"`
+	PlayerID  *string `json:"playerId,omitempty"`
+}
+
 type SubscribeRooms struct {
 	Version   int                   `json:"version"`
 	Type      string                `json:"type"`
@@ -729,15 +735,21 @@ type GameProposal struct {
 }
 
 type GameArbitration struct {
-	Paused     bool            `json:"paused"`
-	Moderator  bool            `json:"moderator"`
-	Ready      bool            `json:"ready"`
-	Message    string          `json:"message"`
-	Proposals  []GameProposal  `json:"proposals"`
-	Orders     []GameCommand   `json:"orders"`
-	Consents   map[string]bool `json:"consents"`
-	Note       *string         `json:"note,omitempty"`
-	ServerTime *string         `json:"serverTime,omitempty"`
+	Paused          bool            `json:"paused"`
+	Moderator       bool            `json:"moderator"`
+	Ready           bool            `json:"ready"`
+	Message         string          `json:"message"`
+	Proposals       []GameProposal  `json:"proposals"`
+	Orders          []GameCommand   `json:"orders"`
+	Consents        map[string]bool `json:"consents"`
+	Note            *string         `json:"note,omitempty"`
+	ServerTime      *string         `json:"serverTime,omitempty"`
+	Timed           *bool           `json:"timed,omitempty"`
+	NightInputOpen  *bool           `json:"nightInputOpen,omitempty"`
+	Timer           *GamePhaseTimer `json:"timer,omitempty"`
+	EndDayVotes     *int            `json:"endDayVotes,omitempty"`
+	EndDayThreshold *int            `json:"endDayThreshold,omitempty"`
+	EndDayVoted     *bool           `json:"endDayVoted,omitempty"`
 }
 
 type CatalogNight struct {

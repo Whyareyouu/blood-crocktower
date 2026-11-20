@@ -58,6 +58,12 @@ func (s *State) programDecision(step NightStep, key string) (Command, bool) {
 			}
 		}
 		if !found {
+			if s.Program.Timing != nil {
+				switch role {
+				case "courtier", "professor", "assassin", "seamstress", "philosopher", "bonecollector":
+					return c, true
+				}
+			}
 			return c, false
 		}
 	}

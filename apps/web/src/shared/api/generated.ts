@@ -181,6 +181,12 @@ export interface PongPayload {
   serverTime: string;
 }
 
+export interface GamePhaseTimer {
+  kind: "night_turn" | "discussion" | "nominations" | "voting";
+  expiresAt?: string;
+  playerId?: string;
+}
+
 export interface SubscribeRooms {
   version: 1;
   type: "rooms.subscribe";
@@ -357,7 +363,7 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -642,6 +648,12 @@ export interface GameArbitration {
   consents: Record<string, boolean>;
   note?: string;
   serverTime?: string;
+  timed?: boolean;
+  nightInputOpen?: boolean;
+  timer?: GamePhaseTimer;
+  endDayVotes?: number;
+  endDayThreshold?: number;
+  endDayVoted?: boolean;
 }
 
 export interface CatalogNight {

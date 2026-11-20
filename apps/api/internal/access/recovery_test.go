@@ -148,6 +148,13 @@ func TestGameRecoveryBothModesPreservesStateAndMessages(t *testing.T) {
 			must(t, p.RecoverGames(ctx))
 			must(t, p.RecoverGames(ctx))
 			after := savedGame(t, db, roomID)
+			if mode == contracts.ModeProgramStoryteller {
+				window := after.State.Program.Timing.Window
+				if window.PausedAt.IsZero() || !window.ExpiresAt.Equal(before.State.Program.Timing.Window.ExpiresAt) {
+					t.Fatal("Восстановление не заморозило прежний таймер")
+				}
+				before.State.Program.Timing.Window.PausedAt = window.PausedAt
+			}
 			if !after.State.RecoveryPaused || after.State.Phase != before.State.Phase || !reflect.DeepEqual(before.State.Players, after.State.Players) || !reflect.DeepEqual(before.State.Information, after.State.Information) || !reflect.DeepEqual(before.State.Program, after.State.Program) {
 				t.Fatal("Восстановление изменило партию")
 			}

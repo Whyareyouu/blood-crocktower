@@ -59,6 +59,20 @@ func TestRecoveryHTTPWebSocketSnapshotsAndHiddenRevisions(t *testing.T) {
 	}
 	request(players[0], base+"/game/start", access.StartGame{}, "", 200)
 	finishHTTPDeal(t, h, base, players, users)
+	// Simulate the public clock reaching p1's slot while preserving the
+	// randomly assigned seats used by the rest of the recovery scenario.
+	var timed access.GameRecord
+	if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&timed).Error; err != nil {
+		t.Fatal(err)
+	}
+	for i, id := range timed.State.Program.Timing.Window.Seats {
+		if id == users[1] {
+			timed.State.Program.Timing.Window.Index = i
+		}
+	}
+	if err := db.Save(&timed).Error; err != nil {
+		t.Fatal(err)
+	}
 	dialRoom := func(b *browser) *websocket.Conn {
 		t.Helper()
 		c, _, err := dial(t, srv.URL, b, testOrigin, []string{"blood.v1"})

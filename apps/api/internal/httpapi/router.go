@@ -26,12 +26,12 @@ type Options struct {
 }
 
 type server struct {
-	options         Options
-	limits          limits
-	sockets         socketHub
-	stopCorrections context.CancelFunc
-	correctionsDone chan struct{}
-	closeOnce       sync.Once
+	options    Options
+	limits     limits
+	sockets    socketHub
+	stopTimers context.CancelFunc
+	timersDone chan struct{}
+	closeOnce  sync.Once
 }
 
 type Handler struct {
@@ -42,23 +42,23 @@ type Handler struct {
 // Close завершает также WebSocket, которые http.Server.Shutdown не закрывает.
 func (h *Handler) Close() {
 	h.server.closeOnce.Do(func() {
-		if h.server.stopCorrections != nil {
-			h.server.stopCorrections()
-			<-h.server.correctionsDone
+		if h.server.stopTimers != nil {
+			h.server.stopTimers()
+			<-h.server.timersDone
 		}
 		h.server.sockets.closeAll()
 	})
 }
 
-func (s *server) startCorrectionTimer() {
+func (s *server) startGameTimers() {
 	if s.options.Access == nil {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s.stopCorrections = cancel
-	s.correctionsDone = make(chan struct{})
+	s.stopTimers = cancel
+	s.timersDone = make(chan struct{})
 	go func() {
-		defer close(s.correctionsDone)
+		defer close(s.timersDone)
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
 		for {
@@ -67,12 +67,18 @@ func (s *server) startCorrectionTimer() {
 				return
 			case <-ticker.C:
 				check, stop := context.WithTimeout(ctx, 5*time.Second)
-				changed, err := s.options.Access.ExpireCorrections(check)
+				corrections, err := s.options.Access.ExpireCorrections(check)
 				stop()
 				if err != nil && ctx.Err() == nil {
 					slog.Error("Не удалось проверить срок голосований за исправления")
 				}
-				if changed {
+				check, stop = context.WithTimeout(ctx, 5*time.Second)
+				phases, err := s.options.Access.AdvanceProgramTimers(check)
+				stop()
+				if err != nil && ctx.Err() == nil {
+					slog.Error("Не удалось проверить сроки игровых фаз")
+				}
+				if corrections || phases {
 					s.sockets.changed()
 				}
 			}
@@ -134,7 +140,7 @@ func New(checkReady func(context.Context) error, options ...Options) *Handler {
 	s.lobbyRoutes(mux)
 	s.accountRoutes(mux)
 	s.gameRoutes(mux)
-	s.startCorrectionTimer()
+	s.startGameTimers()
 	// Даже ещё не реализованные операции находятся за общей границей входа.
 	mux.HandleFunc("/api/v1/", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := s.identity(w, r); !ok {

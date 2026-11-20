@@ -1,8 +1,12 @@
 import { useEffect } from 'react';
 import { useClientState } from '@shared/model';
 
-export const useCorrectionClock = (expiresAt?: string, serverTime?: string, active = false) => {
-  const [remaining, setRemaining] = useClientState(60);
+export const useDeadlineClock = (expiresAt?: string, serverTime?: string, active = false) => {
+  const [remaining, setRemaining] = useClientState(
+    expiresAt && serverTime
+      ? Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.parse(serverTime)) / 1000))
+      : 0,
+  );
 
   useEffect(() => {
     if (!active || !expiresAt || !serverTime) return;

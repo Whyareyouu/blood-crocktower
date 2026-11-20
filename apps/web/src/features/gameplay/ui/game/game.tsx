@@ -7,7 +7,7 @@ import type { GameView, RoomView } from '@shared/api';
 import { Anchor, Button, Link, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Change, Perform, Send } from '../../model/types';
-import { ProgramTools } from '../../program-storyteller';
+import { ProgramClock, ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { PlayerActions } from '../player-actions';
 import { PrivateCharacter } from '../private-character';
@@ -117,6 +117,9 @@ const GamePanel = ({
         </div>
       )}
       {!storyteller && <GameTable view={view} showPhase={compactWaiting} />}
+      {view.arbitration?.timer && (
+        <ProgramClock view={view} userId={userId} disabled={disabled} send={send} />
+      )}
       {!compactWaiting && view.deal && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
       )}
