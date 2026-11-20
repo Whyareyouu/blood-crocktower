@@ -29,6 +29,7 @@ const GamePanel = ({
   change,
   onView,
   compactWaiting = false,
+  error,
 }: {
   room: RoomView;
   userId: string;
@@ -38,6 +39,7 @@ const GamePanel = ({
   change: Change;
   onView: (view: GameView | null) => void;
   compactWaiting?: boolean;
+  error?: string;
 }) => {
   const { roleName, scriptRoles } = useRoleCatalog();
 
@@ -118,8 +120,8 @@ const GamePanel = ({
         </div>
       )}
       {!storyteller && <GameTable view={view} />}
-      {view.deal?.turnId && (
-        <RoleDeal view={view} userId={userId} send={send} disabled={disabled} />
+      {!compactWaiting && view.deal && (
+        <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
       )}
       {view.fabled?.length ? (
         <Text>Сказочники в игре: {view.fabled.map(roleName).join(', ')}</Text>

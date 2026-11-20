@@ -1,93 +1,155 @@
-import type { SubmitEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { TowerControl } from 'lucide-react';
 import type { GameView } from '@shared/api';
-import { Button, Form, Input, Text, Title } from '@shared/ui';
+import { useClientState } from '@shared/model';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Text,
+} from '@shared/ui';
 import type { Send } from '../../model/types';
+import { RoleReveal } from '../private-character/role-reveal';
+
+const DealCard = ({
+  index,
+  taken,
+  disabled,
+  onTake,
+}: {
+  index: number;
+  taken: boolean;
+  disabled: boolean;
+  onTake: (index: number) => void;
+}) => {
+  const handleTake = () => onTake(index);
+
+  return (
+    <div className="aspect-[4/5] min-h-16" aria-hidden={taken || undefined}>
+      {!taken && (
+        <Button
+          type="button"
+          variant="outline"
+          className="relative grid size-full content-center justify-items-center gap-1 rounded-lg border-(--control-border) bg-secondary p-1 text-link after:pointer-events-none after:absolute after:inset-1 after:rounded-sm after:border after:border-(--border) hover:border-ring hover:bg-accent disabled:opacity-80"
+          disabled={disabled}
+          onClick={handleTake}
+          aria-label={`Взять карту №${index + 1}`}
+        >
+          <TowerControl className="size-6 sm:size-9" strokeWidth={1.5} aria-hidden="true" />
+          <span className="text-xs tabular-nums" aria-hidden="true">
+            {index + 1}
+          </span>
+        </Button>
+      )}
+    </div>
+  );
+};
 
 export const RoleDeal = ({
   view,
   userId,
   send,
   disabled,
+  error,
 }: {
   view: GameView;
   userId: string;
   send: Send;
   disabled: boolean;
+  error?: string;
 }) => {
-  const methods = useForm({ defaultValues: { card: '' } });
-  const card = useWatch({ control: methods.control, name: 'card' });
+  const [dismissed, setDismissed] = useClientState(false);
+  const [requested, setRequested] = useClientState(false);
+  const [roleSeen, setRoleSeen] = useClientState(false);
 
   const deal = view.deal;
-  const taken = Object.values(deal?.taken ?? {});
+  const taken = new Set(Object.values(deal?.taken ?? {}));
   const turn = view.players.find((player) => player.id === deal?.turnId);
   const myTurn = deal?.turnId === userId;
-  const picked = !!deal && userId in deal.taken;
+  const inProgress = !!deal?.turnId;
+  const picked = !!deal && Object.hasOwn(deal.taken, userId);
+  const role = picked && !roleSeen && (inProgress || requested) ? view.self : undefined;
 
-  const handleTake = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!myTurn || disabled || card === '' || taken.includes(Number(card))) return;
-    send({ kind: 'take_card', number: Number(card) });
+  const handleTake = (index: number) => {
+    if (!myTurn || disabled || picked || taken.has(index)) return;
+    setRequested(true);
+    send({ kind: 'take_card', number: index });
   };
 
-  if (!deal || !deal.turnId) return null;
+  const handleOpenChange = (open: boolean) => {
+    if (!open && role) setRoleSeen(true);
+    setDismissed(!open);
+  };
+
+  const handleSeen = () => {
+    setRoleSeen(true);
+    if (!inProgress) setDismissed(true);
+  };
+
+  if (!deal || (!inProgress && !role)) return null;
 
   return (
-    <section className="grid gap-4 rounded-xl bg-card p-4 sm:p-6" aria-label="Раздача ролей">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Title as="h3" className="m-0">
-          {myTurn ? 'Ваш ход' : 'Раздача ролей'}
-        </Title>
-        <Text className="m-0 text-sm tabular-nums">
-          Карты выбрали {taken.length} из {deal.total}
-        </Text>
-      </div>
-      <Text className="m-0" role="status">
-        {myTurn
-          ? 'Выберите закрытую карту и подтвердите выбор.'
-          : picked
-            ? 'Карта сохранена. Роль уже доступна в личном окне. Дождитесь остальных участников.'
-            : `Сейчас выбирает №${(turn?.seat ?? 0) + 1} · ${turn?.name ?? 'участник'}.`}
-      </Text>
-      <Form methods={methods} onSubmit={handleTake} className="grid gap-4">
-        <fieldset
-          disabled={!myTurn || disabled}
-          className="m-0 min-w-0 rounded-lg border border-solid border-(--border) p-3"
+    <Dialog open={!dismissed} onOpenChange={handleOpenChange}>
+      {inProgress && (
+        <DialogTrigger
+          render={<Button type="button" variant="outline" className="justify-self-start" />}
         >
-          <legend>Закрытые карты</legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-3">
-            {Array.from({ length: deal.total }, (_, index) => (
-              <label
-                key={index}
-                className={`grid min-h-24 cursor-pointer place-items-center gap-2 rounded-lg border border-solid p-2 ${taken.includes(index) ? 'border-(--border) bg-background text-muted-foreground' : card === String(index) ? 'border-ring bg-secondary' : 'border-(--control-border) bg-background'}`}
-              >
-                <Input
-                  {...methods.register('card', { required: true })}
-                  type="radio"
-                  value={String(index)}
-                  disabled={!myTurn || disabled || taken.includes(index)}
-                  required
-                  className="min-h-5 w-5"
-                />
-                <span className="text-center text-sm">
-                  {taken.includes(index) ? 'Выбрана' : `Карта ${index + 1}`}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {myTurn && (
-          <Button type="submit" variant="default" disabled={disabled}>
-            Взять карту
-          </Button>
-        )}
-      </Form>
-      {disabled && (
-        <Text className="m-0 text-sm">
-          Выбор временно недоступен. Дождитесь восстановления соединения или завершения текущего
-          действия.
-        </Text>
+          Раздача ролей
+        </DialogTrigger>
       )}
-    </section>
+      <DialogContent className="@container max-w-5xl sm:p-8">
+        <DialogHeader>
+          <DialogTitle>{role ? 'Ваша роль' : 'Раздача ролей'}</DialogTitle>
+          <DialogDescription>
+            {role
+              ? 'Эта карта видна только вам.'
+              : myTurn
+                ? 'Ваш ход. Выберите одну из закрытых карт.'
+                : `Выбирает игрок №${(turn?.seat ?? 0) + 1} · ${turn?.name ?? 'Игрок'}`}
+          </DialogDescription>
+        </DialogHeader>
+        {role ? (
+          <>
+            <RoleReveal self={role} />
+            <Button
+              type="button"
+              variant="default"
+              className="justify-self-center"
+              onClick={handleSeen}
+            >
+              {inProgress ? 'К раздаче' : 'К игре'}
+            </Button>
+          </>
+        ) : (
+          <div className="grid justify-items-center gap-4">
+            <Text role="status" className="m-0 text-sm text-muted-foreground tabular-nums">
+              Карты выбрали {taken.size} из {deal.total}
+            </Text>
+            <div
+              className="grid w-full max-w-2xl grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 md:gap-3"
+              aria-label="Закрытые карты"
+            >
+              {Array.from({ length: deal.total }, (_, index) => (
+                <DealCard
+                  key={index}
+                  index={index}
+                  taken={taken.has(index)}
+                  disabled={!myTurn || disabled}
+                  onTake={handleTake}
+                />
+              ))}
+            </div>
+            {error && (
+              <Text role="alert" className="m-0 text-destructive">
+                {error}
+              </Text>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };

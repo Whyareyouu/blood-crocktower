@@ -14,6 +14,7 @@ export const ActiveRoom = () => {
     waiting,
     session,
     blocked,
+    error,
     action,
     change,
     roomId,
@@ -72,6 +73,7 @@ export const ActiveRoom = () => {
             userId={session.user.id}
             view={game}
             disabled={blocked}
+            error={error}
             action={action}
             change={change}
             onView={handleGameView}
