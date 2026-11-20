@@ -4,11 +4,11 @@ package testutil
 import (
 	"blood/apps/api/internal/game"
 	"context"
+	"crypto/rand"
 	"fmt"
 	"os"
 	"sync"
 	"testing"
-	"time"
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/auth"
@@ -32,9 +32,12 @@ func Database(t *testing.T) *gorm.DB {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Пакеты go test работают параллельно и могут получить одну метку времени.
+	var suffix [8]byte
+	rand.Read(suffix[:])
 	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL()), &gorm.Config{
 		Logger:         logger.Default.LogMode(logger.Silent),
-		NamingStrategy: schema.NamingStrategy{TablePrefix: fmt.Sprintf("s2_%d_", time.Now().UnixNano())},
+		NamingStrategy: schema.NamingStrategy{TablePrefix: fmt.Sprintf("s2_%x_", suffix)},
 	})
 	if err != nil {
 		t.Fatal("не удалось открыть тестовую БД")
