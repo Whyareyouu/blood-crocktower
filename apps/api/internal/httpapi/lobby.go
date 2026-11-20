@@ -125,7 +125,7 @@ func (s *server) lobbyRoutes(mux *http.ServeMux) {
 	})
 	register("PUT /api/v1/rooms/{roomId}/members/me", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
 		var join contracts.JoinRoom
-		if r.Body != http.NoBody && !decodeJSON(w, r, "JoinRoom", &join) {
+		if r.ContentLength != 0 && !decodeJSON(w, r, "JoinRoom", &join) {
 			return
 		}
 		password := ""
