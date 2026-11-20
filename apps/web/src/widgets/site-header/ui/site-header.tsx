@@ -4,7 +4,7 @@ import { UserRound } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAccount, useProfile } from '@features/authentication';
-import { Link } from '@shared/ui';
+import { Button, Link } from '@shared/ui';
 
 export const SiteHeader = () => {
   const pathname = usePathname();
@@ -62,17 +62,40 @@ export const SiteHeader = () => {
             Правила
           </Link>
         </nav>
-        <div className="ms-auto min-w-0">
-          <Link
-            href={session ? '/account' : '/login'}
-            aria-current={pathname === '/account' ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-solid border-(--border) px-4 text-foreground no-underline hover:bg-secondary"
+        <div className="ms-auto flex min-w-0 flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link
+                href={session ? '/account' : '/login'}
+                aria-current={pathname === (session ? '/account' : '/login') ? 'page' : undefined}
+              />
+            }
+            className="text-foreground no-underline"
           >
             <UserRound className="size-5 shrink-0" aria-hidden="true" />
             <span className="min-w-0">
               {loading ? 'Аккаунт…' : (profile?.displayName ?? session?.user.login ?? 'Войти')}
             </span>
-          </Link>
+          </Button>
+          {!session && !loading && (
+            <Button
+              type="button"
+              variant="default"
+              nativeButton={false}
+              render={
+                <Link
+                  href="/register"
+                  aria-current={pathname === '/register' ? 'page' : undefined}
+                />
+              }
+              className="text-primary-foreground no-underline"
+            >
+              Регистрация
+            </Button>
+          )}
         </div>
       </div>
     </header>
