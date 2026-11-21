@@ -25,8 +25,8 @@ func FinishDevGame(s *State) error {
 // SkipDevPhase advances the test clock without resolving outstanding player
 // choices. Authorization is enforced by the room policy before calling it.
 func SkipDevPhase(s *State, kind string, now time.Time) error {
-	if s == nil || s.RecoveryPaused || s.Winner != "" || s.extraPending() ||
-		(s.Deal != nil && s.Deal.TurnID != "") || s.activeProposal() != nil {
+	if s == nil || s.Winner != "" || s.extraPending() ||
+		(s.Deal != nil && s.Deal.TurnID != "") {
 		return ErrInvalid
 	}
 	switch kind {
@@ -65,6 +65,10 @@ func SkipDevPhase(s *State, kind string, now time.Time) error {
 		return ErrInvalid
 	}
 
+	if q := s.activeProposal(); q != nil {
+		s.finishCorrection(q, "rejected", "Голосование закрыто при принудительном завершении фазы.")
+	}
+	s.RecoveryPaused = false
 	if p := s.Program; p != nil {
 		p.Paused, p.Unresolved, p.BlockedStep = false, false, false
 		clear(p.Clarifications)
