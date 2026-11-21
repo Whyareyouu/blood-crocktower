@@ -428,11 +428,9 @@ func (s *State) advance() error {
 		if s.NightIndex < len(s.NightQueue) {
 			return invalid("Ночные действия ещё не разрешены.")
 		}
-		s.announceDawn()
+		s.beginDawn()
 	case "dawn":
-		s.Phase = "day"
-		s.ExecutedID = ""
-		s.ExecutedDiedID = ""
+		s.beginDay()
 	case "day":
 		if s.CandidateVoting {
 			s.Phase = "execution"
@@ -484,18 +482,57 @@ func (s *State) advance() error {
 	return nil
 }
 
-func (s *State) announceDawn() {
+func (s *State) beginDawn() {
 	s.bmrDawn()
 	s.Phase = "dawn"
 	for i := range s.Players {
-		p := &s.Players[i]
-		if p.PublicAlive && !p.Alive {
-			p.PublicAlive = false
-			s.event("death", p.ID, "", "")
-		}
-		p.Protected = false
+		s.Players[i].Protected = false
 	}
 	s.checkVictory()
+}
+
+func (s *State) beginDay() {
+	s.Phase = "day"
+	s.ExecutedID, s.ExecutedDiedID = "", ""
+	s.publishLifeChanges()
+}
+
+func (s *State) restoreGhostVote(p *Player) {
+	if p.GhostVote {
+		return
+	}
+	if s.isNight() {
+		if s.NightGhostVotes == nil {
+			s.NightGhostVotes = map[string]bool{}
+		}
+		s.NightGhostVotes[p.ID] = true
+		return
+	}
+	p.GhostVote = true
+}
+
+func (s *State) publishLifeChanges() {
+	var resurrected []string
+	for i := range s.Players {
+		p := &s.Players[i]
+		if s.NightGhostVotes[p.ID] {
+			p.GhostVote = true
+		}
+		alive := p.Alive && (s.BMR == nil || !s.BMR.ZombuulDead[p.ID])
+		if p.PublicAlive == alive {
+			continue
+		}
+		p.PublicAlive = alive
+		if alive {
+			resurrected = append(resurrected, p.ID)
+		} else {
+			s.event("death", p.ID, "", "")
+		}
+	}
+	for _, id := range resurrected {
+		s.event("resurrection", id, "", "")
+	}
+	s.NightGhostVotes = nil
 }
 
 func (s *State) beginNight() {
@@ -521,17 +558,10 @@ func (s *State) beginNight() {
 	s.buildNight(false)
 }
 func (s *State) finish(winner string) {
-	// A terminal night has no later dawn. Announce its deaths before victory,
-	// otherwise the public game would remain permanently alive after ending.
-	for i := range s.Players {
-		p := &s.Players[i]
-		if p.PublicAlive && !p.Alive {
-			p.PublicAlive = false
-			s.event("death", p.ID, "", "")
-		}
-	}
 	s.Winner = winner
 	s.Phase = "finished"
+	// A terminal night has no next day. Include its announcements in the result.
+	s.publishLifeChanges()
 	s.event("victory", "", "", winner)
 }
 func (s *State) checkVictory() {
@@ -554,8 +584,8 @@ func (s *State) checkVictory() {
 	}
 }
 
-// Project builds an allow-list DTO. Actual death remains secret until dawn;
-// hidden status, night order, choices and information never enter public.
+// Project builds an allow-list DTO. Life changes are published with the day or
+// final result. Night order, choices and hidden statuses stay private.
 // Only final roles and sides are declassified in Result after victory.
 func Project(s *State, userID string, storyteller bool) View {
 	if s.Program != nil {

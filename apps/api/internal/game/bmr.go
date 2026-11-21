@@ -160,7 +160,7 @@ func (s *State) bmrRevive(p *Player) {
 		return
 	}
 	p.Alive = true
-	p.GhostVote = true
+	s.restoreGhostVote(p)
 	p.VirginUsed = false
 	p.SlayerUsed = false
 	b := s.bmr()
@@ -737,17 +737,6 @@ func (s *State) bmrDawn() {
 		return
 	}
 	b := s.bmr()
-	for i := range s.Players {
-		p := &s.Players[i]
-		if b.ZombuulDead[p.ID] && p.Alive && p.PublicAlive {
-			p.PublicAlive = false
-			s.event("death", p.ID, "", "")
-		}
-		if p.Alive && !p.PublicAlive && !b.ZombuulDead[p.ID] {
-			p.PublicAlive = true
-			s.event("resurrection", p.ID, "", "")
-		}
-	}
 	kept := b.Effects[:0]
 	for _, e := range b.Effects {
 		if e.Kind != "night_safe" && e.Kind != "exorcised" {

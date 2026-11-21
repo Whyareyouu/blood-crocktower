@@ -264,13 +264,17 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 		}
 		apply(game.Command{Kind: "advance"})
 		resolveNight()
-		apply(game.Command{Kind: "advance"})
-		for _, player := range view.Players {
-			if player.ID == users[3] && player.Alive {
-				t.Fatal("ночное убийство Демона не объявлено на рассвете")
+		for _, phase := range []string{"dawn", "day"} {
+			apply(game.Command{Kind: "advance"})
+			if view.Phase != phase {
+				t.Fatalf("ожидалась фаза %s, получена %s", phase, view.Phase)
+			}
+			for _, player := range view.Players {
+				if player.ID == users[3] && player.Alive != (phase == "dawn") {
+					t.Fatalf("ночная смерть должна стать публичной при открытии дня, фаза %s", phase)
+				}
 			}
 		}
-		apply(game.Command{Kind: "advance"})
 		request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
 		apply(game.Command{Kind: "resolve_nomination"})
 		apply(game.Command{Kind: "advance"})

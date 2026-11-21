@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -238,10 +239,13 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 						t.Fatal("После выбора цели игрок не получил сведения", next.Role)
 					}
 					learned := information[len(information)-1]
-					if learned.Role != next.Role || len(learned.Targets) != len(command.Targets) ||
-						(next.Role == "fortuneteller" && learned.Yes == nil) ||
+					if learned.Role != next.Role || !slices.Equal(learned.Targets, command.Targets) ||
+						(next.Role == "fortuneteller" && (learned.Yes == nil || !*learned.Yes)) ||
 						(next.Role == "dreamer" && len(learned.Bluffs) != 2) {
 						t.Fatalf("Неполный результат способности: %+v", learned)
+					}
+					if next.Role == "fortuneteller" && !slices.Equal(recipient.Players, previous.Players) {
+						t.Fatal("Запрос Гадалки изменил публичное состояние игроков в первую ночь")
 					}
 					for _, item := range read().Self.Information {
 						if item.Role == next.Role {

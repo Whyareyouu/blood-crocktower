@@ -55,11 +55,10 @@ func SkipDevPhase(s *State, kind string, now time.Time) error {
 			s.SNV.ArbitraryNight = 0
 		}
 		if s.isNight() {
-			s.announceDawn()
+			s.beginDawn()
 		}
 		if s.Winner == "" {
-			s.Phase = "day"
-			s.ExecutedID, s.ExecutedDiedID = "", ""
+			s.beginDay()
 		}
 	default:
 		return ErrInvalid

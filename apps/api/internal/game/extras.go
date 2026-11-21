@@ -148,7 +148,7 @@ func (s *State) extraBeforeAdvance() error {
 func (s *State) extraAfterKill(p *Player, cause string) {
 	if p.Role == "beggar" {
 		s.extras().Tokens[p.ID] = 1
-		p.GhostVote = true
+		s.restoreGhostVote(p)
 	}
 }
 func (s *State) livingVoters() int {

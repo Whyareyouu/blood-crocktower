@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 	"testing"
 	"time"
 )
@@ -102,6 +103,70 @@ func TestProgramPoTimeoutDoesNotChargeOrKill(t *testing.T) {
 		if !player.Alive {
 			t.Fatal("При пропуске хода По произошла смерть")
 		}
+	}
+}
+
+func TestProgramFortuneTellerAfterImpAttack(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "slayer")
+	s.Phase, s.Day = "dusk", 1
+	s.beginNight()
+	attachProgram(s)
+	now := time.Now()
+	s.StartProgramTiming(now)
+	if !AdvanceProgramTimer(s, now.Add(programNightTurn)) {
+		t.Fatal("Не пропущен ход Отравителя")
+	}
+	now = now.Add(programNightTurn)
+	if err := ApplyProgramAt(s, "0", Command{Kind: "night_choice", Ability: "imp", Targets: []string{"4"}}, now); err != nil {
+		t.Fatal(err)
+	}
+	night := Project(s, "2", false)
+	if night.Phase != "night" || !night.Players[4].Alive || s.player("4").Alive || len(night.History) != 0 {
+		t.Fatal("Атака Беса должна примениться сразу и оставаться закрытой до дня")
+	}
+
+	choice := Command{Kind: "night_choice", Ability: "fortuneteller", Targets: []string{"4", "3"}}
+	if err := ApplyProgramAt(s, "2", choice, now); err != nil {
+		t.Fatal(err)
+	}
+	day := Project(s, "2", false)
+	if day.Phase != "day" || day.Players[4].Alive || !day.Players[3].Alive ||
+		len(day.History) != 1 || day.History[0].Kind != "death" || day.History[0].PlayerID != "4" {
+		t.Fatalf("Днём должна объявиться только смерть от предшествующей атаки Беса: %+v", day.History)
+	}
+	info := day.Self.Information
+	if len(info) != 1 || info[0].Role != choice.Ability || !slices.Equal(info[0].Targets, choice.Targets) ||
+		info[0].Yes == nil || *info[0].Yes {
+		t.Fatalf("Гадалка должна получить ответ «нет» для двух переданных целей: %+v", info)
+	}
+}
+
+func TestNightLifeChangesPublishOnDay(t *testing.T) {
+	s := bmrFixture("professor", "pacifist", "chambermaid")
+	s.NightQueue = []NightStep{{"7", "po"}, {"0", "professor"}}
+	s.player("1").Alive, s.player("1").PublicAlive, s.player("1").GhostVote = false, false, false
+	applyOK(t, s, "st", true, Command{Kind: "night_resolve", Targets: []string{"2"}})
+	applyOK(t, s, "0", false, Command{Kind: "night_choice", Ability: "professor", Targets: []string{"1"}})
+	applyOK(t, s, "st", true, Command{Kind: "night_resolve"})
+	if !s.player("1").Alive || s.player("2").Alive {
+		t.Fatal("Движок должен учитывать смерть и воскрешение сразу")
+	}
+	s = programCopy(s)
+	for _, phase := range []string{"night", "dawn"} {
+		for _, viewer := range []string{"1", "2", ""} {
+			view := Project(s, viewer, false)
+			if view.Phase != phase || view.Players[1].Alive || view.Players[1].GhostVote ||
+				!view.Players[2].Alive || len(view.History) != 0 {
+				t.Fatalf("Изменения жизни раскрылись в фазе %s для %q: %+v %+v", phase, viewer, view.Players, view.History)
+			}
+		}
+		applyOK(t, s, "st", true, Command{Kind: "advance"})
+	}
+	view := Project(s, "2", false)
+	want := []PublicEvent{{Kind: "death", PlayerID: "2", Day: 2}, {Kind: "resurrection", PlayerID: "1", Day: 2}}
+	if view.Phase != "day" || !view.Players[1].Alive || !view.Players[1].GhostVote ||
+		view.Players[2].Alive || !slices.Equal(view.History, want) {
+		t.Fatalf("В начале дня должны быть объявлены смерть и воскрешение: %+v %+v", view.Players, view.History)
 	}
 }
 

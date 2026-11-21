@@ -107,6 +107,7 @@ type State struct {
 	NightQueue          []NightStep              `json:"nightQueue"`
 	NightIndex          int                      `json:"nightIndex"`
 	Choices             map[string]Command       `json:"choices"`
+	NightGhostVotes     map[string]bool          `json:"nightGhostVotes,omitempty"`
 	Information         map[string][]Information `json:"information"`
 	History             []PublicEvent            `json:"history"`
 	Nominated           map[string]bool          `json:"nominated"`

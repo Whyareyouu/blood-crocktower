@@ -135,6 +135,26 @@ func TestNightOrderAndPhases(t *testing.T) {
 		t.Fatal("poison did not expire")
 	}
 }
+
+func TestManualNightChoiceIsBoundToAbility(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "slayer")
+	nightAt(s, "0", "imp")
+	s.Choices["0"] = Command{Kind: "night_choice", Ability: "poisoner", Number: 1, Targets: []string{"4"}}
+	if err := Apply(s, "st", true, Command{Kind: "night_resolve"}); !errors.Is(err, ErrInvalid) ||
+		!s.player("4").Alive || s.NightIndex != 0 {
+		t.Fatal("Сохранённый выбор для другой способности не должен становиться целью Беса", err)
+	}
+	action := Project(s, "0", false).Self.NightAction
+	if action == nil || action.Ability != "imp" {
+		t.Fatal("Устаревший выбор закрыл текущий ход Беса")
+	}
+	applyOK(t, s, "0", false, Command{Kind: "night_choice", Ability: "imp", Targets: []string{"4"}})
+	applyOK(t, s, "st", true, Command{Kind: "night_resolve"})
+	if s.player("4").Alive {
+		t.Fatal("Движок не использовал выбор текущей способности")
+	}
+}
+
 func TestInformationRolesAndRegistration(t *testing.T) {
 	t.Run("washerwoman", func(t *testing.T) {
 		s := fixture(t, "washerwoman", "chef", "soldier", "spy", "imp")
