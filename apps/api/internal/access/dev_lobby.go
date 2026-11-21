@@ -15,6 +15,13 @@ import (
 
 const devPlayerPrefix = "dev-test-player-"
 
+func (p *Policy) canSkipDevPhases(r Room, member Membership) bool {
+	if !p.devMode || (r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused) {
+		return false
+	}
+	return isStoryteller(r, member) || (r.Mode == contracts.ModeProgramStoryteller && r.CreatorID == member.UserID)
+}
+
 func (p *Policy) advanceDevNightTurn(state *game.State, now time.Time) (string, game.Command, bool) {
 	if !p.devMode || state == nil || state.Program == nil || state.Program.Timing == nil {
 		return "", game.Command{}, false

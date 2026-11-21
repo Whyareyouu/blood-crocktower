@@ -160,6 +160,15 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 		return
 	}
 	p := s.Program
+	// Older saves could pause when an obligatory choice expired.
+	if w := p.Timing.Window; p.Paused && p.BlockedStep && w != nil && w.Kind == "night_turn" &&
+		!w.PausedAt.IsZero() && !w.PausedAt.Before(w.ExpiresAt) &&
+		len(p.Clarifications) == 0 && s.activeProposal() == nil {
+		if owner, _ := s.currentNightAction(); owner != "" && owner == w.PlayerID {
+			s.passNightTurn()
+			p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+		}
+	}
 	if p.BlockedStep && len(p.Clarifications) == 0 && s.activeProposal() == nil {
 		switch c.Kind {
 		case "reaction_choice", "moonchild":
@@ -201,13 +210,9 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 		return false
 	}
 	if w.Kind == "night_turn" {
-		owner, action := s.currentNightAction()
+		owner, _ := s.currentNightAction()
 		if w.PlayerID != "" && owner == w.PlayerID {
-			if !action.Optional || action.Ability == "po" {
-				s.pauseProgram()
-			} else if err := s.useProgramNightAbility(Command{Kind: "night_choice", Ability: action.Ability}); err != nil {
-				s.pauseProgram()
-			}
+			s.passNightTurn()
 		} else {
 			s.Program.Timing.Window = nil
 		}

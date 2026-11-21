@@ -84,10 +84,36 @@ func (s *State) currentNightAction() (string, NightAction) {
 		return "", NightAction{}
 	}
 	step, ok := s.currentNightStep()
-	if !ok {
+	if !ok || !s.validNightStep(step) {
 		return "", NightAction{}
 	}
 	return s.nightAction(step)
+}
+
+func (s *State) publicNightTurnSeat() int {
+	owner, _ := s.currentNightAction()
+	if owner == "" {
+		return 0
+	}
+	if s.Program != nil {
+		timing := s.Program.Timing
+		if timing == nil || timing.Window == nil || timing.Window.Kind != "night_turn" || timing.Window.PlayerID != owner {
+			return 0
+		}
+	}
+	return s.player(owner).Seat + 1
+}
+
+func (s *State) passNightTurn() {
+	if step, ok := s.currentNightStep(); ok {
+		if step.Role == "barber" && s.SNV != nil && s.SNV.Reactions[step.PlayerID] == "barber" {
+			delete(s.SNV.Reactions, step.PlayerID)
+			delete(s.SNV.DeathImpaired, step.PlayerID)
+		} else {
+			s.NightIndex++
+		}
+	}
+	s.Program.Timing.Window = nil
 }
 
 func (s *State) currentNightStep() (NightStep, bool) {
@@ -178,18 +204,62 @@ func (s *State) shownAbility(p *Player) string {
 	return s.ability(p)
 }
 
+func (s *State) retainsAbilityAfterDeath(p *Player) bool {
+	return s.snvCanActDead(p) || s.extraCanActDead(p)
+}
+
+func (s *State) canUseDayAbilityCommand(p *Player, kind string) bool {
+	if !s.isDay() || p == nil || p.Alive || s.retainsAbilityAfterDeath(p) {
+		return true
+	}
+	switch kind {
+	case "moonchild":
+		return s.pendingDeathChoice(p) == "moonchild"
+	case "reaction_choice":
+		return s.pendingDeathChoice(p) == "klutz"
+	case "ability", "slayer", "gossip", "juggle", "traveler_action":
+		return false
+	default:
+		return true
+	}
+}
+
+func (s *State) pendingDeathChoice(p *Player) string {
+	if p.PublicAlive {
+		return ""
+	}
+	if s.BMR != nil && s.BMR.MoonchildPending[p.ID] {
+		return "moonchild"
+	}
+	if s.Program != nil && s.SNV != nil && s.SNV.Reactions[p.ID] == "klutz" {
+		return "klutz"
+	}
+	return ""
+}
+
+func (s *State) discardDayAbilityChoices() {
+	if s.BMR != nil {
+		clear(s.BMR.MoonchildPending)
+	}
+	if s.SNV != nil {
+		for id, role := range s.SNV.Reactions {
+			if p := s.player(id); role == "klutz" && p != nil && !p.PublicAlive {
+				delete(s.SNV.Reactions, id)
+				delete(s.SNV.DeathImpaired, id)
+			}
+		}
+	}
+}
+
 func (s *State) dayAbility(p *Player) string {
 	if !s.isDay() || s.Winner != "" || p.Exiled {
 		return ""
 	}
 	role := s.shownAbility(p)
 	if role == "moonchild" || role == "klutz" {
-		if !p.PublicAlive && (role != "klutz" || s.Program != nil) {
-			return role
-		}
-		return ""
+		return s.pendingDeathChoice(p)
 	}
-	if p.PublicAlive {
+	if p.PublicAlive || s.retainsAbilityAfterDeath(p) {
 		switch role {
 		case "slayer", "artist", "savant", "gossip", "juggler":
 			return role

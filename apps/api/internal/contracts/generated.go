@@ -111,6 +111,7 @@ type RoomView struct {
 	Room              RoomSummary            `json:"room"`
 	Participants      []Participant          `json:"participants"`
 	CanFillDevLobby   *bool                  `json:"canFillDevLobby,omitempty"`
+	CanSkipDevPhases  *bool                  `json:"canSkipDevPhases,omitempty"`
 	StorytellerID     *string                `json:"storytellerId,omitempty"`
 	TravellerRequests []TravellerApplication `json:"travellerRequests"`
 }
@@ -568,6 +569,7 @@ type GameResult struct {
 type GameView struct {
 	Result          *GameResult        `json:"result,omitempty"`
 	RecoveryPaused  *bool              `json:"recoveryPaused,omitempty"`
+	NightTurnSeat   *int               `json:"nightTurnSeat,omitempty"`
 	Phase           string             `json:"phase"`
 	Day             int                `json:"day"`
 	Players         []GamePublicPlayer `json:"players"`

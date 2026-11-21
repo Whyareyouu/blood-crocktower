@@ -107,7 +107,7 @@ const GameSeat = ({
               <NightTurnRing key={nightTurnEnd} expiresAt={nightTurnEnd} serverTime={serverTime} />
             )}
             <Avatar
-              className={`size-full border border-link ${inactive ? '[&_img]:opacity-50 [&_img]:grayscale' : ''}`}
+              className={`size-full border ${inactive ? 'border-input opacity-60 grayscale' : 'border-link'}`}
             >
               {portrait && <AvatarImage src={portrait.src} alt="" />}
               <AvatarFallback>{player.name.slice(0, 1).toLocaleUpperCase('ru')}</AvatarFallback>
@@ -200,7 +200,13 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
           {view.ballot && (
             <Text className="m-0 text-center">Сейчас: {name(view.ballot.nomineeId)}</Text>
           )}
-          {nominees.length ? (
+          {night ? (
+            <Text className="m-0 text-center" role="status">
+              {view.nightTurnSeat
+                ? `Ход игрока: №${view.nightTurnSeat}`
+                : 'Город спит. Сведения о ночи появятся на рассвете.'}
+            </Text>
+          ) : nominees.length ? (
             <>
               <div className="grid justify-items-center gap-1 pb-1">
                 {!showPhase && (
@@ -278,11 +284,9 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
             </>
           ) : (
             <Text className="m-0 text-center text-sm text-muted-foreground">
-              {night
-                ? 'Город спит. Сведения о ночи появятся на рассвете.'
-                : view.phase === 'nominations'
-                  ? 'Номинантов пока нет.'
-                  : 'Обсудите события с городом.'}
+              {view.phase === 'nominations'
+                ? 'Номинантов пока нет.'
+                : 'Обсудите события с городом.'}
             </Text>
           )}
           {(view.blockId || view.tied) && (

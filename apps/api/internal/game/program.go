@@ -333,6 +333,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			return ErrDenied
 		}
 	}
+	if !s.canUseDayAbilityCommand(actor, c.Kind) {
+		return invalid("Способность недоступна после смерти.")
+	}
 	if len(c.Text) > 8000 || utf8.RuneCountInString(c.Text) > 2000 || len(c.Statements) > 2 {
 		return ErrInvalid
 	}
@@ -344,9 +347,10 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	if timing := p.Timing; timing != nil {
 		switch c.Kind {
 		case "reaction_choice":
-			if s.isNight() {
+			if !s.isDay() {
 				return ErrInvalid
 			}
+			fallthrough
 		case "end_day_vote", "nominate", "vote", "exile", "slayer", "ability", "traveler_action", "donate_vote", "gossip", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
 			if w := timing.Window; w != nil && !p.Paused && !now.Before(w.ExpiresAt) {
 				return ErrInvalid
@@ -479,6 +483,12 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		if !s.isNight() || p.Ready[id] || len(c.Targets) > 5 || len(p.Orders[id]) >= 8 {
 			return ErrInvalid
 		}
+		if !actor.PublicAlive {
+			owner, _ := s.currentNightAction()
+			if !s.retainsAbilityAfterDeath(actor) && owner != id {
+				return ErrInvalid
+			}
+		}
 		if c.Ability == "" {
 			c.Ability = c.Role
 		}
@@ -496,10 +506,16 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		p.Orders[id] = append(p.Orders[id], order)
 		return nil
 	case "reaction_choice":
-		if len(p.Orders[id]) >= 8 {
+		if c.Ability != "klutz" || len(c.Targets) != 1 {
 			return ErrInvalid
 		}
-		if c.Ability != "klutz" || len(c.Targets) != 1 {
+		if p.Timing != nil {
+			if s.pendingDeathChoice(actor) != "klutz" {
+				return ErrInvalid
+			}
+			return s.snvReaction(actor, "klutz", c)
+		}
+		if len(p.Orders[id]) >= 8 {
 			return ErrInvalid
 		}
 		if err := s.targets(c.Targets, 1, false, ""); err != nil {
@@ -686,7 +702,7 @@ func (s *State) programAdvance() error {
 						break
 					}
 				}
-				if !found {
+				if !found && p.Timing == nil {
 					s.pauseProgram()
 					return nil
 				}
@@ -697,7 +713,7 @@ func (s *State) programAdvance() error {
 		s.pauseProgram()
 		return nil
 	}
-	if s.BMR != nil {
+	if p.Timing == nil && s.BMR != nil {
 		for _, pending := range s.BMR.MoonchildPending {
 			if pending {
 				s.pauseProgram()

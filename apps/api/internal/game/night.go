@@ -64,26 +64,29 @@ func (s *State) buildNight(first bool) {
 }
 func (s *State) skipDeadSteps() {
 	for s.NightIndex < len(s.NightQueue) {
-		step := s.NightQueue[s.NightIndex]
-		p := s.player(step.PlayerID)
-		valid := p != nil && !p.Exiled && (p.Alive || s.snvCanActDead(p) || s.extraCanActDead(p)) && (s.nightRoleMatches(p, step.Role, s.Phase == "first_night") || step.Role == "minioninfo" || step.Role == "demoninfo")
-		if p != nil && s.bmrValidStep(p, step.Role) {
-			valid = true
-		}
-		if step.Role == "ravenkeeper" {
-			valid = p != nil && !p.Alive && s.RavenkeeperID == p.ID
-		}
-		if p != nil && s.SNV != nil && s.SNV.Reactions[p.ID] == step.Role && (step.Role == "sage" || step.Role == "sweetheart" || step.Role == "barber") {
-			valid = true
-		}
-		if step.Role == "undertaker" && s.ExecutedDiedID == "" {
-			valid = false
-		}
-		if valid {
+		if s.validNightStep(s.NightQueue[s.NightIndex]) {
 			return
 		}
 		s.NightIndex++
 	}
+}
+
+func (s *State) validNightStep(step NightStep) bool {
+	p := s.player(step.PlayerID)
+	if p == nil || p.Exiled || (step.Role == "undertaker" && s.ExecutedDiedID == "") {
+		return false
+	}
+	if step.Role == "ravenkeeper" {
+		return !p.Alive && s.RavenkeeperID == p.ID
+	}
+	if s.bmrValidStep(p, step.Role) {
+		return true
+	}
+	if s.SNV != nil && s.SNV.Reactions[p.ID] == step.Role && (step.Role == "sage" || step.Role == "sweetheart" || step.Role == "barber") {
+		return true
+	}
+	return (p.Alive || s.snvCanActDead(p) || s.extraCanActDead(p)) &&
+		(s.nightRoleMatches(p, step.Role, s.Phase == "first_night") || step.Role == "minioninfo" || step.Role == "demoninfo")
 }
 
 // Registration belongs to an individual ability resolution, never to real
@@ -487,7 +490,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		if aliveBefore >= 5 {
 			for i := range s.Players {
 				candidate := &s.Players[i]
-				if candidate.Role == "scarletwoman" && s.active(candidate) {
+				if candidate.Role == "scarletwoman" && !candidate.Exiled && s.active(candidate) {
 					successor = candidate
 					break
 				}
@@ -497,7 +500,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 			candidates := []*Player{}
 			for i := range s.Players {
 				candidate := &s.Players[i]
-				if candidate.Alive && RoleType(candidate.Role) == "minion" {
+				if candidate.Alive && !candidate.Exiled && RoleType(candidate.Role) == "minion" {
 					candidates = append(candidates, candidate)
 				}
 			}

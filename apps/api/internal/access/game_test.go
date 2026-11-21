@@ -51,9 +51,9 @@ func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
 	state.Program.Timing = nil
 	now := time.Now()
 	state.StartProgramTiming(now.Add(-time.Minute))
-	if !game.AdvanceProgramTimer(state, now) || !state.Program.Paused {
-		t.Fatal("Тестовый ход должен просрочиться")
-	}
+	// В старых состояниях истечение обязательного хода сохраняло паузу.
+	state.Program.Paused, state.Program.Unresolved, state.Program.BlockedStep = true, true, true
+	state.Program.Timing.Window.PausedAt = now
 	record.State = state
 	must(t, db.Save(&record).Error)
 	must(t, db.Model(&access.Room{ID: id}).Update("state", contracts.RoomStatePaused).Error)
@@ -82,6 +82,27 @@ func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
 	must(t, db.Where(&access.GameEvent{RoomID: id, Sequence: record.Version + 1}).Take(&event).Error)
 	if event.Kind != "night_choice" || event.ActorID != testPlayer {
 		t.Fatal("Тестовый ход не сохранён в журнале игры")
+	}
+	memberView, err := dev.View(ctx, "owner", id)
+	must(t, err)
+	if memberView.CanSkipDevPhases == nil || !*memberView.CanSkipDevPhases {
+		t.Fatal("У модератора нет управления временем тестовой партии")
+	}
+	if _, err := regular.GameCommand(ctx, "owner", id, "skip-prod", game.Command{Kind: "dev_skip_night"}); !errors.Is(err, access.ErrDenied) {
+		t.Fatal("Пропуск разрешён вне режима разработки", err)
+	}
+	if _, err := dev.GameCommand(ctx, testPlayer, id, "skip-user", game.Command{Kind: "dev_skip_night"}); !errors.Is(err, access.ErrDenied) {
+		t.Fatal("Игрок получил право пропуска фазы", err)
+	}
+	view, err = dev.GameCommand(ctx, "owner", id, "skip-night", game.Command{Kind: "dev_skip_night"})
+	must(t, err)
+	if view.Phase != "day" || view.NightTurnSeat != 0 {
+		t.Fatal("Пропуск ночи должен открыть обсуждение")
+	}
+	view, err = dev.GameCommand(ctx, "owner", id, "skip-day", game.Command{Kind: "dev_skip_day"})
+	must(t, err)
+	if view.Phase != "night" || view.Day != 3 {
+		t.Fatal("Пропуск дня должен открыть следующую ночь")
 	}
 }
 

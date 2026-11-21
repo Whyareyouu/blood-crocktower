@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func TestProgramClockNightPrivacyAndRetry(t *testing.T) {
+func TestProgramClockNightPrivacyAndPass(t *testing.T) {
 	s := fixture(t, "imp", "poisoner", "chef", "soldier", "slayer")
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
 	attachProgram(s)
@@ -26,8 +26,8 @@ func TestProgramClockNightPrivacyAndRetry(t *testing.T) {
 	if window.PlayerID != "1" || window.ExpiresAt.Sub(now) != 15*time.Second {
 		t.Fatal("Не открыто окно Отравителя", window)
 	}
-	if observer := Project(s, "0", false); observer.Arbitration.Timer != nil || observer.Self.NightAction != nil {
-		t.Fatal("Чужой ночной ход попал в проекцию")
+	if observer := Project(s, "0", false); observer.NightTurnSeat != 2 || observer.Arbitration.Timer != nil || observer.Self.NightAction != nil {
+		t.Fatal("Участнику положен номер места, но не чужая способность или таймер")
 	}
 	if owner := Project(s, "1", false); owner.Self.NightAction == nil || owner.Self.NightAction.Ability != "poisoner" {
 		t.Fatal("Отравителю недоступен его ход")
@@ -45,21 +45,137 @@ func TestProgramClockNightPrivacyAndRetry(t *testing.T) {
 	if err := ApplyProgramAt(s, "1", order, now); !errors.Is(err, ErrInvalid) {
 		t.Fatal("Выбор принят после окончания окна", err)
 	}
-	if !AdvanceProgramTimer(s, now) || !s.Program.Paused || !s.Program.BlockedStep {
-		t.Fatal("Пропущенный обязательный выбор не остановил ночь")
-	}
-	if err := ApplyProgramAt(s, "0", order, now); !errors.Is(err, ErrInvalid) {
-		t.Fatal("Чужой игрок получил повтор пропущенного хода", err)
-	}
-	if err := ApplyProgramAt(s, "1", order, now); err != nil {
-		t.Fatal(err)
-	}
-	if s.Phase != "day" || s.Program.Paused || !s.player("3").Poisoned {
-		t.Fatal("Выбор не применился сразу")
+	if !AdvanceProgramTimer(s, now) || s.Phase != "day" || s.Program.Paused || s.player("3").Poisoned {
+		t.Fatal("Пропущенный ход должен завершиться без отравления или остановки")
 	}
 	window = s.Program.Timing.Window
 	if window.Kind != "discussion" || window.ExpiresAt.Sub(now) != 15*time.Minute {
 		t.Fatal("Неверная длительность обсуждения", window)
+	}
+}
+
+func TestProgramImpNightChoiceAndSuccession(t *testing.T) {
+	for _, target := range []string{"0", "3", "4"} {
+		s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "slayer")
+		s.Phase, s.Day = "night", 2
+		s.NightQueue = []NightStep{{"0", "imp"}, {"2", "fortuneteller"}}
+		attachProgram(s)
+		now := time.Now()
+		s.StartProgramTiming(now)
+		if err := ApplyProgramAt(s, "0", Command{Kind: "night_choice", Ability: "imp", Targets: []string{target}}, now); err != nil {
+			t.Fatal(err)
+		}
+		if s.player(target).Alive != (target == "3") || !s.player(target).PublicAlive {
+			t.Fatal("Удар Беса должен учесть защиту, а смерть объявляется на рассвете")
+		}
+		successor := Project(s, "1", false)
+		if target == "0" {
+			info := successor.Self.Information
+			if successor.Self.Role != "imp" || len(info) != 1 || info[0].Role != "role_change" || info[0].LearnedRole != "imp" {
+				t.Fatal("Преемник не получил новую роль и личное сообщение")
+			}
+		}
+		other := Project(s, "2", false)
+		if len(other.Self.Information) != 0 || other.Grimoire != nil || other.NightTurnSeat != 3 {
+			t.Fatal("Следующий игрок должен увидеть номер хода без сведений о смерти или превращении")
+		}
+		if !AdvanceProgramTimer(s, now.Add(programNightTurn)) || s.Phase != "day" {
+			t.Fatal("Ночь не завершилась после пропуска")
+		}
+		if s.player(target).PublicAlive != (target == "3") {
+			t.Fatal("Публичное состояние не обновилось на рассвете")
+		}
+	}
+}
+
+func TestProgramPoTimeoutDoesNotChargeOrKill(t *testing.T) {
+	s := bmrFixture()
+	s.NightQueue = []NightStep{{"7", "po"}}
+	s.bmr()
+	attachProgram(s)
+	now := time.Now()
+	s.StartProgramTiming(now)
+	if !AdvanceProgramTimer(s, now.Add(programNightTurn)) || s.Phase != "day" || s.BMR.PoCharged["7"] {
+		t.Fatal("Пропущенный ход По не должен задерживать рассвет или заряжать способность")
+	}
+	for _, player := range s.Players {
+		if !player.Alive {
+			t.Fatal("При пропуске хода По произошла смерть")
+		}
+	}
+}
+
+func TestDevPhaseSkipsPendingEffectsAndShowsNightDeaths(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "slayer")
+	s.Phase, s.Day = "voting", 1
+	s.BlockID = "3"
+	s.Ballot = &Ballot{NomineeID: "3"}
+	attachProgram(s)
+	now := time.Now()
+	s.StartProgramTiming(now)
+	if err := SkipDevPhase(s, "dev_skip_day", now); err != nil || s.Phase != "night" || s.Day != 2 ||
+		s.Ballot != nil || s.BlockID != "" || !s.player("3").Alive {
+		t.Fatal("Пропуск дня должен отменить незавершённое голосование и казнь", err)
+	}
+	if err := s.kill(s.player("4"), "demon", false, ""); err != nil || !s.player("4").PublicAlive {
+		t.Fatal("Смерть должна оставаться скрытой до рассвета", err)
+	}
+	if err := SkipDevPhase(s, "dev_skip_night", now); err != nil || s.Phase != "day" ||
+		s.player("4").PublicAlive || s.Program.Timing.Window.Kind != "discussion" {
+		t.Fatal("Пропуск ночи должен объявить произошедшие смерти и запустить обсуждение", err)
+	}
+}
+
+func TestDeadPlayerCannotSubmitDayAbilityButKeepsDeathReaction(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "chef", "soldier", "slayer")
+	s.Phase = "day"
+	s.player("4").Alive, s.player("4").PublicAlive = false, false
+	shot := Command{Kind: "slayer", TargetID: "0"}
+	if err := Apply(s, "4", false, shot); !errors.Is(err, ErrInvalid) || s.Pending != nil {
+		t.Fatal("Мёртвый игрок заявил Выстрел в ручной партии", err)
+	}
+	attachProgram(s)
+	if err := ApplyProgram(s, "4", shot); !errors.Is(err, ErrInvalid) || s.Pending != nil {
+		t.Fatal("Мёртвый игрок заявил Выстрел в программной партии", err)
+	}
+
+	b := bmrFixture("moonchild")
+	b.Phase = "day"
+	b.player("0").Alive, b.player("0").PublicAlive = false, false
+	b.bmr().MoonchildPending["0"] = true
+	attachProgram(b)
+	if err := ApplyProgram(b, "0", Command{Kind: "moonchild", TargetID: "1"}); err != nil || b.BMR.Moonchild["0"] != "1" {
+		t.Fatal("Законный посмертный выбор Дитя луны недоступен", err)
+	}
+}
+
+func TestProgramDeathChoicesRemainOpenThroughNominations(t *testing.T) {
+	for _, submits := range []bool{false, true} {
+		s := snvFixture("fanggu", "witch", "klutz", "sage", "artist")
+		s.Phase = "day"
+		attachProgram(s)
+		now := time.Now()
+		s.StartProgramTiming(now)
+		if err := s.kill(s.player("2"), "ability", false, ""); err != nil {
+			t.Fatal(err)
+		}
+		timing := s.Program.Timing
+		if !AdvanceProgramTimer(s, timing.Window.ExpiresAt) || s.Phase != "nominations" ||
+			Project(s, "2", false).Self.DayAbility != "klutz" {
+			t.Fatal("Олух должен сохранить посмертный выбор во время номинаций")
+		}
+		if submits {
+			choice := Command{Kind: "reaction_choice", Ability: "klutz", Targets: []string{"3"}}
+			if err := ApplyProgramAt(s, "2", choice, timing.Window.ExpiresAt.Add(-time.Second)); err != nil ||
+				s.SNV.Reactions["2"] != "" || Project(s, "2", false).Self.DayAbility != "" {
+				t.Fatal("Посмертный выбор должен примениться один раз", err)
+			}
+			timing = s.Program.Timing
+		}
+		if !AdvanceProgramTimer(s, timing.Window.ExpiresAt) || s.Phase != "night" ||
+			s.SNV.Reactions["2"] != "" || s.Program.Paused || s.Winner != "" {
+			t.Fatal("После закрытия дня незавершённый выбор должен быть пропущен без эффекта")
+		}
 	}
 }
 

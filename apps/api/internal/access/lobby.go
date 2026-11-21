@@ -145,14 +145,18 @@ func membership(tx *gorm.DB, userID, roomID string) (Membership, error) {
 func (p *Policy) View(ctx context.Context, userID, roomID string) (contracts.RoomView, error) {
 	var result contracts.RoomView
 	err := p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
-		if _, err := membership(tx, userID, roomID); err != nil {
+		member, err := membership(tx, userID, roomID)
+		if err != nil {
 			return err
 		}
-		var err error
 		result, err = roomView(tx, r)
 		if err == nil && p.devMode && r.CreatorID == userID && r.State == contracts.RoomStateWaiting {
 			enabled := true
 			result.CanFillDevLobby = &enabled
+		}
+		if err == nil && p.canSkipDevPhases(r, member) {
+			enabled := true
+			result.CanSkipDevPhases = &enabled
 		}
 		return err
 	})

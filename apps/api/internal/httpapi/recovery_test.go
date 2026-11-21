@@ -102,8 +102,14 @@ func TestRecoveryHTTPWebSocketSnapshotsAndHiddenRevisions(t *testing.T) {
 	order := game.Command{Kind: "night_choice", Ability: "poisoner", Targets: []string{users[3]}}
 	key := "123e4567-e89b-42d3-a456-999999999999"
 	request(players[1], base+"/game/commands", order, key, 200)
+	turn := readLive(t, owner, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
+	if !strings.Contains(string(turn), `"viewRevision":"2"`) ||
+		!strings.Contains(string(turn), `"nightTurnSeat":`) || strings.Contains(string(turn), `"timer":`) ||
+		strings.Contains(string(turn), `"nightAction":`) || strings.Contains(string(turn), `"poisoned":`) {
+		t.Fatal("Смена ночного игрока должна публиковать только номер места и не раскрывать детали хода")
+	}
 	request(players[1], base+"/game/commands", game.Command{Kind: "rule_query"}, "", 200)
-	// Два скрытых события не порождают кадров и не увеличивают чужую ревизию.
+	// Закрытый запрос не порождает кадров и не увеличивает чужую ревизию.
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := owner.Write(ctx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
@@ -118,7 +124,7 @@ func TestRecoveryHTTPWebSocketSnapshotsAndHiddenRevisions(t *testing.T) {
 	}
 	request(players[1], base+"/game/commands", game.Command{Kind: "voice_claim", Text: "Общее заявление"}, "", 200)
 	public := readLive(t, owner, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
-	if !strings.Contains(string(public), `"viewRevision":"2"`) {
+	if !strings.Contains(string(public), `"viewRevision":"3"`) {
 		t.Fatal("Ревизия раскрывает количество скрытых событий", string(public))
 	}
 	conversation := expectLobby(t, players[1], h, "POST", base+"/conversations", fmt.Sprintf(`{"participantId":%q}`, users[2]), 201, "Conversation")

@@ -92,7 +92,7 @@ func (s *State) programAbility(actor *Player, c Command) error {
 		delete(s.Program.Clarifications, actor.ID)
 	}
 	s.Program.Notes[actor.ID] = "Запрос сохранён. Информация, предусмотренная способностью, находится в личных сведениях."
-	if s.ability(actor) != c.Role || !actor.Alive {
+	if s.ability(actor) != c.Role || (!actor.Alive && !s.retainsAbilityAfterDeath(actor)) {
 		return nil
 	}
 	x := s.snvState()
