@@ -787,18 +787,27 @@ type CatalogSource struct {
 	Url string `json:"url"`
 }
 
+type CatalogAbilityType string
+
+const (
+	CatalogAbilityTypeActive  CatalogAbilityType = "active"
+	CatalogAbilityTypePassive CatalogAbilityType = "passive"
+	CatalogAbilityTypeMixed   CatalogAbilityType = "mixed"
+)
+
 type CatalogRole struct {
-	Id           string            `json:"id"`
-	NameEn       string            `json:"nameEn"`
-	NameRu       string            `json:"nameRu"`
-	Edition      string            `json:"edition"`
-	Team         string            `json:"team"`
-	AbilityRu    string            `json:"abilityRu"`
-	Setup        bool              `json:"setup"`
-	Night        CatalogNight      `json:"night"`
-	Reminders    []CatalogReminder `json:"reminders"`
-	ExceptionsRu []string          `json:"exceptionsRu"`
-	Source       CatalogSource     `json:"source"`
+	Id           string             `json:"id"`
+	NameEn       string             `json:"nameEn"`
+	NameRu       string             `json:"nameRu"`
+	Edition      string             `json:"edition"`
+	Team         string             `json:"team"`
+	AbilityType  CatalogAbilityType `json:"abilityType"`
+	AbilityRu    string             `json:"abilityRu"`
+	Setup        bool               `json:"setup"`
+	Night        CatalogNight       `json:"night"`
+	Reminders    []CatalogReminder  `json:"reminders"`
+	ExceptionsRu []string           `json:"exceptionsRu"`
+	Source       CatalogSource      `json:"source"`
 }
 
 type CatalogMechanic struct {

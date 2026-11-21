@@ -134,6 +134,7 @@
       "nameRu": "Повар",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт число соседствующих пар злых игроков.",
       "setup": false,
       "night": {
@@ -167,6 +168,7 @@
       "nameRu": "Эмпат",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь узнаёт число злых среди двух ближайших живых соседей.",
       "setup": false,
       "night": {
@@ -200,6 +202,7 @@
       "nameRu": "Гадалка",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает двух игроков и узнаёт, есть ли среди них Демон. Один добрый игрок определяется для неё как Демон.",
       "setup": false,
       "night": {
@@ -238,6 +241,7 @@
       "nameRu": "Сыщик",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Приспешника.",
       "setup": false,
       "night": {
@@ -280,6 +284,7 @@
       "nameRu": "Библиотекарь",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Изгоя, либо узнаёт, что Изгоев нет.",
       "setup": false,
       "night": {
@@ -322,6 +327,7 @@
       "nameRu": "Мэр",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Если живы только три игрока и казни не было, его команда побеждает. При его ночной смерти вместо него может умереть другой.",
       "setup": false,
       "night": {
@@ -355,6 +361,7 @@
       "nameRu": "Монах",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает другого игрока: этой ночью тот защищён от Демона.",
       "setup": false,
       "night": {
@@ -393,6 +400,7 @@
       "nameRu": "Смотритель воронов",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Если умирает ночью, просыпается, выбирает игрока и узнаёт его роль.",
       "setup": false,
       "night": {
@@ -426,6 +434,7 @@
       "nameRu": "Истребитель",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру днём публично выбирает игрока; если выбран Демон, тот умирает.",
       "setup": false,
       "night": {
@@ -464,6 +473,7 @@
       "nameRu": "Солдат",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Защищён от Демона.",
       "setup": false,
       "night": {
@@ -497,6 +507,7 @@
       "nameRu": "Гробовщик",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь, кроме первой, узнаёт роль игрока, умершего сегодня от казни.",
       "setup": false,
       "night": {
@@ -535,6 +546,7 @@
       "nameRu": "Девственница",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "При первой номинации против неё, если номинатор Горожанин, он немедленно казнён.",
       "setup": false,
       "night": {
@@ -573,6 +585,7 @@
       "nameRu": "Прачка",
       "edition": "tb",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Горожанина.",
       "setup": false,
       "night": {
@@ -615,6 +628,7 @@
       "nameRu": "Дворецкий",
       "edition": "tb",
       "team": "outsider",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает другого игрока; завтра может голосовать только когда выбранный тоже голосует.",
       "setup": false,
       "night": {
@@ -653,6 +667,7 @@
       "nameRu": "Пьяница",
       "edition": "tb",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Не знает, что является Пьяницей, и считает себя одной из ролей Горожан.",
       "setup": true,
       "night": {
@@ -686,6 +701,7 @@
       "nameRu": "Отшельник",
       "edition": "tb",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Может определяться злым, Приспешником или Демоном, даже будучи мёртвым.",
       "setup": false,
       "night": {
@@ -719,6 +735,7 @@
       "nameRu": "Святой",
       "edition": "tb",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Если умирает от казни, его команда проигрывает.",
       "setup": false,
       "night": {
@@ -752,6 +769,7 @@
       "nameRu": "Барон",
       "edition": "tb",
       "team": "minion",
+      "abilityType": "passive",
       "abilityRu": "При подготовке в партии на двух Изгоев больше.",
       "setup": true,
       "night": {
@@ -785,6 +803,7 @@
       "nameRu": "Отравитель",
       "edition": "tb",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает игрока: тот отравлен этой ночью и следующим днём.",
       "setup": false,
       "night": {
@@ -823,6 +842,7 @@
       "nameRu": "Блудница",
       "edition": "tb",
       "team": "minion",
+      "abilityType": "passive",
       "abilityRu": "При смерти Демона становится Демоном, если до смерти живы хотя бы пять обычных игроков.",
       "setup": false,
       "night": {
@@ -861,6 +881,7 @@
       "nameRu": "Шпион",
       "edition": "tb",
       "team": "minion",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь видит Гримуар; может определяться добрым, Горожанином или Изгоем, даже после смерти.",
       "setup": false,
       "night": {
@@ -894,6 +915,7 @@
       "nameRu": "Бес",
       "edition": "tb",
       "team": "demon",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает жертву, которая умирает; если так убивает себя, живой Приспешник становится Бесом.",
       "setup": false,
       "night": {
@@ -932,6 +954,7 @@
       "nameRu": "Нищий",
       "edition": "tb",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Для голосования за казнь должен потратить жетон голоса. Если мёртвый отдаёт ему жетон, узнаёт сторону дарителя. Всегда трезв и здоров.",
       "setup": false,
       "night": {
@@ -965,6 +988,7 @@
       "nameRu": "Бюрократ",
       "edition": "tb",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается за три.",
       "setup": false,
       "night": {
@@ -1003,6 +1027,7 @@
       "nameRu": "Стрелок",
       "edition": "tb",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Каждый день после первого подсчёта голосов может выбрать одного из голосовавших: тот умирает.",
       "setup": false,
       "night": {
@@ -1036,6 +1061,7 @@
       "nameRu": "Козёл отпущения",
       "edition": "tb",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Если игрок его стороны казнён, может быть казнён вместо него.",
       "setup": false,
       "night": {
@@ -1069,6 +1095,7 @@
       "nameRu": "Вор",
       "edition": "tb",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается отрицательным.",
       "setup": false,
       "night": {
@@ -1107,6 +1134,7 @@
       "nameRu": "Горничная",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает двух других живых игроков и узнаёт, сколько из них просыпались этой ночью из-за своей способности.",
       "setup": false,
       "night": {
@@ -1140,6 +1168,7 @@
       "nameRu": "Придворный",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью выбирает роль: её обладатель пьян три ночи и три дня.",
       "setup": false,
       "night": {
@@ -1190,6 +1219,7 @@
       "nameRu": "Экзорцист",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает игрока, отличного от прошлого выбора; выбранный Демон узнаёт Экзорциста и не просыпается этой ночью.",
       "setup": false,
       "night": {
@@ -1228,6 +1258,7 @@
       "nameRu": "Дурак",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Первый раз, когда должен умереть, остаётся жив.",
       "setup": false,
       "night": {
@@ -1266,6 +1297,7 @@
       "nameRu": "Игрок",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает игрока и угадывает его роль; при ошибке сам умирает.",
       "setup": false,
       "night": {
@@ -1304,6 +1336,7 @@
       "nameRu": "Сплетник",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждый день может публично сделать утверждение; если оно истинно, этой ночью умирает игрок.",
       "setup": false,
       "night": {
@@ -1342,6 +1375,7 @@
       "nameRu": "Бабушка",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт доброго игрока и его роль; если Демон убивает этого игрока, тоже умирает.",
       "setup": false,
       "night": {
@@ -1384,6 +1418,7 @@
       "nameRu": "Трактирщик",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает двух игроков: ночью они не могут умереть, но один пьян до заката.",
       "setup": false,
       "night": {
@@ -1430,6 +1465,7 @@
       "nameRu": "Менестрель",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Когда Приспешник умирает от казни, все остальные игроки, кроме Странников, пьяны до завтрашнего заката.",
       "setup": false,
       "night": {
@@ -1468,6 +1504,7 @@
       "nameRu": "Пацифист",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Казнённые добрые игроки могут остаться живы.",
       "setup": false,
       "night": {
@@ -1501,6 +1538,7 @@
       "nameRu": "Профессор",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью, кроме первой, выбирает мёртвого игрока; Горожанин воскресает.",
       "setup": false,
       "night": {
@@ -1543,6 +1581,7 @@
       "nameRu": "Моряк",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь выбирает живого игрока: до заката либо выбранный, либо сам Моряк пьян. Моряк не может умереть.",
       "setup": false,
       "night": {
@@ -1581,6 +1620,7 @@
       "nameRu": "Чайная леди",
       "edition": "bmr",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Если оба ближайших живых соседа добрые, они не могут умереть.",
       "setup": false,
       "night": {
@@ -1623,6 +1663,7 @@
       "nameRu": "Наёмник",
       "edition": "bmr",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь первый игрок, выбравший его своей способностью, пьян до заката; Наёмник принимает его сторону.",
       "setup": false,
       "night": {
@@ -1661,6 +1702,7 @@
       "nameRu": "Безумец",
       "edition": "bmr",
       "team": "outsider",
+      "abilityType": "mixed",
       "abilityRu": "Считает себя Демоном, хотя им не является; настоящий Демон знает его и его ночные выборы.",
       "setup": false,
       "night": {
@@ -1707,6 +1749,7 @@
       "nameRu": "Дитя луны",
       "edition": "bmr",
       "team": "outsider",
+      "abilityType": "active",
       "abilityRu": "Когда узнаёт о своей смерти, публично выбирает живого игрока; если тот был добрым, ночью он умирает.",
       "setup": false,
       "night": {
@@ -1745,6 +1788,7 @@
       "nameRu": "Лудильщик",
       "edition": "bmr",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Может умереть в любой момент.",
       "setup": false,
       "night": {
@@ -1783,6 +1827,7 @@
       "nameRu": "Ассасин",
       "edition": "bmr",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью, кроме первой, выбирает игрока: тот умирает, даже если не мог умереть.",
       "setup": false,
       "night": {
@@ -1825,6 +1870,7 @@
       "nameRu": "Адвокат дьявола",
       "edition": "bmr",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает живого игрока, отличного от прошлого выбора: при завтрашней казни тот не умирает.",
       "setup": false,
       "night": {
@@ -1863,6 +1909,7 @@
       "nameRu": "Крёстный отец",
       "edition": "bmr",
       "team": "minion",
+      "abilityType": "mixed",
       "abilityRu": "В начале знает роли Изгоев в партии. Если днём умер Изгой, ночью выбирает жертву, которая умирает. При подготовке Изгоев на одного больше или меньше.",
       "setup": true,
       "night": {
@@ -1905,6 +1952,7 @@
       "nameRu": "Кукловод",
       "edition": "bmr",
       "team": "minion",
+      "abilityType": "passive",
       "abilityRu": "Если Демон умер от казни, которая должна завершить игру, игра длится ещё один день; команда казнённого в этот день проигрывает.",
       "setup": false,
       "night": {
@@ -1938,6 +1986,7 @@
       "nameRu": "По",
       "edition": "bmr",
       "team": "demon",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, может выбрать жертву; если прошлый выбор был пропуском, этой ночью выбирает троих.",
       "setup": false,
       "night": {
@@ -1988,6 +2037,7 @@
       "nameRu": "Пукка",
       "edition": "bmr",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь выбирает игрока и отравляет его; предыдущая отравленная жертва умирает и затем становится здоровой.",
       "setup": false,
       "night": {
@@ -2034,6 +2084,7 @@
       "nameRu": "Шабалот",
       "edition": "bmr",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, выбирает двух жертв, которые умирают; один мёртвый из выбранных прошлой ночью может воскреснуть.",
       "setup": false,
       "night": {
@@ -2080,6 +2131,7 @@
       "nameRu": "Зомбул",
       "edition": "bmr",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, если днём никто не умер, выбирает жертву. Первый раз вместо смерти остаётся живым, но определяется мёртвым.",
       "setup": false,
       "night": {
@@ -2122,6 +2174,7 @@
       "nameRu": "Ученик",
       "edition": "bmr",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "В свою первую ночь получает способность Горожанина, если добрый, либо Приспешника, если злой.",
       "setup": false,
       "night": {
@@ -2160,6 +2213,7 @@
       "nameRu": "Епископ",
       "edition": "bmr",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Номинировать может только Рассказчик; каждый день он должен номинировать хотя бы одного игрока противоположной Епископу стороны.",
       "setup": false,
       "night": {
@@ -2202,6 +2256,7 @@
       "nameRu": "Судья",
       "edition": "bmr",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру при номинации другого игрока может принудительно провести или отклонить текущую казнь.",
       "setup": false,
       "night": {
@@ -2240,6 +2295,7 @@
       "nameRu": "Матрона",
       "edition": "bmr",
       "team": "traveller",
+      "abilityType": "mixed",
       "abilityRu": "Каждый день может до трёх раз поменять местами пару игроков; игроки не могут отходить от мест ради приватной беседы.",
       "setup": false,
       "night": {
@@ -2273,6 +2329,7 @@
       "nameRu": "Вудуист",
       "edition": "bmr",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Голосовать могут только он и мёртвые; мёртвым не нужны жетоны голоса, а порог в половину живых не требуется.",
       "setup": false,
       "night": {
@@ -2306,6 +2363,7 @@
       "nameRu": "Художник",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру днём приватно задаёт Рассказчику вопрос с ответом да или нет.",
       "setup": false,
       "night": {
@@ -2344,6 +2402,7 @@
       "nameRu": "Часовщик",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "В начале игры узнаёт расстояние по кругу от Демона до ближайшего Приспешника.",
       "setup": false,
       "night": {
@@ -2377,6 +2436,7 @@
       "nameRu": "Сновидец",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает игрока, кроме себя и Странников, и узнаёт добрую и злую роли: одна из них верна.",
       "setup": false,
       "night": {
@@ -2410,6 +2470,7 @@
       "nameRu": "Цветочница",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь, кроме первой, узнаёт, голосовал ли сегодня Демон.",
       "setup": false,
       "night": {
@@ -2452,6 +2513,7 @@
       "nameRu": "Жонглёр",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "В свой первый день публично угадывает роли не более пяти игроков; ночью узнаёт число верных догадок.",
       "setup": false,
       "night": {
@@ -2506,6 +2568,7 @@
       "nameRu": "Математик",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь узнаёт, у скольких игроков с рассвета способности сработали ненормально из-за способности другого персонажа.",
       "setup": false,
       "night": {
@@ -2560,6 +2623,7 @@
       "nameRu": "Оракул",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь, кроме первой, узнаёт число злых среди мёртвых игроков.",
       "setup": false,
       "night": {
@@ -2593,6 +2657,7 @@
       "nameRu": "Философ",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью выбирает добрую роль и получает её способность; если роль уже в партии, её обладатель пьян.",
       "setup": false,
       "night": {
@@ -2631,6 +2696,7 @@
       "nameRu": "Мудрец",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Если Демон убивает его, узнаёт двух игроков, среди которых находится Демон.",
       "setup": false,
       "night": {
@@ -2664,6 +2730,7 @@
       "nameRu": "Эрудит",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждый день может приватно получить у Рассказчика два утверждения: одно истинное и одно ложное.",
       "setup": false,
       "night": {
@@ -2697,6 +2764,7 @@
       "nameRu": "Швея",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью выбирает двух других игроков и узнаёт, одинаковые ли у них стороны.",
       "setup": false,
       "night": {
@@ -2735,6 +2803,7 @@
       "nameRu": "Заклинатель змей",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает живого игрока; если это Демон, меняется с ним ролями и сторонами, а прежний Демон становится отравленным.",
       "setup": false,
       "night": {
@@ -2773,6 +2842,7 @@
       "nameRu": "Глашатай",
       "edition": "snv",
       "team": "townsfolk",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь, кроме первой, узнаёт, выдвигал ли сегодня номинацию Приспешник.",
       "setup": false,
       "night": {
@@ -2815,6 +2885,7 @@
       "nameRu": "Цирюльник",
       "edition": "snv",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Если умер сегодня или ночью, Демон может выбрать двух игроков, кроме другого Демона, и поменять их ролями.",
       "setup": false,
       "night": {
@@ -2853,6 +2924,7 @@
       "nameRu": "Олух",
       "edition": "snv",
       "team": "outsider",
+      "abilityType": "active",
       "abilityRu": "Когда узнаёт о своей смерти, публично выбирает живого игрока; если тот злой, команда Олуха проигрывает.",
       "setup": false,
       "night": {
@@ -2886,6 +2958,7 @@
       "nameRu": "Мутант",
       "edition": "snv",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "Если убеждает других, что является Изгоем, может быть казнён.",
       "setup": false,
       "night": {
@@ -2919,6 +2992,7 @@
       "nameRu": "Милашка",
       "edition": "snv",
       "team": "outsider",
+      "abilityType": "passive",
       "abilityRu": "При смерти один игрок становится пьяным с этого момента.",
       "setup": false,
       "night": {
@@ -2957,6 +3031,7 @@
       "nameRu": "Цереновус",
       "edition": "snv",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает игрока и добрую роль; завтра цель должна убеждать других, что имеет эту роль, иначе может быть казнена.",
       "setup": false,
       "night": {
@@ -2995,6 +3070,7 @@
       "nameRu": "Злой близнец",
       "edition": "snv",
       "team": "minion",
+      "abilityType": "passive",
       "abilityRu": "Знает игрока противоположной стороны, и тот знает его. Казнь доброго близнеца даёт победу злу; пока оба живы, добро не может победить.",
       "setup": false,
       "night": {
@@ -3033,6 +3109,7 @@
       "nameRu": "Яга",
       "edition": "snv",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает игрока и роль: если этой роли нет в партии, игрок становится ею; если создан Демон, смерти этой ночи определяет Рассказчик.",
       "setup": false,
       "night": {
@@ -3066,6 +3143,7 @@
       "nameRu": "Ведьма",
       "edition": "snv",
       "team": "minion",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь выбирает игрока: если завтра тот номинирует, он умирает. При трёх живых игроках способность утрачивается.",
       "setup": false,
       "night": {
@@ -3104,6 +3182,7 @@
       "nameRu": "Фан Гу",
       "edition": "snv",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Первый убитый этой способностью Изгой вместо смерти становится злым Фан Гу, а прежний Демон умирает. При подготовке на одного Изгоя больше.",
       "setup": true,
       "night": {
@@ -3146,6 +3225,7 @@
       "nameRu": "Но Даши",
       "edition": "snv",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, выбирает жертву, которая умирает; два ближайших Горожанина по разные стороны от него отравлены.",
       "setup": false,
       "night": {
@@ -3192,6 +3272,7 @@
       "nameRu": "Вигормортис",
       "edition": "snv",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Убитые им Приспешники сохраняют способности и отравляют по одному соседнему Горожанину. При подготовке на одного Изгоя меньше.",
       "setup": true,
       "night": {
@@ -3254,6 +3335,7 @@
       "nameRu": "Вортокс",
       "edition": "snv",
       "team": "demon",
+      "abilityType": "mixed",
       "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Информация от способностей Горожан ложна. Если днём никого не казнили, зло побеждает.",
       "setup": false,
       "night": {
@@ -3292,6 +3374,7 @@
       "nameRu": "Бариста",
       "edition": "snv",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Каждую ночь до заката один игрок либо трезв, здоров и получает правдивую информацию, либо действует своей способностью дважды; он узнаёт какой эффект получил.",
       "setup": false,
       "night": {
@@ -3342,6 +3425,7 @@
       "nameRu": "Собиратель костей",
       "edition": "snv",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру ночью, кроме первой, выбирает мёртвого игрока: тот получает способность до заката.",
       "setup": false,
       "night": {
@@ -3384,6 +3468,7 @@
       "nameRu": "Мясник",
       "edition": "snv",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Каждый день после первой казни может номинировать ещё раз.",
       "setup": false,
       "night": {
@@ -3417,6 +3502,7 @@
       "nameRu": "Чудак",
       "edition": "snv",
       "team": "traveller",
+      "abilityType": "passive",
       "abilityRu": "Если сегодня был смешным, не может умереть от изгнания.",
       "setup": false,
       "night": {
@@ -3450,6 +3536,7 @@
       "nameRu": "Куртизанка",
       "edition": "snv",
       "team": "traveller",
+      "abilityType": "active",
       "abilityRu": "Каждую ночь, кроме первой, выбирает живого игрока; с его согласия узнаёт его роль, но оба могут умереть.",
       "setup": false,
       "night": {
@@ -3492,6 +3579,7 @@
       "nameRu": "Ангел",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "С главным виновником смерти новичка может произойти что-то плохое.",
       "setup": false,
       "night": {
@@ -3538,6 +3626,7 @@
       "nameRu": "Буддист",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "Первые две минуты каждого дня опытные игроки не могут говорить.",
       "setup": false,
       "night": {
@@ -3571,6 +3660,7 @@
       "nameRu": "Джинн",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "Применяется особое правило Джинна, известное всем игрокам.",
       "setup": false,
       "night": {
@@ -3604,6 +3694,7 @@
       "nameRu": "Предвестник",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "active",
       "abilityRu": "Когда живы не менее четырёх игроков, каждый живой один раз за игру может публично пожелать смерти игрока своей стороны.",
       "setup": false,
       "night": {
@@ -3637,6 +3728,7 @@
       "nameRu": "Герцогиня",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "active",
       "abilityRu": "Днём трое игроков могут посетить Рассказчика; следующей ночью каждый узнаёт число злых среди посетителей, но один получает ложное число.",
       "setup": false,
       "night": {
@@ -3683,6 +3775,7 @@
       "nameRu": "Врун",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "Один раз за игру один добрый игрок может получить неверную информацию.",
       "setup": false,
       "night": {
@@ -3721,6 +3814,7 @@
       "nameRu": "Скрипач",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "active",
       "abilityRu": "Один раз за игру Демон тайно выбирает игрока противоположной стороны; все игроки выбирают, кто из этих двоих победит.",
       "setup": false,
       "night": {
@@ -3754,6 +3848,7 @@
       "nameRu": "Адский библиотекарь",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "С говорящим после просьбы Рассказчика соблюдать тишину может произойти что-то плохое.",
       "setup": false,
       "night": {
@@ -3792,6 +3887,7 @@
       "nameRu": "Революционер",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "Два соседних игрока объявлены одной стороны; один раз за игру один из них определяется ложно.",
       "setup": false,
       "night": {
@@ -3838,6 +3934,7 @@
       "nameRu": "Страж",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "При подготовке Изгоев может быть на одного больше или меньше.",
       "setup": true,
       "night": {
@@ -3871,6 +3968,7 @@
       "nameRu": "Дух слоновой кости",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "passive",
       "abilityRu": "В партии не может быть более одного дополнительного злого игрока.",
       "setup": false,
       "night": {
@@ -3909,6 +4007,7 @@
       "nameRu": "Игрушечник",
       "edition": "fabled",
       "team": "fabled",
+      "abilityType": "mixed",
       "abilityRu": "Демон может пропустить нападение и обязан сделать это хотя бы один раз за игру; злые получают обычные начальные сведения.",
       "setup": false,
       "night": {

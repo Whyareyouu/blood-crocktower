@@ -55,7 +55,11 @@ func TestCatalogMigrationPreservesDataAndReadsDatabase(t *testing.T) {
 		t.Fatal("техническая информация потеряна при переносе в БД")
 	}
 	chef.Document["nameRu"] = "Повар из БД"
+	delete(chef.Document, "abilityType")
 	if err := db.Save(&chef).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Delete(&database.SchemaMigration{Version: 11}).Error; err != nil {
 		t.Fatal(err)
 	}
 	if err := database.Migrate(ctx, db); err != nil {
@@ -71,8 +75,9 @@ func TestCatalogMigrationPreservesDataAndReadsDatabase(t *testing.T) {
 	if len(view.Roles) != 99 || len(view.Mechanics) != 10 {
 		t.Fatalf("неполный справочник: %+v", view)
 	}
-	if view.Roles[0].Id != "chef" || view.Roles[0].NameRu != "Повар из БД" {
-		t.Fatal("API не читает изменения БД или миграция затёрла данные")
+	if view.Roles[0].Id != "chef" || view.Roles[0].NameRu != "Повар из БД" ||
+		view.Roles[0].AbilityType != contracts.CatalogAbilityTypePassive {
+		t.Fatal("миграция должна добавить тип способности и сохранить существующее название")
 	}
 	raw, err := json.Marshal(view)
 	if err != nil {

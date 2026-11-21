@@ -2971,6 +2971,10 @@
         }
       }
     },
+    "CatalogAbilityType": {
+      "type": "string",
+      "enum": ["active", "passive", "mixed"]
+    },
     "CatalogRole": {
       "type": "object",
       "additionalProperties": false,
@@ -2980,6 +2984,7 @@
         "nameRu",
         "edition",
         "team",
+        "abilityType",
         "abilityRu",
         "setup",
         "night",
@@ -3002,6 +3007,9 @@
         },
         "team": {
           "type": "string"
+        },
+        "abilityType": {
+          "$ref": "#/$defs/CatalogAbilityType"
         },
         "abilityRu": {
           "type": "string"

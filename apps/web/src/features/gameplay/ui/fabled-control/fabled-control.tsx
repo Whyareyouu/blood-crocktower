@@ -1,4 +1,4 @@
-import type { Role } from '@entities/role';
+import { describeRoleAbility, type Role } from '@entities/role';
 import type { GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { Send } from '../../model/types';
@@ -21,7 +21,7 @@ export const FabledControl = ({
   return (
     <div>
       <Text>
-        <strong>{r.nameRu}</strong>: {r.abilityRu}
+        <strong>{r.nameRu}</strong>. {describeRoleAbility(r)}
       </Text>
       <Button
         disabled={disabled}

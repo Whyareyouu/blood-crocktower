@@ -15,7 +15,7 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-const CurrentVersion = 10
+const CurrentVersion = 11
 
 type SchemaMigration struct {
 	Version   uint `gorm:"primaryKey;autoIncrement:false"`
@@ -112,6 +112,11 @@ func Migrate(ctx context.Context, db *gorm.DB) error {
 			}
 			if version == 10 {
 				if err := tx.AutoMigrate(&access.Room{}); err != nil {
+					return err
+				}
+			}
+			if version == 11 {
+				if err := catalog.BackfillAbilityTypes(tx); err != nil {
 					return err
 				}
 			}

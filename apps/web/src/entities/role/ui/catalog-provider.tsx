@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@shared/api';
 import type { RulesCatalog, Script } from '@shared/api';
 import { Button, Text } from '@shared/ui';
+import { describeRoleAbility } from '../model/catalog';
 
 const CatalogContext = createContext<RulesCatalog | null>(null);
 
@@ -56,7 +57,10 @@ export const useRoleCatalog = () => {
     id ??
     '—';
 
-  const roleDescription = (id?: string) => allRoles.find((role) => role.id === id)?.abilityRu ?? '';
+  const roleDescription = (id?: string) => {
+    const role = allRoles.find((item) => item.id === id);
+    return role ? describeRoleAbility(role) : '';
+  };
 
   return {
     allRoles,
