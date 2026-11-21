@@ -1,9 +1,8 @@
 'use client';
 
-import { Button, Form, Select, Text } from '@shared/ui';
+import { Button, Form, Select } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Props } from '../../model/types';
-import { StatementForm } from '../statement-form';
 import { CorrectionVote } from '../correction-vote';
 
 const ProgramTools = ({ view, disabled, send, userId }: Props) => {
@@ -15,6 +14,9 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
         (p) => p.id !== userId && p.alive && !p.exiled && p.travelerRole === 'harlot',
       )
     : [];
+  const canCancelPending = view.pending?.playerId === userId;
+  if (!visitors.length && !canCancelPending && !arbitration.proposals.length) return null;
+
   const frozen =
     disabled ||
     arbitration.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
@@ -35,9 +37,6 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
 
   return (
     <section className="grid min-w-0 gap-3" aria-label="Программный Рассказчик">
-      {arbitration.message && <Text role="status">{arbitration.message}</Text>}
-      {arbitration.note && <Text role="status">{arbitration.note}</Text>}
-      <StatementForm send={send} disabled={frozen} view={view} />
       {visitors.length > 0 && (
         <details>
           <summary className="min-h-11 cursor-pointer py-2 text-link">
@@ -65,7 +64,7 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
           </Form>
         </details>
       )}
-      {view.pending?.playerId === userId && (
+      {canCancelPending && (
         <Button disabled={frozen} onClick={handleCancelPending}>
           Отозвать мою неразрешённую публичную заявку
         </Button>

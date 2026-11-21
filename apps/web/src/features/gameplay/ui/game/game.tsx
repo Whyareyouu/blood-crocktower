@@ -4,7 +4,7 @@ import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
-import { Anchor, Button, Link, Select, Text } from '@shared/ui';
+import { Button, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ProgramClock, ProgramTools } from '../../program-storyteller';
@@ -33,7 +33,7 @@ const GamePanel = ({
   compactWaiting?: boolean;
   error?: string;
 }) => {
-  const { roleName, scriptRoles } = useRoleCatalog();
+  const { roleName } = useRoleCatalog();
 
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
@@ -210,26 +210,6 @@ const GamePanel = ({
       {room.room.mode === 'program_storyteller' && (
         <ProgramTools userId={userId} view={view} disabled={programDisabled} send={send} />
       )}
-      <Text>
-        <Link href="/rules" target="_blank" rel="noreferrer">
-          Справочник всех 99 персонажей и общих механик
-        </Link>
-      </Text>
-      <details>
-        <summary className="min-h-11 cursor-pointer py-2 text-link">Способности сценария</summary>
-        <dl>
-          {scriptRoles(room.room.script).map((role) => (
-            <div key={role.id}>
-              <dt>
-                <Anchor href={role.source.url} target="_blank" rel="noreferrer">
-                  {role.nameRu}
-                </Anchor>
-              </dt>
-              <dd>{role.abilityRu}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
     </section>
   );
 };
