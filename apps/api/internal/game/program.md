@@ -44,12 +44,12 @@ seed для каждого ключа шага через SHA-256. Имена р
 
 | Источник | Решение программы | Проверка |
 | --- | --- | --- |
-| [Мэр](https://wiki.bloodontheclocktower.com/Mayor) | При угрозе гибели от Беса с шансом ⅓ атака переходит на случайного другого неизгнанного игрока. Можно выбрать мёртвого игрока, Солдата или защищённую цель. К новой цели применяются обычные правила атаки | `TestProgramMayorRedirect` |
+| [Мэр](https://wiki.bloodontheclocktower.com/Mayor) | При угрозе гибели от Беса с шансом ⅓ атака переходит на случайного другого неизгнанного игрока. Решение программного Рассказчика исключает Беса из списка целей. Можно выбрать мёртвого игрока, Солдата или защищённую цель. К новой цели применяются обычные правила атаки | `TestProgramMayorRedirect`, `TestProgramMayorNeverRedirectsToImp` |
 | [Пацифист](https://wiki.bloodontheclocktower.com/Pacifist) | При действующей способности в 50% случаев живой добрый игрок переживает казнь. Казнь учитывается | `TestProgramPassiveExecutions` |
 | [Козёл отпущения](https://wiki.bloodontheclocktower.com/Scapegoat) | В 50% случаев живой Козёл отпущения с действующей способностью заменяет на казни другого игрока той же зарегистрированной стороны | `TestProgramPassiveExecutions` |
 | [Шабалот](https://wiki.bloodontheclocktower.com/Shabaloth), [Экзорцист](https://wiki.bloodontheclocktower.com/Exorcist) | В ⅓ случаев Шабалот воскрешает одну из мёртвых неизгнанных целей предыдущей ночи перед своим ходом. Эффект возможен при запрете пробуждения и при пропуске атаки | `TestProgramShabalothRevivesWithoutAttack` |
 | [Лудильщик](https://wiki.bloodontheclocktower.com/Tinker) | Начиная со второй ночи, при действующей способности и более трёх живых обычных игроках умирает с шансом 25%. Защита от ночной смерти применяется | `TestProgramTinkerMayDieAtNight` |
-| [Шпион](https://wiki.bloodontheclocktower.com/Spy), [Отшельник](https://wiki.bloodontheclocktower.com/Recluse) | При проверках действующая способность даёт по 25% на регистрацию каждой из двух разрешённых групп и 50% на настоящую роль. Ложная регистрация доступна и после смерти | `TestProgramPassiveRegistration` |
+| [Шпион](https://wiki.bloodontheclocktower.com/Spy), [Отшельник](https://wiki.bloodontheclocktower.com/Recluse) | При проверках действующая способность даёт по 25% на регистрацию каждой из двух разрешённых групп и 50% на настоящую роль. Ложная регистрация доступна и после смерти. Если из-за неё у [Сыщика](https://wiki.bloodontheclocktower.com/Investigator) или Прачки исчезли все подходящие цели, программа использует настоящую роль одного подходящего игрока | `TestProgramPassiveRegistration`, `TestProgramInvestigatorWithSpyAsOnlyMinion` |
 
 Ночное воскрешение и ночные смерти становятся публичными с началом дня.
 Куртизанка учитывает явное согласие выбранного участника. Любой ночной ход

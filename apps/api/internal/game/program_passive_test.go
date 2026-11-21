@@ -78,6 +78,34 @@ func TestProgramMayorRedirect(t *testing.T) {
 	}
 }
 
+func TestProgramMayorNeverRedirectsToImp(t *testing.T) {
+	s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "mayor")
+	nightAt(s, "0", "imp")
+	attachProgram(s)
+	for seed := range 256 {
+		s.Program.Seed[0] = byte(seed)
+		if target := s.programMayorTarget(s.player("4"), s.decisionKey()); target == "0" {
+			t.Fatalf("При зерне %d программный Рассказчик перенаправил атаку на Беса", seed)
+		}
+	}
+}
+
+func TestProgramInvestigatorWithSpyAsOnlyMinion(t *testing.T) {
+	s := fixture(t, "imp", "spy", "investigator", "empath", "chef", "soldier", "slayer")
+	nightAt(s, "2", "investigator")
+	s.Phase, s.Day = "first_night", 1
+	attachProgram(s)
+	seedProgram(t, s, func() bool { return s.programRegistration(s.player("1")) != "" })
+	s.StartProgramTiming(time.Now())
+	info := s.Information["2"]
+	if s.Program.Paused || s.Phase != "day" || len(info) != 1 || info[0].LearnedRole != "spy" {
+		t.Fatalf("Сыщик должен узнать о единственном Приспешнике. Фаза %s, сведения %+v", s.Phase, info)
+	}
+	if len(info[0].Targets) != 2 || (info[0].Targets[0] != "1" && info[0].Targets[1] != "1") {
+		t.Fatal("Шпион отсутствует среди целей Сыщика")
+	}
+}
+
 func TestProgramPassiveExecutions(t *testing.T) {
 	t.Run("пацифист", func(t *testing.T) {
 		for _, poisoned := range []bool{false, true} {
