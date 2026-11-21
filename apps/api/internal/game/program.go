@@ -115,13 +115,13 @@ func NewProgram(script string, players []Player, moderatorID string) (*State, er
 	// Evil learns the team before selecting targets. These initial steps do not
 	// depend on any player choice and reveal nothing to other participants.
 	for s.NightIndex < len(s.NightQueue) {
-		role := s.NightQueue[s.NightIndex].Role
-		if role != "minioninfo" && role != "demoninfo" {
+		step := s.NightQueue[s.NightIndex]
+		if step.Role != "minioninfo" && step.Role != "demoninfo" {
 			break
 		}
 		c := Command{Kind: "night_resolve"}
 		s.Program.Decisions[s.decisionKey()] = c
-		if err = s.resolveNight(c); err != nil {
+		if err = s.resolveNightStep(step, c); err != nil {
 			return nil, err
 		}
 	}
@@ -826,7 +826,7 @@ func (s *State) programNight() bool {
 		data, _ := json.Marshal(s)
 		var next State
 		_ = json.Unmarshal(data, &next)
-		if err := next.resolveNight(c); err != nil {
+		if err := next.resolveNightStep(step, c); err != nil {
 			s.pauseProgram()
 			return false
 		}

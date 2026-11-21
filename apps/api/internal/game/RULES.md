@@ -50,11 +50,12 @@ JSON в `apps/api/internal/catalog/data/upstream/`.
   команде. Проверки: `TestSetupAndBaronDrunk`,
   `TestSetupPlayerCountTableAndDrunkDraw`,
   `TestDelayedScarletNotificationAndInitialEvilInfo`.
-- Настоящая роль, показанная роль и сторона хранятся отдельно. Ночная смерть
-  немедленно выключает способность, но до рассвета не меняет публичную жизнь.
-  Если ночью наступила победа, смерти объявляются перед итогом партии.
-  Проверки: `TestProjectionSecretsAndPublicDeath`,
-  `TestTerminalNightPublishesDeathBeforeVictory`.
+- Настоящая роль, показанная роль и сторона хранятся отдельно. Движок сразу
+  учитывает ночную смерть и воскрешение. По правилам [Беса](https://wiki.bloodontheclocktower.com/Imp)
+  и [Профессора](https://wiki.bloodontheclocktower.com/Professor) Рассказчик объявляет
+  их утром. Публичный снимок обновляет жизнь, посмертный голос и историю вместе
+  при переходе в фазу `day`. Если ночь завершила партию, объявления входят в итог.
+  Проверки: `TestNightLifeChangesPublishOnDay`, `TestTerminalNightPublishesDeathBeforeVictory`.
 - Фазы: подготовка → первая ночь → рассвет → день → номинации → казнь →
   закат → следующая ночь. Рассказчик вручную разрешает ночную очередь;
   обязательный выбор не генерируется. Нельзя пропустить неразрешённый шаг.
@@ -135,7 +136,7 @@ JSON в `apps/api/internal/catalog/data/upstream/`.
 | [Сыщик](https://wiki.bloodontheclocktower.com/Investigator) | Пара и роль Приспешника, включая Отшельника | `TestInformationRolesAndRegistration/investigator` |
 | [Повар](https://wiki.bloodontheclocktower.com/Chef) | Круговые соседние злые пары и отдельная регистрация на каждой паре | `TestInformationRolesAndRegistration/chef`, `TestChefRegistersReclusePerPair` |
 | [Эмпат](https://wiki.bloodontheclocktower.com/Empath) | Два ближайших живых соседа; мёртвые места пропускаются | `TestInformationRolesAndRegistration/empath_skips_dead` |
-| [Гадалка](https://wiki.bloodontheclocktower.com/Fortune_Teller) | Две разные цели, Демон по регистрации и постоянная добрая красная селёдка | `TestInformationRolesAndRegistration/fortune_teller_red_herring` |
+| [Гадалка](https://wiki.bloodontheclocktower.com/Fortune_Teller) | Две разные цели, Демон по регистрации и постоянная добрая красная селёдка. Выбор даёт личный ответ и сохраняет жизнь целей | `TestInformationRolesAndRegistration/fortune_teller_red_herring`, `TestProgramFortuneTellerAfterImpAttack` |
 | [Гробовщик](https://wiki.bloodontheclocktower.com/Undertaker) | Роль умершего от сегодняшней казни; казнь мёртвого не даёт сведений | `TestInformationRolesAndRegistration/undertaker_dead_executed_role`, `TestExecutingDeadPlayerDoesNotWakeUndertakerOrWinMayor` |
 | [Монах](https://wiki.bloodontheclocktower.com/Monk) | Ночью после первой выбирает другого игрока, защита от Демона до рассвета | `TestPoisonDrunkSoldierMonk`, `TestPersistentEffectsExpireAndUndertakerDoesNotRepeat` |
 | [Смотритель воронов](https://wiki.bloodontheclocktower.com/Ravenkeeper) | При ночной смерти выбирает игрока и узнаёт роль с учётом регистрации | `TestRavenkeeperSpyAndButler` |

@@ -161,14 +161,11 @@ func (s *State) resolveNight(c Command) error {
 		return invalid("Ночные действия завершены.")
 	}
 	step := s.NightQueue[s.NightIndex]
-	p := s.player(step.PlayerID)
-	if err := s.validateRegistration(c); err != nil {
-		return err
-	}
 	// Explicit Storyteller input can record choices made outside the browser;
 	// otherwise consume the player's saved choice. Nobody chooses automatically.
-	if choice, ok := s.Choices[p.ID]; ok {
-		if choice.Kind == "night_choice" && choice.Ability != "" && choice.Number == s.NightIndex+1 {
+	owner, action := s.nightAction(step)
+	if choice, ok := s.Choices[owner]; ok {
+		if s.matchesNightChoice(choice, action.Ability) {
 			if len(c.Targets) == 0 {
 				c.Targets = append([]string{}, choice.Targets...)
 			}
@@ -182,6 +179,14 @@ func (s *State) resolveNight(c Command) error {
 			c.Targets = append([]string{}, choice.Targets...)
 		}
 	}
+	return s.resolveNightStep(step, c)
+}
+
+func (s *State) resolveNightStep(step NightStep, c Command) error {
+	if err := s.validateRegistration(c); err != nil {
+		return err
+	}
+	p := s.player(step.PlayerID)
 	s.bmrRecordWake(p, step.Role)
 	if err := s.resolveStep(p, step.Role, c); err != nil {
 		return err

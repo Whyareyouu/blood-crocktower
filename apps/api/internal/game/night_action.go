@@ -142,10 +142,14 @@ func (s *State) availableNightAction(id string, now time.Time) *NightAction {
 		if s.Program.Timing == nil || !s.nightInputOpen(id, now) {
 			return nil
 		}
-	} else if choice, ok := s.Choices[id]; ok && choice.Kind == "night_choice" && choice.Number == s.NightIndex+1 {
+	} else if s.matchesNightChoice(s.Choices[id], action.Ability) {
 		return nil
 	}
 	return &action
+}
+
+func (s *State) matchesNightChoice(choice Command, ability string) bool {
+	return ability != "" && choice.Kind == "night_choice" && choice.Ability == ability && choice.Number == s.NightIndex+1
 }
 
 func (s *State) useProgramNightAbility(choice Command) error {
@@ -165,7 +169,7 @@ func (s *State) useProgramNightAbility(choice Command) error {
 		if err := s.snvReaction(s.player(step.PlayerID), step.Role, c); err != nil {
 			return err
 		}
-	} else if err := s.resolveNight(c); err != nil {
+	} else if err := s.resolveNightStep(step, c); err != nil {
 		return err
 	}
 	p := s.Program
@@ -191,7 +195,7 @@ func (s *State) useManualNightAbility(id string, c Command) error {
 	// false information, registration, and the choice of a Demon successor.
 	switch step.Role {
 	case "poisoner", "monk", "butler", "courtier", "devilsadvocate", "exorcist", "witch", "cerenovus", "pithag", "philosopher", "snakecharmer", "assassin", "godfather", "zombuul", "pukka", "po", "lunatic", "fanggu", "nodashii", "vortox", "bureaucrat", "thief", "bonecollector":
-		return s.resolveNight(Command{Targets: choice.Targets, Role: choice.Role, Yes: choice.Yes})
+		return s.resolveNightStep(step, Command{Targets: choice.Targets, Role: choice.Role, Yes: choice.Yes})
 	default:
 		return nil
 	}
