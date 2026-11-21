@@ -5,66 +5,28 @@ import "encoding/json"
 // programDecision supplies only Storyteller discretion. Mandatory player
 // targets are read from saved orders, including an explicit empty/pass order.
 func (s *State) programDecision(step NightStep, key string) (Command, bool) {
+	return s.programDecisionWithChoice(step, key, nil)
+}
+
+func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Command) (Command, bool) {
 	p := s.player(step.PlayerID)
 	role := step.Role
 	rng := s.rng(key)
 	c := Command{Kind: "night_resolve"}
-	choiceRole := role
-	needsChoice := false
-	switch role {
-	case "poisoner", "monk", "butler", "imp", "fortuneteller", "ravenkeeper", "sailor", "innkeeper", "courtier", "exorcist", "devilsadvocate", "gambler", "professor", "assassin", "chambermaid", "zombuul", "pukka", "shabaloth", "po", "dreamer", "snakecharmer", "seamstress", "philosopher", "witch", "cerenovus", "pithag", "fanggu", "nodashii", "vigormortis", "vortox", "bureaucrat", "thief", "bonecollector", "harlot":
-		needsChoice = true
-	case "godfather":
-		needsChoice = s.Phase != "first_night" && s.bmr().PreviousOutsiderDeath
-	case "lunatic":
-		needsChoice = s.Phase != "first_night"
-		choiceRole = p.ShownRole
-	case "barber":
-		needsChoice = true
-	}
+	owner, action := s.nightAction(step)
+	needsChoice := owner != ""
 	if needsChoice {
-		owner := p.ID
+		if choice == nil {
+			order, found := s.programNightOrder(step, owner, action.Ability)
+			if !found {
+				return c, false
+			}
+			choice = &order
+		}
+		c.Targets, c.Role, c.Yes, c.Text = choice.Targets, choice.Role, choice.Yes, choice.Text
 		if role == "barber" {
-			for _, q := range s.Players {
-				if q.Alive && RoleType(q.Role) == "demon" {
-					owner = q.ID
-					break
-				}
-			}
-		}
-		found := false
-		// Multiple orders let Barista and gained abilities choose separately.
-		occurrence := 0
-		for i := 0; i < s.NightIndex; i++ {
-			if s.NightQueue[i] == step {
-				occurrence++
-			}
-		}
-		for _, order := range s.Program.Orders[owner] {
-			if order.Ability == choiceRole {
-				if occurrence > 0 {
-					occurrence--
-					continue
-				}
-				c.Targets = append([]string{}, order.Targets...)
-				c.Role = order.Role
-				c.Yes = order.Yes
-				c.Text = order.Text
-				if role == "barber" {
-					c.TargetID = owner
-				}
-				found = true
-				break
-			}
-		}
-		if !found {
-			if s.Program.Timing != nil {
-				switch role {
-				case "courtier", "professor", "assassin", "seamstress", "philosopher", "bonecollector":
-					return c, true
-				}
-			}
-			return c, false
+			c.TargetID = owner
+			return c, true
 		}
 	}
 	players := append([]Player{}, s.Players...)
@@ -77,7 +39,7 @@ func (s *State) programDecision(step NightStep, key string) (Command, bool) {
 		candidate := c
 		candidate.Number = rng.IntN(len(s.Players) + 1)
 		candidate.Yes = c.Yes
-		if !needsChoice {
+		if !needsChoice || role == "fortuneteller" || (role == "seamstress" && len(c.Targets) != 0) {
 			candidate.Yes = rng.IntN(2) == 1
 		}
 		switch role {
@@ -222,4 +184,23 @@ func (s *State) programDecision(step NightStep, key string) (Command, bool) {
 		}
 	}
 	return c, false
+}
+
+func (s *State) programNightOrder(step NightStep, owner, ability string) (Command, bool) {
+	// Older saved games contain a sequence of choices for repeated wakes.
+	occurrence := 0
+	for i := 0; i < s.NightIndex; i++ {
+		if s.NightQueue[i] == step {
+			occurrence++
+		}
+	}
+	for _, order := range s.Program.Orders[owner] {
+		if order.Ability == ability {
+			if occurrence == 0 {
+				return order, true
+			}
+			occurrence--
+		}
+	}
+	return Command{}, false
 }

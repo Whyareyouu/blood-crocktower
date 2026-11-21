@@ -10,6 +10,7 @@ import { Change, Perform, Send } from '../../model/types';
 import { ProgramClock, ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { PlayerActions } from '../player-actions';
+import { TableAbilities } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { StorytellerPanel } from '../storyteller-panel';
@@ -178,14 +179,15 @@ const GamePanel = ({
       <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} name={name} />}
         {playing && <GameNotes />}
-        {self && playing && !finished && (night || day) && (
+        {self && playing && !finished && (
           <div className={night ? 'sm:ms-auto' : undefined}>
             <PlayerActions
               key={night ? 'night' : 'day'}
               view={view}
+              userId={userId}
+              script={room.room.script}
               night={night}
-              disabled={disabled}
-              privateDisabled={privateDisabled}
+              disabled={privateDisabled}
               error={error}
               send={send}
             />
@@ -195,6 +197,9 @@ const GamePanel = ({
           <Nomination view={view} userId={userId} disabled={disabled} send={send} />
         )}
       </div>
+      {playing && day && !finished && (
+        <TableAbilities view={view} disabled={disabled} send={send} />
+      )}
       {ballot && !finished && (
         <GameBallotPanel
           userId={userId}
@@ -236,7 +241,6 @@ const GamePanel = ({
         )}
       {room.room.mode === 'program_storyteller' && (
         <ProgramTools
-          room={room}
           userId={userId}
           view={view}
           disabled={networkDisabled || !!view.recoveryPaused}

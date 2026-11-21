@@ -1,23 +1,38 @@
 'use client';
 
-import { Button, Text } from '@shared/ui';
+import { Button, Form, Select, Text } from '@shared/ui';
+import type { SubmitEvent } from 'react';
 import { Props } from '../../model/types';
 import { ModeratorControls } from '../moderator-controls';
 import { ModeratorProposal } from '../moderator-proposal';
 import { StatementForm } from '../statement-form';
 import { CorrectionVote } from '../correction-vote';
 
-const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
+const ProgramTools = ({ view, disabled, send, userId }: Props) => {
   const arbitration = view.arbitration;
   if (!arbitration || view.winner || view.phase === 'role_deal') return null;
   const night = ['first_night', 'night'].includes(view.phase);
-  const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
+  const visitors = night
+    ? view.players.filter(
+        (p) => p.id !== userId && p.alive && !p.exiled && p.travelerRole === 'harlot',
+      )
+    : [];
   const frozen =
     disabled ||
     arbitration.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
 
   const handleCancelPending = () => {
     return send({ kind: 'cancel_pending' });
+  };
+
+  const handleVisit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    send({
+      kind: 'visit_consent',
+      targetId: String(data.get('visitor')),
+      yes: data.get('decision') === 'yes',
+    });
   };
 
   return (
@@ -39,13 +54,40 @@ const ProgramTools = ({ view, disabled, send, room, userId }: Props) => {
           view={view}
         />
       )}
-      {!day && <StatementForm send={send} disabled={frozen} day={false} view={view} />}
+      <StatementForm send={send} disabled={frozen} view={view} />
+      {visitors.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">
+            Ночной визит Куртизанки
+          </summary>
+          <Form onSubmit={handleVisit} className="grid gap-4">
+            <label className="grid gap-2">
+              Кто может прийти
+              <Select name="visitor" disabled={frozen}>
+                {visitors.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="grid gap-2">
+              Решение
+              <Select name="decision" disabled={frozen}>
+                <option value="no">Отказаться</option>
+                <option value="yes">Согласиться</option>
+              </Select>
+            </label>
+            <Button disabled={frozen}>Сохранить решение</Button>
+          </Form>
+        </details>
+      )}
       {view.pending && (
         <Button disabled={frozen} onClick={handleCancelPending}>
           Отозвать мою неразрешённую публичную заявку
         </Button>
       )}
-      {arbitration.moderator && <ModeratorProposal send={send} disabled={frozen} room={room} />}
+      {arbitration.moderator && <ModeratorProposal send={send} disabled={frozen} />}
       {arbitration.proposals.length > 0 && (
         <ol aria-label="Предложения об исправлениях">
           {arbitration.proposals.map((proposal, i) => (

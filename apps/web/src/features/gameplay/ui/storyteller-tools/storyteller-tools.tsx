@@ -1,7 +1,7 @@
 import { Form } from '@shared/ui';
 import { useClientState } from '@shared/model';
 import { useRoleCatalog } from '@entities/role';
-import type { GameCommand, GameView, RoomView } from '@shared/api';
+import type { GameCommand, GameView } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import {} from 'react';
@@ -11,15 +11,12 @@ import { FabledControl } from '../fabled-control';
 import { PlayerOptions } from '../player-options';
 import { RegistrationFields } from '../registration-fields';
 import { RoleOptions } from '../role-options';
-import { TravellerAdmission } from '../traveller-admission';
 
 export const StorytellerTools = ({
-  room,
   view,
   disabled,
   send,
 }: {
-  room: RoomView;
   view: GameView;
   disabled: boolean;
   send: Send;
@@ -104,22 +101,6 @@ export const StorytellerTools = ({
 
   return (
     <div className={'grid gap-4'}>
-      {room.travellerRequests.length > 0 && (
-        <details open>
-          <summary className={'min-h-11 cursor-pointer py-2 text-link'}>Принять Странника</summary>
-          <Text>
-            Публична только роль. Сторону видят Странник и Рассказчик. Злой Странник узнаёт Демона.
-          </Text>
-          {room.travellerRequests.map((request) => (
-            <TravellerAdmission
-              key={request.user.id}
-              request={request}
-              send={send}
-              disabled={disabled}
-            />
-          ))}
-        </details>
-      )}
       <details>
         <summary className={'min-h-11 cursor-pointer py-2 text-link'}>Сказочники</summary>
         <Text>

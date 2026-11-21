@@ -76,7 +76,7 @@ func (s *State) statementText(st Statement) string {
 
 func (s *State) programAbility(actor *Player, c Command) error {
 	c = Command{Kind: "ability", Role: c.Role, Text: c.Text, Statements: append([]Statement{}, c.Statements...)}
-	if !s.isDay() || (c.Role != "artist" && c.Role != "savant") {
+	if !s.isDay() || (c.Role != "artist" && c.Role != "savant") || c.Role != s.shownAbility(actor) {
 		return ErrInvalid
 	}
 	s.Choices[actor.ID] = c

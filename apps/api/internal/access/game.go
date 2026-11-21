@@ -165,6 +165,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 					if err != nil {
 						return ErrInvalid
 					}
+					state.StartProgramTiming(time.Now())
 					existing.State = state
 					if err := saveGameTransition(tx, &existing, "program_upgrade", userID, requestID, c); err != nil {
 						return err
@@ -286,28 +287,8 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			rejected = ErrConflict
 			return nil
 		}
-		// Заявка, членство и игровая роль Странника меняются атомарно под
-		// общей блокировкой комнаты. Имя берётся из БД, а не из команды клиента.
-		var application TravellerRequest
 		if c.Kind == "admit_traveler" {
-			if !isStoryteller(r, member) && !(r.Mode == contracts.ModeProgramStoryteller && r.CreatorID == userID && member.Player) {
-				return ErrDenied
-			}
-			if err := tx.Preload("User").Where(&TravellerRequest{RoomID: roomID, UserID: c.PlayerID}).Take(&application).Error; err != nil {
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					return ErrConflict
-				}
-				return err
-			}
-			if _, err := membership(tx, c.PlayerID, roomID); err == nil {
-				return ErrConflict
-			} else if !errors.Is(err, ErrDenied) {
-				return err
-			}
-			if len(record.State.Players) >= r.Capacity {
-				return ErrConflict
-			}
-			c.Text = application.User.Login
+			return ErrConflict
 		}
 		now := time.Now()
 		var commandErr error
@@ -322,31 +303,15 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			}
 			return ErrConflict
 		}
+		if c.Kind == "resume" && record.State.Program != nil && record.State.Program.Timing == nil {
+			record.State.StartProgramTiming(now)
+		}
 		if c.Kind == "take_card" {
 			if err := p.advanceDevRoleDeal(record.State); err != nil {
 				return err
 			}
 			if record.State.Program != nil && record.State.Program.Timing != nil {
 				record.State.StartProgramTiming(now)
-			}
-		}
-		if c.Kind == "admit_traveler" {
-			var seat *int
-			for _, player := range record.State.Players {
-				if player.ID == c.PlayerID {
-					value := player.Seat
-					seat = &value
-					break
-				}
-			}
-			if seat == nil {
-				return ErrConflict
-			}
-			if err := tx.Create(&Membership{RoomID: roomID, UserID: c.PlayerID, Player: true, Seat: seat, Ready: true}).Error; err != nil {
-				return err
-			}
-			if err := tx.Where(&TravellerRequest{RoomID: roomID, UserID: c.PlayerID}).Delete(&TravellerRequest{}).Error; err != nil {
-				return err
 			}
 		}
 		if err := saveGameTransition(tx, &record, c.Kind, userID, requestID, c); err != nil {

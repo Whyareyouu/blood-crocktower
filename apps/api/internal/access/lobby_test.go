@@ -289,41 +289,29 @@ func TestChatsPrivacyHistoryDeduplicationAndRestart(t *testing.T) {
 	}
 }
 
-func TestTravellerApplicationDoesNotGrantMembership(t *testing.T) {
+func TestRunningRoomKeepsStartingMembership(t *testing.T) {
 	p, db, ctx := lobbyFixture(t)
 	view, err := p.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "Партия", Mode: contracts.ModeHumanStoryteller, Script: contracts.ScriptBadMoonRising, Capacity: 5})
 	must(t, err)
 	id := view.Room.Id
-	if err := p.ApplyTraveller(ctx, "alice", id, false); !errors.Is(err, access.ErrConflict) {
-		t.Fatal("поздний вход до старта")
-	}
-	// Игровое ядро появится на этапе 4; тест задаёт уже идущую партию через ORM.
+	must(t, p.Join(ctx, "bob", id))
 	must(t, db.Model(&access.Room{}).Where(&access.Room{ID: id}).Update("state", contracts.RoomStateRunning).Error)
+	must(t, p.Join(ctx, "bob", id))
 	if err := p.Join(ctx, "alice", id); !errors.Is(err, access.ErrConflict) {
-		t.Fatal("обычный вход после старта")
+		t.Fatal("Обычный вход после старта", err)
 	}
-	must(t, p.ApplyTraveller(ctx, "alice", id, false))
-	must(t, p.ApplyTraveller(ctx, "alice", id, false))
-	requests, err := p.MyTravellerRequests(ctx, "alice")
-	must(t, err)
-	if len(requests.RoomIds) != 1 {
-		t.Fatal("повторная заявка продублирована")
+	if err := p.ApplyTraveller(ctx, "alice", id, false); !errors.Is(err, access.ErrConflict) {
+		t.Fatal("Создана заявка на вход после старта", err)
 	}
 	view, err = p.View(ctx, "owner", id)
 	must(t, err)
-	if len(view.TravellerRequests) != 1 || len(view.Participants) != 1 || view.Room.Joinable {
-		t.Fatal("заявка изменила состав или доступность входа")
+	if len(view.TravellerRequests) != 0 || len(view.Participants) != 2 || view.Room.Joinable {
+		t.Fatal("Поздний вход изменил состав комнаты")
 	}
 	if _, err := p.View(ctx, "alice", id); !errors.Is(err, access.ErrDenied) {
-		t.Fatal("заявка открыла комнату")
+		t.Fatal("Поздний вход открыл комнату")
 	}
 	if _, err := p.Messages(ctx, "alice", id, "", ""); !errors.Is(err, access.ErrDenied) {
-		t.Fatal("заявка открыла чат")
-	}
-	must(t, p.ApplyTraveller(ctx, "alice", id, true))
-	requests, err = p.MyTravellerRequests(ctx, "alice")
-	must(t, err)
-	if len(requests.RoomIds) != 0 {
-		t.Fatal("заявка не отменена")
+		t.Fatal("Поздний вход открыл чат")
 	}
 }

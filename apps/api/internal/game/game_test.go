@@ -381,16 +381,24 @@ func TestMayorRedirectionAndWin(t *testing.T) {
 		t.Fatal("Mayor peaceful win missing")
 	}
 }
-func TestCommandsPermissionsAndRoleIndependentChoices(t *testing.T) {
+func TestCommandsPermissionsAndOwnNightAbility(t *testing.T) {
 	s := fixture(t, "chef", "empath", "soldier", "poisoner", "imp")
 	for _, kind := range []string{"advance", "configure", "night_resolve", "resolve_nomination", "resolve_slayer", "count_vote"} {
 		if !errors.Is(Apply(s, "0", false, Command{Kind: kind}), ErrDenied) {
 			t.Fatalf("player used %s", kind)
 		}
 	}
-	s.Phase = "night"
-	for _, p := range s.Players {
-		applyOK(t, s, p.ID, false, Command{Kind: "night_choice", Role: "imp", Targets: []string{"0"}})
+	nightAt(s, "3", "poisoner")
+	choice := Command{Kind: "night_choice", Ability: "poisoner", Targets: []string{"0"}}
+	if !errors.Is(Apply(s, "4", false, choice), ErrInvalid) {
+		t.Fatal("Принят выбор вне своего хода")
+	}
+	if !errors.Is(Apply(s, "3", false, Command{Kind: "night_choice", Ability: "monk", Targets: choice.Targets}), ErrDenied) {
+		t.Fatal("Принята чужая способность")
+	}
+	applyOK(t, s, "3", false, choice)
+	if !s.player("0").Poisoned || s.NightIndex != 1 {
+		t.Fatal("Отравление не применилось сразу")
 	}
 	if !errors.Is(Apply(s, "outsider", false, Command{Kind: "claim", Text: "hi"}), ErrDenied) {
 		t.Fatal("outsider authorized")
@@ -496,13 +504,7 @@ func TestEvilWinPoisonedDemonAndNoHiddenChoiceErrors(t *testing.T) {
 	if s.Winner != "evil" {
 		t.Fatal("two survivors must win for evil")
 	}
-	s = fixture(t, "chef", "empath", "soldier", "poisoner", "imp")
-	s.Phase = "night"
-	s.player("0").Alive = false
-	s.player("0").PublicAlive = false
-	for _, p := range s.Players {
-		applyOK(t, s, p.ID, false, Command{Kind: "night_choice", Role: "monk", Targets: []string{"0"}})
-	}
+
 }
 func TestMayorBounceToImpSupportsExplicitSuccessor(t *testing.T) {
 	s := fixture(t, "mayor", "chef", "empath", "soldier", "monk", "ravenkeeper", "virgin", "poisoner", "spy", "imp")

@@ -17,7 +17,6 @@ export const RoomCard = ({
 
   const mine = model?.mine ?? [];
   const blocked = model?.blocked ?? false;
-  const applications = model?.applications ?? [];
 
   const handleOpenRoom = () => model?.selectRoom(r.id);
 
@@ -29,17 +28,6 @@ export const RoomCard = ({
   const handleJoinRoom = () => {
     if (!model) return onSignIn();
     void model.join(r.id);
-  };
-
-  const handleTravellerApplication = () => {
-    if (!model) return onSignIn();
-    void model.action(async () => {
-      const cancel = applications.includes(r.id);
-      await model.change(`/rooms/${r.id}/traveller-requests/me`, cancel ? 'DELETE' : 'PUT');
-      model.setApplications((list) =>
-        cancel ? list.filter((id) => id !== r.id) : [...list, r.id],
-      );
-    });
   };
 
   return (
@@ -94,9 +82,9 @@ export const RoomCard = ({
             variant="outline"
             className={model ? 'w-full' : 'w-full after:absolute after:inset-0'}
             disabled={blocked}
-            onClick={handleTravellerApplication}
+            onClick={handleWatch}
           >
-            {applications.includes(r.id) ? 'Отменить заявку' : 'Стать Странником'}
+            Смотреть партию
           </Button>
         )}
       </TableCell>

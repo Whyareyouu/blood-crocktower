@@ -91,22 +91,14 @@ func TestProgramPersistencePermissionsAndReceipts(t *testing.T) {
 	}
 	_, err = p.GameCommand(ctx, "owner", r.Room.Id, "resume", game.Command{Kind: "resume"})
 	must(t, err)
-	// Admission uses a server-selected alignment even if the creator sends yes.
-	must(t, p.ApplyTraveller(ctx, "alice", r.Room.Id, false))
-	_, err = p.GameCommand(ctx, "owner", r.Room.Id, "admit", game.Command{Kind: "admit_traveler", PlayerID: "alice", Role: "bureaucrat", Yes: true})
-	must(t, err)
-	traveler, err := access.New(db).GameView(ctx, "alice", r.Room.Id)
-	must(t, err)
-	if traveler.Self == nil || traveler.Self.Role != "bureaucrat" || traveler.Grimoire != nil {
-		t.Fatal("Странник потерял свою роль")
+	if err := p.Join(ctx, "alice", r.Room.Id); !errors.Is(err, access.ErrConflict) {
+		t.Fatal("Поздний вход в программную партию", err)
+	}
+	if _, err := p.GameCommand(ctx, "owner", r.Room.Id, "admit", game.Command{Kind: "admit_traveler", PlayerID: "alice", Role: "bureaucrat"}); !errors.Is(err, access.ErrConflict) {
+		t.Fatal("Модератор изменил состав программной партии", err)
 	}
 	owner, err := p.GameView(ctx, "owner", r.Room.Id)
 	must(t, err)
-	for _, pub := range owner.Players {
-		if pub.ID == "alice" && pub.TravelerRole != "bureaucrat" {
-			t.Fatal("Роль Странника не объявлена")
-		}
-	}
 	data, _ := json.Marshal(owner)
 	if err := contracts.Validate("GameView", data); err != nil {
 		t.Fatal(err)
@@ -131,7 +123,7 @@ func TestProgramCompletesLegacySeatingWithoutReroll(t *testing.T) {
 	must(t, db.Model(&access.Room{}).Where(&access.Room{ID: r.Room.Id}).Update("state", contracts.RoomStateRunning).Error)
 	view, err := p.StartGame(ctx, "owner", r.Room.Id, "legacy-start", access.StartGame{})
 	must(t, err)
-	if view.Self == nil || view.Arbitration == nil || view.Phase != "first_night" {
+	if view.Self == nil || view.Arbitration == nil || !view.Arbitration.Timed || (view.Phase != "first_night" && view.Phase != "day") {
 		t.Fatal("Старая программная партия не продолжена")
 	}
 	for i, id := range ids {

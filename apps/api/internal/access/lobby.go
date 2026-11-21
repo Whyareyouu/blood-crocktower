@@ -109,13 +109,6 @@ func roomView(db *gorm.DB, r Room) (contracts.RoomView, error) {
 		}
 	}
 	result.Room = summary(r, count)
-	var requests []TravellerRequest
-	if err := db.Preload("User").Where(&TravellerRequest{RoomID: r.ID}).Order("created_at, user_id").Find(&requests).Error; err != nil {
-		return result, err
-	}
-	for _, request := range requests {
-		result.TravellerRequests = append(result.TravellerRequests, contracts.TravellerApplication{User: contracts.User{Id: request.User.ID, Login: request.User.Login}, RequestedAt: request.CreatedAt.UTC().Format(time.RFC3339Nano)})
-	}
 	return result, nil
 }
 
@@ -387,7 +380,7 @@ func (p *Policy) ApplyTraveller(ctx context.Context, userID, roomID string, canc
 		if r.PasswordHash != "" {
 			return ErrDenied
 		}
-		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused {
+		if !cancel || (r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused) {
 			return ErrConflict
 		}
 		if _, err := membership(tx, userID, roomID); err == nil {
@@ -396,10 +389,7 @@ func (p *Policy) ApplyTraveller(ctx context.Context, userID, roomID string, canc
 			return err
 		}
 		request := TravellerRequest{RoomID: roomID, UserID: userID}
-		if cancel {
-			return tx.Where(&request).Delete(&TravellerRequest{}).Error
-		}
-		return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&request).Error
+		return tx.Where(&request).Delete(&TravellerRequest{}).Error
 	})
 }
 

@@ -46,7 +46,8 @@
 
 Общие проверки: `TestAllFifteenTravelersAdmissionPrivacy`,
 `TestTwentyPlayerLimitAndTravelerVictory`, интеграционный
-`TestStage5ScriptsStartAndTravellerAdmission`.
+`TestStage5ScriptsRejectLatePlayers`. Приложение фиксирует состав при старте.
+Роль Странника можно получить при подготовке партии.
 
 ## Сказочники и решения человека
 

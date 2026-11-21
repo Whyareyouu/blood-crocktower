@@ -86,9 +86,9 @@ func TestProgramFullTBMatchAndSavedDecisions(t *testing.T) {
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
 	attachProgram(s)
 	programOK(t, s, "1", Command{Kind: "night_choice", Ability: "poisoner", Targets: []string{"5"}})
-	// An unrelated bluff and an offline player's missing confirmation must not
-	// execute a hidden step or reveal the identity of the missing participant.
-	programOK(t, s, "2", Command{Kind: "night_choice", Ability: "monk", Targets: []string{"0"}})
+	if err := ApplyProgram(s, "2", Command{Kind: "night_choice", Ability: "monk", Targets: []string{"0"}}); !errors.Is(err, ErrDenied) {
+		t.Fatal("Старая партия приняла чужую способность", err)
+	}
 	before := programCopy(s)
 	if err := ApplyProgram(s, "0", Command{Kind: "advance"}); !errors.Is(err, ErrInvalid) || !reflect.DeepEqual(s, before) {
 		t.Fatal("Ночь обработана до подтверждения всех")
@@ -151,7 +151,9 @@ func TestProgramArbitrationDoesNotProvideTruthOracle(t *testing.T) {
 	if ApplyProgram(s, "0", Command{Kind: "retry_step"}) == nil {
 		t.Fatal("Повтор изменяет уже завершённый шаг")
 	}
-	programOK(t, s, "1", Command{Kind: "ability", Role: "artist", Statements: query.Statements})
+	if err := ApplyProgram(s, "1", Command{Kind: "ability", Role: "artist", Statements: query.Statements}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("Чужой персонаж выбрал способность Художника", err)
+	}
 	if len(s.Information["1"]) != 0 {
 		t.Fatal("Блеф получил ответ Художника")
 	}
@@ -348,8 +350,10 @@ func TestProgramUnformalizedSocialJudgementStaysPaused(t *testing.T) {
 	s.Phase = "day"
 	attachProgram(s)
 	programOK(t, s, "0", Command{Kind: "traveler_action", Yes: true})
-	programOK(t, s, "0", Command{Kind: "ability", Role: "artist", Text: "Другой неясный вопрос"})
-	programOK(t, s, "0", Command{Kind: "ability", Role: "artist", Statements: []Statement{{Kind: "alignment", PlayerID: "0", Value: "good"}}})
+	if err := ApplyProgram(s, "0", Command{Kind: "ability", Role: "artist", Text: "Другой неясный вопрос"}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("Чудак использовал способность Художника", err)
+	}
+	programOK(t, s, "2", Command{Kind: "ability", Role: "artist", Statements: []Statement{{Kind: "alignment", PlayerID: "0", Value: "good"}}})
 	if ApplyProgram(s, "0", Command{Kind: "retry_step"}) == nil || !s.Program.Paused {
 		t.Fatal("Подмена вопроса обошла социальную паузу")
 	}

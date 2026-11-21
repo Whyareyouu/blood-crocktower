@@ -176,8 +176,8 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	})
 	exchange(t, connection, command("ping", `{}`))
 	response := exchange(t, chooser, command("game.command", fmt.Sprintf(`{"roomId":%q,"command":{"kind":"night_choice","role":"monk","targets":[%q]}}`, room.Room.Id, users[0])))
-	if !strings.Contains(string(response), `"type":"ack"`) {
-		t.Fatalf("ночной выбор: %s", response)
+	if !strings.Contains(string(response), `"type":"error"`) {
+		t.Fatalf("Неверный ночной выбор был принят: %s", response)
 	}
 	// Чужой скрытый выбор не создаёт кадра или видимой ревизии.
 	pingCtx, cancelPing := context.WithTimeout(context.Background(), 5*time.Second)

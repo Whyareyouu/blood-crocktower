@@ -20,8 +20,7 @@ type ProgramWindow struct {
 	BallotID  string    `json:"ballotId,omitempty"`
 	ExpiresAt time.Time `json:"expiresAt"`
 	PausedAt  time.Time `json:"pausedAt"`
-	Seats     []string  `json:"seats,omitempty"`
-	Index     int       `json:"index,omitempty"`
+	PlayerID  string    `json:"playerId,omitempty"`
 }
 
 type PhaseTimerView struct {
@@ -30,8 +29,6 @@ type PhaseTimerView struct {
 	PlayerID  string `json:"playerId,omitempty"`
 }
 
-// StartProgramTiming is used for new rooms. Games saved without timing keep
-// the command-driven flow, including an in-progress manual night.
 func (s *State) StartProgramTiming(now time.Time) {
 	if s.Program == nil {
 		return
@@ -39,14 +36,7 @@ func (s *State) StartProgramTiming(now time.Time) {
 	if s.Program.Timing == nil {
 		s.Program.Timing = &ProgramTiming{}
 	}
-	s.syncProgramWindow(now)
-}
-
-func (w *ProgramWindow) playerID() string {
-	if w.Kind == "night_turn" && w.Index < len(w.Seats) {
-		return w.Seats[w.Index]
-	}
-	return ""
+	s.settleTimedProgram(Command{}, now)
 }
 
 func (w *ProgramWindow) setPaused(paused bool, now time.Time) {
@@ -65,10 +55,15 @@ func (s *State) syncProgramWindow(now time.Time) {
 		return
 	}
 	var kind, ballotID string
+	var owner string
 	var duration time.Duration
 	switch s.Phase {
 	case "first_night", "night":
 		kind, duration = "night_turn", programNightTurn
+		owner, _ = s.currentNightAction()
+		if owner == "" && !s.RecoveryPaused {
+			return
+		}
 	case "day":
 		kind, duration = "discussion", programDiscussion
 	case "nominations":
@@ -84,23 +79,14 @@ func (s *State) syncProgramWindow(now time.Time) {
 		return
 	}
 	w := timing.Window
-	if w == nil || w.Kind != kind || w.BallotID != ballotID {
+	if w == nil || w.Kind != kind || w.BallotID != ballotID || (owner != "" && w.PlayerID != owner) {
 		if s.Ballot != nil && s.Ballot.Kind == "exile" && w != nil {
 			w.setPaused(true, now)
 			timing.Interrupted = w
 		}
 		w = timing.Interrupted
 		if w == nil || w.Kind != kind {
-			w = &ProgramWindow{Kind: kind, BallotID: ballotID, ExpiresAt: now.Add(duration)}
-			if kind == "night_turn" {
-				// Living status and seat order are public. Changes made while
-				// resolving the night never change this round's schedule.
-				for _, player := range s.Players {
-					if player.PublicAlive && !player.Exiled {
-						w.Seats = append(w.Seats, player.ID)
-					}
-				}
-			}
+			w = &ProgramWindow{Kind: kind, BallotID: ballotID, ExpiresAt: now.Add(duration), PlayerID: owner}
 		} else {
 			timing.Interrupted = nil
 		}
@@ -115,13 +101,13 @@ func (s *State) syncProgramWindow(now time.Time) {
 func (s *State) nightInputOpen(id string, now time.Time) bool {
 	w := s.Program.Timing.Window
 	player := s.player(id)
-	if !s.isNight() || w == nil || player == nil || player.Exiled || s.RecoveryPaused || s.activeProposal() != nil {
+	if !s.isNight() || w == nil || w.Kind != "night_turn" || w.PlayerID != id || player == nil || player.Exiled || s.RecoveryPaused || s.activeProposal() != nil {
 		return false
 	}
 	if s.Program.Paused {
-		return s.Program.BlockedStep && w.playerID() == ""
+		return s.Program.BlockedStep && len(s.Program.Clarifications) == 0
 	}
-	return id == w.playerID() && now.Before(w.ExpiresAt)
+	return now.Before(w.ExpiresAt)
 }
 
 func (s *State) endDayVotes() (votes, threshold int) {
@@ -170,16 +156,13 @@ func (s *State) resolveProgramPending() {
 }
 
 func (s *State) settleTimedProgram(c Command, now time.Time) {
-	if s.Program.Timing == nil {
+	if s.Program.Timing == nil || s.RecoveryPaused || (s.Deal != nil && s.Deal.TurnID != "") {
 		return
 	}
 	p := s.Program
 	if p.BlockedStep && len(p.Clarifications) == 0 && s.activeProposal() == nil {
 		switch c.Kind {
-		case "night_choice", "reaction_choice", "moonchild", "visit_consent":
-			if s.isNight() {
-				delete(p.Decisions, s.decisionKey())
-			}
+		case "reaction_choice", "moonchild":
 			p.Paused, p.Unresolved, p.BlockedStep = false, false, false
 			if err := s.programAdvance(); err != nil {
 				s.pauseProgram()
@@ -196,12 +179,18 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 				s.pauseProgram()
 			}
 		}
+		w := p.Timing.Window
+		if !s.Program.Paused && s.isNight() && (w == nil || w.Kind != "night_turn" || w.PlayerID == "") {
+			if err := s.programAdvance(); err != nil {
+				s.pauseProgram()
+			}
+		}
 	}
 	s.syncProgramWindow(now)
 }
 
-// AdvanceProgramTimer performs at most one public window transition. Called
-// under the room lock; late ticks give the next seat a full 15 seconds.
+// AdvanceProgramTimer runs under the room lock. A late tick still gives the
+// next player a full window to act.
 func AdvanceProgramTimer(s *State, now time.Time) bool {
 	if s == nil || s.Program == nil || s.Program.Timing == nil ||
 		s.Program.Paused || s.RecoveryPaused || s.Winner != "" {
@@ -212,13 +201,17 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 		return false
 	}
 	if w.Kind == "night_turn" {
-		w.Index++
-		if w.Index < len(w.Seats) {
-			w.ExpiresAt = now.Add(programNightTurn)
-			return true
+		owner, action := s.currentNightAction()
+		if w.PlayerID != "" && owner == w.PlayerID {
+			if !action.Optional || action.Ability == "po" {
+				s.pauseProgram()
+			} else if err := s.useProgramNightAbility(Command{Kind: "night_choice", Ability: action.Ability}); err != nil {
+				s.pauseProgram()
+			}
+		} else {
+			s.Program.Timing.Window = nil
 		}
-	}
-	if s.Ballot != nil && s.Ballot.Kind == "exile" {
+	} else if s.Ballot != nil && s.Ballot.Kind == "exile" {
 		for s.Ballot != nil && !s.Program.Paused {
 			if err := s.programAdvance(); err != nil {
 				s.pauseProgram()
@@ -243,8 +236,8 @@ func (s *State) projectProgramTiming(view *ArbitrationView, id string, now time.
 	if view.Paused {
 		view.Message = blindPause
 	}
-	if w := timing.Window; w != nil {
-		view.Timer = &PhaseTimerView{Kind: w.Kind, PlayerID: w.playerID()}
+	if w := timing.Window; w != nil && (w.Kind != "night_turn" || (w.PlayerID != "" && w.PlayerID == id)) {
+		view.Timer = &PhaseTimerView{Kind: w.Kind, PlayerID: w.PlayerID}
 		if !view.Paused {
 			view.Timer.ExpiresAt = w.ExpiresAt.UTC().Format(time.RFC3339Nano)
 		}
