@@ -4,7 +4,7 @@ import { UserRound } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, type ComponentProps } from 'react';
 import { useAccount, useProfile } from '@features/authentication';
-import { Button, Link } from '@shared/ui';
+import { Button, ClocktowerIcon, Link } from '@shared/ui';
 
 export const SiteHeader = () => {
   const pathname = usePathname();
@@ -35,20 +35,7 @@ export const SiteHeader = () => {
           className="flex items-center gap-3 justify-self-center font-heading lg:justify-self-start text-2xl leading-(--line-heading) text-foreground no-underline"
           aria-label="Кровь на часовой башне — каталог игр"
         >
-          <svg
-            viewBox="0 0 40 64"
-            className="h-14 w-9 shrink-0 text-link"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M10 62V30h20v32M6 30h28M12 25h16L20 5l-8 20ZM20 0v8M9 22h22M15 51h10M15 61V51M25 61V51" />
-            <circle cx="20" cy="40" r="6" />
-            <path d="M20 36v4h4" />
-          </svg>
+          <ClocktowerIcon className="h-14 w-9 shrink-0 text-link" />
           <span>
             Кровь на
             <br />
