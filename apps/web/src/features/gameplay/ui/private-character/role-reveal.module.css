@@ -31,6 +31,46 @@
   box-shadow: var(--shadow-dialog);
 }
 
+.badge {
+  --badge-ink: var(--paper-muted);
+
+  border-color: color-mix(in srgb, var(--badge-ink) 42%, var(--paper-highlight));
+  background-color: color-mix(in srgb, var(--badge-ink) 16%, var(--paper-highlight));
+  color: var(--badge-ink);
+}
+
+.badge[data-team='townsfolk'] {
+  --badge-ink: var(--role-badge-townsfolk);
+}
+
+.badge[data-team='outsider'] {
+  --badge-ink: var(--role-badge-outsider);
+}
+
+.badge[data-team='minion'] {
+  --badge-ink: var(--role-badge-minion);
+}
+
+.badge[data-team='demon'] {
+  --badge-ink: var(--role-badge-demon);
+}
+
+.badge[data-team='traveller'] {
+  --badge-ink: var(--role-badge-traveller);
+}
+
+.badge[data-team='fabled'] {
+  --badge-ink: var(--role-badge-fabled);
+}
+
+.badge[data-alignment='good'] {
+  --badge-ink: var(--role-badge-good);
+}
+
+.badge[data-alignment='evil'] {
+  --badge-ink: var(--role-badge-evil);
+}
+
 .seal {
   display: grid;
   place-items: center;

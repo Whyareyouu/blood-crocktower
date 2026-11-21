@@ -1,0 +1,37 @@
+'use client';
+
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@shared/lib/utils';
+
+// Адаптация shadcn/ui base-nova/badge, лицензия в ../SHADCN-LICENSE.md.
+const badgeVariants = cva(
+  'group/badge inline-flex min-h-5 w-fit max-w-full items-center justify-center gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium leading-tight focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3!',
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
+        secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
+        destructive: 'bg-destructive/10 text-destructive focus-visible:ring-destructive/20',
+        outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
+        ghost: '[a]:hover:bg-muted [a]:hover:text-muted-foreground',
+        link: 'text-link underline-offset-4 [a]:hover:underline',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  },
+);
+
+export const Badge = ({
+  className,
+  variant = 'default',
+  render,
+  ...props
+}: useRender.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) =>
+  useRender({
+    defaultTagName: 'span',
+    props: mergeProps<'span'>({ className: cn(badgeVariants({ variant }), className) }, props),
+    render,
+    state: { slot: 'badge', variant },
+  });

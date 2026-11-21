@@ -9,6 +9,7 @@ export { Form } from './form';
 export { Title } from './title';
 export { SkipLink } from './skip-link';
 export { ClocktowerIcon } from './clocktower-icon';
+export { Badge } from './badge';
 export * from './dialog';
 export * from './sheet';
 export * from './tabs';
