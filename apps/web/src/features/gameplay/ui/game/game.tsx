@@ -9,7 +9,6 @@ import type { SubmitEvent } from 'react';
 import { Change, Perform, Send } from '../../model/types';
 import { ProgramClock, ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
-import { PlayerActions } from '../player-actions';
 import { TableAbilities } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
@@ -118,9 +117,7 @@ const GamePanel = ({
         </div>
       )}
       {!storyteller && <GameTable view={view} showPhase={compactWaiting} />}
-      {view.arbitration?.timer && (
-        <ProgramClock view={view} userId={userId} disabled={disabled} send={send} />
-      )}
+      {view.arbitration?.timer && <ProgramClock view={view} />}
       {!compactWaiting && view.deal && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
       )}
@@ -177,28 +174,24 @@ const GamePanel = ({
         </div>
       )}
       <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
-        {self && <PrivateCharacter key={self.role} self={self} name={name} />}
-        {playing && <GameNotes />}
-        {self && playing && !finished && (
-          <div className={night ? 'sm:ms-auto' : undefined}>
-            <PlayerActions
-              key={night ? 'night' : 'day'}
-              view={view}
-              userId={userId}
-              script={room.room.script}
-              night={night}
-              disabled={privateDisabled}
-              error={error}
-              send={send}
-            />
-          </div>
+        {self && (
+          <PrivateCharacter
+            key={self.role}
+            view={view}
+            userId={userId}
+            script={room.room.script}
+            disabled={privateDisabled}
+            error={error}
+            send={send}
+          />
         )}
+        {playing && <GameNotes />}
         {playing && !finished && view.phase === 'nominations' && (
           <Nomination view={view} userId={userId} disabled={disabled} send={send} />
         )}
       </div>
       {playing && day && !finished && (
-        <TableAbilities view={view} disabled={disabled} send={send} />
+        <TableAbilities view={view} userId={userId} disabled={disabled} send={send} />
       )}
       {ballot && !finished && (
         <GameBallotPanel

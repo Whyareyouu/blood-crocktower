@@ -1,21 +1,37 @@
 import { Title } from '@shared/ui';
 import { Form } from '@shared/ui';
 import type { GameAssignment, GameView } from '@shared/api';
-import { Button, Select, Textarea } from '@shared/ui';
+import { Button, Select, Text, Textarea } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
+import { useDeadlineClock } from '../../program-storyteller';
 import { PlayerOptions } from '../player-options';
 import { RoleOptions } from '../role-options';
 
 export const TableAbilities = ({
   view,
+  userId,
   disabled,
   send,
 }: {
   view: GameView;
+  userId: string;
   disabled: boolean;
   send: Send;
 }) => {
+  const arbitration = view.arbitration;
+  const discussion = view.phase === 'day' && arbitration?.timer?.kind === 'discussion';
+  const expiresAt = discussion ? arbitration?.timer?.expiresAt : undefined;
+  const remaining = useDeadlineClock(expiresAt, arbitration?.serverTime, !!expiresAt);
+
+  const canVote = view.players.some(
+    (player) => player.id === userId && player.alive && !player.exiled,
+  );
+  const voted = !!arbitration?.endDayVoted;
+  const threshold = arbitration?.endDayThreshold;
+
+  const handleEndDayVote = () => send({ kind: 'end_day_vote', yes: !voted });
+
   const handleDonateVote = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     send({
@@ -41,6 +57,23 @@ export const TableAbilities = ({
   return (
     <details>
       <summary className="min-h-11 cursor-pointer py-2 text-link">Публичные действия</summary>
+      {discussion && threshold !== undefined && (
+        <div className="my-2 grid justify-items-start gap-2">
+          <Text className="m-0 text-sm text-muted-foreground" role="status">
+            {arbitration?.endDayVotes ?? 0} из {threshold} голосов за переход к номинациям
+          </Text>
+          {canVote && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={disabled || !expiresAt || remaining === 0}
+              onClick={handleEndDayVote}
+            >
+              {voted ? 'Отозвать голос' : 'Голосовать за завершение обсуждения'}
+            </Button>
+          )}
+        </div>
+      )}
       <Form onSubmit={handleClaim} className="my-2 grid gap-3">
         <label className="grid gap-2">
           Публичное заявление
