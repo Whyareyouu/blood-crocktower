@@ -374,10 +374,20 @@ func (s *State) countVote() error {
 	return nil
 }
 func (s *State) execute(p *Player) {
+	saved := false
+	if s.Program != nil {
+		p, saved = s.programExecution(p)
+		if saved {
+			s.bmr().PacifistSaved[p.ID] = true
+		}
+	}
 	s.ExecutedID = p.ID
 	s.event("execution", p.ID, "", "")
 	wasAlive := p.Alive
 	_ = s.kill(p, "execution", false, "")
+	if saved {
+		delete(s.BMR.PacifistSaved, p.ID)
+	}
 	s.bmrAfterExecute(p)
 	if wasAlive && !p.Alive {
 		s.ExecutedDiedID = p.ID

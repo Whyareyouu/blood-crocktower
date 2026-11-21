@@ -520,7 +520,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			if s.pendingDeathChoice(actor) != "klutz" {
 				return ErrInvalid
 			}
-			return s.snvReaction(actor, "klutz", c)
+			return s.snvReaction(actor, "klutz", Command{Targets: c.Targets})
 		}
 		if len(p.Orders[id]) >= 8 {
 			return ErrInvalid
@@ -638,6 +638,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		return nil
 	case "claim", "slayer", "exile", "donate_vote", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
 		// These commands already have public-only validation in the manual engine.
+		c.Registration = nil
 		return s.apply(id, false, c)
 	default:
 		return ErrDenied
@@ -803,6 +804,7 @@ func (s *State) programNight() bool {
 			return true
 		}
 		step := s.NightQueue[s.NightIndex]
+		s.programShabalothRevival(step)
 		key := s.decisionKey()
 		c, ok := s.Program.Decisions[key]
 		if !ok {
