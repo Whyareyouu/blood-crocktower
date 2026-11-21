@@ -746,6 +746,7 @@ type GameProposal struct {
 type GameArbitration struct {
 	Paused          bool            `json:"paused"`
 	Moderator       bool            `json:"moderator"`
+	ResumeAllowed   *bool           `json:"resumeAllowed,omitempty"`
 	Ready           bool            `json:"ready"`
 	Message         string          `json:"message"`
 	Proposals       []GameProposal  `json:"proposals"`

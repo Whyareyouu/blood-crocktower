@@ -42,6 +42,9 @@ func TestRecoveryPausePreservesPendingActionsAndPermissions(t *testing.T) {
 		if !Project(s, "1", false).RecoveryPaused {
 			t.Fatal("Участник не видит паузу")
 		}
+		if program && Project(s, "0", false).Arbitration.ResumeAllowed != nil {
+			t.Fatal("Действия программной паузы опубликованы до восстановления")
+		}
 		if err := apply("0", true, Command{Kind: "resume"}); err != nil {
 			t.Fatal(err)
 		}

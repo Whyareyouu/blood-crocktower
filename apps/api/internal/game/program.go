@@ -50,6 +50,7 @@ type ArbitrationView struct {
 	ServerTime      string          `json:"serverTime"`
 	Paused          bool            `json:"paused"`
 	Moderator       bool            `json:"moderator"`
+	ResumeAllowed   *bool           `json:"resumeAllowed,omitempty"`
 	Ready           bool            `json:"ready"`
 	Message         string          `json:"message"`
 	Proposals       []Proposal      `json:"proposals"`
@@ -81,8 +82,16 @@ func (s *State) programView(id string) *ArbitrationView {
 	}
 	now := time.Now()
 	view := &ArbitrationView{ServerTime: now.UTC().Format(time.RFC3339Nano), Paused: p.Paused || s.RecoveryPaused, Moderator: id == p.ModeratorID, Ready: p.Ready[id], Message: message, Proposals: append([]Proposal{}, p.Proposals...), Orders: append([]Command{}, p.Orders[id]...), Note: p.Notes[id], Consents: consents}
+	if view.Moderator && p.Paused && !s.RecoveryPaused && s.Winner == "" {
+		allowed := s.programResumeAllowed()
+		view.ResumeAllowed = &allowed
+	}
 	s.projectProgramTiming(view, id, now)
 	return view
+}
+
+func (s *State) programResumeAllowed() bool {
+	return !s.Program.Unresolved && s.activeProposal() == nil && (s.Deal == nil || s.Deal.TurnID == "")
 }
 
 func NewProgram(script string, players []Player, moderatorID string) (*State, error) {
@@ -415,7 +424,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		if !moderator {
 			return ErrDenied
 		}
-		if p.Unresolved {
+		if !s.programResumeAllowed() {
 			return ErrInvalid
 		}
 		p.Paused = false

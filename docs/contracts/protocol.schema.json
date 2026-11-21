@@ -2827,6 +2827,10 @@
         "moderator": {
           "type": "boolean"
         },
+        "resumeAllowed": {
+          "type": "boolean",
+          "description": "Доступность снятия текущей паузы программы. Поле доступно модератору и не описывает причину паузы."
+        },
         "ready": {
           "type": "boolean"
         },
