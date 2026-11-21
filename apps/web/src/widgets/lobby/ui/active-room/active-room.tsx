@@ -58,45 +58,48 @@ export const ActiveRoom = () => {
       aria-labelledby="room-title"
       aria-busy={!room}
     >
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-(--border) pb-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-        {game && (
-          <Text className="m-0 flex items-center gap-2 text-base" role="status">
-            {night && <Moon className="size-5 shrink-0 text-link" aria-hidden="true" />}
-            {daylight && <Sun className="size-5 shrink-0 text-link" aria-hidden="true" />}
-            <span>
-              {gamePhaseLabel(phase, game.day)}
-              {paused && ' · На паузе'}
-            </span>
-          </Text>
-        )}
+      <header className="grid grid-cols-1 items-center gap-x-4 gap-y-3 border-b border-(--border) pb-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <Title
+            as="h2"
+            variant="section"
+            id="room-title"
+            ref={heading}
+            tabIndex={-1}
+            className="m-0 wrap-anywhere"
+          >
+            {room?.room.name ?? 'Загружаем комнату…'}
+          </Title>
+          {room && (
+            <Text className="mt-1 mb-0 text-xs text-muted-foreground">
+              {scripts[room.room.script]} ·{' '}
+              {room.storytellerId === session.user.id
+                ? 'Вы — Рассказчик'
+                : game?.arbitration?.moderator
+                  ? 'Вы — игрок и модератор'
+                  : 'Вы — игрок'}
+            </Text>
+          )}
+        </div>
         {game?.arbitration?.timer && (
-          <div className="col-start-2 row-start-1 justify-self-center">
+          <div className="justify-self-center lg:col-start-2 lg:row-start-1">
             <ProgramClock view={game} compact />
           </div>
         )}
-        <div className="col-span-2 col-start-1 flex min-w-0 flex-wrap items-center justify-between gap-3 lg:col-span-1 lg:col-start-3 lg:row-start-1">
-          <div className="min-w-0 flex-[1_1_14rem]">
-            <Title
-              as="h2"
-              variant="section"
-              id="room-title"
-              ref={heading}
-              tabIndex={-1}
-              className="m-0 wrap-anywhere"
+        <div className="flex min-w-0 flex-wrap items-center gap-3 lg:col-start-3 lg:row-start-1">
+          {game && (
+            <Text
+              className="m-0 flex min-w-0 flex-[1_1_10rem] items-center gap-2 text-base"
+              role="status"
             >
-              {room?.room.name ?? 'Загружаем комнату…'}
-            </Title>
-            {room && (
-              <Text className="mt-1 mb-0 text-xs text-muted-foreground">
-                {scripts[room.room.script]} ·{' '}
-                {room.storytellerId === session.user.id
-                  ? 'Вы — Рассказчик'
-                  : game?.arbitration?.moderator
-                    ? 'Вы — игрок и модератор'
-                    : 'Вы — игрок'}
-              </Text>
-            )}
-          </div>
+              {night && <Moon className="size-5 shrink-0 text-link" aria-hidden="true" />}
+              {daylight && <Sun className="size-5 shrink-0 text-link" aria-hidden="true" />}
+              <span>
+                {gamePhaseLabel(phase, game.day)}
+                {paused && ' · На паузе'}
+              </span>
+            </Text>
+          )}
           <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
             {room && game && (
               <GameManagement
