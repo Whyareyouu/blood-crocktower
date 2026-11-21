@@ -64,8 +64,17 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 			return
 		}
 		view, err := s.options.Access.GameCommand(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
-		if errors.Is(err, access.ErrConflict) && c.Kind == "proposal_vote" {
-			s.sockets.changed()
+		if errors.Is(err, access.ErrConflict) {
+			switch c.Kind {
+			case "proposal_vote":
+				s.sockets.changed()
+			case "resume":
+				apiError(w, http.StatusConflict, contracts.ErrorCodeConflict, "Сейчас паузу снять нельзя. Проверьте доступные действия в управлении игрой.")
+				return
+			case "retry_step":
+				apiError(w, http.StatusConflict, contracts.ErrorCodeConflict, "Шаг пока нельзя повторить. Проверьте игровые действия. Если идёт голосование об исправлении, дождитесь результата.")
+				return
+			}
 		}
 		s.lobbyResult(w, r, 200, view, err)
 	})

@@ -650,6 +650,7 @@ export interface GameProposal {
 export interface GameArbitration {
   paused: boolean;
   moderator: boolean;
+  resumeAllowed?: boolean;
   ready: boolean;
   message: string;
   proposals: Array<GameProposal>;

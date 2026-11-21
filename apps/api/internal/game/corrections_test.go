@@ -84,6 +84,9 @@ func TestCorrectionPublicRosterFrozenAndProgressBlocked(t *testing.T) {
 	s.Players[2].Exiled = true
 	s.Players[3].Role = ""
 	id := openCorrection(t, s, "rule_amendment")
+	if allowed := Project(s, "0", false).Arbitration.ResumeAllowed; allowed == nil || *allowed {
+		t.Fatal("Команда resume предложена во время голосования")
+	}
 	if !reflect.DeepEqual(s.activeProposal().Eligible, []string{"4"}) {
 		t.Fatal("Допущены мёртвый, изгнанный или участник без роли")
 	}

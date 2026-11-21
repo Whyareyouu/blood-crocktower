@@ -32,6 +32,8 @@ export const ModeratorControls = ({
   night: boolean;
   view: GameView;
 }) => {
+  if (view.recoveryPaused) return null;
+
   const handleAdvance = () => {
     return send({ kind: 'advance' });
   };
@@ -55,10 +57,15 @@ export const ModeratorControls = ({
           .sort((a, b) => a.seat - b.seat)[0]
       : undefined;
   const next = nextAction(view, night);
+  const waitingForVote = arbitration.proposals.some(
+    (proposal) => proposal.id && proposal.status === 'pending',
+  );
+  const canResume = arbitration.resumeAllowed !== false;
+  const canRetry = arbitration.resumeAllowed !== true;
 
   return (
     <div className="grid gap-6">
-      {(arbitration.timed || !arbitration.paused) && (
+      {!arbitration.paused && (
         <section className="grid gap-4 border-t border-(--border) pt-6">
           <Text className="m-0 text-xs text-muted-foreground">Следующий шаг</Text>
           <Title as="h4" variant="subtitle" className="m-0 font-sans text-base">
@@ -91,17 +98,32 @@ export const ModeratorControls = ({
           )}
         </section>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        disabled={disabled}
-        onClick={arbitration.paused ? handleResume : handlePause}
-      >
-        {arbitration.paused ? 'Завершить техническую паузу' : 'Техническая пауза'}
-      </Button>
-      {arbitration.paused && (
-        <Button type="button" variant="outline" disabled={disabled} onClick={handleRetryStep}>
-          Повторить незавершённый шаг после уточнения
+      {waitingForVote ? (
+        <Text className="m-0 text-sm text-muted-foreground" role="status">
+          Идёт голосование об исправлении. Дождитесь результата.
+        </Text>
+      ) : arbitration.paused ? (
+        <>
+          {canResume && (
+            <Button type="button" variant="outline" disabled={disabled} onClick={handleResume}>
+              Завершить техническую паузу
+            </Button>
+          )}
+          {!canResume && (
+            <Text className="m-0 text-sm text-muted-foreground" role="status">
+              Партия ждёт завершения игрового шага. Игроки могут проверить свои действия и уточнить
+              выбор.
+            </Text>
+          )}
+          {canRetry && (
+            <Button type="button" variant="outline" disabled={disabled} onClick={handleRetryStep}>
+              Повторить незавершённый шаг после уточнения
+            </Button>
+          )}
+        </>
+      ) : (
+        <Button type="button" variant="outline" disabled={disabled} onClick={handlePause}>
+          Техническая пауза
         </Button>
       )}
     </div>

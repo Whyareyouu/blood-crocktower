@@ -62,6 +62,14 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				if status == 200 {
 					_ = json.Unmarshal(data, &result)
 				}
+				if cmd, ok := c.(game.Command); ok && cmd.Kind == "resume" && status == http.StatusConflict {
+					var conflict contracts.APIError
+					if err := json.Unmarshal(data, &conflict); err != nil ||
+						conflict.Code != contracts.ErrorCodeConflict ||
+						!strings.HasPrefix(conflict.Message, "Сейчас паузу снять нельзя.") {
+						t.Fatalf("Некорректный ответ на resume: %s", data)
+					}
+				}
 				return result
 			}
 			initial := request(owner, base+"/game/start", access.StartGame{}, 200)
@@ -216,13 +224,22 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if view.Phase != "day" || view.Arbitration.Paused {
 				t.Fatalf("Не завершена ночь: %+v", view.Arbitration)
 			}
+			view = request(owner, base+"/game/commands", game.Command{Kind: "pause"}, 200)
+			if allowed := view.Arbitration.ResumeAllowed; allowed == nil || !*allowed {
+				t.Fatal("Снятие технической паузы недоступно модератору")
+			}
+			view = request(owner, base+"/game/commands", game.Command{Kind: "resume"}, 200)
+			if view.Arbitration.Paused || view.Arbitration.ResumeAllowed != nil {
+				t.Fatal("Техническая пауза не снята")
+			}
 			if script == contracts.ScriptSectsAndViolets {
 				artist := players[5]
 				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Text: "Что он подразумевал?"}, 200)
 				restored, err := access.New(db).GameView(context.Background(), users[0], room.Room.Id)
-				if err != nil || !restored.Arbitration.Paused {
+				if err != nil || !restored.Arbitration.Paused || restored.Arbitration.ResumeAllowed == nil || *restored.Arbitration.ResumeAllowed {
 					t.Fatal("Пауза не восстановлена", err)
 				}
+				request(owner, base+"/game/commands", game.Command{Kind: "resume"}, http.StatusConflict)
 				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Statements: []game.Statement{{Kind: "role", PlayerID: users[0], Value: roles[0]}}}, 200)
 				view = request(owner, base+"/game/commands", game.Command{Kind: "retry_step"}, 200)
 				if view.Phase != "day" || view.Arbitration.Paused {

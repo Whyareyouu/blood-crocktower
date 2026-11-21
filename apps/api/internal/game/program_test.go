@@ -122,6 +122,15 @@ func TestProgramArbitrationDoesNotProvideTruthOracle(t *testing.T) {
 	s := snvFixture("artist", "savant", "mutant", "witch", "vortox")
 	s.Phase = "day"
 	attachProgram(s)
+	programOK(t, s, "0", Command{Kind: "pause"})
+	technical := Project(s, "0", false).Arbitration.ResumeAllowed
+	if technical == nil || !*technical || Project(s, "1", false).Arbitration.ResumeAllowed != nil {
+		t.Fatal("Доступность снятия технической паузы должна быть видна только модератору")
+	}
+	programOK(t, s, "0", Command{Kind: "resume"})
+	if Project(s, "0", false).Arbitration.ResumeAllowed != nil {
+		t.Fatal("Действие опубликовано после снятия паузы")
+	}
 	query := Command{Kind: "rule_query", Statements: []Statement{{Kind: "role", PlayerID: "4", Value: "vortox"}}}
 	programOK(t, s, "0", query)
 	note := s.Program.Notes["0"]
@@ -134,6 +143,10 @@ func TestProgramArbitrationDoesNotProvideTruthOracle(t *testing.T) {
 	if !s.Program.Paused || len(s.Information["0"]) != 0 || s.Choices["0"].Text == "" {
 		t.Fatal("Выдуман ответ на свободный текст")
 	}
+	unresolved := Project(s, "0", false).Arbitration.ResumeAllowed
+	if unresolved == nil || *unresolved || Project(s, "1", false).Arbitration.ResumeAllowed != nil {
+		t.Fatal("Команда resume предложена для паузы незавершённого шага")
+	}
 	if ApplyProgram(s, "0", Command{Kind: "resume"}) == nil {
 		t.Fatal("Неуточнённый вопрос снял паузу")
 	}
@@ -143,6 +156,10 @@ func TestProgramArbitrationDoesNotProvideTruthOracle(t *testing.T) {
 	}
 	if len(s.Information["0"]) != 1 || *s.Information["0"][0].Yes {
 		t.Fatal("Неверный адресный ответ Художника")
+	}
+	clarified := Project(s, "0", false).Arbitration.ResumeAllowed
+	if clarified == nil || *clarified {
+		t.Fatal("Доступность resume раскрыла отправку скрытого уточнения")
 	}
 	programOK(t, s, "0", Command{Kind: "retry_step"})
 	if s.Program.Paused {
