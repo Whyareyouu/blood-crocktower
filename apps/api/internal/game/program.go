@@ -262,7 +262,9 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 		if err := resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c); err != nil {
 			return err
 		}
+		s.restoreCandidateDiscussion()
 		s.settleTimedProgram(Command{}, now)
+		s.syncCandidateWindow(now)
 		return nil
 	}
 	data, err := json.Marshal(s)
@@ -273,11 +275,16 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	if err = json.Unmarshal(data, &next); err != nil {
 		return err
 	}
+	next.restoreCandidateDiscussion()
+	if err := next.checkCandidateWindow(c, now); err != nil {
+		return err
+	}
 	if err = next.programCommandAt(actorID, c, now); err != nil {
 		return err
 	}
 	next.fabledAfterCommand()
 	next.settleTimedProgram(c, now)
+	next.syncCandidateWindow(now)
 	*s = next
 	return nil
 }
@@ -562,7 +569,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		s.Ballot.Hands[id] = c.Yes
 		return nil
 	case "nominate":
-		if s.Phase != "nominations" || s.Pending != nil || !actor.PublicAlive || s.Nominators[id] || s.Nominated[c.TargetID] {
+		if !s.nominationOpen() || s.Pending != nil || !actor.PublicAlive || s.Nominators[id] || s.Nominated[c.TargetID] {
 			return ErrInvalid
 		}
 		target := s.player(c.TargetID)
@@ -570,6 +577,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			return ErrInvalid
 		}
 		if s.hasActiveRole("bishop") {
+			if s.CandidateVoting {
+				s.Nominators[id] = true
+			}
 			s.event("nomination_request", id, c.TargetID, "Сохранена публичная заявка на номинацию. Порядок номинаций определяется действующими правилами.")
 			return nil
 		}
@@ -665,7 +675,13 @@ func (s *State) programAdvance() error {
 		return nil
 	}
 	if s.programBishop() {
-		return nil
+		if !s.CandidateVoting || p.Paused {
+			return nil
+		}
+		s.resolveProgramPending()
+		if p.Paused || s.Phase != "day" {
+			return nil
+		}
 	}
 	if s.Pending != nil {
 		s.resolveProgramPending()
@@ -673,7 +689,7 @@ func (s *State) programAdvance() error {
 	}
 	if s.Phase == "voting" {
 		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
-			return s.closeCandidateWindow()
+			return ErrInvalid
 		}
 		b := s.Ballot
 		if b != nil && b.Index < len(b.Order) && b.Kind != "exile" {
@@ -744,7 +760,7 @@ func (s *State) programAdvance() error {
 // The Bishop's nominees are Storyteller choices. A participant cannot use
 // success/failure of a chosen target as an alignment oracle.
 func (s *State) programBishop() bool {
-	if s.Phase != "nominations" || s.Pending != nil || s.Ballot != nil {
+	if !s.nominationOpen() || s.Pending != nil || s.Ballot != nil {
 		return false
 	}
 	for _, p := range s.Players {

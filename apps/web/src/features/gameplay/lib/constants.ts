@@ -7,6 +7,7 @@ export const phases: Record<string, string> = {
   day: 'День',
   nominations: 'Номинации',
   nomination_pending: 'Решение по номинации',
+  vote_preparation: 'Начало голосования',
   voting: 'Голосование',
   execution: 'Казнь',
   dusk: 'Закат',
@@ -17,7 +18,9 @@ export const phases: Record<string, string> = {
 export const gamePhaseLabel = (phase: string, day: number) => {
   const label = phases[phase] ?? phase;
   if (phase === 'day' || phase === 'night') return `${label} ${day}`;
-  if (['nominations', 'nomination_pending', 'voting', 'execution'].includes(phase)) {
+  if (
+    ['nominations', 'nomination_pending', 'vote_preparation', 'voting', 'execution'].includes(phase)
+  ) {
     return `День ${day} · ${label}`;
   }
   return label;

@@ -104,7 +104,9 @@ export const StorytellerPanel = ({
       )}
       {!finished && !view.pending && nextPhase[view.phase] && (
         <Button variant="default" disabled={disabled} onClick={handleAdvance}>
-          {nextPhase[view.phase]}
+          {view.candidateVoting && view.phase === 'day'
+            ? 'Завершить обсуждение'
+            : nextPhase[view.phase]}
         </Button>
       )}
     </details>

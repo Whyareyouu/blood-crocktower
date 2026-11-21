@@ -5,17 +5,11 @@ import { ProgramClock } from '../program-clock/program-clock';
 
 const nextAction = (view: GameView, night: boolean) => {
   if (night) return 'Завершить общий ночной шаг';
-  if (view.ballot) {
-    return view.candidateVoting && view.ballot.kind !== 'exile'
-      ? 'Закрыть окно кандидата'
-      : 'Подсчитать следующий голос';
-  }
+  if (view.ballot) return 'Подсчитать следующий голос';
   if (view.pending) return 'Разрешить публичную заявку';
-  if (view.phase === 'day') return 'Открыть номинации';
-  if (view.phase === 'nominations') {
-    if (!view.candidateVoting) return 'Завершить номинации и провести казнь';
-    return view.nominees?.length ? 'Начать голосование' : 'Закрыть номинации';
-  }
+  if (view.phase === 'day')
+    return view.candidateVoting ? 'Завершить обсуждение' : 'Открыть номинации';
+  if (view.phase === 'nominations') return 'Завершить номинации и провести казнь';
   return 'Продолжить партию';
 };
 
@@ -51,7 +45,7 @@ export const ModeratorControls = ({
   };
 
   const firstNominee =
-    view.phase === 'nominations' && view.candidateVoting
+    view.phase === 'day' && view.candidateVoting
       ? view.players
           .filter((player) => view.nominees?.some((candidate) => candidate.nomineeId === player.id))
           .sort((a, b) => a.seat - b.seat)[0]
@@ -69,16 +63,14 @@ export const ModeratorControls = ({
         <section className="grid gap-4 border-t border-(--border) pt-6">
           <Text className="m-0 text-xs text-muted-foreground">Следующий шаг</Text>
           <Title as="h4" variant="subtitle" className="m-0 font-sans text-base">
-            {arbitration.timed ? 'Автоматический переход' : next}
+            {arbitration.timed || view.voteTimer ? 'Автоматический переход' : next}
           </Title>
           {firstNominee && (
             <Text className="m-0 text-sm">
-              {arbitration.timed ? 'После сбора номинаций' : 'Закроет сбор номинаций.'}{' '}
-              {arbitration.timed ? 'первым будет' : 'Первым будет'} №{firstNominee.seat + 1} ·{' '}
-              {firstNominee.name}.
+              Первым голосуют за №{firstNominee.seat + 1} · {firstNominee.name}.
             </Text>
           )}
-          {arbitration.timed ? (
+          {arbitration.timed || view.voteTimer ? (
             arbitration.timer ? (
               <ProgramClock view={view} />
             ) : (

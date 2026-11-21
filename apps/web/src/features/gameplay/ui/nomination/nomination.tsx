@@ -12,6 +12,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogClose,
+  Field,
+  FieldLabel,
   Form,
   Select,
   Text,
@@ -36,9 +38,11 @@ export const Nomination = ({
   const methods = useForm({ defaultValues: { target: '' } });
   const target = useWatch({ control: methods.control, name: 'target' });
   const reasonId = useId();
+  const targetId = useId();
 
   const timer = view.arbitration?.timer;
-  const expiresAt = timer?.kind === 'nominations' ? timer.expiresAt : undefined;
+  const phaseOpen = view.phase === (view.candidateVoting ? 'day' : 'nominations');
+  const expiresAt = phaseOpen ? timer?.expiresAt : undefined;
   const remaining = useDeadlineClock(expiresAt, view.arbitration?.serverTime, !!expiresAt);
 
   const me = view.players.find((player) => player.id === userId);
@@ -48,7 +52,11 @@ export const Nomination = ({
       .map((event) => event.targetId),
   );
   const used = view.history.some(
-    (event) => event.kind === 'nomination' && event.day === view.day && event.playerId === userId,
+    (event) =>
+      (event.kind === 'nomination' ||
+        (view.candidateVoting && event.kind === 'nomination_request')) &&
+      event.day === view.day &&
+      event.playerId === userId,
   );
 
   const canTarget = (player: GamePublicPlayer) =>
@@ -58,19 +66,17 @@ export const Nomination = ({
     ? 'Партия завершена.'
     : !me?.alive || me.exiled
       ? 'Номинировать могут только живые участники.'
-      : view.phase === 'day'
-        ? 'Номинации откроются после дневного обсуждения.'
-        : view.phase !== 'nominations' || (expiresAt && remaining === 0)
-          ? 'Номинации сейчас закрыты.'
-          : disabled
-            ? 'Дождитесь возобновления партии или завершения текущего действия.'
-            : used
-              ? 'Вы уже использовали дневную номинацию.'
-              : view.pending
-                ? 'Дождитесь решения Рассказчика по текущей заявке.'
-                : !view.players.some(canTarget)
-                  ? 'Сейчас некого номинировать.'
-                  : '';
+      : expiresAt && remaining === 0
+        ? 'Номинации сейчас закрыты.'
+        : disabled
+          ? 'Дождитесь возобновления партии или завершения текущего действия.'
+          : used
+            ? 'Вы уже использовали дневную номинацию.'
+            : view.pending
+              ? 'Дождитесь решения Рассказчика по текущей заявке.'
+              : !view.players.some(canTarget)
+                ? 'Сейчас некого номинировать.'
+                : '';
   const candidate = view.players.find((player) => player.id === target);
 
   const handleOpen = (value: boolean) => {
@@ -83,6 +89,8 @@ export const Nomination = ({
     if (reason || !candidate || !canTarget(candidate)) return;
     send({ kind: 'nominate', targetId: candidate.id }, () => setOpen(false));
   };
+
+  if (!phaseOpen) return null;
 
   return (
     <div className="grid min-w-0 justify-items-start gap-1">
@@ -108,10 +116,11 @@ export const Nomination = ({
             </DialogDescription>
           </DialogHeader>
           <Form methods={methods} onSubmit={handleSubmit} className="grid gap-6">
-            <label className="grid gap-2">
-              Игрок
+            <Field>
+              <FieldLabel htmlFor={targetId}>Игрок</FieldLabel>
               <Select
                 {...methods.register('target', { required: 'Выберите игрока.' })}
+                id={targetId}
                 required
                 disabled={!!reason}
               >
@@ -131,7 +140,7 @@ export const Nomination = ({
                     </option>
                   ))}
               </Select>
-            </label>
+            </Field>
             {candidate && <Text className="m-0">Вы номинируете: {candidate.name}.</Text>}
             {error && (
               <Text className="m-0 text-destructive" role="alert">

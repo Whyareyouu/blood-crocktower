@@ -3,60 +3,6 @@ import type { GameBallot, GameView } from '@shared/api';
 import { Button, Text } from '@shared/ui';
 import { Send } from '../../model/types';
 
-const CandidateBallot = ({
-  view,
-  userId,
-  disabled,
-  send,
-  playing,
-}: {
-  view: GameView;
-  userId: string;
-  disabled: boolean;
-  send: Send;
-  playing: boolean;
-}) => {
-  const ballot = view.ballot!;
-  const player = view.players.find((p) => p.id === userId);
-  const nominee = view.players.find((p) => p.id === ballot.nomineeId);
-  const target = view.players.find((p) => p.id === view.voteTargetId);
-  const noGhostVote =
-    !player?.alive &&
-    !player?.ghostVote &&
-    !view.players.some((p) => p.travelerRole === 'voudon' && p.alive && !p.exiled);
-  const reason = disabled
-    ? 'Дождитесь соединения и завершения текущего действия.'
-    : target
-      ? `Голос уже отдан: №${target.seat + 1} · ${target.name}.`
-      : noGhostVote
-        ? 'Посмертный голос уже использован.'
-        : '';
-
-  const handleVote = () => send({ kind: 'vote', targetId: ballot.nomineeId, yes: true });
-
-  return (
-    <section className="grid gap-3 rounded-xl bg-card p-4" aria-label="Окно голосования">
-      <Title as="h4" variant="subtitle" className="m-0">
-        Голосование за №{(nominee?.seat ?? 0) + 1} · {nominee?.name}
-      </Title>
-      <Text className="m-0 text-sm text-muted-foreground">
-        Все участники голосуют в одном окне. Один голос одному кандидату за круг. Порог:{' '}
-        {ballot.threshold}.
-      </Text>
-      {playing && (
-        <>
-          <Button type="button" variant="default" disabled={!!reason} onClick={handleVote}>
-            Голосовать за №{(nominee?.seat ?? 0) + 1} · {nominee?.name}
-          </Button>
-          <Text className="m-0 text-sm" role="status">
-            {reason || 'Голос окончательный. Следующий кандидат откроется по решению ведущего.'}
-          </Text>
-        </>
-      )}
-    </section>
-  );
-};
-
 export const GameBallotPanel = ({
   ballot,
   name,
@@ -81,17 +27,6 @@ export const GameBallotPanel = ({
   const handleVote = () => {
     return send({ kind: 'vote', yes: !ballot.hands[userId] });
   };
-
-  if (view.candidateVoting && ballot.kind !== 'exile')
-    return (
-      <CandidateBallot
-        view={view}
-        userId={userId}
-        disabled={disabled}
-        send={send}
-        playing={playing && !finished}
-      />
-    );
 
   return (
     <div className={'grid gap-4 rounded-xl bg-card p-4'} aria-labelledby="ballot-title">

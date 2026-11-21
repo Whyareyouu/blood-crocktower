@@ -193,6 +193,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       let lastPong = Date.now();
       const revisions = new Map<string, bigint>();
       socket.onopen = () => {
+        if (stopped) return;
         attempts = 0;
         setOnline(true);
         setConnection('Соединение установлено');
@@ -279,8 +280,8 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
       };
       socket.onclose = (event) => {
         clearInterval(heartbeat);
-        setOnline(false);
         if (stopped) return;
+        setOnline(false);
         if (event.code === 4401) {
           void api('/auth/session')
             .then(() => {

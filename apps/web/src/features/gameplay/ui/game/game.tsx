@@ -7,7 +7,7 @@ import type { GameView, RoomView } from '@shared/api';
 import { Button, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
-import { ProgramClock, ProgramTools } from '../../program-storyteller';
+import { ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { TableAbilities } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
@@ -65,7 +65,9 @@ const GamePanel = ({
   const player = view.players.find((p) => p.id === userId);
   const playing = !!player && !player.exiled;
   const finished = !!view.winner;
-  const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
+  const day = ['day', 'nominations', 'vote_preparation', 'voting', 'execution'].includes(
+    view.phase,
+  );
   const publicVoudon = view.players.some(
     (p) => p.travelerRole === 'voudon' && p.alive && !p.exiled,
   );
@@ -98,7 +100,7 @@ const GamePanel = ({
           </Text>
         </div>
       )}
-      <GameTable view={view} showPhase={compactWaiting} />
+      <GameTable view={view} showPhase={compactWaiting} voting={{ userId, disabled, send }} />
       <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
         {playing && <GameNotes />}
@@ -119,7 +121,6 @@ const GamePanel = ({
           <Text className="m-0 text-xs text-muted-foreground sm:ms-auto">Роль получена</Text>
         )}
       </div>
-      {view.arbitration?.timer && <ProgramClock view={view} />}
       {!compactWaiting && view.deal && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
       )}
@@ -171,7 +172,7 @@ const GamePanel = ({
       {playing && day && !finished && (
         <TableAbilities view={view} userId={userId} disabled={disabled} send={send} />
       )}
-      {ballot && !finished && (
+      {ballot && !finished && (!view.candidateVoting || ballot.kind === 'exile') && (
         <GameBallotPanel
           userId={userId}
           ballot={ballot}
@@ -187,6 +188,7 @@ const GamePanel = ({
       {playing &&
         !finished &&
         day &&
+        view.phase !== 'vote_preparation' &&
         view.players.some((p) => p.travelerRole && p.alive && !p.exiled) &&
         !ballot && (
           <Form onSubmit={handleExile}>

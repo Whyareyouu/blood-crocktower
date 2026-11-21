@@ -60,7 +60,7 @@ export const TableAbilities = ({
       {discussion && threshold !== undefined && (
         <div className="my-2 grid justify-items-start gap-2">
           <Text className="m-0 text-sm text-muted-foreground" role="status">
-            {arbitration?.endDayVotes ?? 0} из {threshold} голосов за переход к номинациям
+            {arbitration?.endDayVotes ?? 0} из {threshold} голосов за завершение обсуждения
           </Text>
           {canVote && (
             <Button

@@ -1,10 +1,134 @@
 package game
 
-import "sort"
+import (
+	"sort"
+	"time"
+)
+
+const candidateWindowDuration = 5 * time.Second
+
+type VoteTimerView struct {
+	ExpiresAt       string `json:"expiresAt,omitempty"`
+	ServerTime      string `json:"serverTime"`
+	DurationSeconds int    `json:"durationSeconds"`
+}
+
+func (s *State) nominationOpen() bool {
+	if s.CandidateVoting {
+		return s.Phase == "day"
+	}
+	return s.Phase == "nominations"
+}
+
+// Resume candidate games saved during the former nomination phase as discussion.
+func (s *State) restoreCandidateDiscussion() {
+	if !s.CandidateVoting {
+		return
+	}
+	if s.Phase == "nominations" {
+		s.Phase = "day"
+	}
+	if s.Extra != nil && s.Extra.ExileReturnPhase == "nominations" {
+		s.Extra.ExileReturnPhase = "day"
+	}
+	if s.Program != nil && s.Program.Timing != nil {
+		timing := s.Program.Timing
+		for _, w := range []*ProgramWindow{timing.Window, timing.Interrupted} {
+			if w != nil && w.Kind == "nominations" {
+				w.Kind = "discussion"
+			}
+		}
+	}
+}
+
+func (s *State) candidateVotingActive() bool {
+	return s.CandidateVoting && (s.Phase == "vote_preparation" ||
+		(s.Phase == "voting" && s.Ballot != nil && s.Ballot.Kind != "exile"))
+}
+
+func (s *State) checkCandidateWindow(c Command, now time.Time) error {
+	if c.Kind == "vote" && s.candidateVotingActive() {
+		w := s.CandidateWindow
+		if s.Phase != "voting" || w == nil || !w.PausedAt.IsZero() || !now.Before(w.ExpiresAt) {
+			return invalid("Окно голосования закрыто.")
+		}
+	}
+	return nil
+}
+
+func (s *State) syncCandidateWindow(now time.Time) bool {
+	if !s.candidateVotingActive() || s.Winner != "" {
+		s.CandidateWindow = nil
+		return false
+	}
+	ballotID := ""
+	if s.Ballot != nil {
+		ballotID = s.Ballot.NomineeID
+	}
+	w := s.CandidateWindow
+	opened := w == nil || w.Kind != s.Phase || w.BallotID != ballotID
+	if opened {
+		w = &ProgramWindow{Kind: s.Phase, BallotID: ballotID, ExpiresAt: now.Add(candidateWindowDuration)}
+		s.CandidateWindow = w
+	}
+	w.setPaused(s.RecoveryPaused || (s.Program != nil && s.Program.Paused), now)
+	return opened
+}
+
+// AdvanceCandidateTimer runs under the room lock in both Storyteller modes.
+// Each new window gets its full duration, including after a delayed tick.
+func AdvanceCandidateTimer(s *State, now time.Time) bool {
+	if s == nil || !s.candidateVotingActive() || s.Winner != "" || s.RecoveryPaused ||
+		(s.Program != nil && s.Program.Paused) {
+		return false
+	}
+	if s.syncCandidateWindow(now) {
+		if s.Program != nil {
+			s.syncProgramWindow(now)
+		}
+		return true
+	}
+	if now.Before(s.CandidateWindow.ExpiresAt) || s.Pending != nil || s.extraPending() {
+		return false
+	}
+	if s.Program != nil && !s.programConsequences() {
+		s.syncCandidateWindow(now)
+		return true
+	}
+	if s.snvPending() {
+		return false
+	}
+	if s.Phase == "vote_preparation" {
+		s.openCandidateWindow()
+	} else if err := s.closeCandidateWindow(); err != nil {
+		return false
+	}
+	s.fabledAfterCommand()
+	if s.Program != nil {
+		s.settleTimedProgram(Command{}, now)
+	}
+	s.syncCandidateWindow(now)
+	return true
+}
+
+func (s *State) projectCandidateTimer(now time.Time) *VoteTimerView {
+	if !s.candidateVotingActive() || s.Winner != "" || s.CandidateWindow == nil {
+		return nil
+	}
+	w := s.CandidateWindow
+	view := &VoteTimerView{
+		ServerTime:      now.UTC().Format(time.RFC3339Nano),
+		DurationSeconds: int(candidateWindowDuration / time.Second),
+	}
+	if w.PausedAt.IsZero() {
+		view.ExpiresAt = w.ExpiresAt.UTC().Format(time.RFC3339Nano)
+	}
+	return view
+}
 
 // Круг по кандидатам — согласованное изменение правил проекта (макет 06),
 // а не официальная схема поднятых рук. Старые сохранения сохраняют свой порядок.
-func (s *State) openCandidateWindow() error {
+func (s *State) openCandidateWindow() {
 	sort.SliceStable(s.Nominees, func(i, j int) bool {
 		return s.player(s.Nominees[i].NomineeID).Seat < s.player(s.Nominees[j].NomineeID).Seat
 	})
@@ -24,10 +148,9 @@ func (s *State) openCandidateWindow() error {
 		}
 		s.Ballot = &Ballot{NominatorID: candidate.NominatorID, NomineeID: candidate.NomineeID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: threshold}
 		s.Phase = "voting"
-		return nil
+		return
 	}
 	s.Phase = "execution"
-	return nil
 }
 
 func (s *State) castCandidateVote(actor *Player, c Command) error {
@@ -85,12 +208,14 @@ func (s *State) closeCandidateWindow() error {
 			}
 		}
 	}
-	return s.openCandidateWindow()
+	s.openCandidateWindow()
+	return nil
 }
 
 func (s *State) resolveNomination(c Command) error {
 	pending := s.Pending
-	if pending == nil || pending.Kind != "nomination" || s.Phase != "nominations" {
+	extraRound := s.CandidateVoting && s.Phase == "execution" && s.ExecutedID != ""
+	if pending == nil || pending.Kind != "nomination" || (!s.nominationOpen() && !extraRound) {
 		return invalid("Нет ожидающей номинации.")
 	}
 	if err := s.validateRegistration(c); err != nil {
@@ -116,6 +241,9 @@ func (s *State) resolveNomination(c Command) error {
 	if s.CandidateVoting {
 		s.Nominees = append(s.Nominees, Nominee{NominatorID: nominator.ID, NomineeID: nominee.ID})
 		s.Pending = nil
+		if extraRound {
+			s.Phase = "vote_preparation"
+		}
 		return nil
 	}
 	order := []string{}
@@ -218,7 +346,11 @@ func (s *State) countVote() error {
 			if s.Winner == "" {
 				s.Phase = s.extras().ExileReturnPhase
 				if s.Phase == "" {
-					s.Phase = "nominations"
+					if s.CandidateVoting {
+						s.Phase = "day"
+					} else {
+						s.Phase = "nominations"
+					}
 				}
 			}
 			s.extras().ExileReturnPhase = ""
@@ -235,7 +367,9 @@ func (s *State) countVote() error {
 		}
 		s.History = append(s.History, PublicEvent{Day: s.Day, Kind: "ballot", PlayerID: b.NominatorID, TargetID: b.NomineeID, Number: b.Votes})
 		s.Ballot = nil
-		s.Phase = "nominations"
+		if !s.CandidateVoting {
+			s.Phase = "nominations"
+		}
 	}
 	return nil
 }

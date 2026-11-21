@@ -37,6 +37,7 @@ func (s *State) StartProgramTiming(now time.Time) {
 		s.Program.Timing = &ProgramTiming{}
 	}
 	s.settleTimedProgram(Command{}, now)
+	s.syncCandidateWindow(now)
 }
 
 func (w *ProgramWindow) setPaused(paused bool, now time.Time) {
@@ -69,9 +70,11 @@ func (s *State) syncProgramWindow(now time.Time) {
 	case "nominations":
 		kind, duration = "nominations", programNominations
 	case "voting":
-		kind, duration = "voting", programVoting
-		if s.Ballot != nil {
-			ballotID = s.Ballot.Kind + "/" + s.Ballot.NomineeID
+		if !s.candidateVotingActive() {
+			kind, duration = "voting", programVoting
+			if s.Ballot != nil {
+				ballotID = s.Ballot.Kind + "/" + s.Ballot.NomineeID
+			}
 		}
 	}
 	if kind == "" {
@@ -201,6 +204,9 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 // AdvanceProgramTimer runs under the room lock. A late tick still gives the
 // next player a full window to act.
 func AdvanceProgramTimer(s *State, now time.Time) bool {
+	if s != nil && s.candidateVotingActive() {
+		return AdvanceCandidateTimer(s, now)
+	}
 	if s == nil || s.Program == nil || s.Program.Timing == nil ||
 		s.Program.Paused || s.RecoveryPaused || s.Winner != "" {
 		return false
@@ -209,6 +215,7 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 	if w == nil || !w.PausedAt.IsZero() || now.Before(w.ExpiresAt) {
 		return false
 	}
+	s.restoreCandidateDiscussion()
 	if w.Kind == "night_turn" {
 		owner, _ := s.currentNightAction()
 		if w.PlayerID != "" && owner == w.PlayerID {
@@ -227,6 +234,7 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 	}
 	s.fabledAfterCommand()
 	s.settleTimedProgram(Command{}, now)
+	s.syncCandidateWindow(now)
 	return true
 }
 

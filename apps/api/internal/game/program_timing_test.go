@@ -194,15 +194,20 @@ func TestProgramDiscussionVoteAndImmediateAbility(t *testing.T) {
 	if err := ApplyProgramAt(s, "2", vote, now); !errors.Is(err, ErrInvalid) {
 		t.Fatal("Мёртвый игрок проголосовал за закрытие обсуждения", err)
 	}
+	if err := ApplyProgramAt(s, "1", Command{Kind: "nominate", TargetID: "3"}, now); err != nil ||
+		s.Phase != "day" || s.Pending != nil || len(s.Nominees) != 1 {
+		t.Fatal("Номинация не сохранилась во время обсуждения", err)
+	}
 	for _, id := range []string{"0", "1", "1"} {
 		if err := ApplyProgramAt(s, id, vote, now); err != nil || s.Phase != "day" {
 			t.Fatal("Равенство или повтор голоса завершили обсуждение", err)
 		}
 	}
-	if err := ApplyProgramAt(s, "3", vote, now); err != nil || s.Phase != "nominations" ||
-		s.Program.Timing.Window.ExpiresAt.Sub(now) != time.Minute {
-		t.Fatal("Большинство не открыло номинации", err)
+	if err := ApplyProgramAt(s, "3", vote, now); err != nil || s.Phase != "vote_preparation" ||
+		s.CandidateWindow == nil || s.CandidateWindow.ExpiresAt.Sub(now) != 5*time.Second {
+		t.Fatal("Большинство не запустило отсчёт до голосования", err)
 	}
+	expireCandidateWindow(t, s)
 	if err := ApplyProgramAt(s, "4", Command{Kind: "slayer", TargetID: "0"}, now); err != nil ||
 		s.Pending != nil || s.Winner != "good" {
 		t.Fatal("Выстрел не разрешился без модератора", err)

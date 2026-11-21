@@ -180,5 +180,6 @@ func ExpireCorrection(s *State, now time.Time) bool {
 	}
 	s.finishCorrection(q, "rejected", "За 60 секунд порог голосов не достигнут.")
 	s.syncProgramWindow(now)
+	s.syncCandidateWindow(now)
 	return true
 }

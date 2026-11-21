@@ -84,6 +84,27 @@
   --paper-border: #b18b4c;
   --aura-good: #3f9d65;
   --aura-evil: #8341b4;
+  --seat-number-text: var(--plum-950);
+  --seat-color-1: #7da2ff;
+  --seat-color-2: #eec46a;
+  --seat-color-3: #83d5ad;
+  --seat-color-4: #f69a86;
+  --seat-color-5: #b6a9ef;
+  --seat-color-6: #7bcfdf;
+  --seat-color-7: #c7d47f;
+  --seat-color-8: #f59bdc;
+  --seat-color-9: #efa575;
+  --seat-color-10: #99bce0;
+  --seat-color-11: #99d08a;
+  --seat-color-12: #e5a4ad;
+  --seat-color-13: #bdcaf3;
+  --seat-color-14: #e4d89d;
+  --seat-color-15: #77c1af;
+  --seat-color-16: #d2a1e3;
+  --seat-color-17: #e697a2;
+  --seat-color-18: #8bdacb;
+  --seat-color-19: #e8b7db;
+  --seat-color-20: #b8c5ca;
 
   --font-ui: var(--font-golos), 'Segoe UI', Arial, sans-serif;
   --font-story: var(--font-cormorant), Georgia, 'Times New Roman', serif;

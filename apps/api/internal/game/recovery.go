@@ -9,8 +9,10 @@ func PauseForRecovery(s *State) bool {
 		return false
 	}
 	s.RecoveryPaused = true
+	now := time.Now()
+	s.syncCandidateWindow(now)
 	if s.Program != nil {
-		s.syncProgramWindow(time.Now())
+		s.syncProgramWindow(now)
 	}
 	s.event("recovery_pause", "", "", "Партия восстановлена после перезапуска сервера и ожидает возобновления ведущим.")
 	return true

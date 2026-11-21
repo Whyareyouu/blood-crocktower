@@ -2,7 +2,9 @@ package game
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
+	"time"
 )
 
 func candidateFixture(t *testing.T) *State {
@@ -10,7 +12,7 @@ func candidateFixture(t *testing.T) *State {
 	s := fixture(t, "chef", "empath", "soldier", "poisoner", "imp")
 	s.CandidateVoting = true
 	s.Day = 1
-	s.Phase = "nominations"
+	s.Phase = "day"
 	return s
 }
 
@@ -20,18 +22,49 @@ func nominateCandidate(t *testing.T, s *State, actor, target string) {
 	applyOK(t, s, "st", true, Command{Kind: "resolve_nomination"})
 }
 
+func expireCandidateWindow(t *testing.T, s *State) {
+	t.Helper()
+	if s.CandidateWindow == nil || !AdvanceCandidateTimer(s, s.CandidateWindow.ExpiresAt) {
+		t.Fatal("сервер не перевёл голосование в следующее окно")
+	}
+}
+
 func TestCandidateRoundOrderVotePersistenceAndTie(t *testing.T) {
 	s := candidateFixture(t)
 	nominateCandidate(t, s, "0", "4")
+	if err := Apply(s, "0", false, Command{Kind: "nominate", TargetID: "3"}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("принята повторная номинация", err)
+	}
 	nominateCandidate(t, s, "1", "2")
-	if s.Ballot != nil || s.Phase != "nominations" {
+	if s.Ballot != nil || s.Phase != "day" {
 		t.Fatal("сбор кандидатов преждевременно начал голосование")
 	}
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	if view := Project(s, "0", false); view.Phase != "vote_preparation" || view.Ballot != nil ||
+		view.VoteTimer == nil || view.VoteTimer.DurationSeconds != 5 {
+		t.Fatal("не начался пятисекундный отсчёт")
+	}
+	expires := s.CandidateWindow.ExpiresAt
+	if AdvanceCandidateTimer(s, expires.Add(-time.Nanosecond)) {
+		t.Fatal("голосование открылось до окончания отсчёта")
+	}
+	if err := Apply(s, "2", false, Command{Kind: "nominate", TargetID: "3"}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("принята номинация после обсуждения", err)
+	}
+	if err := Apply(s, "0", false, Command{Kind: "vote", TargetID: "2", Yes: true}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("принят голос до начала голосования", err)
+	}
+	expireCandidateWindow(t, s)
 	if s.Ballot.NomineeID != "2" {
 		t.Fatal("кандидаты идут не по местам")
 	}
 	applyOK(t, s, "0", false, Command{Kind: "vote", TargetID: "2", Yes: true})
+	if got := s.CandidateWindow.ExpiresAt.Sub(expires); got != 5*time.Second {
+		t.Fatalf("неверная длина окна кандидата: %s", got)
+	}
+	if err := ApplyAt(s, "2", false, Command{Kind: "vote", TargetID: "2", Yes: true}, s.CandidateWindow.ExpiresAt); !errors.Is(err, ErrInvalid) {
+		t.Fatal("принят голос по истечении срока", err)
+	}
 	before, _ := json.Marshal(s)
 	if Apply(s, "0", false, Command{Kind: "vote", TargetID: "2", Yes: true}) == nil {
 		t.Fatal("принят повторный голос")
@@ -51,10 +84,11 @@ func TestCandidateRoundOrderVotePersistenceAndTie(t *testing.T) {
 		t.Fatal(err)
 	}
 	s = &restored
-	if Project(s, "0", false).VoteTargetID != "2" || Project(s, "1", false).VoteTargetID != "" {
+	if Project(s, "0", false).VoteTargetID != "2" || Project(s, "1", false).VoteTargetID != "" ||
+		len(Project(s, "1", false).Ballot.Hands) != 0 {
 		t.Fatal("личный выбор потерян или раскрыт другому")
 	}
-	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
 	if s.Ballot.NomineeID != "4" || !s.Nominees[0].Completed || s.Nominees[0].Votes != 1 {
 		t.Fatal("не сохранён итог первого кандидата")
 	}
@@ -62,7 +96,7 @@ func TestCandidateRoundOrderVotePersistenceAndTie(t *testing.T) {
 		t.Fatal("игрок проголосовал за двух кандидатов")
 	}
 	applyOK(t, s, "1", false, Command{Kind: "vote", TargetID: "4", Yes: true})
-	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
 	if s.Phase != "execution" || s.Ballot != nil || s.BlockID != "" {
 		t.Fatal("не завершён круг или проигнорирован порог")
 	}
@@ -78,17 +112,18 @@ func TestCandidateRoundGhostThresholdAndReset(t *testing.T) {
 	nominateCandidate(t, s, "1", "3")
 	nominateCandidate(t, s, "2", "4")
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
 	for _, id := range []string{"0", "1"} {
 		applyOK(t, s, id, false, Command{Kind: "vote", TargetID: "3", Yes: true})
 	}
-	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
 	if s.player("0").GhostVote || s.BlockID != "3" {
 		t.Fatal("посмертный голос или порог подсчитан неверно")
 	}
 	for _, id := range []string{"2", "3"} {
 		applyOK(t, s, id, false, Command{Kind: "vote", TargetID: "4", Yes: true})
 	}
-	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
 	if !s.Tied {
 		t.Fatal("равенство не отменило казнь")
 	}
@@ -106,17 +141,16 @@ func TestCandidateProgramRoundAndPublicProjection(t *testing.T) {
 	s := candidateFixture(t)
 	nominateCandidate(t, s, "0", "4")
 	s.Program = &ProgramState{ModeratorID: "0"}
-	if err := s.programAdvance(); err != nil {
-		t.Fatal(err)
-	}
 	apply := func(actor string, c Command) {
 		t.Helper()
 		if err := ApplyProgram(s, actor, c); err != nil {
 			t.Fatal(err)
 		}
 	}
-	apply("1", Command{Kind: "vote", TargetID: "4", Yes: true})
 	apply("0", Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
+	apply("1", Command{Kind: "vote", TargetID: "4", Yes: true})
+	expireCandidateWindow(t, s)
 	if s.Ballot != nil || !s.Nominees[0].Completed {
 		t.Fatal("программа не закрыла общее окно")
 	}
@@ -135,8 +169,9 @@ func TestCandidateVoudonInputDoesNotRevealImpairment(t *testing.T) {
 		s.player("0").GhostVote = false
 		s.Nominees = []Nominee{{NominatorID: "1", NomineeID: "4"}}
 		applyOK(t, s, "st", true, Command{Kind: "advance"})
+		expireCandidateWindow(t, s)
 		applyOK(t, s, "0", false, Command{Kind: "vote", TargetID: "4", Yes: true})
-		applyOK(t, s, "st", true, Command{Kind: "advance"})
+		expireCandidateWindow(t, s)
 		want := 1
 		if poisoned {
 			want = 0
@@ -144,5 +179,46 @@ func TestCandidateVoudonInputDoesNotRevealImpairment(t *testing.T) {
 		if s.Nominees[0].Votes != want {
 			t.Fatal("скрытое ограничение не применено при подсчёте")
 		}
+	}
+}
+
+func TestCandidateTimerPreservesRemainingAfterPause(t *testing.T) {
+	s := candidateFixture(t)
+	attachProgram(s)
+	now := time.Now()
+	s.StartProgramTiming(now)
+	if err := ApplyProgramAt(s, "1", Command{Kind: "nominate", TargetID: "2"}, now); err != nil {
+		t.Fatal(err)
+	}
+	if !AdvanceProgramTimer(s, s.Program.Timing.Window.ExpiresAt) || s.Phase != "vote_preparation" {
+		t.Fatal("обсуждение не перешло к отсчёту")
+	}
+	expires := s.CandidateWindow.ExpiresAt
+	if err := ApplyProgramAt(s, s.Program.ModeratorID, Command{Kind: "pause"}, expires.Add(-3*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	resumedAt := expires.Add(time.Hour)
+	if AdvanceProgramTimer(s, resumedAt) || Project(s, "1", false).VoteTimer.ExpiresAt != "" {
+		t.Fatal("отсчёт не остановился на паузе")
+	}
+	s = programCopy(s)
+	if err := ApplyProgramAt(s, s.Program.ModeratorID, Command{Kind: "resume"}, resumedAt); err != nil {
+		t.Fatal(err)
+	}
+	deadline := resumedAt.Add(3 * time.Second)
+	if !s.CandidateWindow.ExpiresAt.Equal(deadline) || !AdvanceProgramTimer(s, deadline) {
+		t.Fatal("не восстановился остаток времени")
+	}
+	if s.Phase != "voting" || s.Ballot.NomineeID != "2" ||
+		s.CandidateWindow.ExpiresAt.Sub(deadline) != 5*time.Second {
+		t.Fatal("не открыто полное окно первого кандидата")
+	}
+}
+
+func TestCandidateDiscussionWithoutNominees(t *testing.T) {
+	s := candidateFixture(t)
+	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	if s.Phase != "execution" || Project(s, "0", false).VoteTimer != nil {
+		t.Fatal("пустой список запустил голосование")
 	}
 }

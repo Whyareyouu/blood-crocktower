@@ -48,15 +48,15 @@ export const GameManagement = ({
   const devPhase =
     night || view.phase === 'dawn'
       ? 'night'
-      : ['day', 'nominations', 'voting', 'execution', 'dusk'].includes(view.phase)
+      : ['day', 'nominations', 'vote_preparation', 'voting', 'execution', 'dusk'].includes(
+            view.phase,
+          )
         ? 'day'
         : undefined;
 
   const name = (id?: string) => view.players.find((player) => player.id === id)?.name ?? '—';
 
   const handleResume = () => send({ kind: 'resume' });
-
-  const handleCloseBallot = () => send({ kind: 'advance' });
 
   const handleCountVote = () => send({ kind: 'count_vote' });
 
@@ -96,7 +96,7 @@ export const GameManagement = ({
           <Title as="h3" variant="subtitle" className="m-0 font-sans text-base">
             {phase}
           </Title>
-          {view.phase === 'nominations' && (
+          {view.phase === (view.candidateVoting ? 'day' : 'nominations') && (
             <Text className="m-0 text-xs">
               Сбор номинаций открыт. Номинантов: {view.nominees?.length ?? 0}.
             </Text>
@@ -146,20 +146,19 @@ export const GameManagement = ({
             <ModeratorProposal send={send} disabled={privateDisabled} />
           </>
         )}
-        {storyteller && ballot && !view.winner && (
-          <Button
-            type="button"
-            variant="default"
-            disabled={playDisabled}
-            onClick={
-              view.candidateVoting && ballot.kind !== 'exile' ? handleCloseBallot : handleCountVote
-            }
-          >
-            {view.candidateVoting && ballot.kind !== 'exile'
-              ? 'Закрыть окно кандидата'
-              : 'Подсчитать следующий голос'}
-          </Button>
-        )}
+        {storyteller &&
+          ballot &&
+          !view.winner &&
+          (!view.candidateVoting || ballot.kind === 'exile') && (
+            <Button
+              type="button"
+              variant="default"
+              disabled={playDisabled}
+              onClick={handleCountVote}
+            >
+              Подсчитать следующий голос
+            </Button>
+          )}
         {storyteller && view.grimoire && (
           <StorytellerPanel
             view={view}

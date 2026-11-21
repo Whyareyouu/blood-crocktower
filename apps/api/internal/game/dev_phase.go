@@ -57,5 +57,6 @@ func SkipDevPhase(s *State, kind string, now time.Time) error {
 			s.settleTimedProgram(Command{}, now)
 		}
 	}
+	s.syncCandidateWindow(now)
 	return nil
 }

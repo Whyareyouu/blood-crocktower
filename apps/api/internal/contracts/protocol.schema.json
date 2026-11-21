@@ -776,6 +776,28 @@
         }
       }
     },
+    "GameVoteTimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serverTime",
+        "durationSeconds"
+      ],
+      "properties": {
+        "serverTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "SubscribeRooms": {
       "type": "object",
       "additionalProperties": false,
@@ -1446,6 +1468,11 @@
         "seat": {
           "type": "integer"
         },
+        "colorSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Исходный номер места после изменения рассадки."
+        },
         "role": {
           "type": "string",
           "maxLength": 4000
@@ -1825,6 +1852,11 @@
         "seat": {
           "type": "integer"
         },
+        "colorSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Исходный номер места после изменения рассадки."
+        },
         "alive": {
           "type": "boolean"
         },
@@ -2075,6 +2107,9 @@
         },
         "ballot": {
           "$ref": "#/$defs/GameBallot"
+        },
+        "voteTimer": {
+          "$ref": "#/$defs/GameVoteTimer"
         },
         "pending": {
           "$ref": "#/$defs/GamePublicAction"
