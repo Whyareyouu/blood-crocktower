@@ -12,12 +12,14 @@ export const RoleReveal = ({
   entering = false,
   withoutMotion = false,
   focusOnMount = true,
+  compact = false,
   onRevealEnd,
 }: {
   self: GameSelf;
   entering?: boolean;
   withoutMotion?: boolean;
   focusOnMount?: boolean;
+  compact?: boolean;
   onRevealEnd?: () => void;
 }) => {
   const { roleDescription, roleName, allRoles } = useRoleCatalog();
@@ -37,6 +39,7 @@ export const RoleReveal = ({
       className={styles.stage}
       data-entering={entering}
       data-still={withoutMotion}
+      data-compact={compact}
       onAnimationEnd={onRevealEnd}
     >
       {hasAura && <canvas ref={canvasRef} className={styles.aura} aria-hidden="true" />}
