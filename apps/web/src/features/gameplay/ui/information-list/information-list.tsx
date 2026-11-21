@@ -17,9 +17,16 @@ export const InformationList = ({
   if (!information.length) return null;
 
   return (
-    <ol className={detailed ? 'm-0 list-none p-0' : undefined}>
+    <ol className={detailed ? 'm-0 grid list-none gap-5 p-0' : undefined}>
       {information.map((info, i) => (
-        <li key={i}>
+        <li
+          key={i}
+          className={
+            detailed
+              ? 'border-0 border-t border-solid border-(--border) pt-5 first:border-t-0 first:pt-0'
+              : undefined
+          }
+        >
           {detailed ? (
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <Badge variant="outline">День {info.day}</Badge>
