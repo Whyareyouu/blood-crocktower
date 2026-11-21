@@ -188,6 +188,12 @@ export interface GamePhaseTimer {
   playerId?: string;
 }
 
+export interface GameVoteTimer {
+  serverTime: string;
+  expiresAt?: string;
+  durationSeconds: number;
+}
+
 export interface SubscribeRooms {
   version: 1;
   type: "rooms.subscribe";
@@ -348,6 +354,7 @@ export interface GamePlayer {
   id: string;
   name: string;
   seat: number;
+  colorSeat?: number;
   role: string;
   shownRole: string;
   alignment: string;
@@ -427,6 +434,7 @@ export interface GamePublicPlayer {
   id: string;
   name: string;
   seat: number;
+  colorSeat?: number;
   alive: boolean;
   ghostVote: boolean;
   travelerRole?: string;
@@ -483,6 +491,7 @@ export interface GameView {
   players: Array<GamePublicPlayer>;
   history: Array<GamePublicEvent>;
   ballot?: GameBallot;
+  voteTimer?: GameVoteTimer;
   pending?: GamePublicAction;
   blockId?: string;
   blockVotes: number;

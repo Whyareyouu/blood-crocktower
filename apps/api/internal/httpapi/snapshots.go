@@ -28,13 +28,20 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 	}
 	emit := func(stream string, body any, envelope func(string) any) error {
 		cacheBody := body
-		if view, ok := body.(*game.View); ok && view.Arbitration != nil {
+		if view, ok := body.(*game.View); ok && view != nil {
 			copy := *view
-			arbitration := *view.Arbitration
 			// Clock synchronization must not turn unrelated private activity into
 			// public snapshots or increment a participant's view revision.
-			arbitration.ServerTime = ""
-			copy.Arbitration = &arbitration
+			if view.Arbitration != nil {
+				arbitration := *view.Arbitration
+				arbitration.ServerTime = ""
+				copy.Arbitration = &arbitration
+			}
+			if view.VoteTimer != nil {
+				timer := *view.VoteTimer
+				timer.ServerTime = ""
+				copy.VoteTimer = &timer
+			}
 			cacheBody = &copy
 		}
 		data, err := json.Marshal(cacheBody)

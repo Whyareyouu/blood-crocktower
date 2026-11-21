@@ -201,7 +201,11 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&latest).Error; err != nil {
 					t.Fatal(err)
 				}
-				latest.State.Program.Timing.Window.ExpiresAt = time.Now().Add(-time.Second)
+				window := latest.State.CandidateWindow
+				if window == nil {
+					window = latest.State.Program.Timing.Window
+				}
+				window.ExpiresAt = time.Now().Add(-time.Second)
 				if err := db.Save(&latest).Error; err != nil {
 					t.Fatal(err)
 				}
@@ -285,15 +289,15 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 					t.Fatal("Не разрешена уточнённая формулировка")
 				}
 			}
+			view = request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
+			if view.Phase != "day" || view.Pending != nil || len(view.Nominees) != 1 {
+				t.Fatal("Номинация требует отдельного подтверждения")
+			}
 			for _, b := range players[:4] {
 				view = request(b, base+"/game/commands", game.Command{Kind: "end_day_vote", Yes: true}, 200)
 			}
-			if view.Phase != "nominations" {
-				t.Fatal("Голосование большинства не открыло номинации")
-			}
-			view = request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
-			if view.Pending != nil || len(view.Nominees) != 1 {
-				t.Fatal("Номинация требует отдельного подтверждения")
+			if view.Phase != "vote_preparation" || view.VoteTimer == nil || view.Ballot != nil {
+				t.Fatal("Голосование большинства не запустило отсчёт")
 			}
 			tick()
 			for _, b := range players {

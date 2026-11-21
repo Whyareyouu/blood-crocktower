@@ -156,6 +156,12 @@ func TestTravelerAbilities(t *testing.T) {
 		for range 3 {
 			applyOK(t, s, "st", true, Command{Kind: "traveler_action", PlayerID: "visitor", Targets: []string{"0", "1"}})
 		}
+		for _, player := range Project(s, "0", false).Players {
+			if (player.ID == "0" && (player.Seat != 1 || player.ColorSeat != 1)) ||
+				(player.ID == "1" && (player.Seat != 0 || player.ColorSeat != 2)) {
+				t.Fatal("цвет игрока изменился после пересадки")
+			}
+		}
 		if Apply(s, "st", true, Command{Kind: "traveler_action", PlayerID: "visitor", Targets: []string{"0", "1"}}) == nil {
 			t.Fatal("fourth swap")
 		}

@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | [Правила подготовки](https://wiki.bloodontheclocktower.com/Rules_Explanation), закреплённый каталог | Случайный допустимый состав, модификаторы подготовки, показанные роли и блефы; 5–15 обычных игроков и до пяти Странников сверх этого | `TestProgramSetupAllScriptsAndCounts` |
 | [Способности](https://wiki.bloodontheclocktower.com/Abilities) и общий ночной порядок | Подтверждение всех участников, последовательное применение сохранённых выборов, опьянение, отравление, смерти и адресные сведения | `TestProgramFullTBMatchAndSavedDecisions`, `TestProgramBMRChoicesUseExistingEffects`, `TestProgramNightDeathReactionAndReplay` |
-| Правило темпа приложения и [ночной лист](https://wiki.bloodontheclocktower.com/Glossary#N) | Программа открывает личный ход в порядке ночного листа, показывает участникам номер места и пропускает ход без выбора по истечении времени. Днём сервер продвигает обсуждение, номинации и голосование по таймерам | `TestProgramClockNightPrivacyAndPass`, `TestProgramDiscussionVoteAndImmediateAbility`, `TestProgramFullMatchesHTTPWebSocket` |
+| Правило темпа приложения и [ночной лист](https://wiki.bloodontheclocktower.com/Glossary#N) | Программа открывает личный ход в порядке ночного листа, показывает участникам номер места и пропускает ход без выбора по истечении времени. Номинации проходят во время обсуждения. После обсуждения сервер ведёт голосование по таймеру | `TestProgramClockNightPrivacyAndPass`, `TestProgramDiscussionVoteAndImmediateAbility`, `TestProgramFullMatchesHTTPWebSocket` |
 | [Бес](https://wiki.bloodontheclocktower.com/Imp) и [способности](https://wiki.bloodontheclocktower.com/Abilities) | Смерть после ночной атаки объявляется на рассвете. Когда Бес погибает от собственной атаки и есть живой приспешник, приспешник получает роль Беса и личное сообщение. Мёртвые теряют обычные способности, сохраняются предусмотренные персонажами исключения | `TestProgramImpNightChoiceAndSuccession`, `TestDeadPlayerCannotSubmitDayAbilityButKeepsDeathReaction` |
 | [Советы Рассказчику](https://wiki.bloodontheclocktower.com/Storyteller_Advice) | Закрытые решения не определяют доступность публичных форм; вопрос о правилах получает общий условный пример | `TestProgramArbitrationDoesNotProvideTruthOracle`, `TestProgramFullMatchesHTTPWebSocket` |
 | [Вудуист](https://wiki.bloodontheclocktower.com/Voudon) | Поднятая рука принимается одинаково независимо от здоровья Вудуиста; действующая способность учитывается при подсчёте | `TestProgramVoteAcceptanceDoesNotRevealVoudonImpairment` |
@@ -55,10 +55,11 @@ seed для каждого ключа шага через SHA-256. Имена р
 При возобновлении старых партий сохранённые выборы считываются движком по мере
 продвижения ночи.
 
-Обсуждение длится до 15 минут. За досрочный переход к номинациям должны
-проголосовать больше половины публично живых и не изгнанных участников.
-Номинации длятся 60 секунд, окно отдельного кандидата или изгнания —
-30 секунд. Формализуемые дневные заявки, включая номинацию и выстрел
+Обсуждение длится до 15 минут. Чтобы завершить его досрочно, нужно
+больше половины голосов публично живых участников, кроме изгнанных.
+Номинировать можно во время обсуждения. После него сервер даёт пять секунд
+на подготовку и по пять секунд на кандидата. На голосование об изгнании
+отводится 30 секунд. Формализуемые дневные заявки, включая номинацию и выстрел
 Истребителя, разрешаются сразу. Голоса, казнь и переходы обрабатывает сервер.
 
 В конце дня несделанные выборы по способностям Дитя луны и Олуха

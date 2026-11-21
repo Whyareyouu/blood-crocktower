@@ -64,7 +64,7 @@ func active(p *Player) bool    { return healthy(p) && p.Alive }
 func (s *State) isNight() bool { return s.Phase == "first_night" || s.Phase == "night" }
 func (s *State) isDay() bool {
 	switch s.Phase {
-	case "day", "nominations", "voting", "execution":
+	case "day", "nominations", "vote_preparation", "voting", "execution":
 		return true
 	}
 	return false
@@ -213,6 +213,10 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 // Apply is atomic even without a database: rejected commands leave state intact.
 // Authentication and per-game serialization belong to the storage boundary.
 func Apply(s *State, actorID string, storyteller bool, c Command) error {
+	return ApplyAt(s, actorID, storyteller, c, time.Now())
+}
+
+func ApplyAt(s *State, actorID string, storyteller bool, c Command, now time.Time) error {
 	if s == nil {
 		return invalid("Партия не создана.")
 	}
@@ -220,7 +224,12 @@ func Apply(s *State, actorID string, storyteller bool, c Command) error {
 		return ErrDenied
 	}
 	if s.RecoveryPaused {
-		return resumeRecovery(s, actorID, storyteller, c)
+		if err := resumeRecovery(s, actorID, storyteller, c); err != nil {
+			return err
+		}
+		s.restoreCandidateDiscussion()
+		s.syncCandidateWindow(now)
+		return nil
 	}
 	data, err := json.Marshal(s)
 	if err != nil {
@@ -242,10 +251,15 @@ func Apply(s *State, actorID string, storyteller bool, c Command) error {
 	if next.Nominators == nil {
 		next.Nominators = map[string]bool{}
 	}
+	next.restoreCandidateDiscussion()
+	if err := next.checkCandidateWindow(c, now); err != nil {
+		return err
+	}
 	if err = next.apply(actorID, storyteller, c); err != nil {
 		return err
 	}
 	next.fabledAfterCommand()
+	next.syncCandidateWindow(now)
 	*s = next
 	return nil
 }
@@ -308,7 +322,7 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		if err := s.extraNomination(actor, storyteller, c); err != nil {
 			return err
 		}
-		if actor == nil || s.Phase != "nominations" || s.Pending != nil || !actor.PublicAlive || s.Nominators[actorID] || s.Nominated[c.TargetID] || s.player(c.TargetID) == nil {
+		if actor == nil || !s.nominationOpen() || s.Pending != nil || !actor.PublicAlive || s.Nominators[actorID] || s.Nominated[c.TargetID] || s.player(c.TargetID) == nil {
 			return invalid("Номинация сейчас недоступна.")
 		}
 		if err := s.snvBeforeNominate(actor); err != nil {
@@ -364,7 +378,7 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 			return ErrDenied
 		}
 		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
-			return s.closeCandidateWindow()
+			return invalid("Голоса подсчитываются по истечении времени.")
 		}
 		return s.countVote()
 	default:
@@ -420,16 +434,17 @@ func (s *State) advance() error {
 		s.ExecutedID = ""
 		s.ExecutedDiedID = ""
 	case "day":
-		s.Phase = "nominations"
-	case "nominations":
 		if s.CandidateVoting {
-			return s.openCandidateWindow()
+			s.Phase = "execution"
+			if len(s.Nominees) > 0 {
+				s.Phase = "vote_preparation"
+			}
+		} else {
+			s.Phase = "nominations"
 		}
+	case "nominations":
 		s.Phase = "execution"
 	case "voting":
-		if s.CandidateVoting && s.Ballot != nil && s.Ballot.Kind != "exile" {
-			return s.closeCandidateWindow()
-		}
 		return invalid("Сначала завершите подсчёт голосов.")
 	case "execution":
 		if s.Program != nil && s.Program.Timing != nil {
@@ -494,6 +509,9 @@ func (s *State) beginNight() {
 	s.Nominators = map[string]bool{}
 	s.Nominees = nil
 	s.RoundVotes = nil
+	if s.Program != nil && s.Program.Timing != nil {
+		s.Program.Timing.DayVotes = nil
+	}
 	s.Choices = map[string]Command{}
 	s.RavenkeeperID = ""
 	for i := range s.Players {
@@ -545,6 +563,10 @@ func Project(s *State, userID string, storyteller bool) View {
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
 	v.CandidateVoting = s.CandidateVoting
+	v.VoteTimer = s.projectCandidateTimer(time.Now())
+	if s.CandidateVoting && v.Phase == "nominations" {
+		v.Phase = "day"
+	}
 	v.Deal = s.Deal
 	if s.Deal != nil && s.Deal.TurnID != "" {
 		v.Phase = "role_deal"
@@ -553,6 +575,14 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.NightTurnSeat = s.publicNightTurnSeat()
 	}
 	v.Nominees = append([]Nominee{}, s.Nominees...)
+	if s.CandidateVoting && v.Phase == "day" && s.Pending != nil && s.Pending.Kind == "nomination" {
+		v.Nominees = append(v.Nominees, Nominee{NominatorID: s.Pending.PlayerID, NomineeID: s.Pending.TargetID})
+	}
+	if s.candidateVotingActive() && s.Ballot != nil && !storyteller {
+		ballot := *s.Ballot
+		ballot.Hands = map[string]bool{}
+		v.Ballot = &ballot
+	}
 	v.VoteTargetID = s.RoundVotes[userID]
 	// Stage 9: reveal only the final roles and sides to room members after victory.
 	// Keep choices, private information and chat permissions unchanged.
@@ -564,13 +594,16 @@ func Project(s *State, userID string, storyteller bool) View {
 	}
 	if s.Program != nil {
 		v.Arbitration = s.programView(userID)
+		if s.CandidateVoting && v.Arbitration.Timer != nil && v.Arbitration.Timer.Kind == "nominations" {
+			v.Arbitration.Timer.Kind = "discussion"
+		}
 	}
 	for _, p := range s.Players {
 		role := ""
 		if RoleType(p.Role) == "traveller" {
 			role = p.Role
 		}
-		v.Players = append(v.Players, PublicPlayer{ID: p.ID, Name: p.Name, Seat: p.Seat, Alive: p.PublicAlive, GhostVote: p.GhostVote, TravelerRole: role, Exiled: p.Exiled})
+		v.Players = append(v.Players, PublicPlayer{ID: p.ID, Name: p.Name, Seat: p.Seat, ColorSeat: p.ColorSeat, Alive: p.PublicAlive, GhostVote: p.GhostVote, TravelerRole: role, Exiled: p.Exiled})
 	}
 	if s.Extra != nil {
 		v.Fabled = append([]string{}, s.Extra.Fabled...)

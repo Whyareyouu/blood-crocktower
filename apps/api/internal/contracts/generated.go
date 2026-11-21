@@ -223,6 +223,12 @@ type GamePhaseTimer struct {
 	PlayerID  *string `json:"playerId,omitempty"`
 }
 
+type GameVoteTimer struct {
+	ServerTime      string  `json:"serverTime"`
+	ExpiresAt       *string `json:"expiresAt,omitempty"`
+	DurationSeconds int     `json:"durationSeconds"`
+}
+
 type SubscribeRooms struct {
 	Version   int                   `json:"version"`
 	Type      string                `json:"type"`
@@ -440,6 +446,7 @@ type GamePlayer struct {
 	Id          string  `json:"id"`
 	Name        string  `json:"name"`
 	Seat        int     `json:"seat"`
+	ColorSeat   *int    `json:"colorSeat,omitempty"`
 	Role        string  `json:"role"`
 	ShownRole   string  `json:"shownRole"`
 	Alignment   string  `json:"alignment"`
@@ -519,6 +526,7 @@ type GamePublicPlayer struct {
 	Id           string  `json:"id"`
 	Name         string  `json:"name"`
 	Seat         int     `json:"seat"`
+	ColorSeat    *int    `json:"colorSeat,omitempty"`
 	Alive        bool    `json:"alive"`
 	GhostVote    bool    `json:"ghostVote"`
 	TravelerRole *string `json:"travelerRole,omitempty"`
@@ -575,6 +583,7 @@ type GameView struct {
 	Players         []GamePublicPlayer `json:"players"`
 	History         []GamePublicEvent  `json:"history"`
 	Ballot          *GameBallot        `json:"ballot,omitempty"`
+	VoteTimer       *GameVoteTimer     `json:"voteTimer,omitempty"`
 	Pending         *GamePublicAction  `json:"pending,omitempty"`
 	BlockID         *string            `json:"blockId,omitempty"`
 	BlockVotes      int                `json:"blockVotes"`

@@ -165,6 +165,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 					if err != nil {
 						return ErrInvalid
 					}
+					state.CandidateVoting = true
 					state.StartProgramTiming(time.Now())
 					existing.State = state
 					if err := saveGameTransition(tx, &existing, "program_upgrade", userID, requestID, c); err != nil {
@@ -307,7 +308,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		} else if r.Mode == contracts.ModeProgramStoryteller {
 			commandErr = game.ApplyProgramAt(record.State, userID, c, now)
 		} else {
-			commandErr = game.Apply(record.State, userID, isStoryteller(r, member), c)
+			commandErr = game.ApplyAt(record.State, userID, isStoryteller(r, member), c, now)
 		}
 		if err := commandErr; err != nil {
 			if errors.Is(err, game.ErrDenied) {

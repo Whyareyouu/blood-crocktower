@@ -14,11 +14,12 @@ import {
   DialogTitle,
   DialogDescription,
   Text,
-  Title,
 } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import { gamePhaseLabel } from '../../lib/constants';
 import { useDeadlineClock } from '../../program-storyteller';
+import { CandidateRound, type CandidateVoteControls } from './candidate-round';
+import { seatColor } from './seat-color';
 import styles from './night-turn-ring.module.css';
 import portraitOne from './portraits/01.webp';
 import portraitTwo from './portraits/02.webp';
@@ -117,7 +118,10 @@ const GameSeat = ({
                 <Skull className="size-4!" />
               </span>
             )}
-            <span className="absolute -start-2 -top-1 grid size-7 place-items-center rounded-full border border-input bg-background text-xs tabular-nums">
+            <span
+              className="absolute -start-2 -top-1 grid size-7 place-items-center rounded-full text-xs font-semibold tabular-nums text-(--seat-number-text)"
+              style={{ backgroundColor: seatColor(player) }}
+            >
               {player.seat + 1}
             </span>
           </span>
@@ -144,14 +148,21 @@ const GameSeat = ({
   );
 };
 
-export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhase?: boolean }) => {
+export const GameTable = ({
+  view,
+  showPhase = true,
+  voting,
+}: {
+  view: GameView;
+  showPhase?: boolean;
+  voting?: CandidateVoteControls;
+}) => {
   const night = ['night', 'first_night'].includes(view.phase);
   const timer = view.arbitration?.timer;
   const nightTurn =
     night && timer?.kind === 'night_turn' && !view.arbitration?.paused ? timer : undefined;
   const nominees = view.nominees ?? [];
   const seats = Math.max(...view.players.map((player) => player.seat + 1), 1);
-  const gathering = view.phase === 'nominations' && !view.ballot;
   const ring = seats <= 12 && view.players.length > 0;
 
   const name = (id: string) => view.players.find((player) => player.id === id)?.name ?? 'Участник';
@@ -164,6 +175,43 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
         >
           Игроков за столом: {view.players.length}
         </Text>
+        <Card
+          role="region"
+          aria-label="Состояние площади"
+          className={`grid gap-3 border-input p-4 sm:p-5 ${ring ? '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:w-[min(20rem,40%)] @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
+        >
+          {showPhase && (
+            <div className="flex items-center justify-center gap-2 text-link">
+              {night ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+              <span>{gamePhaseLabel(view.phase, view.day)}</span>
+            </div>
+          )}
+          {view.ballot && (!view.candidateVoting || view.ballot.kind === 'exile') && (
+            <Text className="m-0 text-center">Сейчас: {name(view.ballot.nomineeId)}</Text>
+          )}
+          {night ? (
+            <Text className="m-0 text-center" role="status">
+              {view.nightTurnSeat
+                ? `Ход игрока: №${view.nightTurnSeat}`
+                : 'Город спит. Сведения о ночи появятся на рассвете.'}
+            </Text>
+          ) : nominees.length ? (
+            <CandidateRound view={view} controls={voting} />
+          ) : (
+            <Text className="m-0 text-center text-sm text-muted-foreground">
+              {view.phase === 'nominations'
+                ? 'Номинантов пока нет.'
+                : 'Обсудите события с городом.'}
+            </Text>
+          )}
+          {(view.blockId || view.tied) && (
+            <Text className="m-0 text-center text-sm">
+              {view.tied
+                ? 'Равенство голосов, казни пока нет.'
+                : `Больше всего голосов: ${name(view.blockId ?? '')} · ${view.blockVotes}`}
+            </Text>
+          )}
+        </Card>
         {view.players.length ? (
           <ol
             className={`m-0 grid list-none grid-cols-3 gap-2 p-0 @min-[24rem]:grid-cols-4 ${ring ? '@min-[40rem]:block' : ''}`}
@@ -186,117 +234,6 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
         ) : (
           <Text role="status">Рассадка ещё не получена. Дождитесь обновления партии.</Text>
         )}
-        <Card
-          role="region"
-          aria-label="Состояние площади"
-          className={`grid gap-3 border-input p-4 sm:p-5 ${ring ? '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:w-[min(20rem,40%)] @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
-        >
-          {showPhase && (
-            <div className="flex items-center justify-center gap-2 text-link">
-              {night ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
-              <span>{gamePhaseLabel(view.phase, view.day)}</span>
-            </div>
-          )}
-          {view.ballot && (
-            <Text className="m-0 text-center">Сейчас: {name(view.ballot.nomineeId)}</Text>
-          )}
-          {night ? (
-            <Text className="m-0 text-center" role="status">
-              {view.nightTurnSeat
-                ? `Ход игрока: №${view.nightTurnSeat}`
-                : 'Город спит. Сведения о ночи появятся на рассвете.'}
-            </Text>
-          ) : nominees.length ? (
-            <>
-              <div className="grid justify-items-center gap-1 pb-1">
-                {!showPhase && (
-                  <Text className="m-0 text-xs text-muted-foreground">День {view.day}</Text>
-                )}
-                <Title as="h3" variant="section" className="text-center">
-                  Номинанты · {nominees.length}
-                </Title>
-              </div>
-              <ol
-                className="m-0 grid max-h-40 list-none gap-2 overflow-y-auto overscroll-contain p-0"
-                aria-label="Номинанты по местам"
-                tabIndex={nominees.length > 4 ? 0 : undefined}
-              >
-                {[...nominees]
-                  .sort(
-                    (a, b) =>
-                      (view.players.find((p) => p.id === a.nomineeId)?.seat ?? 0) -
-                      (view.players.find((p) => p.id === b.nomineeId)?.seat ?? 0),
-                  )
-                  .map((candidate) => (
-                    <li
-                      key={candidate.nomineeId}
-                      className="flex min-w-0 items-center gap-2 rounded-md bg-secondary/40 pe-2 text-sm aria-[current=step]:bg-secondary"
-                      aria-current={
-                        view.ballot?.nomineeId === candidate.nomineeId ? 'step' : undefined
-                      }
-                    >
-                      <Dialog>
-                        <DialogTrigger
-                          render={
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              className="min-h-8.5 min-w-0 flex-1 justify-start gap-1 rounded-md px-3 py-1 text-start text-sm font-normal focus-visible:-outline-offset-2"
-                              title={name(candidate.nomineeId)}
-                            />
-                          }
-                        >
-                          <span className="shrink-0 tabular-nums">
-                            №
-                            {(view.players.find((p) => p.id === candidate.nomineeId)?.seat ?? 0) +
-                              1}{' '}
-                            ·
-                          </span>
-                          <span className="truncate">{name(candidate.nomineeId)}</span>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>{name(candidate.nomineeId)}</DialogTitle>
-                            <DialogDescription>
-                              Номинирует {name(candidate.nominatorId)}.{' '}
-                              {candidate.completed
-                                ? `Итог: ${candidate.votes}.`
-                                : view.ballot?.nomineeId === candidate.nomineeId
-                                  ? 'Открыто общее окно голосования.'
-                                  : 'Окно голосования ещё не открыто.'}
-                            </DialogDescription>
-                          </DialogHeader>
-                        </DialogContent>
-                      </Dialog>
-                      {(candidate.completed || view.ballot?.nomineeId === candidate.nomineeId) && (
-                        <span className="ms-auto shrink-0 tabular-nums">
-                          {candidate.completed ? candidate.votes : '←'}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-              </ol>
-              {gathering && (
-                <Text className="m-0 pt-1 text-center text-xs text-muted-foreground">
-                  Голосование ещё не началось
-                </Text>
-              )}
-            </>
-          ) : (
-            <Text className="m-0 text-center text-sm text-muted-foreground">
-              {view.phase === 'nominations'
-                ? 'Номинантов пока нет.'
-                : 'Обсудите события с городом.'}
-            </Text>
-          )}
-          {(view.blockId || view.tied) && (
-            <Text className="m-0 text-center text-sm">
-              {view.tied
-                ? 'Равенство голосов, казни пока нет.'
-                : `Больше всего голосов: ${name(view.blockId ?? '')} · ${view.blockVotes}`}
-            </Text>
-          )}
-        </Card>
       </div>
     </section>
   );

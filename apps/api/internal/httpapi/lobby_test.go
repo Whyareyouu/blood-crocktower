@@ -140,7 +140,12 @@ func TestPrivateRoomRequiresPasswordAndStaysOutOfCatalog(t *testing.T) {
 
 func readLive(t *testing.T, c *websocket.Conn, predicate func(string, json.RawMessage) bool) json.RawMessage {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	return readLiveWithin(t, c, 5*time.Second, predicate)
+}
+
+func readLiveWithin(t *testing.T, c *websocket.Conn, timeout time.Duration, predicate func(string, json.RawMessage) bool) json.RawMessage {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	for {
 		_, data, err := c.Read(ctx)

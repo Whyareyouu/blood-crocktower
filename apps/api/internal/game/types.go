@@ -19,6 +19,7 @@ type Player struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Seat        int    `json:"seat"`
+	ColorSeat   int    `json:"colorSeat,omitempty"`
 	Role        string `json:"role"`
 	ShownRole   string `json:"shownRole"`
 	Alignment   string `json:"alignment"`
@@ -89,6 +90,7 @@ type Ballot struct {
 type State struct {
 	Deal                *RoleDeal                `json:"deal,omitempty"`
 	CandidateVoting     bool                     `json:"candidateVoting,omitempty"`
+	CandidateWindow     *ProgramWindow           `json:"candidateWindow,omitempty"`
 	Nominees            []Nominee                `json:"nominees,omitempty"`
 	RoundVotes          map[string]string        `json:"roundVotes,omitempty"`
 	RecoveryPaused      bool                     `json:"recoveryPaused,omitempty"`
@@ -126,6 +128,7 @@ type PublicPlayer struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Seat         int    `json:"seat"`
+	ColorSeat    int    `json:"colorSeat,omitempty"`
 	Alive        bool   `json:"alive"`
 	GhostVote    bool   `json:"ghostVote"`
 }
@@ -166,6 +169,7 @@ type RevealedPlayer struct {
 type View struct {
 	Deal            *RoleDeal        `json:"deal,omitempty"`
 	CandidateVoting bool             `json:"candidateVoting,omitempty"`
+	VoteTimer       *VoteTimerView   `json:"voteTimer,omitempty"`
 	Nominees        []Nominee        `json:"nominees,omitempty"`
 	VoteTargetID    string           `json:"voteTargetId,omitempty"`
 	Result          *Result          `json:"result,omitempty"`

@@ -146,6 +146,17 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 			t.Fatal(err)
 		}
 	}
+	waitForVotePhase := func(phase string) {
+		t.Helper()
+		readLiveWithin(t, connection, 10*time.Second, func(kind string, payload json.RawMessage) bool {
+			return kind == "game.snapshot" && strings.Contains(string(payload), fmt.Sprintf(`"phase":%q`, phase))
+		})
+		data := expectLobby(t, st, h, "GET", base+"/game", "", 200, "GameView")
+		view = game.View{}
+		if err := json.Unmarshal(data, &view); err != nil || view.Phase != phase {
+			t.Fatalf("неверная фаза голосования: %s, %v", view.Phase, err)
+		}
+	}
 	apply(game.Command{Kind: "advance"})
 	if view.Phase != "first_night" {
 		t.Fatal("не наступила первая ночь")
@@ -228,7 +239,6 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 		t.Fatal("нет рассвета")
 	}
 	apply(game.Command{Kind: "advance"})
-	apply(game.Command{Kind: "advance"})
 	nominee := users[0]
 	if script != contracts.ScriptTroubleBrewing {
 		nominee = users[1]
@@ -236,16 +246,15 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 	request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: nominee}, 200)
 	apply(game.Command{Kind: "resolve_nomination"})
 	apply(game.Command{Kind: "advance"})
-	if view.Phase != "voting" || view.Ballot == nil {
-		t.Fatal("голосование не началось")
+	if view.Phase != "vote_preparation" || view.VoteTimer == nil {
+		t.Fatal("нет отсчёта до голосования")
 	}
-	for _, b := range players {
+	waitForVotePhase("voting")
+	for _, b := range players[:4] {
 		request(b, base+"/game/commands", game.Command{Kind: "vote", TargetID: view.Ballot.NomineeID, Yes: true}, 200)
 	}
-	for view.Ballot != nil {
-		apply(game.Command{Kind: "count_vote"})
-	}
-	if view.BlockID != nominee || view.BlockVotes != 7 {
+	waitForVotePhase("execution")
+	if view.BlockID != nominee || view.BlockVotes != 4 {
 		t.Fatal("не подсчитаны голоса по кругу")
 	}
 	apply(game.Command{Kind: "advance"})
@@ -262,16 +271,14 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 			}
 		}
 		apply(game.Command{Kind: "advance"})
-		apply(game.Command{Kind: "advance"})
 		request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
 		apply(game.Command{Kind: "resolve_nomination"})
 		apply(game.Command{Kind: "advance"})
-		for _, browser := range players {
+		waitForVotePhase("voting")
+		for _, browser := range players[:4] {
 			request(browser, base+"/game/commands", game.Command{Kind: "vote", TargetID: view.Ballot.NomineeID, Yes: true}, 200)
 		}
-		for view.Ballot != nil {
-			apply(game.Command{Kind: "count_vote"})
-		}
+		waitForVotePhase("execution")
 		apply(game.Command{Kind: "advance"})
 	}
 	if view.Winner != "good" || view.Phase != "finished" {

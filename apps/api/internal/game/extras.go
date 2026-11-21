@@ -134,7 +134,7 @@ func (s *State) extraBeforeKill(p *Player, cause string) bool {
 	return false
 }
 func (s *State) extraBeforeAdvance() error {
-	if s.Phase != "nominations" {
+	if !s.nominationOpen() {
 		return nil
 	}
 	for i := range s.Players {
@@ -450,7 +450,7 @@ func (s *State) extraCommand(actor *Player, st bool, c Command) (bool, error) {
 		return true, nil
 	case "exile":
 		p := s.player(c.TargetID)
-		if actor == nil || p == nil || p.Exiled || RoleType(p.Role) != "traveller" || !s.isDay() || s.Ballot != nil || s.Pending != nil || s.extras().Daily["exile|"+p.ID] > 0 {
+		if actor == nil || p == nil || p.Exiled || RoleType(p.Role) != "traveller" || !s.isDay() || s.candidateVotingActive() || s.Ballot != nil || s.Pending != nil || s.extras().Daily["exile|"+p.ID] > 0 {
 			return true, invalid("Изгнание сейчас недоступно.")
 		}
 		order := []string{}
@@ -529,6 +529,11 @@ func (s *State) travelerAction(c Command) error {
 			return err
 		}
 		a, b := s.player(c.Targets[0]), s.player(c.Targets[1])
+		for _, player := range []*Player{a, b} {
+			if player.ColorSeat == 0 {
+				player.ColorSeat = player.Seat + 1
+			}
+		}
 		a.Seat, b.Seat = b.Seat, a.Seat
 		sort.Slice(s.Players, func(i, j int) bool { return s.Players[i].Seat < s.Players[j].Seat })
 		e.Daily[p.ID]++
@@ -615,7 +620,19 @@ func (s *State) travelerAction(c Command) error {
 					}
 				}
 			}
-			s.Phase = "nominations"
+			if !s.CandidateVoting {
+				s.Phase = "nominations"
+				break
+			}
+			for i := range s.Nominees {
+				if s.Nominees[i].NomineeID == q.ID {
+					s.Nominees[i].Completed = true
+					s.Nominees[i].Votes = 0
+				}
+			}
+			if s.Phase == "voting" {
+				s.openCandidateWindow()
+			}
 		}
 	case "scapegoat":
 		q := s.player(s.BlockID)
@@ -627,7 +644,7 @@ func (s *State) travelerAction(c Command) error {
 		}
 	case "bishop":
 		q := s.player(c.TargetID)
-		if q == nil || q.Exiled || RoleType(q.Role) == "traveller" || s.Phase != "nominations" || s.Pending != nil || s.Nominated[q.ID] {
+		if q == nil || q.Exiled || RoleType(q.Role) == "traveller" || !s.nominationOpen() || s.Pending != nil || s.Nominated[q.ID] {
 			return invalid("Номинация Епископа недоступна.")
 		}
 		s.Pending = &PublicAction{Kind: "nomination", PlayerID: p.ID, TargetID: q.ID}
@@ -649,7 +666,13 @@ func (s *State) travelerAction(c Command) error {
 			return err
 		}
 		s.snvRecordNomination(p)
-		s.Phase = "nominations"
+		if s.CandidateVoting {
+			s.Phase = "execution"
+			s.Nominees = nil
+			s.RoundVotes = nil
+		} else {
+			s.Phase = "nominations"
+		}
 		s.BlockID = ""
 		s.BlockVotes = 0
 		s.Tied = false

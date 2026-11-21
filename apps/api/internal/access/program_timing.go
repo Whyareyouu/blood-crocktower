@@ -19,9 +19,9 @@ func (p *Policy) AdvanceProgramTimers(ctx context.Context) (bool, error) {
 	if p.devMode {
 		states = append(states, contracts.RoomStatePaused)
 	}
-	if err := p.db.WithContext(ctx).Select("id").Where(&Room{
-		Mode: contracts.ModeProgramStoryteller,
-	}).Where(clause.IN{Column: clause.Column{Name: "state"}, Values: states}).Find(&rooms).Error; err != nil {
+	if err := p.db.WithContext(ctx).Select("id").Where(clause.IN{
+		Column: clause.Column{Name: "state"}, Values: states,
+	}).Find(&rooms).Error; err != nil {
 		return false, err
 	}
 	changed := false
@@ -40,8 +40,7 @@ func (p *Policy) AdvanceProgramTimers(ctx context.Context) (bool, error) {
 func (p *Policy) advanceProgramTimer(ctx context.Context, roomID string) (bool, error) {
 	advanced := false
 	err := p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
-		if r.Mode != contracts.ModeProgramStoryteller ||
-			(r.State != contracts.RoomStateRunning && !(p.devMode && r.State == contracts.RoomStatePaused)) {
+		if r.State != contracts.RoomStateRunning && !(p.devMode && r.State == contracts.RoomStatePaused) {
 			return nil
 		}
 		var record GameRecord
