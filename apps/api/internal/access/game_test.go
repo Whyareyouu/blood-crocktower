@@ -8,11 +8,82 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/contracts"
 	"blood/apps/api/internal/game"
 )
+
+func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
+	regular, db, ctx := lobbyFixture(t)
+	dev := access.NewWithDevMode(db, true)
+	room, err := dev.CreateRoom(ctx, "owner", contracts.CreateRoom{
+		Name: "Ночные ходы", Mode: contracts.ModeProgramStoryteller,
+		Script: contracts.ScriptTroubleBrewing, Capacity: 5,
+	})
+	must(t, err)
+	id := room.Room.Id
+	must(t, dev.FillDevLobby(ctx, "owner", id))
+	_, err = dev.StartGame(ctx, "owner", id, "start", access.StartGame{})
+	must(t, err)
+
+	var record access.GameRecord
+	must(t, db.Where(&access.GameRecord{RoomID: id}).Take(&record).Error)
+	roles := []string{"poisoner", "empath", "chef", "soldier"}
+	assignments := make([]game.Assignment, 0, len(record.State.Players))
+	var testPlayer string
+	for _, player := range record.State.Players {
+		role := "imp"
+		if player.ID != "owner" {
+			role, roles = roles[0], roles[1:]
+			if role == "poisoner" {
+				testPlayer = player.ID
+			}
+		}
+		assignments = append(assignments, game.Assignment{PlayerID: player.ID, Role: role})
+	}
+	state, err := game.NewForScript(string(contracts.ScriptTroubleBrewing), record.State.Players, assignments, []string{"monk", "slayer", "undertaker"}, "")
+	must(t, err)
+	state.Phase, state.Day = "night", 2
+	state.NightQueue = []game.NightStep{{PlayerID: testPlayer, Role: "poisoner"}, {PlayerID: "owner", Role: "imp"}}
+	state.Program = record.State.Program
+	state.Program.Timing = nil
+	now := time.Now()
+	state.StartProgramTiming(now.Add(-time.Minute))
+	if !game.AdvanceProgramTimer(state, now) || !state.Program.Paused {
+		t.Fatal("Тестовый ход должен просрочиться")
+	}
+	record.State = state
+	must(t, db.Save(&record).Error)
+	must(t, db.Model(&access.Room{ID: id}).Update("state", contracts.RoomStatePaused).Error)
+
+	changed, err := regular.AdvanceProgramTimers(ctx)
+	must(t, err)
+	if changed {
+		t.Fatal("Тестовый ход выполнен вне режима разработки")
+	}
+	changed, err = dev.AdvanceProgramTimers(ctx)
+	must(t, err)
+	if !changed {
+		t.Fatal("Просроченный тестовый ход не возобновился")
+	}
+	view, err := dev.GameView(ctx, "owner", id)
+	must(t, err)
+	if view.Arbitration.Paused || view.Self.NightAction == nil || view.Self.NightAction.Ability != "imp" {
+		t.Fatal("После тестового хода должен открыться ход реального игрока")
+	}
+	changed, err = dev.AdvanceProgramTimers(ctx)
+	must(t, err)
+	if changed {
+		t.Fatal("Сервер сделал выбор за реального игрока")
+	}
+	var event access.GameEvent
+	must(t, db.Where(&access.GameEvent{RoomID: id, Sequence: record.Version + 1}).Take(&event).Error)
+	if event.Kind != "night_choice" || event.ActorID != testPlayer {
+		t.Fatal("Тестовый ход не сохранён в журнале игры")
+	}
+}
 
 func TestGameSeatingPersistenceAndConcurrentStart(t *testing.T) {
 	for _, mode := range []contracts.Mode{contracts.ModeHumanStoryteller, contracts.ModeProgramStoryteller} {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"blood/apps/api/internal/auth"
 	"blood/apps/api/internal/contracts"
@@ -13,6 +14,21 @@ import (
 )
 
 const devPlayerPrefix = "dev-test-player-"
+
+func (p *Policy) advanceDevNightTurn(state *game.State, now time.Time) (string, game.Command, bool) {
+	if !p.devMode || state == nil || state.Program == nil || state.Program.Timing == nil {
+		return "", game.Command{}, false
+	}
+	window := state.Program.Timing.Window
+	if window == nil || window.Kind != "night_turn" || !strings.HasPrefix(window.PlayerID, devPlayerPrefix) {
+		return "", game.Command{}, false
+	}
+	command, applied := game.ApplyDevNightChoice(state, window.PlayerID, now)
+	if !applied {
+		return "", game.Command{}, false
+	}
+	return window.PlayerID, command, true
+}
 
 func (p *Policy) FillDevLobby(ctx context.Context, userID, roomID string) error {
 	if !p.devMode || userID == "" {
