@@ -60,7 +60,7 @@ export const Nomination = ({
   );
 
   const canTarget = (player: GamePublicPlayer) =>
-    !nominated.has(player.id) && !player.exiled && !player.travelerRole;
+    player.alive && !nominated.has(player.id) && !player.exiled && !player.travelerRole;
 
   const reason = view.winner
     ? 'Партия завершена.'
@@ -125,7 +125,8 @@ export const Nomination = ({
                 disabled={!!reason}
               >
                 <option value="">Выберите игрока</option>
-                {[...view.players]
+                {view.players
+                  .filter((player) => player.alive)
                   .sort((a, b) => a.seat - b.seat)
                   .map((player) => (
                     <option key={player.id} value={player.id} disabled={!canTarget(player)}>

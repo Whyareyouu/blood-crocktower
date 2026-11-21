@@ -200,8 +200,15 @@ func (s *State) extraNomination(actor *Player, st bool, c Command) error {
 	if s.hasActiveRole("bishop") {
 		return invalid("При Епископе номинирует Рассказчик через действие Странника.")
 	}
-	if target := s.player(c.TargetID); target != nil && (target.Exiled || RoleType(target.Role) == "traveller") {
+	target := s.player(c.TargetID)
+	if target == nil {
+		return invalid("Недопустимая цель.")
+	}
+	if target.Exiled || RoleType(target.Role) == "traveller" {
 		return invalid("Странники подлежат изгнанию, а не номинации на казнь.")
+	}
+	if !target.PublicAlive {
+		return invalid("Номинировать можно только живых игроков.")
 	}
 	return nil
 }
@@ -644,7 +651,7 @@ func (s *State) travelerAction(c Command) error {
 		}
 	case "bishop":
 		q := s.player(c.TargetID)
-		if q == nil || q.Exiled || RoleType(q.Role) == "traveller" || !s.nominationOpen() || s.Pending != nil || s.Nominated[q.ID] {
+		if q == nil || !q.PublicAlive || q.Exiled || RoleType(q.Role) == "traveller" || !s.nominationOpen() || s.Pending != nil || s.Nominated[q.ID] {
 			return invalid("Номинация Епископа недоступна.")
 		}
 		s.Pending = &PublicAction{Kind: "nomination", PlayerID: p.ID, TargetID: q.ID}
@@ -658,7 +665,7 @@ func (s *State) travelerAction(c Command) error {
 			return invalid("Мясник даёт дополнительную номинацию после первой казни.")
 		}
 		q := s.player(c.TargetID)
-		if q == nil || q.Exiled || RoleType(q.Role) == "traveller" {
+		if q == nil || !q.PublicAlive || q.Exiled || RoleType(q.Role) == "traveller" {
 			return invalid("Недопустимая цель.")
 		}
 		e.Daily[p.ID]++
