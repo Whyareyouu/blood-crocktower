@@ -1,6 +1,6 @@
 import { BookOpen } from 'lucide-react';
 import { useId } from 'react';
-import type { GamePublicPlayer, GameSelf } from '@shared/api';
+import type { GameInformation, GamePublicPlayer, GameSelf } from '@shared/api';
 import { cn } from '@shared/lib/utils';
 import { useClientState } from '@shared/model';
 import {
@@ -18,6 +18,21 @@ import {
 } from '@shared/ui';
 import { InformationList } from '../information-list';
 import { RoleReveal } from './role-reveal';
+
+const displayInformation = (information: GameInformation[]) => {
+  let nextAssignment: GameInformation | undefined;
+
+  return information.toReversed().filter((entry) => {
+    if (entry.role !== 'cerenovus' || !entry.learnedRole) return true;
+    const newer = nextAssignment;
+    nextAssignment = entry;
+    return !(
+      newer?.learnedRole === entry.learnedRole &&
+      newer.text === entry.text &&
+      newer.day - entry.day <= 1
+    );
+  });
+};
 
 export const PrivateCharacter = ({
   self,
@@ -119,7 +134,11 @@ export const PrivateCharacter = ({
                   value="information"
                   className="min-h-0 overflow-y-auto overscroll-contain focus-visible:-outline-offset-2 lg:[scrollbar-width:none]"
                 >
-                  <InformationList information={information.toReversed()} name={name} detailed />
+                  <InformationList
+                    information={displayInformation(information)}
+                    name={name}
+                    detailed
+                  />
                 </TabsContent>
               </Tabs>
             ) : (
