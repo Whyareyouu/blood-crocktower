@@ -1,9 +1,11 @@
 .stage {
+  --aura-gutter: var(--role-aura-gutter);
+
   position: relative;
   isolation: isolate;
-  width: min(100%, var(--role-stage-width));
+  width: min(100%, calc(var(--role-card-width) + var(--aura-gutter) * 2));
   margin-inline: auto;
-  padding: var(--space-2xl) var(--role-aura-gutter);
+  padding: var(--space-2xl) var(--aura-gutter);
   overflow: clip;
   contain: paint;
 }
@@ -120,7 +122,9 @@
 
 @media (max-width: 40rem) {
   .stage {
-    padding: var(--space-xl) var(--space-lg);
+    --aura-gutter: var(--space-lg);
+
+    padding-block: var(--space-xl);
   }
 
   .card {
@@ -129,7 +133,10 @@
 }
 
 @container (max-width: 16rem) {
-  .stage,
+  .stage {
+    --aura-gutter: var(--space-sm);
+  }
+
   .card {
     padding-inline: var(--space-sm);
   }
