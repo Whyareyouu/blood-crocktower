@@ -1,0 +1,126 @@
+.cardBack {
+  --frame-line: color-mix(in srgb, var(--accent) 36%, transparent);
+
+  border-color: var(--role-deal-card-edge);
+  border-radius: var(--role-deal-card-radius);
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--role-deal-card-glow), transparent 69%),
+    linear-gradient(147deg, var(--role-deal-card-back), var(--role-deal-card-shadow));
+  box-shadow:
+    inset 0 0 0 3px var(--role-deal-card-shadow),
+    inset 0 0 0 4px var(--frame-line);
+}
+
+@media (hover: hover) {
+  .cardBack:enabled:hover {
+    --frame-line: color-mix(in srgb, var(--accent) 65%, transparent);
+
+    border-color: var(--focus);
+  }
+}
+
+.cardBack .number {
+  position: absolute;
+  inset-inline: var(--space-xs);
+  inset-block-end: 5%;
+}
+
+.art {
+  position: absolute;
+  inset: 8% 9% 20%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--role-deal-card-foil) 15%, transparent),
+    transparent 68%
+  );
+}
+
+.arch {
+  position: absolute;
+  inset: 5% 17% 3%;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  border-radius: 100% 100% 9% 9% / 53% 53% 7% 7%;
+  box-shadow:
+    inset 0 0 0 3px var(--role-deal-card-back),
+    inset 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.tower {
+  position: absolute;
+  inset: 8% 34%;
+  clip-path: polygon(
+    50% 0,
+    88% 43%,
+    100% 45%,
+    100% 50%,
+    86% 50%,
+    86% 94%,
+    100% 95%,
+    100% 100%,
+    0 100%,
+    0 95%,
+    14% 94%,
+    14% 50%,
+    0 50%,
+    0 45%,
+    12% 43%
+  );
+  background: repeating-linear-gradient(
+    90deg,
+    var(--role-deal-card-edge) 0 2%,
+    var(--role-deal-card-foil) 2% 7%,
+    var(--paper-border) 7% 11%,
+    var(--role-deal-card-foil) 11% 14%
+  );
+}
+
+.tower::before {
+  position: absolute;
+  inset: 11% 20% 5%;
+  clip-path: polygon(50% 0, 100% 39%, 100% 100%, 0 100%, 0 39%);
+  background: linear-gradient(
+    90deg,
+    var(--role-deal-card-glow),
+    var(--role-deal-card-shadow) 48%,
+    var(--role-deal-card-glow)
+  );
+  content: '';
+}
+
+.tower::after {
+  position: absolute;
+  inset: 55% auto auto 34%;
+  inline-size: 32%;
+  aspect-ratio: 1;
+  border: 1px solid var(--role-deal-card-foil);
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 46%, var(--accent) 46% 54%, transparent 54%) center top /
+      100% 56% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right center / 46% 1px no-repeat;
+  content: '';
+}
+
+.door {
+  position: absolute;
+  inset: 79% 46% 10%;
+  border: 1px solid var(--accent);
+  border-block-end: 0;
+  border-radius: 50% 50% 0 0;
+}
+
+.emptySlot {
+  --corner-line: linear-gradient(var(--control-border), var(--control-border));
+
+  background:
+    var(--corner-line) left top / 10px 1px,
+    var(--corner-line) left top / 1px 10px,
+    var(--corner-line) right top / 10px 1px,
+    var(--corner-line) right top / 1px 10px,
+    var(--corner-line) left bottom / 10px 1px,
+    var(--corner-line) left bottom / 1px 10px,
+    var(--corner-line) right bottom / 10px 1px,
+    var(--corner-line) right bottom / 1px 10px;
+  background-repeat: no-repeat;
+}
