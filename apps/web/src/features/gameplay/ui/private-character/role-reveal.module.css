@@ -19,6 +19,14 @@
   z-index: -1;
 }
 
+.stage[data-compact='true'] {
+  padding-block: var(--space-3);
+}
+
+.stage[data-compact='true'] .seal {
+  width: min(75%, calc(var(--role-seal-size) - var(--space-xl)));
+}
+
 .card {
   position: relative;
   min-width: 0;
