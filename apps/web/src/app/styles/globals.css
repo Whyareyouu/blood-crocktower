@@ -82,7 +82,11 @@
   --paper-ink: #2d211b;
   --paper-muted: #584733;
   --paper-border: #b18b4c;
-  --role-deal-card-back: #2b2032;
+  --role-deal-card-back: #302237;
+  --role-deal-card-glow: #534053;
+  --role-deal-card-shadow: #211827;
+  --role-deal-card-edge: #93754d;
+  --role-deal-card-foil: #ead09d;
   --aura-good: #3f9d65;
   --aura-evil: #8341b4;
   --seat-number-text: var(--plum-950);
@@ -160,6 +164,7 @@
   --role-aura-gutter: 6rem;
   --role-seal-size: 13rem;
   --role-card-radius: 1.75rem;
+  --role-deal-card-radius: 0.5625rem;
   --text-role-title: 2.125rem;
   --ease-feedback: ease-out;
   --opacity-disabled: 0.55;

@@ -3,7 +3,6 @@ import type { GameView } from '@shared/api';
 import { useClientState } from '@shared/model';
 import {
   Button,
-  ClocktowerIcon,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -15,6 +14,7 @@ import {
 } from '@shared/ui';
 import type { Send } from '../../model/types';
 import { RoleReveal } from '../private-character/role-reveal';
+import styles from './role-deal.module.css';
 
 const DealCard = ({
   index,
@@ -29,26 +29,39 @@ const DealCard = ({
 }) => {
   const handleTake = () => onTake(index);
 
+  const number = (
+    <span
+      className={`${styles.number} text-xs leading-tight tabular-nums`}
+      aria-hidden={!taken || undefined}
+    >
+      {index + 1}
+    </span>
+  );
+
   return (
-    <li className="grid min-h-36 min-w-0 min-[651px]:min-h-44">
+    <li className="grid aspect-[2/3] min-h-26 w-full min-w-0">
       {taken ? (
-        <div className="relative grid content-center rounded-(--radius-6) border border-dashed border-input px-1 text-xs text-muted-foreground">
-          Забрана
-          <span className="absolute inset-x-1 bottom-1 tabular-nums">{index + 1}</span>
+        <div
+          className={`${styles.emptySlot} grid grid-rows-[minmax(min-content,1fr)_auto] place-items-center px-1 py-2 text-xs leading-tight text-muted-foreground`}
+        >
+          <span>Забрана</span>
+          {number}
         </div>
       ) : (
         <Button
           type="button"
           variant="outline"
-          className="relative grid content-center justify-items-center rounded-(--radius-6) border-(--paper-border) bg-(--role-deal-card-back) p-1 font-normal text-link after:pointer-events-none after:absolute after:inset-1 after:rounded-(--radius-4) after:border after:border-(--border) enabled:hover:border-ring enabled:hover:bg-popover"
+          className={`${styles.cardBack} relative isolate grid place-items-center p-0 font-normal text-link`}
           disabled={disabled}
           onClick={handleTake}
           aria-label={`Взять карту №${index + 1}`}
         >
-          <ClocktowerIcon className="h-11! w-7!" />
-          <span className="absolute inset-x-1 bottom-1 text-xs tabular-nums" aria-hidden="true">
-            {index + 1}
+          <span className={styles.art} aria-hidden="true">
+            <span className={styles.arch} />
+            <span className={styles.tower} />
+            <span className={styles.door} />
           </span>
+          {number}
         </Button>
       )}
     </li>
@@ -139,7 +152,7 @@ export const RoleDeal = ({
         </DialogContent>
       ) : myTurn ? (
         <DialogContent
-          className="max-w-240 gap-4 border-input bg-background text-center sm:p-4 min-[651px]:p-10!"
+          className="max-w-176 gap-4 border-input bg-background text-center sm:p-4 min-[651px]:p-8!"
           initialFocus={titleRef}
         >
           <DialogHeader className="items-center gap-1 px-10 pt-0 sm:pe-10">
@@ -161,7 +174,7 @@ export const RoleDeal = ({
             <Text className="m-0 text-xs tabular-nums">{progress}</Text>
           </DialogHeader>
           <ol
-            className="m-0 grid grid-cols-3 gap-2 p-0 min-[651px]:grid-cols-5"
+            className="m-0 grid w-full max-w-88 grid-cols-3 gap-2 justify-self-center p-0 min-[651px]:max-w-none min-[651px]:grid-cols-5 md:gap-3"
             aria-label="Карты ролей"
           >
             {Array.from({ length: deal.total }, (_, index) => (
