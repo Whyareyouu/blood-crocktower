@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -294,18 +295,7 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		}
 		return s.advance()
 	case "night_choice":
-		if actor == nil || !s.isNight() {
-			return invalid("Ночной выбор сейчас недоступен.")
-		}
-		if RoleType(c.Role) == "" || len(c.Targets) > 5 {
-			return invalid("Укажите роль и не более пяти целей.")
-		}
-		if err := s.targets(c.Targets, -1, false, ""); err != nil {
-			return err
-		}
-		// Identical availability for all roles (including bluffs, dead and poisoned).
-		s.Choices[actorID] = Command{Kind: c.Kind, Role: c.Role, Targets: append([]string{}, c.Targets...), Text: strings.TrimSpace(c.Text)}
-		return nil
+		return s.useManualNightAbility(actorID, c)
 	case "night_resolve":
 		if !storyteller {
 			return ErrDenied
@@ -575,6 +565,8 @@ func Project(s *State, userID string, storyteller bool) View {
 			v.Self.Alignment = "evil"
 		}
 		v.Self.AuraColor = shownRoleAura(v.Self.Role)
+		v.Self.NightAction = s.availableNightAction(userID, time.Now())
+		v.Self.DayAbility = s.dayAbility(p)
 		if c, ok := s.Choices[userID]; ok {
 			cc := c
 			v.Self.Choice = &cc

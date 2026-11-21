@@ -1866,6 +1866,42 @@
         },
         "choice": {
           "$ref": "#/$defs/GameCommand"
+        },
+        "nightAction": {
+          "$ref": "#/$defs/GameNightAction"
+        },
+        "dayAbility": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "GameNightAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ability",
+        "targets"
+      ],
+      "properties": {
+        "ability": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "character",
+            "good"
+          ]
+        },
+        "optional": {
+          "type": "boolean"
         }
       }
     },

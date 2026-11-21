@@ -674,7 +674,7 @@ func (s *State) snvAfterDeath(p *Player, cause string) error {
 		if s.Program != nil && role == "barber" && wasHealthy {
 			for _, q := range s.Players {
 				if q.Alive && RoleType(q.Role) == "demon" {
-					s.info(q.ID, Information{Role: "barber", Targets: []string{p.ID}, Text: "Цирюльник умер. Ночью можно сохранить заявку «Цирюльник»: две цели для обмена ролями или пустая заявка для отказа."})
+					s.info(q.ID, Information{Role: "barber", Targets: []string{p.ID}, Text: "Цирюльник умер. Ночью можно выбрать двух игроков для обмена ролями или пропустить ход."})
 					break
 				}
 			}
@@ -819,7 +819,7 @@ func (s *State) snvCommand(actor *Player, st bool, c Command) (bool, error) {
 		if actor == nil || !s.isDay() {
 			return true, invalid("Дневной запрос сейчас недоступен.")
 		}
-		if c.Role != "artist" && c.Role != "savant" {
+		if (c.Role != "artist" && c.Role != "savant") || c.Role != s.shownAbility(actor) {
 			return true, invalid("Укажите дневную информационную способность.")
 		}
 		if strings.TrimSpace(c.Text) == "" || len(c.Text) > 8000 {

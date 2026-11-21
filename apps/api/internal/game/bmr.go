@@ -463,6 +463,8 @@ func (s *State) bmrNight(p *Player, role string, c Command) (bool, error) {
 		}
 		if s.Phase == "first_night" {
 			s.info(p.ID, Information{Role: "demoninfo", Targets: append([]string{}, c.Targets...), Bluffs: append([]string{}, c.Bluffs...), Text: c.Text})
+		} else if p.ShownRole == "po" {
+			b.PoCharged[p.ID] = len(c.Targets) == 0
 		}
 		for _, q := range s.Players {
 			if RoleType(q.Role) == "demon" && q.Alive && s.healthy(p) {

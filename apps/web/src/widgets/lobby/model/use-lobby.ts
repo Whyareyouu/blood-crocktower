@@ -10,7 +10,6 @@ import type {
   RoomView,
   ServerMessage,
   Session,
-  TravellerRequestList,
 } from '@shared/api';
 import { api, APIError, change } from '@shared/api';
 import { useEffect, useEffectEvent, useRef } from 'react';
@@ -43,10 +42,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const [archive, setArchive] = useServerState<RoomList>(['lobby', session.user.id, 'archive'], {
     rooms: [],
   });
-  const [applications, setApplications] = useServerState<string[]>(
-    ['lobby', session.user.id, 'applications'],
-    [],
-  );
   const [roomId, setRoomId] = useClientState('');
   const [room, setRoom] = useServerState<RoomView | null>(['lobby', session.user.id, 'room'], null);
   const [game, setGame] = useServerState<GameView | null | undefined>(
@@ -117,7 +112,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     setArchive({ rooms: list.rooms.filter((room) => room.state === 'finished') });
     client.setQueryData(['lobby', session.user.id, 'account-rooms'], list);
   });
-  const setApplicationsInEffect = useEffectEvent(setApplications);
   const setRoomInEffect = useEffectEvent(setRoom);
   const setGameInEffect = useEffectEvent(setGame);
   const setConversationsInEffect = useEffectEvent(setConversations);
@@ -150,11 +144,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
           else setError('Не удалось восстановить ваши комнаты. Повторите подключение.');
         }
       });
-    api<TravellerRequestList>('/users/me/traveller-requests', { signal: controller.signal })
-      .then((list) => {
-        if (!controller.signal.aborted) setApplicationsInEffect(list.roomIds);
-      })
-      .catch(() => {});
     return () => controller.abort();
   }, [session.user.id, retry, setError]);
   useEffect(() => {
@@ -414,9 +403,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     selectRoom,
     join,
     action,
-    applications,
     change,
-    setApplications,
     create,
     roomId,
     room,

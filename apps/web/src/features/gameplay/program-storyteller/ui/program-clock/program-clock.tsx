@@ -22,9 +22,8 @@ export const ProgramClock = ({
   const remaining = useDeadlineClock(timer?.expiresAt, arbitration?.serverTime, running);
 
   if (!timer || view.winner) return null;
-  const player = view.players.find(({ id }) => id === timer.playerId);
   const labels = {
-    night_turn: player ? `Ночное окно · место №${player.seat + 1} · ${player.name}` : 'Ночь',
+    night_turn: 'Ваш ночной ход',
     discussion: 'Дневное обсуждение',
     nominations: 'Номинации',
     voting: 'Голосование',

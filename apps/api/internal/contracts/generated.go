@@ -530,6 +530,15 @@ type GameSelf struct {
 	Alignment   string            `json:"alignment"`
 	Information []GameInformation `json:"information"`
 	Choice      *GameCommand      `json:"choice,omitempty"`
+	NightAction *GameNightAction  `json:"nightAction,omitempty"`
+	DayAbility  *string           `json:"dayAbility,omitempty"`
+}
+
+type GameNightAction struct {
+	Ability  string  `json:"ability"`
+	Targets  int     `json:"targets"`
+	Role     *string `json:"role,omitempty"`
+	Optional *bool   `json:"optional,omitempty"`
 }
 
 type GameGrimoire struct {

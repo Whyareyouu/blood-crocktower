@@ -75,7 +75,7 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&record).Error; err != nil {
 				t.Fatal(err)
 			}
-			roles := []string{"imp", "poisoner", "soldier", "slayer", "virgin", "mayor", "ravenkeeper"}
+			roles := []string{"imp", "poisoner", "fortuneteller", "slayer", "virgin", "mayor", "ravenkeeper"}
 			bluffs := []string{"chef", "empath", "monk"}
 			if script == contracts.ScriptBadMoonRising {
 				roles = []string{"po", "assassin", "courtier", "professor", "fool", "pacifist", "chambermaid"}
@@ -89,7 +89,11 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			for i, role := range roles {
 				assignments = append(assignments, game.Assignment{PlayerID: users[i], Role: role})
 			}
-			state, err := game.NewForScript(string(script), record.State.Players, assignments, bluffs, "")
+			redHerring := ""
+			if script == contracts.ScriptTroubleBrewing {
+				redHerring = users[4]
+			}
+			state, err := game.NewForScript(string(script), record.State.Players, assignments, bluffs, redHerring)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -105,11 +109,8 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if err = db.Save(&record).Error; err != nil {
 				t.Fatal(err)
 			}
-			turn := state.Program.Timing.Window.Seats[0]
+			turn := state.Program.Timing.Window.PlayerID
 			watcher := owner
-			if turn == users[0] {
-				watcher = players[1]
-			}
 			playerAt := func(id string) int {
 				t.Helper()
 				for i, player := range users {
@@ -131,13 +132,34 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			}
 			readLive(t, connection, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
 			exchange(t, connection, command("ping", `{}`))
-			// A hidden order must not produce a public snapshot or shorten its slot.
 			order := game.Command{Kind: "night_choice", Ability: "monk", Targets: []string{users[0]}}
 			request(watcher, base+"/game/commands", order, 409)
+			request(players[playerAt(turn)], base+"/game/commands", order, 403)
 			request(owner, base+"/game/commands", game.Command{Kind: "advance"}, 409)
-			private := request(players[playerAt(turn)], base+"/game/commands", order, 200)
-			if private.Arbitration.Timer.PlayerID != turn || !private.Arbitration.NightInputOpen {
-				t.Fatal("Заявка досрочно закрыла окно")
+			choice := func(step game.NightStep) game.Command {
+				c := game.Command{Kind: "night_choice", Ability: step.Role}
+				switch step.Role {
+				case "poisoner":
+					c.Targets = []string{users[3]}
+				case "fortuneteller", "chambermaid":
+					c.Targets = []string{users[0], users[3]}
+				case "courtier":
+					c.Role = "assassin"
+				case "witch":
+					c.Targets = []string{users[5]}
+				case "dreamer":
+					c.Targets = []string{users[6]}
+				case "seamstress":
+					// Пропуск необязательной способности.
+				default:
+					t.Fatal("Неожиданная способность", step)
+				}
+				return c
+			}
+			first := state.NightQueue[state.NightIndex]
+			private := request(players[playerAt(turn)], base+"/game/commands", choice(first), 200)
+			if private.Self.NightAction != nil || private.Arbitration.Timer != nil {
+				t.Fatal("Исполненный ход остался доступным")
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			if err = connection.Write(ctx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
@@ -175,43 +197,37 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 					t.Fatal("Таймер не продвинул окно", err)
 				}
 			}
-			for _, public := range state.Players {
-				if window := read().Arbitration.Timer; window.Kind != "night_turn" || window.PlayerID != public.ID {
-					t.Fatal("Нарушена очередность рассадки", window)
+			for i := 0; read().Phase == "first_night"; i++ {
+				if i >= len(roles) {
+					t.Fatal("Ночь не завершилась")
 				}
-				i := playerAt(public.ID)
-				role := roles[i]
-				c := game.Command{Kind: "night_choice", Ability: role}
-				switch role {
-				case "poisoner":
-					c.Targets = []string{users[2]}
-				case "chambermaid":
-					c.Targets = []string{users[2], users[3]}
-				case "witch":
-					c.Targets = []string{users[5]}
-				case "dreamer":
-					c.Targets = []string{users[6]}
+				var latest access.GameRecord
+				if err := db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&latest).Error; err != nil {
+					t.Fatal(err)
 				}
-				if len(c.Targets) > 0 {
-					request(players[i], base+"/game/commands", c, 200)
+				next := latest.State.NightQueue[latest.State.NightIndex]
+				nextID := latest.State.Program.Timing.Window.PlayerID
+				if read().Self.NightAction != nil || read().Arbitration.Timer != nil || next.PlayerID != nextID {
+					t.Fatal("Чужой ход раскрыт или нарушен ночной порядок")
 				}
-				tick()
+				request(players[playerAt(nextID)], base+"/game/commands", choice(next), 200)
 			}
 			view := *read()
 			if view.Phase != "day" || view.Arbitration.Paused {
 				t.Fatalf("Не завершена ночь: %+v", view.Arbitration)
 			}
-			// Unknown language is never answered, and the room pause survives a
-			// new Policy instance before the owner clarifies the request.
-			request(owner, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Text: "Что он подразумевал?"}, 200)
-			restored, err := access.New(db).GameView(context.Background(), users[0], room.Room.Id)
-			if err != nil || !restored.Arbitration.Paused {
-				t.Fatal("Пауза не восстановлена", err)
-			}
-			request(owner, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Statements: []game.Statement{{Kind: "role", PlayerID: users[0], Value: roles[0]}}}, 200)
-			view = request(owner, base+"/game/commands", game.Command{Kind: "retry_step"}, 200)
-			if view.Phase != "day" || view.Arbitration.Paused {
-				t.Fatal("Не разрешена уточнённая формулировка")
+			if script == contracts.ScriptSectsAndViolets {
+				artist := players[5]
+				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Text: "Что он подразумевал?"}, 200)
+				restored, err := access.New(db).GameView(context.Background(), users[0], room.Room.Id)
+				if err != nil || !restored.Arbitration.Paused {
+					t.Fatal("Пауза не восстановлена", err)
+				}
+				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Statements: []game.Statement{{Kind: "role", PlayerID: users[0], Value: roles[0]}}}, 200)
+				view = request(owner, base+"/game/commands", game.Command{Kind: "retry_step"}, 200)
+				if view.Phase != "day" || view.Arbitration.Paused {
+					t.Fatal("Не разрешена уточнённая формулировка")
+				}
 			}
 			for _, b := range players[:4] {
 				view = request(b, base+"/game/commands", game.Command{Kind: "end_day_vote", Yes: true}, 200)

@@ -164,8 +164,18 @@ func (s *State) resolveNight(c Command) error {
 	}
 	// Explicit Storyteller input can record choices made outside the browser;
 	// otherwise consume the player's saved choice. Nobody chooses automatically.
-	if len(c.Targets) == 0 {
-		if choice, ok := s.Choices[p.ID]; ok && choice.Role == step.Role {
+	if choice, ok := s.Choices[p.ID]; ok {
+		if choice.Kind == "night_choice" && choice.Ability != "" && choice.Number == s.NightIndex+1 {
+			if len(c.Targets) == 0 {
+				c.Targets = append([]string{}, choice.Targets...)
+			}
+			if c.Role == "" {
+				c.Role = choice.Role
+			}
+			if step.Role == "professor" {
+				c.Yes = c.Yes || choice.Yes
+			}
+		} else if len(c.Targets) == 0 && choice.Ability == "" && choice.Role == step.Role {
 			c.Targets = append([]string{}, choice.Targets...)
 		}
 	}

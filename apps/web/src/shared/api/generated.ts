@@ -438,6 +438,15 @@ export interface GameSelf {
   alignment: string;
   information: Array<GameInformation>;
   choice?: GameCommand;
+  nightAction?: GameNightAction;
+  dayAbility?: string;
+}
+
+export interface GameNightAction {
+  ability: string;
+  targets: number;
+  role?: "character" | "good";
+  optional?: boolean;
 }
 
 export interface GameGrimoire {

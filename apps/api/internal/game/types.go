@@ -135,6 +135,8 @@ type Self struct {
 	AuraColor   string        `json:"auraColor,omitempty"`
 	Information []Information `json:"information"`
 	Choice      *Command      `json:"choice,omitempty"`
+	NightAction *NightAction  `json:"nightAction,omitempty"`
+	DayAbility  string        `json:"dayAbility,omitempty"`
 }
 type Grimoire struct {
 	BMR         *BMRState                `json:"bmr,omitempty"`

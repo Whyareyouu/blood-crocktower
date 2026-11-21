@@ -1568,7 +1568,9 @@
     "/api/v1/rooms/{roomId}/traveller-requests/me": {
       "put": {
         "operationId": "applyTraveller",
-        "summary": "Подать заявку Странником",
+        "summary": "Устаревший маршрут подачи заявки Странником",
+        "deprecated": true,
+        "description": "Состав игроков фиксируется при старте. Маршрут отклоняет новые заявки.",
         "x-implementation-status": "implemented",
         "security": [
           {
@@ -1588,8 +1590,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Подать заявку Странником"
+          "409": {
+            "description": "Состав партии закрыт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./contracts/protocol.schema.json#/$defs/APIError"
+                }
+              }
+            }
           },
           "default": {
             "description": "Ошибка доступа, состояния или ввода",

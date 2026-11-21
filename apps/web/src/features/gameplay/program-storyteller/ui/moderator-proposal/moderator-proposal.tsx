@@ -1,19 +1,9 @@
 import { Form } from '@shared/ui';
-import type { RoomView } from '@shared/api';
 import { Button, Select, Text, Textarea } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
-import { ModeratorAdmission } from '../moderator-admission';
 
-export const ModeratorProposal = ({
-  send,
-  disabled,
-  room,
-}: {
-  send: Send;
-  disabled: boolean;
-  room: RoomView;
-}) => {
+export const ModeratorProposal = ({ send, disabled }: { send: Send; disabled: boolean }) => {
   const handlePropose = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -58,14 +48,6 @@ export const ModeratorProposal = ({
         </Text>
         <Button disabled={disabled}>Опубликовать предложение</Button>
       </Form>
-      {room.travellerRequests.map((request) => (
-        <ModeratorAdmission
-          key={request.user.id}
-          request={request}
-          send={send}
-          disabled={disabled}
-        />
-      ))}
     </details>
   );
 };

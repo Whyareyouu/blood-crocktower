@@ -59,7 +59,7 @@ export const StorytellerPanel = ({
       )}
       <GrimoirePlayers players={grimoire.players} />
       <PrivateReminders grimoire={grimoire} name={name} />
-      {!finished && <StorytellerTools room={room} view={view} disabled={disabled} send={send} />}
+      {!finished && <StorytellerTools view={view} disabled={disabled} send={send} />}
       <details>
         <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
           Выданная игрокам информация

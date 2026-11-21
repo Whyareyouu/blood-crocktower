@@ -26,7 +26,12 @@ export const NightResolution = ({
   const step = grimoire.nightQueue?.[grimoire.nightIndex];
   if (!step) return <Text>Ночной порядок завершён. Можно перейти к рассвету.</Text>;
   const player = view.players.find((p) => p.id === step.playerId);
-  const choice = grimoire.choices?.[step.playerId];
+  const saved = grimoire.choices?.[step.playerId];
+  const choice =
+    saved?.kind === 'night_choice' &&
+    (saved.number === grimoire.nightIndex + 1 || (!saved.ability && saved.role === step.role))
+      ? saved
+      : undefined;
 
   const handleNightResolve = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,7 +61,12 @@ export const NightResolution = ({
       <Text>
         Выбор игрока:{' '}
         {choice
-          ? `${roleName(choice.role)}; ${(choice.targets ?? []).map((id) => view.players.find((p) => p.id === id)?.name).join(', ') || 'без целей'}`
+          ? [
+              ...(choice.targets ?? []).map((id) => view.players.find((p) => p.id === id)?.name),
+              choice.ability && choice.role ? roleName(choice.role) : undefined,
+            ]
+              .filter(Boolean)
+              .join(', ') || 'без целей'
           : 'ещё не отправлен'}
         .
       </Text>
@@ -104,7 +114,11 @@ export const NightResolution = ({
       )}
       <label className={'my-4 grid min-w-0 gap-2'}>
         Узнанная или назначаемая роль
-        <Select name="role" defaultValue="" disabled={disabled}>
+        <Select
+          name="role"
+          defaultValue={choice?.ability ? choice.role || '' : ''}
+          disabled={disabled}
+        >
           <RoleOptions optional />
         </Select>
       </label>

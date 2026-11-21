@@ -64,7 +64,7 @@ type ArbitrationView struct {
 	EndDayVoted     bool            `json:"endDayVoted,omitempty"`
 }
 
-const blindPause = "Партия на паузе. Проверьте формулировки и свои заявки. Скрытые обстоятельства не раскрываются. Неразрешимый вопрос требует согласованного исправления."
+const blindPause = "Партия на паузе. Проверьте свой ход или уточните формулировку. Неразрешимый вопрос требует согласованного исправления."
 const blindRule = "Общая трактовка: способность действует при выполнении её условий; опьянение и отравление могут изменить результат. Условный пример: если персонаж получает число, оно относится к моменту срабатывания способности. Это не проверка обстоятельств текущей партии."
 
 func (s *State) programView(id string) *ArbitrationView {
@@ -253,7 +253,7 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 		if err := resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c); err != nil {
 			return err
 		}
-		s.syncProgramWindow(now)
+		s.settleTimedProgram(Command{}, now)
 		return nil
 	}
 	data, err := json.Marshal(s)
@@ -334,12 +334,8 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	}
 	if timing := p.Timing; timing != nil {
 		switch c.Kind {
-		case "night_choice", "clear_orders", "visit_consent":
-			if !s.nightInputOpen(id, now) {
-				return ErrInvalid
-			}
 		case "reaction_choice":
-			if s.isNight() && !s.nightInputOpen(id, now) {
+			if s.isNight() {
 				return ErrInvalid
 			}
 		case "end_day_vote", "nominate", "vote", "exile", "slayer", "ability", "traveler_action", "donate_vote", "gossip", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
@@ -350,7 +346,8 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	}
 	switch c.Kind {
 	case "visit_consent":
-		if !s.isNight() || p.Ready[id] || s.player(c.TargetID) == nil {
+		visitor := s.player(c.TargetID)
+		if !s.isNight() || (p.Timing == nil && p.Ready[id]) || visitor == nil || visitor.Role != "harlot" || visitor.Exiled || visitor.ID == id {
 			return ErrInvalid
 		}
 		if p.Consents == nil {
@@ -380,6 +377,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		if s.isNight() {
 			// Use the same seed and key when retrying the unprocessed step.
 			delete(p.Decisions, s.decisionKey())
+			if p.BlockedStep && p.Timing != nil {
+				p.Timing.Window = nil
+			}
 		}
 		blocked := p.BlockedStep
 		p.BlockedStep = false
@@ -456,14 +456,28 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	}
 	switch c.Kind {
 	case "night_choice":
+		if p.Timing != nil {
+			action := s.availableNightAction(id, now)
+			if action == nil {
+				return ErrInvalid
+			}
+			choice, err := s.playerNightChoice(id, c, *action)
+			if err != nil {
+				return err
+			}
+			return s.useProgramNightAbility(choice)
+		}
 		if !s.isNight() || p.Ready[id] || len(c.Targets) > 5 || len(p.Orders[id]) >= 8 {
 			return ErrInvalid
 		}
 		if c.Ability == "" {
 			c.Ability = c.Role
 		}
-		if RoleType(c.Ability) == "" {
-			return ErrInvalid
+		if c.Ability != actor.ShownRole && c.Ability != s.shownAbility(actor) {
+			owner, action := s.currentNightAction()
+			if id != owner || c.Ability != action.Ability {
+				return ErrDenied
+			}
 		}
 		if err := s.targets(c.Targets, -1, false, ""); err != nil {
 			return err
@@ -485,7 +499,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		p.Orders[id] = append(p.Orders[id], Command{Ability: c.Ability, Targets: c.Targets})
 		return nil
 	case "clear_orders":
-		if !s.isNight() || p.Ready[id] {
+		if !s.isNight() || p.Ready[id] || p.Timing != nil {
 			return ErrInvalid
 		}
 		p.Orders[id] = []Command{}
@@ -751,6 +765,13 @@ func (s *State) programNight() bool {
 		key := s.decisionKey()
 		c, ok := s.Program.Decisions[key]
 		if !ok {
+			if s.Program.Timing != nil {
+				if owner, action := s.nightAction(step); owner != "" {
+					if _, exists := s.programNightOrder(step, owner, action.Ability); !exists {
+						return false
+					}
+				}
+			}
 			var valid bool
 			c, valid = s.programDecision(step, key)
 			if !valid {
@@ -772,6 +793,10 @@ func (s *State) programNight() bool {
 	}
 	s.pauseProgram()
 	return false
+}
+
+func (s *State) programReactionKey(id, role string) string {
+	return fmt.Sprintf("reaction/%d/%s/%s", s.Day, id, role)
 }
 
 func (s *State) programConsequences() bool {
@@ -809,14 +834,20 @@ func (s *State) programConsequences() bool {
 		if role != "sweetheart" && role != "sage" && !(role == "barber" && s.isNight()) {
 			continue
 		}
-		key := fmt.Sprintf("reaction/%d/%s/%s", s.Day, q.ID, role)
+		key := s.programReactionKey(q.ID, role)
 		c, ok := s.Program.Decisions[key]
 		if !ok {
 			var valid bool
-			if role == "barber" && (s.SNV.DeathImpaired[q.ID] || !s.healthy(s.player(q.ID))) {
+			owner, action := s.nightAction(NightStep{q.ID, role})
+			if role == "barber" && owner == "" {
 				c = Command{Kind: "night_resolve"}
 				valid = true
 			} else {
+				if role == "barber" && s.Program.Timing != nil {
+					if _, exists := s.programNightOrder(NightStep{q.ID, role}, owner, action.Ability); !exists {
+						return false
+					}
+				}
 				c, valid = s.programDecision(NightStep{q.ID, role}, key)
 			}
 			if !valid {

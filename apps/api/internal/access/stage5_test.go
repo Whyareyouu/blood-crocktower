@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 	"testing"
 
 	"blood/apps/api/internal/access"
@@ -66,7 +65,7 @@ func TestStage5TwentyPlayerPreparationPersistsTravellerAssignments(t *testing.T)
 	}
 }
 
-func TestStage5ScriptsStartAndTravellerAdmission(t *testing.T) {
+func TestStage5ScriptsRejectLatePlayers(t *testing.T) {
 	for _, script := range []contracts.Script{contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets} {
 		t.Run(string(script), func(t *testing.T) {
 			p, db, ctx := lobbyFixture(t)
@@ -83,72 +82,19 @@ func TestStage5ScriptsStartAndTravellerAdmission(t *testing.T) {
 			_, err = p.StartGame(ctx, "owner", room.Room.Id, "start", access.StartGame{})
 			must(t, err)
 			finishRoleDeal(t, p, ctx, room.Room.Id, "owner")
-			var record access.GameRecord
-			must(t, db.Where(&access.GameRecord{RoomID: room.Room.Id}).Take(&record).Error)
-			record.State.Phase = "day"
-			record.State.Day = 1
-			for i := range record.State.Players {
-				player := &record.State.Players[i]
-				player.Role, player.ShownRole, player.Alignment = "sailor", "sailor", "good"
-				if i == 0 {
-					player.Role, player.ShownRole, player.Alignment = "po", "po", "evil"
-				}
-			}
-			must(t, db.Save(&record).Error)
-			command := game.Command{Kind: "admit_traveler", PlayerID: "bob", Role: "thief", Yes: true, Text: "Подменённое имя"}
-			if _, err := p.GameCommand(ctx, "owner", room.Room.Id, "no-request", command); !errors.Is(err, access.ErrConflict) {
-				t.Fatal("принят игрок без заявки", err)
-			}
-			must(t, p.ApplyTraveller(ctx, "bob", room.Room.Id, false))
-			if _, err := p.GameCommand(ctx, "p1", room.Room.Id, "forbidden", command); !errors.Is(err, access.ErrDenied) {
-				t.Fatal("игрок принял Странника", err)
+			// A request saved by an older version cannot bypass the fixed roster.
+			must(t, db.Create(&access.TravellerRequest{RoomID: room.Room.Id, UserID: "bob"}).Error)
+			command := game.Command{Kind: "admit_traveler", PlayerID: "bob", Role: "thief"}
+			if _, err := p.GameCommand(ctx, "owner", room.Room.Id, "admit", command); !errors.Is(err, access.ErrConflict) {
+				t.Fatal("Рассказчик изменил состав начатой партии", err)
 			}
 			if _, err := p.GameView(ctx, "bob", room.Room.Id); !errors.Is(err, access.ErrDenied) {
-				t.Fatal("заявка открыла Гримуар или комнату", err)
+				t.Fatal("Опоздавший получил доступ к игре", err)
 			}
-			first, err := p.GameCommand(ctx, "owner", room.Room.Id, "admit", command)
+			watcher, err := p.Spectate(ctx, "bob", room.Room.Id)
 			must(t, err)
-			if len(first.Players) != 6 || first.Players[5].Name != "bob" || first.Players[5].TravelerRole != "thief" {
-				t.Fatal("не сохранена публичная роль или имя из БД", first.Players)
-			}
-			repeat, err := access.New(db).GameCommand(ctx, "owner", room.Room.Id, "admit", command)
-			must(t, err)
-			if len(repeat.Players) != 6 {
-				t.Fatal("повтор создал дубликат")
-			}
-			mine, err := p.GameView(ctx, "bob", room.Room.Id)
-			must(t, err)
-			if mine.Grimoire != nil || mine.Self == nil || mine.Self.Alignment != "evil" || mine.Self.Role != "thief" {
-				t.Fatal("неверные права или собственная роль Странника")
-			}
-			other, err := p.GameView(ctx, "p1", room.Room.Id)
-			must(t, err)
-			encoded, err := json.Marshal(other)
-			must(t, err)
-			if strings.Contains(string(encoded), "grimoire") || strings.Contains(string(encoded), "Подменённое") {
-				t.Fatal("чужие секреты или клиентское имя попали в проекцию")
-			}
-			pending, err := p.MyTravellerRequests(ctx, "bob")
-			must(t, err)
-			if len(pending.RoomIds) != 0 {
-				t.Fatal("принятая заявка не удалена")
-			}
-			membership, err := p.View(ctx, "bob", room.Room.Id)
-			must(t, err)
-			if len(membership.Participants) != 7 {
-				t.Fatal("не сохранено членство Странника")
-			}
-			must(t, p.ApplyTraveller(ctx, "eve", room.Room.Id, false))
-			if _, err := p.GameCommand(ctx, "owner", room.Room.Id, "full", game.Command{Kind: "admit_traveler", PlayerID: "eve", Role: "bureaucrat"}); !errors.Is(err, access.ErrConflict) {
-				t.Fatal("превышена вместимость", err)
-			}
-			if _, err := p.View(ctx, "eve", room.Room.Id); !errors.Is(err, access.ErrDenied) {
-				t.Fatal("неуспешный приём создал членство")
-			}
-			requests, err := p.MyTravellerRequests(ctx, "eve")
-			must(t, err)
-			if len(requests.RoomIds) != 1 {
-				t.Fatal("неуспешный приём удалил заявку")
+			if len(watcher.Game.Players) != 5 || watcher.Game.Self != nil || watcher.Game.Grimoire != nil {
+				t.Fatal("Режим зрителя изменил состав или раскрыл скрытые сведения")
 			}
 		})
 	}
