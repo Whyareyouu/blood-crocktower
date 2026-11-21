@@ -32,6 +32,8 @@ for (const [name, mutate] of [
   ['Пропущенный персонаж', (copy) => copy.roles.pop()],
   ['Дубликат вместо другой роли', (copy) => { copy.roles[0] = copy.roles[1]; }],
   ['Экспериментальная роль вместо базовой', (copy) => { copy.roles[0].id = 'alchemist'; }],
+  ['Пропущенный тип способности', (copy) => { delete copy.roles[0].abilityType; }],
+  ['Неизвестный тип способности', (copy) => { copy.roles[0].abilityType = 'unknown'; }],
   ['Перестановка ночных действий', (copy) => copy.nightOrder.otherNight.reverse()],
   ['Неверная индивидуальная позиция', (copy) => { copy.roles.find((r) => r.id === 'imp').night.otherNight = 1; }],
   ['Утерянная повторная метка', (copy) => { copy.roles.find((r) => r.id === 'mathematician').reminders.pop(); }],

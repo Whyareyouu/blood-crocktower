@@ -2,6 +2,15 @@ import type { CatalogRole } from '@shared/api';
 
 export type Role = CatalogRole;
 
+export const abilityTypeLabels: Record<Role['abilityType'], string> = {
+  active: 'Активная способность',
+  passive: 'Пассивная способность',
+  mixed: 'Активная и пассивная способность',
+};
+
+export const describeRoleAbility = (role: Role) =>
+  [abilityTypeLabels[role.abilityType], role.abilityRu].filter(Boolean).join('. ');
+
 export const teams: Record<string, string> = {
   townsfolk: 'Горожане',
   outsider: 'Чужаки',

@@ -28,6 +28,16 @@ func TestCatalogIsPublicAndStoredInDatabase(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil || len(view.Roles) != 99 {
 		t.Fatalf("каталог: err=%v", err)
 	}
+	examples := map[string]contracts.CatalogAbilityType{
+		"fortuneteller": contracts.CatalogAbilityTypeActive,
+		"mayor":         contracts.CatalogAbilityTypePassive,
+		"shabaloth":     contracts.CatalogAbilityTypeMixed,
+	}
+	for _, role := range view.Roles {
+		if want, ok := examples[role.Id]; ok && role.AbilityType != want {
+			t.Errorf("%s: тип способности %q вместо %q", role.Id, role.AbilityType, want)
+		}
+	}
 	if strings.Contains(w.Body.String(), "implementation") {
 		t.Fatal("публичный ответ содержит внутренние метаданные")
 	}

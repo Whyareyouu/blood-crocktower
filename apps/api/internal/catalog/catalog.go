@@ -31,37 +31,82 @@ type RoleRecord struct {
 }
 
 func Seed(tx *gorm.DB) error {
+	dataset, records, err := loadSeed()
+	if err != nil {
+		return err
+	}
+	if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&dataset).Error; err != nil {
+		return err
+	}
+	return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&records).Error
+}
+
+// BackfillAbilityTypes adds the classification to role documents in existing databases.
+func BackfillAbilityTypes(tx *gorm.DB) error {
+	_, source, err := loadSeed()
+	if err != nil {
+		return err
+	}
+	abilityTypes := make(map[string]string, len(source))
+	for _, role := range source {
+		abilityType, _ := role.Document["abilityType"].(string)
+		switch contracts.CatalogAbilityType(abilityType) {
+		case contracts.CatalogAbilityTypeActive, contracts.CatalogAbilityTypePassive, contracts.CatalogAbilityTypeMixed:
+			abilityTypes[role.ID] = abilityType
+		default:
+			return fmt.Errorf("карточка %s: неверный тип способности", role.ID)
+		}
+	}
+	var records []RoleRecord
+	if err := tx.Find(&records).Error; err != nil {
+		return err
+	}
+	for i := range records {
+		record := &records[i]
+		abilityType, ok := abilityTypes[record.ID]
+		if !ok {
+			return fmt.Errorf("карточка %s: отсутствует исходный тип способности", record.ID)
+		}
+		if record.Document["abilityType"] == abilityType {
+			continue
+		}
+		record.Document["abilityType"] = abilityType
+		if err := tx.Select("Document").Updates(record).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func loadSeed() (Dataset, []RoleRecord, error) {
 	var document map[string]any
 	if err := json.Unmarshal(seed, &document); err != nil {
-		return err
+		return Dataset{}, nil, err
 	}
 	roles, ok := document["roles"].([]any)
 	if !ok || len(roles) != 99 {
-		return errors.New("неполный исходный каталог")
+		return Dataset{}, nil, errors.New("неполный исходный каталог")
 	}
 	records := make([]RoleRecord, 0, len(roles))
 	seen := map[string]bool{}
 	for position, item := range roles {
 		role, ok := item.(map[string]any)
 		if !ok {
-			return errors.New("некорректная карточка персонажа")
+			return Dataset{}, nil, errors.New("некорректная карточка персонажа")
 		}
 		id, ok := role["id"].(string)
 		if !ok || id == "" || seen[id] {
-			return errors.New("неверный или повторный идентификатор персонажа")
+			return Dataset{}, nil, errors.New("неверный или повторный идентификатор персонажа")
 		}
 		seen[id] = true
 		records = append(records, RoleRecord{ID: id, Position: position, Document: role})
 	}
 	version, ok := document["rulesetVersion"].(string)
 	if !ok || version == "" {
-		return errors.New("отсутствует версия каталога")
+		return Dataset{}, nil, errors.New("отсутствует версия каталога")
 	}
 	delete(document, "roles")
-	if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&Dataset{ID: "base", RulesetVersion: version, Metadata: document}).Error; err != nil {
-		return err
-	}
-	return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&records).Error
+	return Dataset{ID: "base", RulesetVersion: version, Metadata: document}, records, nil
 }
 
 type Service struct{ db *gorm.DB }

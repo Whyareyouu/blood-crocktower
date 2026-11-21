@@ -7,6 +7,7 @@ const rulesRoot = new URL('../', import.meta.url);
 const phases = ['firstNight', 'otherNight'];
 const systemSteps = new Set(['dusk', 'minioninfo', 'demoninfo', 'dawn']);
 const baseEditions = new Set(['tb', 'bmr', 'snv', 'fabled']);
+const abilityTypes = new Set(['active', 'passive', 'mixed']);
 
 export async function loadRules() {
   const catalog = JSON.parse(await readFile(new URL('apps/api/internal/catalog/data/catalog.json', rulesRoot), 'utf8'));
@@ -45,6 +46,7 @@ export function validateCatalog(catalog, reference) {
       assert.equal(role[key], source[key === 'nameEn' ? 'name' : key], `${role.id}: ${key}`);
     }
     for (const key of ['nameRu', 'abilityRu']) russianText(role[key], `${role.id}: ${key}`);
+    assert.ok(abilityTypes.has(role.abilityType), `${role.id}: неверный тип способности`);
     assert.ok(Array.isArray(role.exceptionsRu) && role.exceptionsRu.length > 0, `${role.id}: нет исключений`);
     role.exceptionsRu.forEach((text) => russianText(text, `${role.id}: исключение`));
     assert.deepEqual(role.reminders.map((item) => item.key), source.reminders ?? [], `${role.id}: изменены метки или их количество`);

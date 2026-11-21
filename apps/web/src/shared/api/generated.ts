@@ -691,12 +691,15 @@ export interface CatalogSource {
   url: string;
 }
 
+export type CatalogAbilityType = "active" | "passive" | "mixed";
+
 export interface CatalogRole {
   id: string;
   nameEn: string;
   nameRu: string;
   edition: string;
   team: string;
+  abilityType: CatalogAbilityType;
   abilityRu: string;
   setup: boolean;
   night: CatalogNight;

@@ -1,4 +1,4 @@
-import type { Role } from '@entities/role';
+import { abilityTypeLabels, type Role } from '@entities/role';
 import { AccordionItem, AccordionTrigger, AccordionContent, Anchor, Text } from '@shared/ui';
 import { editions, teams } from '../../lib/constants';
 
@@ -8,7 +8,9 @@ export const RoleCard = ({ role }: { role: Role }) => (
       <span className="min-w-0">
         <strong className="block">{role.nameRu}</strong>
         <span className="mt-1 block text-sm text-muted-foreground">
-          {role.nameEn} · {teams[role.team]}
+          {[role.nameEn, teams[role.team], abilityTypeLabels[role.abilityType]]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </span>
     </AccordionTrigger>
