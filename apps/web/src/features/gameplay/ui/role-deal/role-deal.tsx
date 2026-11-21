@@ -1,11 +1,13 @@
-import { TowerControl } from 'lucide-react';
+import { useRef } from 'react';
 import type { GameView } from '@shared/api';
 import { useClientState } from '@shared/model';
 import {
   Button,
+  ClocktowerIcon,
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -28,23 +30,28 @@ const DealCard = ({
   const handleTake = () => onTake(index);
 
   return (
-    <div className="aspect-[4/5] min-h-16" aria-hidden={taken || undefined}>
-      {!taken && (
+    <li className="grid min-h-36 min-w-0 min-[651px]:min-h-44">
+      {taken ? (
+        <div className="relative grid content-center rounded-(--radius-6) border border-dashed border-input px-1 text-xs text-muted-foreground">
+          Забрана
+          <span className="absolute inset-x-1 bottom-1 tabular-nums">{index + 1}</span>
+        </div>
+      ) : (
         <Button
           type="button"
           variant="outline"
-          className="relative grid size-full content-center justify-items-center gap-1 rounded-lg border-(--control-border) bg-secondary p-1 text-link after:pointer-events-none after:absolute after:inset-1 after:rounded-sm after:border after:border-(--border) hover:border-ring hover:bg-accent disabled:opacity-80"
+          className="relative grid content-center justify-items-center rounded-(--radius-6) border-(--paper-border) bg-(--role-deal-card-back) p-1 font-normal text-link after:pointer-events-none after:absolute after:inset-1 after:rounded-(--radius-4) after:border after:border-(--border) enabled:hover:border-ring enabled:hover:bg-popover"
           disabled={disabled}
           onClick={handleTake}
           aria-label={`Взять карту №${index + 1}`}
         >
-          <TowerControl className="size-6 sm:size-9" strokeWidth={1.5} aria-hidden="true" />
-          <span className="text-xs tabular-nums" aria-hidden="true">
+          <ClocktowerIcon className="h-11! w-7!" />
+          <span className="absolute inset-x-1 bottom-1 text-xs tabular-nums" aria-hidden="true">
             {index + 1}
           </span>
         </Button>
       )}
-    </div>
+    </li>
   );
 };
 
@@ -64,14 +71,21 @@ export const RoleDeal = ({
   const [dismissed, setDismissed] = useClientState(false);
   const [requested, setRequested] = useClientState(false);
   const [roleSeen, setRoleSeen] = useClientState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
 
   const deal = view.deal;
-  const taken = new Set(Object.values(deal?.taken ?? {}));
+  const assignments = deal?.taken ?? {};
+  const taken = new Set(Object.values(assignments));
   const turn = view.players.find((player) => player.id === deal?.turnId);
   const myTurn = deal?.turnId === userId;
   const inProgress = !!deal?.turnId;
-  const picked = !!deal && Object.hasOwn(deal.taken, userId);
+  const picked = Object.hasOwn(assignments, userId);
   const role = picked && !roleSeen && (inProgress || requested) ? view.self : undefined;
+  const progress = deal ? `Карты выбрали ${taken.size} из ${deal.total}` : '';
+  const next = view.players
+    .filter((player) => player.id !== userId && !Object.hasOwn(assignments, player.id))
+    .toSorted((first, second) => first.seat - second.seat)[0];
 
   const handleTake = (index: number) => {
     if (!myTurn || disabled || picked || taken.has(index)) return;
@@ -80,76 +94,102 @@ export const RoleDeal = ({
   };
 
   const handleOpenChange = (open: boolean) => {
-    if (!open && role) setRoleSeen(true);
-    setDismissed(!open);
+    if (role) {
+      if (!open) setRoleSeen(true);
+    } else {
+      setDismissed(!open);
+    }
   };
 
-  const handleSeen = () => {
-    setRoleSeen(true);
-    if (!inProgress) setDismissed(true);
-  };
+  const handleSeen = () => setRoleSeen(true);
+
+  const focusAfterReveal = () => statusRef.current ?? document.getElementById('game-title') ?? true;
 
   if (!deal || (!inProgress && !role)) return null;
 
   return (
-    <Dialog open={!dismissed} onOpenChange={handleOpenChange}>
+    <Dialog open={!!role || (myTurn && !dismissed)} onOpenChange={handleOpenChange}>
       {inProgress && (
-        <DialogTrigger
-          render={<Button type="button" variant="outline" className="justify-self-start" />}
-        >
-          Раздача ролей
-        </DialogTrigger>
-      )}
-      <DialogContent className="@container max-w-5xl sm:p-8">
-        <DialogHeader>
-          <DialogTitle>{role ? 'Ваша роль' : 'Раздача ролей'}</DialogTitle>
-          {!role && (
-            <DialogDescription>
-              {myTurn
-                ? 'Ваш ход. Выберите одну из закрытых карт.'
-                : `Выбирает игрок №${(turn?.seat ?? 0) + 1} · ${turn?.name ?? 'Игрок'}`}
-            </DialogDescription>
+        <div className="flex flex-wrap items-center gap-3">
+          {myTurn && (
+            <DialogTrigger render={<Button type="button" variant="outline" />}>
+              Выбрать карту
+            </DialogTrigger>
           )}
-        </DialogHeader>
-        {role ? (
-          <>
-            <RoleReveal self={role} />
-            <Button
-              type="button"
-              variant="default"
-              className="justify-self-center"
-              onClick={handleSeen}
-            >
-              {inProgress ? 'К раздаче' : 'К игре'}
-            </Button>
-          </>
-        ) : (
-          <div className="grid justify-items-center gap-4">
-            <Text role="status" className="m-0 text-sm text-muted-foreground tabular-nums">
-              Карты выбрали {taken.size} из {deal.total}
-            </Text>
-            <div
-              className="grid w-full max-w-2xl grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 md:gap-3"
-              aria-label="Закрытые карты"
-            >
-              {Array.from({ length: deal.total }, (_, index) => (
-                <DealCard
-                  key={index}
-                  index={index}
-                  taken={taken.has(index)}
-                  disabled={!myTurn || disabled}
-                  onTake={handleTake}
-                />
-              ))}
-            </div>
-            {error && (
-              <Text role="alert" className="m-0 text-destructive">
-                {error}
+          <Text ref={statusRef} role="status" tabIndex={-1} className="m-0 text-sm tabular-nums">
+            {progress}
+            {turn && !myTurn && ` · Карту выбирает №${turn.seat + 1} · ${turn.name}`}
+          </Text>
+        </div>
+      )}
+      {role ? (
+        <DialogContent className="@container max-w-5xl sm:p-8" finalFocus={focusAfterReveal}>
+          <DialogHeader>
+            <DialogTitle>Ваша роль</DialogTitle>
+          </DialogHeader>
+          <RoleReveal self={role} />
+          <Button
+            type="button"
+            variant="default"
+            className="justify-self-center"
+            onClick={handleSeen}
+          >
+            К игре
+          </Button>
+        </DialogContent>
+      ) : myTurn ? (
+        <DialogContent
+          className="max-w-240 gap-4 border-input bg-background text-center sm:p-4 min-[651px]:p-10!"
+          initialFocus={titleRef}
+        >
+          <DialogHeader className="items-center gap-1 px-10 pt-0 sm:pe-10">
+            {turn && (
+              <Text className="m-0 text-xs">
+                Место №{turn.seat + 1} · {turn.name}
               </Text>
             )}
-          </div>
-        )}
-      </DialogContent>
+            <DialogTitle
+              ref={titleRef}
+              tabIndex={-1}
+              className="font-sans focus-visible:outline-none!"
+            >
+              Ваш ход
+            </DialogTitle>
+            <DialogDescription className="text-sm">
+              {disabled ? 'Выбор карты временно недоступен' : 'Выберите одну из закрытых карт'}
+            </DialogDescription>
+            <Text className="m-0 text-xs tabular-nums">{progress}</Text>
+          </DialogHeader>
+          <ol
+            className="m-0 grid grid-cols-3 gap-2 p-0 min-[651px]:grid-cols-5"
+            aria-label="Карты ролей"
+          >
+            {Array.from({ length: deal.total }, (_, index) => (
+              <DealCard
+                key={index}
+                index={index}
+                taken={taken.has(index)}
+                disabled={disabled}
+                onTake={handleTake}
+              />
+            ))}
+          </ol>
+          {(error || next) && (
+            <DialogFooter className="grid grid-cols-1 justify-items-center gap-2">
+              {error && (
+                <Text role="alert" className="m-0 text-destructive">
+                  {error}
+                </Text>
+              )}
+              {next && (
+                <Text className="m-0 text-xs">
+                  Далее: №{next.seat + 1} · {next.name}
+                </Text>
+              )}
+            </DialogFooter>
+          )}
+        </DialogContent>
+      ) : null}
     </Dialog>
   );
 };
