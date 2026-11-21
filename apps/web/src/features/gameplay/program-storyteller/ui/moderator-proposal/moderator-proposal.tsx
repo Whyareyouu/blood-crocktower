@@ -17,8 +17,8 @@ export const ModeratorProposal = ({ send, disabled }: { send: Send; disabled: bo
 
   return (
     <details>
-      <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
-        Безопасное предложение модератора
+      <summary className="min-h-11 cursor-pointer py-3 text-sm text-link">
+        Предложить исправление
       </summary>
       <Text>
         Предложение публикуется до применения. На голосование отводится 60 секунд; создатель не

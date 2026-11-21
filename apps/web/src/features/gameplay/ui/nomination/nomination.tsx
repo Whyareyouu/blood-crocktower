@@ -61,9 +61,13 @@ export const Nomination = ({
   };
 
   return (
-    <div className="grid min-w-0 gap-2 sm:ms-auto">
+    <div className="grid min-w-0 justify-items-start gap-2">
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger render={<Button type="button" variant="default" disabled={!!reason} />}>
+        <DialogTrigger
+          render={
+            <Button type="button" variant={reason ? 'outline' : 'default'} disabled={!!reason} />
+          }
+        >
           Номинировать
         </DialogTrigger>
         <DialogContent>

@@ -22,7 +22,10 @@ const LobbyContent = ({
   logoutPending: boolean;
   invite?: string;
 }) => {
-  const { connection, online, handleReconnect, error, roomId, watchRoomId } = useLobbyContext();
+  const { connection, online, handleReconnect, error, roomId, watchRoomId, waiting } =
+    useLobbyContext();
+
+  const activeGame = !!roomId && !watchRoomId && !waiting;
 
   return (
     <div className="grid gap-6">
@@ -40,7 +43,7 @@ const LobbyContent = ({
       ) : (
         <RoomBrowser />
       )}
-      {(!online || roomId || watchRoomId || account) && (
+      {!activeGame && (!online || roomId || watchRoomId || account) && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <Text role="status" className="m-0">
             {connection}

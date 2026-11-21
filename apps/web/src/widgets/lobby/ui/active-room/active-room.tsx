@@ -1,8 +1,9 @@
-import { Moon, Sun } from 'lucide-react';
-import { GamePanel, gamePhaseLabel } from '@features/gameplay';
+import { Wifi, WifiOff } from 'lucide-react';
+import { useRef } from 'react';
+import { GameManagement, GamePanel, gamePhaseLabel } from '@features/gameplay';
 import type { GameView } from '@shared/api';
 import { Button, Text, Title } from '@shared/ui';
-import { modes, scripts } from '../../lib/constants';
+import { scripts } from '../../lib/constants';
 import { useLobbyContext } from '../../model/context';
 import { WaitingRoom } from '../waiting-room/waiting-room';
 import { GameCommunication } from '../game-communication/game-communication';
@@ -24,7 +25,10 @@ export const ActiveRoom = () => {
     gameEpochRef,
     setGame,
     handleReconnect,
+    online,
+    connection,
   } = useLobbyContext();
+  const sidebar = useRef<HTMLDivElement>(null);
 
   const handleBack = () => selectRoom('');
 
@@ -36,11 +40,16 @@ export const ActiveRoom = () => {
   };
 
   if (waiting) return <WaitingRoom />;
-  const night = game?.phase === 'first_night' || game?.phase === 'night';
+  const commands = { disabled: blocked, action, change, onView: handleGameView };
 
   return (
-    <section className="grid min-w-0 gap-6" aria-labelledby="room-title" aria-busy={!room}>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border) pb-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <section
+      data-active-game
+      className="grid min-w-0 gap-6"
+      aria-labelledby="room-title"
+      aria-busy={!room}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-(--border) pb-5">
         <div className="min-w-0">
           <Title
             as="h2"
@@ -53,49 +62,71 @@ export const ActiveRoom = () => {
             {room?.room.name ?? 'Загружаем комнату…'}
           </Title>
           {room && (
-            <Text className="mb-0 text-sm text-muted-foreground">
-              {scripts[room.room.script]} · {modes[room.room.mode]} ·{' '}
+            <Text className="mt-1 mb-0 text-xs text-muted-foreground">
+              {scripts[room.room.script]} ·{' '}
               {room.storytellerId === session.user.id
-                ? 'Рассказчик'
+                ? 'Вы — Рассказчик'
                 : game?.arbitration?.moderator
-                  ? 'Игрок · модератор'
-                  : 'Игрок'}
+                  ? 'Вы — игрок и модератор'
+                  : 'Вы — игрок'}
             </Text>
           )}
         </div>
-        {game && (
-          <Text className="m-0 flex items-center gap-2 text-link" role="status">
-            {night ? (
-              <Moon className="size-5 shrink-0" aria-hidden="true" />
-            ) : (
-              <Sun className="size-5 shrink-0" aria-hidden="true" />
-            )}
-            {gamePhaseLabel(game.phase, game.day)}
-          </Text>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          className="sm:col-start-3 sm:justify-self-end"
-          onClick={handleBack}
-        >
-          В каталог
-        </Button>
+        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:ms-auto sm:justify-end">
+          {game && (
+            <Text className="m-0 text-base sm:me-5" role="status">
+              {gamePhaseLabel(game.phase, game.day)}
+            </Text>
+          )}
+          {room && game && (
+            <GameManagement
+              key={roomId}
+              room={room}
+              userId={session.user.id}
+              view={game}
+              connection={commands}
+              container={sidebar}
+              error={error}
+            />
+          )}
+          {online ? (
+            <div
+              className="grid size-11 place-items-center rounded-lg border border-input"
+              role="status"
+              title={connection}
+            >
+              <Wifi className="size-4" aria-hidden="true" />
+              <span className="sr-only">{connection}</span>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              title={connection}
+              aria-label={`${connection}. Повторить подключение`}
+              onClick={handleReconnect}
+            >
+              <WifiOff className="size-4!" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
       </header>
       {room ? (
-        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
+        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8">
           <GamePanel
             key={roomId}
             room={room}
             userId={session.user.id}
             view={game}
-            disabled={blocked}
             error={error}
-            action={action}
-            change={change}
-            onView={handleGameView}
+            connection={commands}
           />
-          <GameCommunication />
+          <div ref={sidebar} className="group relative min-w-0">
+            <div className="group-has-[[data-slot=sheet-content]]:xl:hidden">
+              <GameCommunication />
+            </div>
+          </div>
         </div>
       ) : (
         <div className="grid justify-items-start gap-3 rounded-xl bg-card p-6">
@@ -107,6 +138,11 @@ export const ActiveRoom = () => {
           </Button>
         </div>
       )}
+      <div className="border-t border-dashed border-(--border) pt-2">
+        <Button type="button" variant="ghost" className="text-sm" onClick={handleBack}>
+          В каталог
+        </Button>
+      </div>
     </section>
   );
 };

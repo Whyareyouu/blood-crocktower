@@ -9,6 +9,7 @@ export { Form } from './form';
 export { Title } from './title';
 export { SkipLink } from './skip-link';
 export * from './dialog';
+export * from './sheet';
 export * from './tabs';
 export * from './field';
 export * from './card';

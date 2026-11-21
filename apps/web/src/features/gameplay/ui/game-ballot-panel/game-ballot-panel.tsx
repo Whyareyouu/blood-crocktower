@@ -8,14 +8,12 @@ const CandidateBallot = ({
   userId,
   disabled,
   send,
-  storyteller,
   playing,
 }: {
   view: GameView;
   userId: string;
   disabled: boolean;
   send: Send;
-  storyteller: boolean;
   playing: boolean;
 }) => {
   const ballot = view.ballot!;
@@ -36,8 +34,6 @@ const CandidateBallot = ({
 
   const handleVote = () => send({ kind: 'vote', targetId: ballot.nomineeId, yes: true });
 
-  const handleClose = () => send({ kind: 'advance' });
-
   return (
     <section className="grid gap-3 rounded-xl bg-card p-4" aria-label="Окно голосования">
       <Title as="h4" variant="subtitle" className="m-0">
@@ -57,11 +53,6 @@ const CandidateBallot = ({
           </Text>
         </>
       )}
-      {storyteller && (
-        <Button type="button" variant="outline" disabled={disabled} onClick={handleClose}>
-          Закрыть окно кандидата
-        </Button>
-      )}
     </section>
   );
 };
@@ -76,7 +67,6 @@ export const GameBallotPanel = ({
   publicVoudon,
   view,
   send,
-  storyteller,
 }: {
   ballot: GameBallot;
   name: (id?: string | undefined) => string;
@@ -87,14 +77,9 @@ export const GameBallotPanel = ({
   publicVoudon: boolean;
   view: GameView;
   send: Send;
-  storyteller: boolean;
 }) => {
   const handleVote = () => {
     return send({ kind: 'vote', yes: !ballot.hands[userId] });
-  };
-
-  const handleCountVote = () => {
-    return send({ kind: 'count_vote' });
   };
 
   if (view.candidateVoting && ballot.kind !== 'exile')
@@ -104,7 +89,6 @@ export const GameBallotPanel = ({
         userId={userId}
         disabled={disabled}
         send={send}
-        storyteller={storyteller}
         playing={playing && !finished}
       />
     );
@@ -160,11 +144,6 @@ export const GameBallotPanel = ({
               ' При действующей способности Вудуиста голосуют он и мёртвые без расхода жетонов; действительность способности проверяет сервер.'}
           </Text>
         </div>
-      )}
-      {storyteller && (
-        <Button disabled={disabled} onClick={handleCountVote}>
-          Подсчитать следующий голос
-        </Button>
       )}
     </div>
   );

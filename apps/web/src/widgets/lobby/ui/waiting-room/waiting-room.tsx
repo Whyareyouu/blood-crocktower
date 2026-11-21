@@ -231,10 +231,7 @@ export const WaitingRoom = () => {
               room={room}
               userId={session.user.id}
               view={game}
-              disabled={blocked}
-              action={action}
-              change={change}
-              onView={handleGameView}
+              connection={{ disabled: blocked, action, change, onView: handleGameView }}
             />
           </div>
         </div>

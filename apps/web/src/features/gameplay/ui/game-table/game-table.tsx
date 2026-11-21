@@ -2,7 +2,11 @@ import type { CSSProperties } from 'react';
 import { Moon, Skull, Sun } from 'lucide-react';
 import type { GamePublicPlayer, GameView } from '@shared/api';
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Button,
+  Card,
   Dialog,
   DialogTrigger,
   DialogContent,
@@ -16,8 +20,30 @@ import { useRoleCatalog } from '@entities/role';
 import { gamePhaseLabel } from '../../lib/constants';
 import { useDeadlineClock } from '../../program-storyteller';
 import styles from './night-turn-ring.module.css';
+import portraitOne from './portraits/01.webp';
+import portraitTwo from './portraits/02.webp';
+import portraitThree from './portraits/03.webp';
+import portraitFour from './portraits/04.webp';
+import portraitFive from './portraits/05.webp';
+import portraitSix from './portraits/06.webp';
+import portraitSeven from './portraits/07.webp';
+import portraitEight from './portraits/08.webp';
+import portraitNine from './portraits/09.webp';
+import portraitTen from './portraits/10.webp';
 
 const nightTurnSeconds = 15;
+const portraits = [
+  portraitOne,
+  portraitTwo,
+  portraitThree,
+  portraitFour,
+  portraitFive,
+  portraitSix,
+  portraitSeven,
+  portraitEight,
+  portraitNine,
+  portraitTen,
+];
 
 const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTime: string }) => {
   const remaining = useDeadlineClock(expiresAt, serverTime, true);
@@ -51,14 +77,16 @@ const GameSeat = ({
 
   const angle = (player.seat / Math.max(count, 1)) * Math.PI * 2 - Math.PI / 2;
   const position = {
-    '--seat-x': `${50 + 42 * Math.cos(angle)}%`,
-    '--seat-y': `${50 + 42 * Math.sin(angle)}%`,
+    '--seat-x': `${50 + 36 * Math.cos(angle)}%`,
+    '--seat-y': `${50 + 40.5 * Math.sin(angle)}%`,
   } as CSSProperties;
+  const portrait = portraits[player.seat % portraits.length];
+  const inactive = !player.alive || player.exiled;
 
   return (
     <li
       style={position}
-      className={`min-w-0 text-center ${count <= 12 ? '@min-[40rem]:absolute @min-[40rem]:left-(--seat-x) @min-[40rem]:top-(--seat-y) @min-[40rem]:w-20 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
+      className={`min-w-0 text-center ${count <= 12 ? '@min-[40rem]:absolute @min-[40rem]:left-(--seat-x) @min-[40rem]:top-(--seat-y) @min-[40rem]:w-26 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
     >
       <Dialog>
         <DialogTrigger
@@ -66,30 +94,34 @@ const GameSeat = ({
             <Button
               variant="ghost"
               type="button"
-              className="grid w-full justify-items-center gap-2 px-1 py-2"
+              className="grid w-full justify-items-center gap-1 px-1 py-2 font-normal hover:bg-transparent hover:text-link"
               aria-label={`Место ${player.seat + 1}: ${player.name}. ${player.exiled ? 'Изгнан' : player.alive ? 'Жив' : 'Мёртв'}. Открыть сведения`}
             />
           }
         >
           <span
-            className={`relative grid size-12 place-items-center rounded-full border border-solid border-(--control-border) font-heading text-2xl ${player.alive ? 'bg-secondary' : 'bg-background text-muted-foreground'}`}
+            className="relative grid size-13 place-items-center @min-[40rem]:size-(--seat-portrait-size)"
             aria-hidden="true"
           >
             {nightTurnEnd && serverTime && (
               <NightTurnRing key={nightTurnEnd} expiresAt={nightTurnEnd} serverTime={serverTime} />
             )}
-            {player.alive ? (
-              player.name.slice(0, 1).toLocaleUpperCase('ru')
-            ) : (
-              <Skull className="size-6" />
-            )}
-            <span
-              className={`absolute grid place-items-center rounded-full bg-background font-sans text-xs tabular-nums ${nightTurnEnd ? '-start-3.5 -top-3.5 size-5' : '-start-2 -top-2 size-6'}`}
+            <Avatar
+              className={`size-full border border-link ${inactive ? '[&_img]:opacity-50 [&_img]:grayscale' : ''}`}
             >
+              {portrait && <AvatarImage src={portrait.src} alt="" />}
+              <AvatarFallback>{player.name.slice(0, 1).toLocaleUpperCase('ru')}</AvatarFallback>
+            </Avatar>
+            {inactive && (
+              <span className="absolute end-0 bottom-0 grid size-7 place-items-center rounded-full border border-input bg-background">
+                <Skull className="size-4!" />
+              </span>
+            )}
+            <span className="absolute -start-2 -top-1 grid size-7 place-items-center rounded-full border border-input bg-background text-xs tabular-nums">
               {player.seat + 1}
             </span>
           </span>
-          <span className="block max-w-full truncate text-sm" title={player.name}>
+          <span className="block max-w-full truncate text-xs" title={player.name}>
             {player.name}
           </span>
         </DialogTrigger>
@@ -119,30 +151,22 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
     night && timer?.kind === 'night_turn' && !view.arbitration?.paused ? timer : undefined;
   const nominees = view.nominees ?? [];
   const seats = Math.max(...view.players.map((player) => player.seat + 1), 1);
+  const gathering = view.phase === 'nominations' && !view.ballot;
+  const ring = seats <= 12 && view.players.length > 0;
 
   const name = (id: string) => view.players.find((player) => player.id === id)?.name ?? 'Участник';
 
   return (
-    <section
-      className="@container min-w-0 rounded-xl bg-card p-4 sm:p-6"
-      aria-label="Городская площадь"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Title as="h3" variant="subsection" className="sr-only">
-          Городская площадь
-        </Title>
-        <Text className="m-0 text-sm text-muted-foreground">
-          Живы {view.players.filter((player) => player.alive && !player.exiled).length} из{' '}
-          {view.players.length}
+    <section className="@container min-w-0" aria-label="Городская площадь">
+      <div className={`relative grid gap-4 ${ring ? '@min-[40rem]:min-h-154' : ''}`}>
+        <Text
+          className={`m-0 text-sm text-muted-foreground ${ring ? '@min-[40rem]:absolute @min-[40rem]:start-0 @min-[40rem]:top-0' : ''}`}
+        >
+          Игроков за столом: {view.players.length}
         </Text>
-      </div>
-      <Text className="sr-only">
-        Выберите место, чтобы прочитать полное имя и публичное состояние.
-      </Text>
-      <div className={`relative ${seats <= 12 ? '@min-[40rem]:aspect-[6/5]' : ''}`}>
         {view.players.length ? (
           <ol
-            className={`m-0 grid list-none grid-cols-2 gap-3 p-0 @min-[24rem]:grid-cols-4 ${seats <= 12 ? '@min-[40rem]:block' : ''}`}
+            className={`m-0 grid list-none grid-cols-3 gap-2 p-0 @min-[24rem]:grid-cols-4 ${ring ? '@min-[40rem]:block' : ''}`}
             aria-label="Участники по местам"
           >
             {[...view.players]
@@ -162,9 +186,10 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
         ) : (
           <Text role="status">Рассадка ещё не получена. Дождитесь обновления партии.</Text>
         )}
-        <section
-          className={`mt-6 grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-background p-2 sm:p-4 ${seats <= 12 ? '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:mt-0 @min-[40rem]:max-h-72 @min-[40rem]:w-72 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
+        <Card
+          role="region"
           aria-label="Состояние площади"
+          className={`grid gap-3 border-input p-4 sm:p-5 ${ring ? '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:w-[min(20rem,40%)] @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2' : ''}`}
         >
           {showPhase && (
             <div className="flex items-center justify-center gap-2 text-link">
@@ -176,13 +201,20 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
             <Text className="m-0 text-center">Сейчас: {name(view.ballot.nomineeId)}</Text>
           )}
           {nominees.length ? (
-            <div
-              className="min-h-0 max-h-40 overflow-y-auto overscroll-contain"
-              role="region"
-              tabIndex={0}
-              aria-label="Номинанты по местам, список прокручивается"
-            >
-              <ol className="m-0 grid list-none gap-2 p-0">
+            <>
+              <div className="grid justify-items-center gap-1 pb-1">
+                {!showPhase && (
+                  <Text className="m-0 text-xs text-muted-foreground">День {view.day}</Text>
+                )}
+                <Title as="h3" variant="section" className="text-center">
+                  Номинанты · {nominees.length}
+                </Title>
+              </div>
+              <ol
+                className="m-0 grid max-h-40 list-none gap-2 overflow-y-auto overscroll-contain p-0"
+                aria-label="Номинанты по местам"
+                tabIndex={nominees.length > 4 ? 0 : undefined}
+              >
                 {[...nominees]
                   .sort(
                     (a, b) =>
@@ -192,25 +224,28 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
                   .map((candidate) => (
                     <li
                       key={candidate.nomineeId}
-                      className="flex min-w-0 flex-wrap items-center gap-1 text-sm sm:gap-2"
+                      className="flex min-w-0 items-center gap-2 rounded-md bg-secondary/40 pe-2 text-sm aria-[current=step]:bg-secondary"
                       aria-current={
                         view.ballot?.nomineeId === candidate.nomineeId ? 'step' : undefined
                       }
                     >
-                      <span className="shrink-0 tabular-nums">
-                        №{(view.players.find((p) => p.id === candidate.nomineeId)?.seat ?? 0) + 1}
-                      </span>
                       <Dialog>
                         <DialogTrigger
                           render={
                             <Button
                               type="button"
                               variant="ghost"
-                              className="min-w-11 flex-1 justify-start px-1 text-sm"
+                              className="min-h-8.5 min-w-0 flex-1 justify-start gap-1 rounded-md px-3 py-1 text-start text-sm font-normal focus-visible:-outline-offset-2"
                               title={name(candidate.nomineeId)}
                             />
                           }
                         >
+                          <span className="shrink-0 tabular-nums">
+                            №
+                            {(view.players.find((p) => p.id === candidate.nomineeId)?.seat ?? 0) +
+                              1}{' '}
+                            ·
+                          </span>
                           <span className="truncate">{name(candidate.nomineeId)}</span>
                         </DialogTrigger>
                         <DialogContent>
@@ -227,17 +262,20 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
                           </DialogHeader>
                         </DialogContent>
                       </Dialog>
-                      <span className="ms-auto shrink-0 tabular-nums">
-                        {candidate.completed
-                          ? candidate.votes
-                          : view.ballot?.nomineeId === candidate.nomineeId
-                            ? '←'
-                            : '—'}
-                      </span>
+                      {(candidate.completed || view.ballot?.nomineeId === candidate.nomineeId) && (
+                        <span className="ms-auto shrink-0 tabular-nums">
+                          {candidate.completed ? candidate.votes : '←'}
+                        </span>
+                      )}
                     </li>
                   ))}
               </ol>
-            </div>
+              {gathering && (
+                <Text className="m-0 pt-1 text-center text-xs text-muted-foreground">
+                  Голосование ещё не началось
+                </Text>
+              )}
+            </>
           ) : (
             <Text className="m-0 text-center text-sm text-muted-foreground">
               {night
@@ -247,13 +285,14 @@ export const GameTable = ({ view, showPhase = true }: { view: GameView; showPhas
                   : 'Обсудите события с городом.'}
             </Text>
           )}
-          {view.blockId && (
+          {(view.blockId || view.tied) && (
             <Text className="m-0 text-center text-sm">
-              Больше всего голосов: {name(view.blockId)} · {view.blockVotes}
-              {view.tied ? ' · равенство, казни нет' : ''}
+              {view.tied
+                ? 'Равенство голосов, казни пока нет.'
+                : `Больше всего голосов: ${name(view.blockId ?? '')} · ${view.blockVotes}`}
             </Text>
           )}
-        </section>
+        </Card>
       </div>
     </section>
   );
