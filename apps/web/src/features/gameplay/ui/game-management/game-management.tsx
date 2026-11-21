@@ -138,10 +138,12 @@ export const GameManagement = ({
               <Button
                 type="button"
                 variant="outline"
-                disabled={privateDisabled}
+                disabled={connection.disabled}
                 onClick={handleSkipPhase}
               >
-                {devPhase === 'night' ? 'Пропустить ночь' : 'Пропустить день'}
+                {devPhase === 'night'
+                  ? 'Завершить ночь принудительно'
+                  : 'Завершить день принудительно'}
               </Button>
             )}
             <Dialog>

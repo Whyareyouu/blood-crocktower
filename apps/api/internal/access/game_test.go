@@ -128,15 +128,23 @@ func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
 	if _, err := dev.GameCommand(ctx, testPlayer, id, "skip-user", game.Command{Kind: "dev_skip_night"}); !errors.Is(err, access.ErrDenied) {
 		t.Fatal("Игрок получил право пропуска фазы", err)
 	}
+	must(t, dev.RecoverGames(ctx))
 	view, err = dev.GameCommand(ctx, "owner", id, "skip-night", game.Command{Kind: "dev_skip_night"})
 	must(t, err)
-	if view.Phase != "day" || view.NightTurnSeat != 0 {
-		t.Fatal("Пропуск ночи должен открыть обсуждение")
+	if view.Phase != "day" || view.NightTurnSeat != 0 || view.RecoveryPaused || view.Arbitration.Paused {
+		t.Fatal("Принудительное завершение восстановленной ночи должно открыть обсуждение")
+	}
+	view, err = dev.GameCommand(ctx, "owner", id, "propose", game.Command{
+		Kind: "propose", Ability: "review", Text: "Уточнение", Reason: "Проверка завершения фазы",
+	})
+	must(t, err)
+	if !view.Arbitration.Paused || len(view.Arbitration.Proposals) != 1 || view.Arbitration.Proposals[0].Status != "pending" {
+		t.Fatal("Голосование об исправлении не открыто")
 	}
 	view, err = dev.GameCommand(ctx, "owner", id, "skip-day", game.Command{Kind: "dev_skip_day"})
 	must(t, err)
-	if view.Phase != "night" || view.Day != 3 {
-		t.Fatal("Пропуск дня должен открыть следующую ночь")
+	if view.Phase != "night" || view.Day != 3 || view.Arbitration.Paused || view.Arbitration.Proposals[0].Status != "rejected" {
+		t.Fatal("Принудительное завершение дня должно закрыть голосование и открыть следующую ночь")
 	}
 }
 
