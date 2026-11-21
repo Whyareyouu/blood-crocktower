@@ -339,6 +339,9 @@
         "canFillDevLobby": {
           "type": "boolean"
         },
+        "canSkipDevPhases": {
+          "type": "boolean"
+        },
         "storytellerId": {
           "type": "string",
           "minLength": 1,
@@ -1543,7 +1546,9 @@
             "visit_consent",
             "proposal_vote",
             "take_card",
-            "end_day_vote"
+            "end_day_vote",
+            "dev_skip_day",
+            "dev_skip_night"
           ]
         },
         "playerId": {
@@ -2041,6 +2046,11 @@
         },
         "recoveryPaused": {
           "type": "boolean"
+        },
+        "nightTurnSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
         },
         "phase": {
           "type": "string",

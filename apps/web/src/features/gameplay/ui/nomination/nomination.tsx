@@ -58,17 +58,19 @@ export const Nomination = ({
     ? 'Партия завершена.'
     : !me?.alive || me.exiled
       ? 'Номинировать могут только живые участники.'
-      : view.phase !== 'nominations' || (expiresAt && remaining === 0)
-        ? 'Номинации сейчас закрыты.'
-        : disabled
-          ? 'Дождитесь возобновления партии или завершения текущего действия.'
-          : used
-            ? 'Вы уже использовали дневную номинацию.'
-            : view.pending
-              ? 'Дождитесь решения Рассказчика по текущей заявке.'
-              : !view.players.some(canTarget)
-                ? 'Сейчас некого номинировать.'
-                : '';
+      : view.phase === 'day'
+        ? 'Номинации откроются после дневного обсуждения.'
+        : view.phase !== 'nominations' || (expiresAt && remaining === 0)
+          ? 'Номинации сейчас закрыты.'
+          : disabled
+            ? 'Дождитесь возобновления партии или завершения текущего действия.'
+            : used
+              ? 'Вы уже использовали дневную номинацию.'
+              : view.pending
+                ? 'Дождитесь решения Рассказчика по текущей заявке.'
+                : !view.players.some(canTarget)
+                  ? 'Сейчас некого номинировать.'
+                  : '';
   const candidate = view.players.find((player) => player.id === target);
 
   const handleOpen = (value: boolean) => {

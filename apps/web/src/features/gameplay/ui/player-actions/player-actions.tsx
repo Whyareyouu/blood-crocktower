@@ -53,6 +53,7 @@ export const PlayerActions = ({
 
   const player = view.players.find((item) => item.id === userId);
   const information = view.self?.information ?? [];
+  const results = resultStart === null ? [] : information.slice(resultStart);
 
   useEffect(() => {
     if (open && resultStart !== null) resultHeading.current?.focus();
@@ -68,7 +69,9 @@ export const PlayerActions = ({
         : disabled || (view.arbitration?.paused && !action && !allowClarification)
           ? 'Дождитесь возобновления партии или завершения текущего действия.'
           : !ability || (expiresAt && remaining === 0) || (ability === 'slayer' && view.pending)
-            ? 'Сейчас способность недоступна.'
+            ? player?.alive === false && !ability
+              ? 'Способность недоступна после смерти.'
+              : 'Сейчас способность недоступна.'
             : '';
   const structured = ability === 'artist' || ability === 'savant' || ability === 'gossip';
   const ordinary = ability === 'slayer' || ability === 'juggler' || ability === 'moonchild';
@@ -82,7 +85,7 @@ export const PlayerActions = ({
     if (reason) return;
     const before = information.length;
     send(command, (updated) => {
-      if ((updated.self?.information.length ?? 0) > before) {
+      if (command.kind === 'night_choice' || (updated.self?.information.length ?? 0) > before) {
         setResultStart(before);
       } else {
         setOpen(false);
@@ -122,9 +125,15 @@ export const PlayerActions = ({
           {resultStart !== null ? (
             <div className="grid gap-3">
               <Title as="h3" variant="subtitle" className="m-0" tabIndex={-1} ref={resultHeading}>
-                Личные сведения
+                {results.length ? 'Личные сведения' : 'Ход принят'}
               </Title>
-              <InformationList information={information.slice(resultStart)} name={name} />
+              {results.length ? (
+                <InformationList information={results} name={name} />
+              ) : (
+                <Text className="m-0 text-sm text-muted-foreground">
+                  Итоги ночи объявляются на рассвете.
+                </Text>
+              )}
             </div>
           ) : ability ? (
             <section className="grid min-w-0 gap-4" aria-label="Действие способности">

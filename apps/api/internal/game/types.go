@@ -175,6 +175,7 @@ type View struct {
 	Fabled          []string         `json:"fabled,omitempty"`
 	Phase           string           `json:"phase"`
 	Day             int              `json:"day"`
+	NightTurnSeat   int              `json:"nightTurnSeat,omitempty"`
 	Players         []PublicPlayer   `json:"players"`
 	History         []PublicEvent    `json:"history"`
 	Ballot          *Ballot          `json:"ballot,omitempty"`

@@ -711,6 +711,12 @@ func (s *State) bmrDusk() error {
 		s.finish("good")
 		return nil
 	}
+	s.bmrRolloverDay()
+	return nil
+}
+
+func (s *State) bmrRolloverDay() {
+	b := s.bmr()
 	kept := []BMREffect{}
 	for _, e := range b.Effects {
 		if e.UntilDusk > s.Day {
@@ -725,7 +731,6 @@ func (s *State) bmrDusk() error {
 	b.Woke = map[string]bool{}
 	b.GoonChosen = map[string]bool{}
 	b.PacifistSaved = map[string]bool{}
-	return nil
 }
 func (s *State) bmrDawn() {
 	if s.BMR == nil {

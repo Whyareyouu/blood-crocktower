@@ -111,7 +111,7 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 		case "imp":
 			minions := []string{}
 			for _, q := range players {
-				if q.Alive && RoleType(q.Role) == "minion" {
+				if q.Alive && !q.Exiled && RoleType(q.Role) == "minion" {
 					minions = append(minions, q.ID)
 				}
 			}

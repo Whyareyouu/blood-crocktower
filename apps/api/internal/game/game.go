@@ -268,6 +268,9 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	if s.Winner != "" {
 		return invalid("Партия завершена.")
 	}
+	if !storyteller && !s.canUseDayAbilityCommand(actor, c.Kind) {
+		return invalid("Способность недоступна после смерти.")
+	}
 	if handled, err := s.fabledContestCommand(actor, storyteller, c); handled {
 		return err
 	}
@@ -411,17 +414,7 @@ func (s *State) advance() error {
 		if s.NightIndex < len(s.NightQueue) {
 			return invalid("Ночные действия ещё не разрешены.")
 		}
-		s.bmrDawn()
-		s.Phase = "dawn"
-		for i := range s.Players {
-			p := &s.Players[i]
-			if p.PublicAlive && !p.Alive {
-				p.PublicAlive = false
-				s.event("death", p.ID, "", "")
-			}
-			p.Protected = false
-		}
-		s.checkVictory()
+		s.announceDawn()
 	case "dawn":
 		s.Phase = "day"
 		s.ExecutedID = ""
@@ -439,6 +432,9 @@ func (s *State) advance() error {
 		}
 		return invalid("Сначала завершите подсчёт голосов.")
 	case "execution":
+		if s.Program != nil && s.Program.Timing != nil {
+			s.discardDayAbilityChoices()
+		}
 		if s.BlockID != "" && !s.Tied {
 			s.execute(s.player(s.BlockID))
 		}
@@ -466,27 +462,45 @@ func (s *State) advance() error {
 				}
 			}
 		}
-		s.Day++
-		s.extraDusk()
-		s.Phase = "night"
-		s.BlockID = ""
-		s.BlockVotes = 0
-		s.Tied = false
-		s.Nominated = map[string]bool{}
-		s.Nominators = map[string]bool{}
-		s.Nominees = nil
-		s.RoundVotes = nil
-		s.Choices = map[string]Command{}
-		s.RavenkeeperID = ""
-		for i := range s.Players {
-			s.Players[i].Poisoned = false
-			s.Players[i].Protected = false
-		}
-		s.buildNight(false)
+		s.beginNight()
 	default:
 		return invalid("Фаза ещё не завершена.")
 	}
 	return nil
+}
+
+func (s *State) announceDawn() {
+	s.bmrDawn()
+	s.Phase = "dawn"
+	for i := range s.Players {
+		p := &s.Players[i]
+		if p.PublicAlive && !p.Alive {
+			p.PublicAlive = false
+			s.event("death", p.ID, "", "")
+		}
+		p.Protected = false
+	}
+	s.checkVictory()
+}
+
+func (s *State) beginNight() {
+	s.Day++
+	s.extraDusk()
+	s.Phase = "night"
+	s.BlockID = ""
+	s.BlockVotes = 0
+	s.Tied = false
+	s.Nominated = map[string]bool{}
+	s.Nominators = map[string]bool{}
+	s.Nominees = nil
+	s.RoundVotes = nil
+	s.Choices = map[string]Command{}
+	s.RavenkeeperID = ""
+	for i := range s.Players {
+		s.Players[i].Poisoned = false
+		s.Players[i].Protected = false
+	}
+	s.buildNight(false)
 }
 func (s *State) finish(winner string) {
 	// A terminal night has no later dawn. Announce its deaths before victory,
@@ -534,6 +548,9 @@ func Project(s *State, userID string, storyteller bool) View {
 	v.Deal = s.Deal
 	if s.Deal != nil && s.Deal.TurnID != "" {
 		v.Phase = "role_deal"
+	}
+	if userID != "" {
+		v.NightTurnSeat = s.publicNightTurnSeat()
 	}
 	v.Nominees = append([]Nominee{}, s.Nominees...)
 	v.VoteTargetID = s.RoundVotes[userID]

@@ -79,6 +79,7 @@ export interface RoomView {
   room: RoomSummary;
   participants: Array<Participant>;
   canFillDevLobby?: boolean;
+  canSkipDevPhases?: boolean;
   storytellerId?: string;
   travellerRequests: Array<TravellerApplication>;
 }
@@ -363,7 +364,7 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "dev_skip_day" | "dev_skip_night";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -476,6 +477,7 @@ export interface GameResult {
 export interface GameView {
   result?: GameResult;
   recoveryPaused?: boolean;
+  nightTurnSeat?: number;
   phase: string;
   day: number;
   players: Array<GamePublicPlayer>;

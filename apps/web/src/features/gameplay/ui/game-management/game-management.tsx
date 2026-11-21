@@ -45,6 +45,12 @@ export const GameManagement = ({
   const night = view.phase === 'first_night' || view.phase === 'night';
   const phase = gamePhaseLabel(view.phase, view.day);
   const ballot = view.ballot;
+  const devPhase =
+    night || view.phase === 'dawn'
+      ? 'night'
+      : ['day', 'nominations', 'voting', 'execution', 'dusk'].includes(view.phase)
+        ? 'day'
+        : undefined;
 
   const name = (id?: string) => view.players.find((player) => player.id === id)?.name ?? '—';
 
@@ -53,6 +59,10 @@ export const GameManagement = ({
   const handleCloseBallot = () => send({ kind: 'advance' });
 
   const handleCountVote = () => send({ kind: 'count_vote' });
+
+  const handleSkipPhase = () => {
+    if (devPhase) send({ kind: devPhase === 'night' ? 'dev_skip_night' : 'dev_skip_day' });
+  };
 
   return (
     <Sheet modal="trap-focus">
@@ -106,6 +116,19 @@ export const GameManagement = ({
           >
             Продолжить восстановленную партию
           </Button>
+        )}
+        {room.canSkipDevPhases && devPhase && !view.winner && !view.deal?.turnId && (
+          <div className="grid gap-2">
+            <Text className="m-0 text-xs text-muted-foreground">Режим разработки</Text>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={privateDisabled}
+              onClick={handleSkipPhase}
+            >
+              {devPhase === 'night' ? 'Пропустить ночь' : 'Пропустить день'}
+            </Button>
+          </div>
         )}
         {programModerator && (
           <>

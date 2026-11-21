@@ -13,7 +13,6 @@ import (
 	"blood/apps/api/internal/access"
 	"blood/apps/api/internal/contracts"
 	"blood/apps/api/internal/game"
-	"github.com/coder/websocket"
 )
 
 // Random setup is checked before installing a reproducible role composition.
@@ -138,7 +137,18 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if !strings.Contains(string(response), `"type":"ack"`) {
 				t.Fatal(string(response))
 			}
-			readLive(t, connection, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
+			readWatchView := func() game.View {
+				t.Helper()
+				payload := readLive(t, connection, func(kind string, _ json.RawMessage) bool { return kind == "game.snapshot" })
+				var snapshot struct {
+					View game.View `json:"view"`
+				}
+				if err := json.Unmarshal(payload, &snapshot); err != nil {
+					t.Fatal(err)
+				}
+				return snapshot.View
+			}
+			previous := readWatchView()
 			exchange(t, connection, command("ping", `{}`))
 			order := game.Command{Kind: "night_choice", Ability: "monk", Targets: []string{users[0]}}
 			request(watcher, base+"/game/commands", order, 409)
@@ -169,14 +179,12 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 			if private.Self.NightAction != nil || private.Arbitration.Timer != nil {
 				t.Fatal("Исполненный ход остался доступным")
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			if err = connection.Write(ctx, websocket.MessageText, []byte(command("ping", `{}`))); err != nil {
-				t.Fatal(err)
+			next := readWatchView()
+			if next.NightTurnSeat == 0 || next.NightTurnSeat == previous.NightTurnSeat || next.NightTurnSeat != private.NightTurnSeat {
+				t.Fatal("Наблюдатель не получил номер следующего игрока", previous.NightTurnSeat, next.NightTurnSeat)
 			}
-			_, frame, err := connection.Read(ctx)
-			cancel()
-			if err != nil || !strings.Contains(string(frame), `"type":"pong"`) {
-				t.Fatalf("Чужой выбор изменил проекцию: %s %v", frame, err)
+			if next.Arbitration.Timer != nil || next.Self.NightAction != nil || len(next.Self.Information) != len(previous.Self.Information) {
+				t.Fatal("Наблюдатель получил таймер, форму или результат чужого хода")
 			}
 			policy := access.New(db)
 			read := func() *game.View {

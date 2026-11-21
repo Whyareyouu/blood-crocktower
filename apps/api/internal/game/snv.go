@@ -797,9 +797,10 @@ func (s *State) snvPending() bool {
 	if s.SNV == nil {
 		return false
 	}
+	timed := s.Program != nil && s.Program.Timing != nil
 	for id, role := range s.SNV.Reactions {
 		p := s.player(id)
-		if role == "sweetheart" || role == "sage" || (role == "klutz" && p != nil && !p.PublicAlive) {
+		if role == "sweetheart" || role == "sage" || (!timed && role == "klutz" && p != nil && !p.PublicAlive) {
 			return true
 		}
 	}
@@ -920,7 +921,7 @@ func (s *State) snvCommand(actor *Player, st bool, c Command) (bool, error) {
 		if p == nil || !s.isDay() || (c.Role != "artist" && c.Role != "savant") {
 			return true, invalid("Укажите дневную способность и её получателя.")
 		}
-		if s.snvAbility(p) != c.Role || !p.Alive {
+		if s.snvAbility(p) != c.Role || (!p.Alive && !s.retainsAbilityAfterDeath(p)) {
 			return true, nil
 		}
 		if c.Role == "artist" {

@@ -62,6 +62,15 @@ func TestSNVRoles(t *testing.T) {
 		if s.player("0").Role != "fanggu" || s.player("0").Alignment != "evil" || s.player("4").Role != "snakecharmer" || s.player("4").Alignment != "good" || s.healthy(s.player("4")) {
 			t.Fatal("Обмен и постоянное отравление не применены")
 		}
+		for id, role := range map[string]string{"0": "fanggu", "4": "snakecharmer"} {
+			self := Project(s, id, false).Self
+			if self.Role != role || len(self.Information) == 0 || self.Information[0].Role != "role_change" || self.Information[0].LearnedRole != role {
+				t.Fatal("Игрок не получил личное извещение о смене роли")
+			}
+		}
+		if len(Project(s, "2", false).Self.Information) != 0 {
+			t.Fatal("Обмен раскрыт другому игроку")
+		}
 	})
 	t.Run("mathematician", func(t *testing.T) {
 		s := snvFixture("mathematician", "witch", "dreamer", "sage", "fanggu")
@@ -263,6 +272,12 @@ func TestSNVRoles(t *testing.T) {
 		snvRun(t, s, "0", "fanggu", Command{Targets: []string{"2"}})
 		if s.player("0").Alive || !s.player("2").Alive || s.player("2").Role != "fanggu" || s.player("2").Alignment != "evil" || !s.SNV.FangGuJumped || s.snvPending() {
 			t.Fatal("Переход Фан Гу ошибочно убил Изгоя или вызвал Красотку")
+		}
+		self := Project(s, "2", false).Self
+		if self.Role != "fanggu" || self.Alignment != "evil" || len(self.Information) != 2 ||
+			self.Information[0].LearnedRole != "fanggu" || self.Information[1].Role != "alignment_change" ||
+			len(Project(s, "4", false).Self.Information) != 0 {
+			t.Fatal("Новый Фан Гу должен лично узнать роль и сторону")
 		}
 		for _, step := range s.NightQueue {
 			if step.PlayerID == "2" && step.Role == "fanggu" {
