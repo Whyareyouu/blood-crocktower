@@ -209,7 +209,7 @@ func (s *State) bmrRevive(p *Player) {
 				current = s.NightQueue[s.NightIndex].Role
 			}
 			if position[role] > position[current] {
-				s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: role})
+				s.snvInsertStep(p.ID, role)
 				start := s.NightIndex + 1
 				if start < len(s.NightQueue) {
 					sort.SliceStable(s.NightQueue[start:], func(i, j int) bool {
@@ -473,6 +473,10 @@ func (s *State) bmrNight(p *Player, role string, c Command) (bool, error) {
 		}
 	case "zombuul", "pukka", "shabaloth", "po":
 		return true, s.bmrDemon(p, role, c)
+	case "tinker":
+		if s.Program != nil && c.Yes && s.active(p) && s.aliveCount() > 3 {
+			return true, s.kill(p, "tinker", false, "")
+		}
 	default:
 		return false, nil
 	}
@@ -539,14 +543,8 @@ func (s *State) bmrDemon(p *Player, role string, c Command) error {
 		return err
 	}
 	if role == "shabaloth" && c.TargetID != "" {
-		valid := false
-		for _, id := range b.Shabaloth[p.ID] {
-			if id == c.TargetID {
-				valid = true
-			}
-		}
-		q := s.player(c.TargetID)
-		if !valid || q == nil || q.Alive {
+		q := s.shabalothRevivalTarget(p, c.TargetID)
+		if q == nil {
 			return invalid("Воскресить можно мёртвую цель прошлой ночи.")
 		}
 		if s.healthy(p) {
@@ -554,12 +552,18 @@ func (s *State) bmrDemon(p *Player, role string, c Command) error {
 		}
 	}
 	if role == "shabaloth" {
-		b.Shabaloth[p.ID] = append([]string{}, c.Targets...)
+		delete(b.Shabaloth, p.ID)
 	}
 	for _, id := range c.Targets {
 		q := s.player(id)
 		s.bmrChoose(p, q)
-		if s.healthy(p) && q.Alive && !q.Protected && !(s.ability(q) == "soldier" && s.active(q)) {
+		if !s.healthy(p) {
+			continue
+		}
+		if role == "shabaloth" {
+			b.Shabaloth[p.ID] = append(b.Shabaloth[p.ID], id)
+		}
+		if q.Alive && !q.Protected && !(s.ability(q) == "soldier" && s.active(q)) {
 			if err := s.kill(q, "demon", false, ""); err != nil {
 				return err
 			}
@@ -570,6 +574,31 @@ func (s *State) bmrDemon(p *Player, role string, c Command) error {
 	}
 	return nil
 }
+func (s *State) shabalothRevivalTarget(p *Player, id string) *Player {
+	q := s.player(id)
+	if q != nil && !q.Alive && !q.Exiled {
+		for _, previous := range s.BMR.Shabaloth[p.ID] {
+			if previous == id {
+				return q
+			}
+		}
+	}
+	return nil
+}
+
+func (s *State) pacifistCanSave(p *Player) bool {
+	if p.Alignment != "good" {
+		return false
+	}
+	for i := range s.Players {
+		q := &s.Players[i]
+		if s.ability(q) == "pacifist" && s.active(q) {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *State) bmrBeforeKill(p *Player, cause string) bool {
 	if p == nil || !p.Alive || cause == "assassin" {
 		return false
@@ -583,10 +612,8 @@ func (s *State) bmrBeforeKill(p *Player, cause string) bool {
 	}
 	if cause == "execution" && b.PacifistSaved[p.ID] {
 		delete(b.PacifistSaved, p.ID)
-		for _, q := range s.Players {
-			if s.ability(&q) == "pacifist" && s.active(&q) && p.Alignment == "good" {
-				return true
-			}
+		if s.pacifistCanSave(p) {
+			return true
 		}
 	}
 	if s.ability(p) == "sailor" && s.active(p) {
@@ -726,6 +753,11 @@ func (s *State) bmrRolloverDay() {
 	b.Effects = kept
 	b.PreviousDayDeath = b.DayDeath
 	b.PreviousOutsiderDeath = b.OutsiderDayDeath
+	for id := range b.Shabaloth {
+		if !b.Woke[id] {
+			delete(b.Shabaloth, id)
+		}
+	}
 	b.DayDeath = false
 	b.OutsiderDayDeath = false
 	b.Woke = map[string]bool{}
@@ -848,7 +880,7 @@ func (s *State) bmrBuildNight(first bool) {
 		if step.Role == "zombuul" && b.PreviousDayDeath {
 			continue
 		}
-		if step.Role == "tinker" {
+		if step.Role == "tinker" && s.Program == nil {
 			continue
 		}
 		if step.Role == "moonchild" && b.Moonchild[p.ID] == "" {
@@ -882,7 +914,7 @@ func (s *State) bmrBuildNight(first bool) {
 // Called once a night step is actually resolved; minion/demon setup information
 // does not count as waking due to an ability for the Chambermaid.
 func (s *State) bmrRecordWake(p *Player, role string) {
-	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || s.bmrHas(p, "exorcised") {
+	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || role == "tinker" || s.bmrHas(p, "exorcised") {
 		return
 	}
 	if role == "zombuul" && s.bmr().PreviousDayDeath {

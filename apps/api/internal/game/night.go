@@ -100,7 +100,10 @@ func (s *State) registered(p *Player, c Command) (string, string, error) {
 		return r, a, err
 	}
 	r, ok := c.Registration[p.ID]
-	if !ok || r == "" || r == p.Role || r == p.Alignment {
+	if !ok && s.Program != nil {
+		r = s.programRegistration(p)
+	}
+	if r == "" || r == p.Role || r == p.Alignment {
 		return p.Role, p.Alignment, nil
 	}
 	if !s.healthy(p) {
@@ -289,7 +292,7 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			if c.TargetID != "" && s.player(c.TargetID) == nil {
 				return invalid("Неизвестное дополнительное решение.")
 			}
-			if s.ability(target) == "mayor" && s.active(target) && !target.Protected && c.TargetID != "" {
+			if s.mayorCanRedirect(target) && c.TargetID != "" {
 				target = s.player(c.TargetID)
 			}
 			if target.Alive && !target.Protected && !(s.ability(target) == "soldier" && s.active(target)) {
@@ -474,6 +477,10 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 		return invalid(fmt.Sprintf("Неизвестный шаг ночи: %s.", role))
 	}
 	return nil
+}
+
+func (s *State) mayorCanRedirect(p *Player) bool {
+	return p != nil && p.Alive && s.ability(p) == "mayor" && s.active(p) && !p.Protected
 }
 
 // kill resolves replacements before checking victory. A real Demon, not a

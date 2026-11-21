@@ -106,6 +106,7 @@ func (s *State) publicNightTurnSeat() int {
 
 func (s *State) passNightTurn() {
 	if step, ok := s.currentNightStep(); ok {
+		s.programShabalothRevival(step)
 		if step.Role == "barber" && s.SNV != nil && s.SNV.Reactions[step.PlayerID] == "barber" {
 			delete(s.SNV.Reactions, step.PlayerID)
 			delete(s.SNV.DeathImpaired, step.PlayerID)
@@ -157,6 +158,7 @@ func (s *State) useProgramNightAbility(choice Command) error {
 	if !ok {
 		return ErrInvalid
 	}
+	s.programShabalothRevival(step)
 	key := s.decisionKey()
 	if step.Role == "barber" {
 		key = s.programReactionKey(step.PlayerID, step.Role)

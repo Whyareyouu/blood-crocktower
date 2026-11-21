@@ -53,7 +53,9 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			team := map[string]string{"washerwoman": "townsfolk", "librarian": "outsider", "investigator": "minion"}[role]
 			matching := []Player{}
 			for _, q := range players {
-				if RoleType(q.Role) == team {
+				role, _, _ := s.registered(&q, c)
+				if RoleType(role) == team {
+					q.Role = role
 					matching = append(matching, q)
 				}
 			}
@@ -76,9 +78,10 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			}
 		case "grandmother":
 			for _, q := range players {
-				if q.ID != p.ID && q.Alignment == "good" {
+				role, side, _ := s.registered(&q, c)
+				if q.ID != p.ID && side == "good" {
 					candidate.Targets = []string{q.ID}
-					candidate.Role = q.Role
+					candidate.Role = role
 					break
 				}
 			}
@@ -109,6 +112,9 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			}
 			candidate.TargetID = options[rng.IntN(len(options))]
 		case "imp":
+			if len(c.Targets) == 1 && s.healthy(p) {
+				candidate.TargetID = s.programMayorTarget(s.player(c.Targets[0]), key)
+			}
 			minions := []string{}
 			for _, q := range players {
 				if q.Alive && !q.Exiled && RoleType(q.Role) == "minion" {
@@ -129,16 +135,18 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			if len(c.Targets) != 1 {
 				return c, false
 			}
-			q := s.player(c.Targets[0])
+			role, side, _ := s.registered(s.player(c.Targets[0]), c)
 			evil := append(s.pool("minion"), s.pool("demon")...)
 			candidate.Bluffs = []string{good[rng.IntN(len(good))], evil[rng.IntN(len(evil))]}
 			if !s.snvFalseInfo(p) {
-				if q.Alignment == "good" {
-					candidate.Bluffs[0] = q.Role
+				if side == "good" {
+					candidate.Bluffs[0] = role
 				} else {
-					candidate.Bluffs[1] = q.Role
+					candidate.Bluffs[1] = role
 				}
 			}
+		case "tinker":
+			candidate.Yes = s.rng("tinker/"+key).IntN(4) == 0
 		case "sage":
 			options := []Player{}
 			for _, q := range players {
