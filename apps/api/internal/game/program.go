@@ -573,7 +573,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			return ErrInvalid
 		}
 		target := s.player(c.TargetID)
-		if target == nil || target.Exiled || RoleType(target.Role) == "traveller" {
+		if target == nil || !target.PublicAlive || target.Exiled || RoleType(target.Role) == "traveller" {
 			return ErrInvalid
 		}
 		if s.hasActiveRole("bishop") {
@@ -769,7 +769,7 @@ func (s *State) programBishop() bool {
 		}
 		options := []string{}
 		for _, q := range s.Players {
-			if !q.Exiled && RoleType(q.Role) != "traveller" && q.Alignment != p.Alignment && !s.Nominated[q.ID] {
+			if q.PublicAlive && !q.Exiled && RoleType(q.Role) != "traveller" && q.Alignment != p.Alignment && !s.Nominated[q.ID] {
 				options = append(options, q.ID)
 			}
 		}

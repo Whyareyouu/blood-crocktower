@@ -215,6 +215,24 @@ func TestCandidateTimerPreservesRemainingAfterPause(t *testing.T) {
 	}
 }
 
+func TestCandidateNominationRejectsPubliclyDeadPlayer(t *testing.T) {
+	for _, program := range []bool{false, true} {
+		s := candidateFixture(t)
+		s.player("2").Alive, s.player("2").PublicAlive = false, false
+		command := Command{Kind: "nominate", TargetID: "2"}
+		var err error
+		if program {
+			attachProgram(s)
+			err = ApplyProgram(s, "0", command)
+		} else {
+			err = Apply(s, "0", false, command)
+		}
+		if !errors.Is(err, ErrInvalid) || s.Nominators["0"] || s.Pending != nil {
+			t.Fatal("Номинация погибшего принята или израсходовала дневную номинацию", err)
+		}
+	}
+}
+
 func TestCandidateDiscussionWithoutNominees(t *testing.T) {
 	s := candidateFixture(t)
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
