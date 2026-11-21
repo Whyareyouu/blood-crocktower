@@ -21,8 +21,9 @@ export const bindGameCommands = (
 
   const send: Send = (command, onSuccess) =>
     void action(async () => {
-      onView(await change<GameView>(`/rooms/${roomId}/game/commands`, 'POST', command));
-      onSuccess?.();
+      const updatedView = await change<GameView>(`/rooms/${roomId}/game/commands`, 'POST', command);
+      onView(updatedView);
+      onSuccess?.(updatedView);
     });
 
   return {

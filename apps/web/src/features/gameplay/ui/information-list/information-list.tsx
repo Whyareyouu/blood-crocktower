@@ -19,12 +19,17 @@ export const InformationList = ({
       {information.map((info, i) => (
         <li key={i}>
           День {info.day} · {roleName(info.role)}
-          {info.text && <Text>{info.text}</Text>}
+          {info.text && <Text className="whitespace-pre-line">{info.text}</Text>}
           {info.targets?.length ? <Text>Игроки: {info.targets.map(name).join(', ')}</Text> : null}
           {info.learnedRole && <Text>Роль: {roleName(info.learnedRole)}</Text>}
           {info.number !== undefined && <Text>Число: {info.number}</Text>}
           {info.yes !== undefined && <Text>Ответ: {info.yes ? 'да' : 'нет'}</Text>}
-          {info.bluffs?.length ? <Text>Блефы: {info.bluffs.map(roleName).join(', ')}</Text> : null}
+          {info.bluffs?.length ? (
+            <Text>
+              {info.role === 'dreamer' ? 'Возможные роли' : 'Блефы'}:{' '}
+              {info.bluffs.map(roleName).join(', ')}
+            </Text>
+          ) : null}
           {info.grimoire && (
             <details>
               <summary className={'min-h-11 cursor-pointer py-2 text-link'}>

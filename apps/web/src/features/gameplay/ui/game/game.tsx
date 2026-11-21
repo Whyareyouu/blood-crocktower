@@ -16,6 +16,7 @@ import { GameResult } from '../game-result';
 import { GameTable } from '../game-table/game-table';
 import { Nomination } from '../nomination/nomination';
 import { GameNotes } from '../game-notes/game-notes';
+import { PlayerActions } from '../player-actions';
 import { RoleDeal } from '../role-deal/role-deal';
 
 const GamePanel = ({
@@ -61,7 +62,8 @@ const GamePanel = ({
 
   const name = (id?: string) => view.players.find((p) => p.id === id)?.name ?? '—';
 
-  const playing = view.players.some((p) => p.id === userId && !p.exiled);
+  const player = view.players.find((p) => p.id === userId);
+  const playing = !!player && !player.exiled;
   const finished = !!view.winner;
   const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
   const publicVoudon = view.players.some(
@@ -97,19 +99,22 @@ const GamePanel = ({
         </div>
       )}
       <GameTable view={view} showPhase={compactWaiting} />
-      <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Личные действия">
-        {self && (
-          <PrivateCharacter
-            key={self.role}
-            view={view}
-            userId={userId}
-            script={room.room.script}
-            disabled={privateDisabled}
-            error={error}
-            send={send}
-          />
-        )}
+      <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
+        {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
         {playing && <GameNotes />}
+        {player && (
+          <>
+            <PlayerActions
+              view={view}
+              userId={userId}
+              script={room.room.script}
+              disabled={privateDisabled}
+              error={error}
+              send={send}
+            />
+            <Nomination view={view} userId={userId} disabled={disabled} error={error} send={send} />
+          </>
+        )}
         {playing && self && !view.deal && (
           <Text className="m-0 text-xs text-muted-foreground sm:ms-auto">Роль получена</Text>
         )}
@@ -121,9 +126,6 @@ const GamePanel = ({
       {view.fabled?.length ? (
         <Text>Сказочники в игре: {view.fabled.map(roleName).join(', ')}</Text>
       ) : null}
-      {playing && !finished && view.phase === 'nominations' && (
-        <Nomination view={view} userId={userId} disabled={disabled} send={send} />
-      )}
       {view.pending && (
         <Text role="status">
           {name(view.pending.playerId)}{' '}

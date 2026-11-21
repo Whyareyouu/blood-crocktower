@@ -11,19 +11,21 @@ export const RoleReveal = ({
   self,
   entering = false,
   withoutMotion = false,
+  focusOnMount = true,
   onRevealEnd,
 }: {
   self: GameSelf;
   entering?: boolean;
   withoutMotion?: boolean;
+  focusOnMount?: boolean;
   onRevealEnd?: () => void;
 }) => {
   const { roleDescription, roleName, allRoles } = useRoleCatalog();
   const { stageRef, cardRef, canvasRef, hasAura } = useRoleAura(self.auraColor, withoutMotion);
 
   useEffect(() => {
-    cardRef.current?.focus({ preventScroll: true });
-  }, [cardRef]);
+    if (focusOnMount) cardRef.current?.focus({ preventScroll: true });
+  }, [cardRef, focusOnMount]);
 
   const role = allRoles.find((item) => item.id === self.role);
   const artwork = self.role === 'imp' || self.role === 'ravenkeeper';
