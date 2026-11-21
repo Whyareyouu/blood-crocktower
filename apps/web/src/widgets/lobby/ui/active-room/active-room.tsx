@@ -12,7 +12,6 @@ export const ActiveRoom = () => {
   const {
     room,
     heading,
-    selectRoom,
     waiting,
     session,
     blocked,
@@ -30,8 +29,6 @@ export const ActiveRoom = () => {
   } = useLobbyContext();
   const sidebar = useRef<HTMLDivElement>(null);
 
-  const handleBack = () => selectRoom('');
-
   const handleGameView = (view: GameView | null) => {
     if (locationRef.current.roomId === roomId) {
       gameEpochRef.current++;
@@ -41,6 +38,7 @@ export const ActiveRoom = () => {
 
   if (waiting) return <WaitingRoom />;
   const commands = { disabled: blocked, action, change, onView: handleGameView };
+  const paused = game?.recoveryPaused || game?.arbitration?.paused;
 
   return (
     <section
@@ -76,6 +74,7 @@ export const ActiveRoom = () => {
           {game && (
             <Text className="m-0 text-base sm:me-5" role="status">
               {gamePhaseLabel(game.phase, game.day)}
+              {paused && ' · На паузе'}
             </Text>
           )}
           {room && game && (
@@ -138,11 +137,6 @@ export const ActiveRoom = () => {
           </Button>
         </div>
       )}
-      <div className="border-t border-dashed border-(--border) pt-2">
-        <Button type="button" variant="ghost" className="text-sm" onClick={handleBack}>
-          В каталог
-        </Button>
-      </div>
     </section>
   );
 };

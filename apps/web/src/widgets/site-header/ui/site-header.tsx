@@ -2,7 +2,7 @@
 
 import { UserRound } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 import { useAccount, useProfile } from '@features/authentication';
 import { Button, Link } from '@shared/ui';
 
@@ -18,11 +18,20 @@ export const SiteHeader = () => {
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
+  const handleCatalogNavigation: NonNullable<ComponentProps<typeof Link>['onNavigate']> = (
+    event,
+  ) => {
+    if (pathname !== '/' || !window.location.hash) return;
+    event.preventDefault();
+    window.location.assign('/');
+  };
+
   return (
     <header className="border-0 border-b border-solid border-(--border) bg-background">
       <div className="mx-auto grid max-w-(--content-max-width) items-center gap-3 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link
           href="/"
+          onNavigate={handleCatalogNavigation}
           className="flex items-center gap-3 justify-self-center font-heading lg:justify-self-start text-2xl leading-(--line-heading) text-foreground no-underline"
           aria-label="Кровь на часовой башне — каталог игр"
         >
@@ -49,6 +58,7 @@ export const SiteHeader = () => {
         <nav aria-label="Основная навигация" className="flex flex-wrap justify-center gap-4">
           <Link
             href="/"
+            onNavigate={handleCatalogNavigation}
             aria-current={pathname === '/' ? 'page' : undefined}
             className="inline-flex min-h-11 items-center border-0 border-b-2 border-solid border-transparent px-2 text-muted-foreground no-underline aria-[current=page]:border-ring aria-[current=page]:text-foreground"
           >

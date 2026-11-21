@@ -2,7 +2,7 @@ import { Form } from '@shared/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useRoleCatalog } from '@entities/role';
 import type { GameStatement, GameView } from '@shared/api';
-import { Button, Input, Select, Textarea } from '@shared/ui';
+import { Button, Input, Select } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import { Send } from '../../model/types';
 import { PlayerSelect } from '../player-select';
@@ -15,7 +15,7 @@ export const StatementForm = ({
 }: {
   send: Send;
   disabled: boolean;
-  ability?: 'artist' | 'savant' | 'gossip';
+  ability: 'artist' | 'savant' | 'gossip';
   view: GameView;
 }) => {
   const { playableRoles } = useRoleCatalog();
@@ -28,7 +28,7 @@ export const StatementForm = ({
 
   const setKind = (value: GameStatement['kind']) => methods.setValue('kind', value);
 
-  const handleVoiceClaim = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleStatement = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const statement: GameStatement = {
@@ -37,18 +37,14 @@ export const StatementForm = ({
       value: String(data.get('value')),
       not: data.get('not') === 'on',
     };
-    const text = String(data.get('text') ?? '');
     send(
-      !ability
-        ? { kind: 'voice_claim', text, statements: [statement] }
-        : ability === 'gossip'
-          ? { kind: 'gossip', text: text || 'Формализованная сплетня', statements: [statement] }
-          : {
-              kind: 'ability',
-              role: ability,
-              text,
-              statements: ability === 'artist' ? [statement] : [],
-            },
+      ability === 'gossip'
+        ? { kind: 'gossip', text: 'Формализованная сплетня', statements: [statement] }
+        : {
+            kind: 'ability',
+            role: ability,
+            statements: ability === 'artist' ? [statement] : [],
+          },
     );
   };
 
@@ -56,12 +52,8 @@ export const StatementForm = ({
     return setKind(event.target.value as GameStatement['kind']);
   };
 
-  const handleRuleQuery = () => {
-    return send({ kind: 'rule_query' });
-  };
-
-  const form = (
-    <Form methods={methods} onSubmit={handleVoiceClaim}>
+  return (
+    <Form methods={methods} onSubmit={handleStatement}>
       {ability !== 'savant' && (
         <>
           <label className={'my-4 grid min-w-0 gap-2'}>
@@ -112,35 +104,13 @@ export const StatementForm = ({
           </label>
         </>
       )}
-      {!ability && (
-        <label className={'my-4 grid min-w-0 gap-2'}>
-          Заявление или пояснение
-          <Textarea name="text" maxLength={2000} required disabled={disabled} />
-        </label>
-      )}
-      <Button disabled={disabled || (!!view.winner && !!ability)}>
+      <Button disabled={disabled || !!view.winner}>
         {ability === 'savant'
           ? 'Получить утверждения'
           : ability === 'artist'
             ? 'Узнать ответ'
-            : ability === 'gossip'
-              ? 'Объявить сплетню'
-              : 'Сохранить заявление'}
+            : 'Объявить сплетню'}
       </Button>
     </Form>
-  );
-
-  if (ability) return form;
-
-  return (
-    <details>
-      <summary className="min-h-11 cursor-pointer py-2 text-link">
-        Записать голосовое заявление
-      </summary>
-      {form}
-      <Button disabled={disabled} onClick={handleRuleQuery}>
-        Показать общую трактовку без проверки секретов
-      </Button>
-    </details>
   );
 };
