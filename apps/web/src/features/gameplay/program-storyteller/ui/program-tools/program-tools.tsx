@@ -3,8 +3,6 @@
 import { Button, Form, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Props } from '../../model/types';
-import { ModeratorControls } from '../moderator-controls';
-import { ModeratorProposal } from '../moderator-proposal';
 import { StatementForm } from '../statement-form';
 import { CorrectionVote } from '../correction-vote';
 
@@ -36,24 +34,9 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
   };
 
   return (
-    <section
-      className={'grid min-w-0 gap-4 rounded-xl bg-card p-4 sm:p-6'}
-      aria-label="Программный Рассказчик"
-    >
-      <Text className="m-0 font-heading text-2xl">
-        {arbitration.moderator ? 'Управление партией' : 'Программный Рассказчик'}
-      </Text>
+    <section className="grid min-w-0 gap-3" aria-label="Программный Рассказчик">
       {arbitration.message && <Text role="status">{arbitration.message}</Text>}
       {arbitration.note && <Text role="status">{arbitration.note}</Text>}
-      {arbitration.moderator && !view.winner && (
-        <ModeratorControls
-          disabled={frozen}
-          arbitration={arbitration}
-          send={send}
-          night={night}
-          view={view}
-        />
-      )}
       <StatementForm send={send} disabled={frozen} view={view} />
       {visitors.length > 0 && (
         <details>
@@ -82,12 +65,11 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
           </Form>
         </details>
       )}
-      {view.pending && (
+      {view.pending?.playerId === userId && (
         <Button disabled={frozen} onClick={handleCancelPending}>
           Отозвать мою неразрешённую публичную заявку
         </Button>
       )}
-      {arbitration.moderator && <ModeratorProposal send={send} disabled={frozen} />}
       {arbitration.proposals.length > 0 && (
         <ol aria-label="Предложения об исправлениях">
           {arbitration.proposals.map((proposal, i) => (

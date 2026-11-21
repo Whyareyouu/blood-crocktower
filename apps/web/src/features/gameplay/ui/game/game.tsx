@@ -6,13 +6,12 @@ import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Anchor, Button, Link, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
-import { Change, Perform, Send } from '../../model/types';
+import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ProgramClock, ProgramTools } from '../../program-storyteller';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { TableAbilities } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
-import { StorytellerPanel } from '../storyteller-panel';
 import { GameResult } from '../game-result';
 import { GameTable } from '../game-table/game-table';
 import { Nomination } from '../nomination/nomination';
@@ -23,20 +22,14 @@ const GamePanel = ({
   room,
   userId,
   view,
-  disabled: networkDisabled,
-  action,
-  change,
-  onView,
+  connection,
   compactWaiting = false,
   error,
 }: {
   room: RoomView;
   userId: string;
   view: GameView | null | undefined;
-  disabled: boolean;
-  action: Perform;
-  change: Change;
-  onView: (view: GameView | null) => void;
+  connection: GameCommandConnection;
   compactWaiting?: boolean;
   error?: string;
 }) => {
@@ -45,17 +38,12 @@ const GamePanel = ({
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const canStart =
     storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId);
-  const privateDisabled =
-    networkDisabled ||
-    !!view?.recoveryPaused ||
-    !!view?.arbitration?.proposals.some((proposal) => proposal.id && proposal.status === 'pending');
-  const disabled = privateDisabled || !!view?.arbitration?.paused;
-
-  const send: Send = (command, onSuccess) =>
-    void action(async () => {
-      onView(await change<GameView>(`/rooms/${room.room.id}/game/commands`, 'POST', command));
-      onSuccess?.();
-    });
+  const {
+    send,
+    privateDisabled,
+    playDisabled: disabled,
+    programDisabled,
+  } = bindGameCommands(room.room.id, view, connection);
 
   if (view === undefined) return <Text role="status">Загружаем состояние партии…</Text>;
   if (!view)
@@ -64,9 +52,9 @@ const GamePanel = ({
         room={room}
         canStart={canStart}
         disabled={disabled}
-        action={action}
-        change={change}
-        onView={onView}
+        action={connection.action}
+        change={connection.change}
+        onView={connection.onView}
         compact={compactWaiting}
       />
     );
@@ -75,7 +63,6 @@ const GamePanel = ({
 
   const playing = view.players.some((p) => p.id === userId && !p.exiled);
   const finished = !!view.winner;
-  const night = view.phase === 'night' || view.phase === 'first_night';
   const day = ['day', 'nominations', 'voting', 'execution'].includes(view.phase);
   const publicVoudon = view.players.some(
     (p) => p.travelerRole === 'voudon' && p.alive && !p.exiled,
@@ -87,8 +74,6 @@ const GamePanel = ({
     e.preventDefault();
     send({ kind: 'exile', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
-
-  const handleResumeRecovery = () => send({ kind: 'resume' });
 
   return (
     <section className="grid min-w-0 gap-6" aria-labelledby="game-title">
@@ -109,14 +94,26 @@ const GamePanel = ({
             Партия восстановлена после перезапуска сервера и находится на паузе. Места, персонажи,
             сообщения и сохранённые выборы сохранены. Ведущий может продолжить с прежнего момента.
           </Text>
-          {canStart && (
-            <Button disabled={networkDisabled} onClick={handleResumeRecovery}>
-              Продолжить восстановленную партию
-            </Button>
-          )}
         </div>
       )}
-      {!storyteller && <GameTable view={view} showPhase={compactWaiting} />}
+      <GameTable view={view} showPhase={compactWaiting} />
+      <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Личные действия">
+        {self && (
+          <PrivateCharacter
+            key={self.role}
+            view={view}
+            userId={userId}
+            script={room.room.script}
+            disabled={privateDisabled}
+            error={error}
+            send={send}
+          />
+        )}
+        {playing && <GameNotes />}
+        {playing && self && !view.deal && (
+          <Text className="m-0 text-xs text-muted-foreground sm:ms-auto">Роль получена</Text>
+        )}
+      </div>
       {view.arbitration?.timer && <ProgramClock view={view} />}
       {!compactWaiting && view.deal && (
         <RoleDeal view={view} userId={userId} send={send} disabled={disabled} error={error} />
@@ -124,13 +121,9 @@ const GamePanel = ({
       {view.fabled?.length ? (
         <Text>Сказочники в игре: {view.fabled.map(roleName).join(', ')}</Text>
       ) : null}
-      {(storyteller && view.blockId) || view.tied ? (
-        <Text>
-          {view.tied
-            ? 'Равенство голосов, казни пока нет.'
-            : `На плахе: ${name(view.blockId)} · ${view.blockVotes} голосов.`}
-        </Text>
-      ) : null}
+      {playing && !finished && view.phase === 'nominations' && (
+        <Nomination view={view} userId={userId} disabled={disabled} send={send} />
+      )}
       {view.pending && (
         <Text role="status">
           {name(view.pending.playerId)}{' '}
@@ -173,23 +166,6 @@ const GamePanel = ({
           })}
         </div>
       )}
-      <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
-        {self && (
-          <PrivateCharacter
-            key={self.role}
-            view={view}
-            userId={userId}
-            script={room.room.script}
-            disabled={privateDisabled}
-            error={error}
-            send={send}
-          />
-        )}
-        {playing && <GameNotes />}
-        {playing && !finished && view.phase === 'nominations' && (
-          <Nomination view={view} userId={userId} disabled={disabled} send={send} />
-        )}
-      </div>
       {playing && day && !finished && (
         <TableAbilities view={view} userId={userId} disabled={disabled} send={send} />
       )}
@@ -204,7 +180,6 @@ const GamePanel = ({
           publicVoudon={publicVoudon}
           view={view}
           send={send}
-          storyteller={storyteller}
         />
       )}
       {playing &&
@@ -233,31 +208,8 @@ const GamePanel = ({
           </Form>
         )}
       {room.room.mode === 'program_storyteller' && (
-        <ProgramTools
-          userId={userId}
-          view={view}
-          disabled={networkDisabled || !!view.recoveryPaused}
-          send={send}
-        />
+        <ProgramTools userId={userId} view={view} disabled={programDisabled} send={send} />
       )}
-      {storyteller && view.grimoire && (
-        <StorytellerPanel
-          view={view}
-          room={room}
-          disabled={disabled}
-          send={send}
-          name={name}
-          finished={finished}
-          night={night}
-        />
-      )}
-      {storyteller && (
-        <details>
-          <summary className="min-h-11 cursor-pointer py-2 text-link">Публичная площадь</summary>
-          <GameTable view={view} />
-        </details>
-      )}
-
       <Text>
         <Link href="/rules" target="_blank" rel="noreferrer">
           Справочник всех 99 персонажей и общих механик
