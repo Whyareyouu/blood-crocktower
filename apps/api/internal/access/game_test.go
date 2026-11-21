@@ -152,7 +152,7 @@ func TestGameSeatingPersistenceAndConcurrentStart(t *testing.T) {
 	for _, mode := range []contracts.Mode{contracts.ModeHumanStoryteller, contracts.ModeProgramStoryteller} {
 		t.Run(string(mode), func(t *testing.T) {
 			p, db, ctx := lobbyFixture(t)
-			room, err := p.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "Игра", Mode: mode, Script: contracts.ScriptTroubleBrewing, Capacity: 7})
+			room, err := p.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "Игра", Mode: mode, Script: contracts.ScriptTroubleBrewing, Capacity: 8})
 			must(t, err)
 			players := []string{"p1", "p2", "p3", "p4", "p5", "p6", "alice"}
 			if mode == contracts.ModeProgramStoryteller {
@@ -161,9 +161,7 @@ func TestGameSeatingPersistenceAndConcurrentStart(t *testing.T) {
 			for _, id := range players {
 				must(t, p.Join(ctx, id, room.Room.Id))
 			}
-			for i, id := range players {
-				must(t, p.Seat(ctx, "owner", room.Room.Id, id, i))
-			}
+			must(t, p.Seat(ctx, "p1", room.Room.Id, "p1", 7))
 			for _, id := range players {
 				must(t, p.Ready(ctx, id, room.Room.Id, true))
 			}

@@ -73,7 +73,6 @@ func TestDevLobbyFillAllowsNormalGameStart(t *testing.T) {
 			if err := dev.FillDevLobby(ctx, "alice", id); !errors.Is(err, access.ErrDenied) {
 				t.Fatalf("заполнение доступно обычному участнику: %v", err)
 			}
-			must(t, dev.Seat(ctx, "alice", id, "alice", 0))
 			must(t, dev.Ready(ctx, "alice", id, true))
 			for range 2 {
 				must(t, dev.FillDevLobby(ctx, "owner", id))
@@ -103,7 +102,7 @@ func TestDevLobbyFillAllowsNormalGameStart(t *testing.T) {
 }
 
 func TestLobbyConcurrencySeatingAndManagement(t *testing.T) {
-	p, _, ctx := lobbyFixture(t)
+	p, db, ctx := lobbyFixture(t)
 	view, err := p.CreateRoom(ctx, "owner", contracts.CreateRoom{Name: "  Площадь  ", Mode: contracts.ModeHumanStoryteller, Script: contracts.ScriptTroubleBrewing, Capacity: 5})
 	must(t, err)
 	id := view.Room.Id
@@ -137,40 +136,17 @@ func TestLobbyConcurrencySeatingAndManagement(t *testing.T) {
 		t.Fatal("каталог не учитывает вместимость")
 	}
 	var players []string
+	seats := map[int]bool{}
 	for _, m := range view.Participants {
 		if m.User.Id != "owner" {
+			if m.Seat == nil || *m.Seat < 0 || *m.Seat >= 5 || seats[*m.Seat] {
+				t.Fatal("При параллельном входе игрок не получил уникальное свободное место")
+			}
+			seats[*m.Seat] = true
 			players = append(players, m.User.Id)
 		}
 	}
-	if err := p.Ready(ctx, players[0], id, true); !errors.Is(err, access.ErrConflict) {
-		t.Fatal("готовность без места")
-	}
-	outcomes = make(chan error, 2)
-	for _, user := range players[:2] {
-		wg.Add(1)
-		go func() { defer wg.Done(); outcomes <- p.Seat(ctx, user, id, user, 0) }()
-	}
-	wg.Wait()
-	close(outcomes)
-	occupied := 0
-	for err := range outcomes {
-		if err == nil {
-			occupied++
-		} else if !errors.Is(err, access.ErrConflict) {
-			t.Fatal(err)
-		}
-	}
-	if occupied != 1 {
-		t.Fatal("одно место заняли одновременно")
-	}
-	view, err = p.View(ctx, "owner", id)
-	must(t, err)
-	var seated string
-	for _, m := range view.Participants {
-		if m.Seat != nil {
-			seated = m.User.Id
-		}
-	}
+	seated := players[0]
 	must(t, p.Ready(ctx, seated, id, true))
 	if err := p.Seat(ctx, players[0], id, "owner", 1); !errors.Is(err, access.ErrDenied) {
 		t.Fatal("игрок управляет чужим местом")
@@ -199,11 +175,18 @@ func TestLobbyConcurrencySeatingAndManagement(t *testing.T) {
 	if removed == seated {
 		removed = players[1]
 	}
+	var removedMember access.Membership
+	must(t, db.Where(&access.Membership{RoomID: id, UserID: removed}).Take(&removedMember).Error)
 	must(t, p.Leave(ctx, "owner", id, removed))
 	if _, err := p.View(ctx, removed, id); !errors.Is(err, access.ErrDenied) {
 		t.Fatal("исключённый сохранил доступ")
 	}
 	must(t, p.Join(ctx, removed, id))
+	var returnedMember access.Membership
+	must(t, db.Where(&access.Membership{RoomID: id, UserID: removed}).Take(&returnedMember).Error)
+	if removedMember.Seat == nil || returnedMember.Seat == nil || *removedMember.Seat != *returnedMember.Seat {
+		t.Fatal("Освободившееся место не назначено при повторном входе")
+	}
 	must(t, p.Leave(ctx, "owner", id, "owner"))
 	list, err := p.Rooms(ctx)
 	must(t, err)
