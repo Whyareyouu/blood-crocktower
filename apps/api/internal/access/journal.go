@@ -61,7 +61,7 @@ func InitializeGameJournal(tx *gorm.DB) error {
 
 func syncGameRoom(tx *gorm.DB, r Room, s *game.State) error {
 	state := contracts.RoomStateRunning
-	if s.Winner != "" {
+	if s.Phase == "finished" || s.Winner != "" {
 		state = contracts.RoomStateFinished
 	} else if s.RecoveryPaused || (s.Program != nil && s.Program.Paused) {
 		state = contracts.RoomStatePaused

@@ -2,6 +2,26 @@ package game
 
 import "time"
 
+// FinishDevGame closes a test game without declaring a winner or revealing roles.
+// The room policy authorizes the command before calling the engine.
+func FinishDevGame(s *State) error {
+	if s == nil || s.Phase == "finished" || s.Winner != "" {
+		return ErrInvalid
+	}
+	if q := s.activeProposal(); q != nil {
+		s.finishCorrection(q, "rejected", "Голосование закрыто при завершении тестовой партии.")
+	}
+	s.Phase = "finished"
+	s.RecoveryPaused = false
+	s.Pending, s.Ballot, s.CandidateWindow = nil, nil, nil
+	if s.Program != nil {
+		s.Program.Paused, s.Program.Unresolved, s.Program.BlockedStep = false, false, false
+		s.Program.Timing = nil
+	}
+	s.event("dev_finish_game", "", "", "Тестовая партия завершена принудительно.")
+	return nil
+}
+
 // SkipDevPhase advances the test clock without resolving outstanding player
 // choices. Authorization is enforced by the room policy before calling it.
 func SkipDevPhase(s *State, kind string, now time.Time) error {

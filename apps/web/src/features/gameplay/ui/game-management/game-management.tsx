@@ -3,6 +3,14 @@ import type { RefObject } from 'react';
 import type { GameView, RoomView } from '@shared/api';
 import {
   Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -32,6 +40,7 @@ export const GameManagement = ({
   container: RefObject<HTMLDivElement | null>;
   error?: string;
 }) => {
+  if (view.phase === 'finished' && !view.winner) return null;
   const storyteller = room.room.mode === 'human_storyteller' && room.storytellerId === userId;
   const arbitration = room.room.mode === 'program_storyteller' ? view.arbitration : undefined;
   const programModerator =
@@ -39,7 +48,10 @@ export const GameManagement = ({
   const canResume =
     view.recoveryPaused &&
     (storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId));
-  if (!programModerator && !canResume && !(storyteller && view.grimoire)) return null;
+  const canFinishDev = room.canSkipDevPhases && !view.winner;
+  if (!programModerator && !canResume && !canFinishDev && !(storyteller && view.grimoire)) {
+    return null;
+  }
 
   const { send, privateDisabled, playDisabled } = bindGameCommands(room.room.id, view, connection);
   const night = view.phase === 'first_night' || view.phase === 'night';
@@ -63,6 +75,8 @@ export const GameManagement = ({
   const handleSkipPhase = () => {
     if (devPhase) send({ kind: devPhase === 'night' ? 'dev_skip_night' : 'dev_skip_day' });
   };
+
+  const handleFinishDev = () => send({ kind: 'dev_finish_game' });
 
   return (
     <Sheet modal="trap-focus">
@@ -117,17 +131,52 @@ export const GameManagement = ({
             Продолжить восстановленную партию
           </Button>
         )}
-        {room.canSkipDevPhases && devPhase && !view.winner && !view.deal?.turnId && (
+        {canFinishDev && (
           <div className="grid gap-2">
             <Text className="m-0 text-xs text-muted-foreground">Режим разработки</Text>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={privateDisabled}
-              onClick={handleSkipPhase}
-            >
-              {devPhase === 'night' ? 'Пропустить ночь' : 'Пропустить день'}
-            </Button>
+            {devPhase && !view.deal?.turnId && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={privateDisabled}
+                onClick={handleSkipPhase}
+              >
+                {devPhase === 'night' ? 'Пропустить ночь' : 'Пропустить день'}
+              </Button>
+            )}
+            <Dialog>
+              <DialogTrigger
+                render={
+                  <Button type="button" variant="destructive" disabled={connection.disabled} />
+                }
+              >
+                Завершить партию принудительно
+              </DialogTrigger>
+              <DialogContent role="alertdialog" showCloseButton={false}>
+                <DialogHeader className="pt-0 pe-0">
+                  <DialogTitle>Завершить тестовую партию?</DialogTitle>
+                  <DialogDescription>Партия завершится сразу, без победителя.</DialogDescription>
+                </DialogHeader>
+                {error && (
+                  <Text role="alert" className="m-0 text-destructive">
+                    {error}
+                  </Text>
+                )}
+                <DialogFooter>
+                  <DialogClose render={<Button type="button" variant="outline" />}>
+                    Отмена
+                  </DialogClose>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={connection.disabled}
+                    onClick={handleFinishDev}
+                  >
+                    Завершить партию
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         )}
         {programModerator && (

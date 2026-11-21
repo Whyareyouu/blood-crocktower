@@ -250,8 +250,8 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 }
 
 func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command) (*game.View, error) {
-	devSkip := c.Kind == "dev_skip_day" || c.Kind == "dev_skip_night"
-	if devSkip && !p.devMode {
+	devCommand := c.Kind == "dev_skip_day" || c.Kind == "dev_skip_night" || c.Kind == "dev_finish_game"
+	if devCommand && !p.devMode {
 		return nil, ErrDenied
 	}
 	var result *game.View
@@ -273,7 +273,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 			result, err = gameView(tx, r, member)
 			return err
 		}
-		if devSkip && !p.canSkipDevPhases(r, member) {
+		if devCommand && !p.canSkipDevPhases(r, member) {
 			return ErrDenied
 		}
 		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused {
@@ -300,11 +300,15 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		}
 		now := time.Now()
 		var commandErr error
-		if devSkip {
+		if devCommand {
 			if record.State.Program != nil && record.State.Program.ModeratorID != userID {
 				return ErrDenied
 			}
-			commandErr = game.SkipDevPhase(record.State, c.Kind, now)
+			if c.Kind == "dev_finish_game" {
+				commandErr = game.FinishDevGame(record.State)
+			} else {
+				commandErr = game.SkipDevPhase(record.State, c.Kind, now)
+			}
 		} else if r.Mode == contracts.ModeProgramStoryteller {
 			commandErr = game.ApplyProgramAt(record.State, userID, c, now)
 		} else {
