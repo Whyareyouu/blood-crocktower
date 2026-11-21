@@ -1,6 +1,6 @@
 import { useForm, useWatch } from 'react-hook-form';
-import type { SubmitEvent } from 'react';
-import type { GameView } from '@shared/api';
+import { useId, type SubmitEvent } from 'react';
+import type { GamePublicPlayer, GameView } from '@shared/api';
 import { useClientState } from '@shared/model';
 import {
   Button,
@@ -17,21 +17,29 @@ import {
   Text,
 } from '@shared/ui';
 import type { Send } from '../../model/types';
+import { useDeadlineClock } from '../../program-storyteller';
 
 export const Nomination = ({
   view,
   userId,
   disabled,
+  error,
   send,
 }: {
   view: GameView;
   userId: string;
   disabled: boolean;
+  error?: string;
   send: Send;
 }) => {
   const [open, setOpen] = useClientState(false);
   const methods = useForm({ defaultValues: { target: '' } });
   const target = useWatch({ control: methods.control, name: 'target' });
+  const reasonId = useId();
+
+  const timer = view.arbitration?.timer;
+  const expiresAt = timer?.kind === 'nominations' ? timer.expiresAt : undefined;
+  const remaining = useDeadlineClock(expiresAt, view.arbitration?.serverTime, !!expiresAt);
 
   const me = view.players.find((player) => player.id === userId);
   const nominated = new Set(
@@ -42,30 +50,49 @@ export const Nomination = ({
   const used = view.history.some(
     (event) => event.kind === 'nomination' && event.day === view.day && event.playerId === userId,
   );
-  const reason = disabled
-    ? 'Дождитесь соединения и завершения текущего действия.'
+
+  const canTarget = (player: GamePublicPlayer) =>
+    !nominated.has(player.id) && !player.exiled && !player.travelerRole;
+
+  const reason = view.winner
+    ? 'Партия завершена.'
     : !me?.alive || me.exiled
       ? 'Номинировать могут только живые участники.'
-      : used
-        ? 'Вы уже использовали дневную номинацию.'
-        : view.pending
-          ? 'Дождитесь решения Рассказчика по текущей заявке.'
-          : '';
-  const name = view.players.find((player) => player.id === target)?.name;
+      : view.phase !== 'nominations' || (expiresAt && remaining === 0)
+        ? 'Номинации сейчас закрыты.'
+        : disabled
+          ? 'Дождитесь возобновления партии или завершения текущего действия.'
+          : used
+            ? 'Вы уже использовали дневную номинацию.'
+            : view.pending
+              ? 'Дождитесь решения Рассказчика по текущей заявке.'
+              : !view.players.some(canTarget)
+                ? 'Сейчас некого номинировать.'
+                : '';
+  const candidate = view.players.find((player) => player.id === target);
+
+  const handleOpen = (value: boolean) => {
+    if (value) methods.reset();
+    setOpen(value);
+  };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (reason || !target || nominated.has(target)) return;
-    send({ kind: 'nominate', targetId: target });
-    setOpen(false);
+    if (reason || !candidate || !canTarget(candidate)) return;
+    send({ kind: 'nominate', targetId: candidate.id }, () => setOpen(false));
   };
 
   return (
-    <div className="grid min-w-0 justify-items-start gap-2">
-      <Dialog open={open} onOpenChange={setOpen}>
+    <div className="grid min-w-0 justify-items-start gap-1">
+      <Dialog open={open} onOpenChange={handleOpen}>
         <DialogTrigger
           render={
-            <Button type="button" variant={reason ? 'outline' : 'default'} disabled={!!reason} />
+            <Button
+              type="button"
+              variant={reason ? 'outline' : 'default'}
+              disabled={!!reason}
+              aria-describedby={reason ? reasonId : undefined}
+            />
           }
         >
           Номинировать
@@ -90,11 +117,7 @@ export const Nomination = ({
                 {[...view.players]
                   .sort((a, b) => a.seat - b.seat)
                   .map((player) => (
-                    <option
-                      key={player.id}
-                      value={player.id}
-                      disabled={nominated.has(player.id) || player.exiled || !!player.travelerRole}
-                    >
+                    <option key={player.id} value={player.id} disabled={!canTarget(player)}>
                       №{player.seat + 1} · {player.name}
                       {nominated.has(player.id)
                         ? ' — уже номинирован'
@@ -107,18 +130,27 @@ export const Nomination = ({
                   ))}
               </Select>
             </label>
-            {name && <Text className="m-0">Вы номинируете: {name}.</Text>}
+            {candidate && <Text className="m-0">Вы номинируете: {candidate.name}.</Text>}
+            {error && (
+              <Text className="m-0 text-destructive" role="alert">
+                {error}
+              </Text>
+            )}
             <DialogFooter>
               <DialogClose render={<Button type="button" variant="outline" />}>Отмена</DialogClose>
-              <Button type="submit" variant="default" disabled={!!reason}>
-                Номинировать {name ?? 'игрока'}
+              <Button
+                type="submit"
+                variant="default"
+                disabled={!!reason || !candidate || !canTarget(candidate)}
+              >
+                Номинировать {candidate?.name ?? 'игрока'}
               </Button>
             </DialogFooter>
           </Form>
         </DialogContent>
       </Dialog>
       {reason && (
-        <Text className="m-0 text-sm text-muted-foreground" role="status">
+        <Text id={reasonId} className="m-0 max-w-56 text-xs text-muted-foreground">
           {reason}
         </Text>
       )}

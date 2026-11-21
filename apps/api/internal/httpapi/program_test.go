@@ -218,7 +218,25 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				if read().Self.NightAction != nil || read().Arbitration.Timer != nil || next.PlayerID != nextID {
 					t.Fatal("Чужой ход раскрыт или нарушен ночной порядок")
 				}
-				request(players[playerAt(nextID)], base+"/game/commands", choice(next), 200)
+				command := choice(next)
+				recipient := request(players[playerAt(nextID)], base+"/game/commands", command, 200)
+				if next.Role == "fortuneteller" || next.Role == "dreamer" {
+					information := recipient.Self.Information
+					if len(information) == 0 {
+						t.Fatal("После выбора цели игрок не получил сведения", next.Role)
+					}
+					learned := information[len(information)-1]
+					if learned.Role != next.Role || len(learned.Targets) != len(command.Targets) ||
+						(next.Role == "fortuneteller" && learned.Yes == nil) ||
+						(next.Role == "dreamer" && len(learned.Bluffs) != 2) {
+						t.Fatalf("Неполный результат способности: %+v", learned)
+					}
+					for _, item := range read().Self.Information {
+						if item.Role == next.Role {
+							t.Fatal("Чужие сведения выданы игроку-модератору", next.Role)
+						}
+					}
+				}
 			}
 			view := *read()
 			if view.Phase != "day" || view.Arbitration.Paused {
@@ -233,6 +251,19 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 				t.Fatal("Техническая пауза не снята")
 			}
 			if script == contracts.ScriptSectsAndViolets {
+				clockmaker, err := policy.GameView(context.Background(), users[2], room.Room.Id)
+				if err != nil {
+					t.Fatal(err)
+				}
+				learnedDistance := false
+				for _, item := range clockmaker.Self.Information {
+					if item.Role == "clockmaker" && item.Number != nil {
+						learnedDistance = true
+					}
+				}
+				if !learnedDistance {
+					t.Fatal("Часовщик не получил автоматические сведения первой ночи")
+				}
 				artist := players[5]
 				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Text: "Что он подразумевал?"}, 200)
 				restored, err := access.New(db).GameView(context.Background(), users[0], room.Room.Id)

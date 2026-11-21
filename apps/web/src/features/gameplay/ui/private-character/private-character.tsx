@@ -1,5 +1,6 @@
 import { BookOpen } from 'lucide-react';
-import type { GameView, Script } from '@shared/api';
+import { useId } from 'react';
+import type { GamePublicPlayer, GameSelf } from '@shared/api';
 import { useClientState } from '@shared/model';
 import {
   Button,
@@ -8,82 +9,112 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Text,
 } from '@shared/ui';
-import type { Send } from '../../model/types';
 import { InformationList } from '../information-list';
-import { PlayerActions } from '../player-actions';
 import { RoleReveal } from './role-reveal';
 
 export const PrivateCharacter = ({
-  view,
-  userId,
-  script,
-  disabled,
-  error,
-  send,
+  self,
+  players,
 }: {
-  view: GameView;
-  userId: string;
-  script: Script;
-  disabled: boolean;
-  error?: string;
-  send: Send;
+  self: GameSelf;
+  players: GamePublicPlayer[];
 }) => {
   const [open, setOpen] = useClientState(false);
   const [opened, setOpened] = useClientState(false);
   const [entering, setEntering] = useClientState(false);
+  const [tab, setTab] = useClientState('role');
+  const [seenCount, setSeenCount] = useClientState(0);
+  const noticeId = useId();
 
-  const self = view.self;
-  if (!self) return null;
+  const information = self.information ?? [];
+  const unread = information.length > seenCount;
 
-  const canAct =
-    !view.winner && view.players.some((player) => player.id === userId && !player.exiled);
-
-  const name = (id?: string) => view.players.find((player) => player.id === id)?.name ?? '—';
+  const name = (id?: string) => players.find((player) => player.id === id)?.name ?? '—';
 
   const handleRevealEnd = () => setEntering(false);
 
+  const showRole = () => {
+    setEntering(!opened && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setOpened(true);
+  };
+
   const handleOpenChange = (value: boolean) => {
-    setEntering(value && !opened && !matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (value) setOpened(true);
+    if (value && unread) {
+      setTab('information');
+      setSeenCount(information.length);
+    } else if (value) {
+      setTab('role');
+      showRole();
+    } else {
+      if (tab === 'information') setSeenCount(information.length);
+      setEntering(false);
+    }
     setOpen(value);
   };
 
-  const sendAbility: Send = (command, onSuccess) => {
-    send(command, () => {
-      onSuccess?.();
-      handleOpenChange(false);
-    });
+  const handleTab = (value: unknown) => {
+    if (tab === 'information' || value === 'information') setSeenCount(information.length);
+    if (value === 'role') showRole();
+    else setEntering(false);
+    setTab(String(value));
   };
 
+  const role = (
+    <RoleReveal
+      self={self}
+      entering={entering}
+      focusOnMount={!information.length}
+      onRevealEnd={handleRevealEnd}
+    />
+  );
+
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button type="button" variant="outline" />}>
-        <BookOpen aria-hidden="true" />
-        Роль и способность
-      </DialogTrigger>
-      <DialogContent className="@container max-w-(--role-dialog-width)">
-        <DialogHeader>
-          <DialogTitle>Ваша роль</DialogTitle>
-        </DialogHeader>
-        {open && (
-          <>
-            <RoleReveal self={self} entering={entering} onRevealEnd={handleRevealEnd} />
-            {canAct && (
-              <PlayerActions
-                key={self.nightAction?.ability ?? self.dayAbility}
-                view={view}
-                userId={userId}
-                script={script}
-                disabled={disabled}
-                error={error}
-                send={sendAbility}
-              />
-            )}
-            <InformationList information={self.information ?? []} name={name} />
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+    <div className="grid min-w-0 justify-items-start gap-1">
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              aria-describedby={unread ? noticeId : undefined}
+            />
+          }
+        >
+          <BookOpen aria-hidden="true" />
+          Роль и способность
+        </DialogTrigger>
+        <DialogContent className="@container max-w-(--role-dialog-width)">
+          <DialogHeader>
+            <DialogTitle>Ваша роль</DialogTitle>
+          </DialogHeader>
+          {open &&
+            (information.length ? (
+              <Tabs value={tab} onValueChange={handleTab}>
+                <TabsList variant="line" aria-label="Роль и сведения">
+                  <TabsTrigger value="role">Роль</TabsTrigger>
+                  <TabsTrigger value="information">
+                    {unread && tab !== 'information' ? 'Новые личные сведения' : 'Личные сведения'}
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="role">{role}</TabsContent>
+                <TabsContent value="information">
+                  <InformationList information={information} name={name} />
+                </TabsContent>
+              </Tabs>
+            ) : (
+              role
+            ))}
+        </DialogContent>
+      </Dialog>
+      <Text id={noticeId} role="status" className={unread ? 'm-0 text-xs text-link' : 'sr-only'}>
+        {unread ? 'Новые личные сведения' : ''}
+      </Text>
+    </div>
   );
 };
