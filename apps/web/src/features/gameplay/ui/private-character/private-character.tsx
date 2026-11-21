@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
 import { useId } from 'react';
 import type { GamePublicPlayer, GameSelf } from '@shared/api';
+import { cn } from '@shared/lib/utils';
 import { useClientState } from '@shared/model';
 import {
   Button,
@@ -89,21 +90,34 @@ export const PrivateCharacter = ({
           <BookOpen aria-hidden="true" />
           Роль и способность
         </DialogTrigger>
-        <DialogContent className="@container max-w-(--role-dialog-width)">
+        <DialogContent
+          className={cn(
+            '@container max-w-(--role-dialog-width)',
+            information.length > 0 && 'h-(--role-dialog-height) grid-rows-[auto_minmax(0,1fr)]',
+          )}
+        >
           <DialogHeader>
             <DialogTitle>Ваша роль</DialogTitle>
           </DialogHeader>
           {open &&
             (information.length ? (
-              <Tabs value={tab} onValueChange={handleTab}>
-                <TabsList variant="line" aria-label="Роль и сведения">
+              <Tabs value={tab} onValueChange={handleTab} className="min-h-0">
+                <TabsList variant="line" aria-label="Роль и сведения" className="shrink-0">
                   <TabsTrigger value="role">Роль</TabsTrigger>
                   <TabsTrigger value="information">
                     {unread && tab !== 'information' ? 'Новые личные сведения' : 'Личные сведения'}
                   </TabsTrigger>
                 </TabsList>
-                <TabsContent value="role">{role}</TabsContent>
-                <TabsContent value="information">
+                <TabsContent
+                  value="role"
+                  className="min-h-0 overflow-y-auto overscroll-contain focus-visible:-outline-offset-2"
+                >
+                  {role}
+                </TabsContent>
+                <TabsContent
+                  value="information"
+                  className="min-h-0 overflow-y-auto overscroll-contain focus-visible:-outline-offset-2"
+                >
                   <InformationList information={information} name={name} />
                 </TabsContent>
               </Tabs>

@@ -168,6 +168,7 @@
   --duration-role-reveal: 450ms;
   --ease-role-reveal: cubic-bezier(0.2, 0, 0, 1);
   --role-dialog-width: 58rem;
+  --role-dialog-height: 48rem;
   --role-card-width: 21rem;
   --role-aura-gutter: 6rem;
   --role-seal-size: 13rem;
