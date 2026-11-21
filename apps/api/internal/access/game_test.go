@@ -15,6 +15,40 @@ import (
 	"blood/apps/api/internal/game"
 )
 
+func TestDevFinishGameClosesRecoveredParty(t *testing.T) {
+	regular, db, ctx, roomID := recoveryMatch(t, contracts.ModeProgramStoryteller)
+	dev := access.NewWithDevMode(db, true)
+	must(t, regular.RecoverGames(ctx))
+	command := game.Command{Kind: "dev_finish_game"}
+	if _, err := regular.GameCommand(ctx, "owner", roomID, "finish-prod", command); !errors.Is(err, access.ErrDenied) {
+		t.Fatal("Принудительное завершение доступно вне режима разработки", err)
+	}
+	if _, err := dev.GameCommand(ctx, "alice", roomID, "finish-player", command); !errors.Is(err, access.ErrDenied) {
+		t.Fatal("Игрок без прав завершил партию", err)
+	}
+	view, err := dev.GameCommand(ctx, "owner", roomID, "finish-dev", command)
+	must(t, err)
+	if view.Phase != "finished" || view.Winner != "" || view.Result != nil || view.RecoveryPaused || view.Arbitration.Paused || view.Arbitration.Timer != nil {
+		t.Fatal("Тестовая партия не закрылась без победителя и раскрытия ролей")
+	}
+	room, err := dev.View(ctx, "owner", roomID)
+	must(t, err)
+	if room.Room.State != contracts.RoomStateFinished || room.CanSkipDevPhases != nil {
+		t.Fatal("Комната осталась активной")
+	}
+	version := savedGame(t, db, roomID).Version
+	_, err = dev.GameCommand(ctx, "owner", roomID, "finish-dev", command)
+	must(t, err)
+	if savedGame(t, db, roomID).Version != version {
+		t.Fatal("Повтор запроса записал второе завершение")
+	}
+	history, err := dev.AccountHistory(ctx, "owner")
+	must(t, err)
+	if len(history.Entries) != 0 {
+		t.Fatal("Тестовая партия попала в статистику")
+	}
+}
+
 func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
 	regular, db, ctx := lobbyFixture(t)
 	dev := access.NewWithDevMode(db, true)

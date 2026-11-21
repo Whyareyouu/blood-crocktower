@@ -60,6 +60,10 @@ const GamePanel = ({
       />
     );
 
+  if (view.phase === 'finished' && !view.winner) {
+    return <Text role="status">Тестовая партия завершена принудительно.</Text>;
+  }
+
   const name = (id?: string) => view.players.find((p) => p.id === id)?.name ?? '—';
 
   const player = view.players.find((p) => p.id === userId);

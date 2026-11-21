@@ -567,9 +567,11 @@ func Project(s *State, userID string, storyteller bool) View {
 	if s.CandidateVoting && v.Phase == "nominations" {
 		v.Phase = "day"
 	}
-	v.Deal = s.Deal
-	if s.Deal != nil && s.Deal.TurnID != "" {
-		v.Phase = "role_deal"
+	if s.Phase != "finished" {
+		v.Deal = s.Deal
+		if s.Deal != nil && s.Deal.TurnID != "" {
+			v.Phase = "role_deal"
+		}
 	}
 	if userID != "" {
 		v.NightTurnSeat = s.publicNightTurnSeat()
