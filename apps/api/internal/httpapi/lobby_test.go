@@ -65,10 +65,8 @@ func TestLobbyHTTPRoutesAndValidation(t *testing.T) {
 	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "{", 400, "APIError")
 	expectLobby(t, alice, chunked, "PUT", base+"/members/me", "", 200, "RoomView")
 	expectLobby(t, alice, h, "PUT", base+"/members/me", "", 200, "RoomView")
-	expectLobby(t, alice, h, "PUT", base+"/ready", `{"ready":true}`, 409, "APIError")
-	expectLobby(t, alice, h, "PUT", base+"/members/"+a.User.Id+"/seat", `{"seat":0}`, 204, "")
 	expectLobby(t, alice, h, "PUT", base+"/ready", `{"ready":true}`, 204, "")
-	expectLobby(t, owner, h, "PUT", base+"/members/"+o.User.Id+"/seat", `{"seat":0}`, 409, "APIError")
+	expectLobby(t, owner, h, "PUT", base+"/members/"+o.User.Id+"/seat", `{"seat":1}`, 409, "APIError")
 	expectLobby(t, alice, h, "PUT", base+"/members/"+o.User.Id+"/seat", `{"seat":1}`, 403, "APIError")
 	expectLobby(t, owner, h, "POST", base+"/messages", `{"text":"Общий привет"}`, 201, "Message")
 	expectLobby(t, alice, h, "GET", base+"/messages", "", 200, "MessageList")
@@ -201,7 +199,7 @@ func liveLobbyScenario(t *testing.T, h http.Handler, serverURL string) {
 	// Повторная подписка обязана прислать полный снимок даже без изменения данных.
 	exchange(t, ca, command("room.subscribe", fmt.Sprintf(`{"roomId":%q}`, id)))
 	readLive(t, ca, func(kind string, _ json.RawMessage) bool { return kind == "room.snapshot" })
-	exchange(t, ca, command("room.seat", fmt.Sprintf(`{"roomId":%q,"seat":0}`, id)))
+	exchange(t, ca, command("room.seat", fmt.Sprintf(`{"roomId":%q,"seat":3}`, id)))
 	readLive(t, cb, func(kind string, body json.RawMessage) bool {
 		if kind != "room.snapshot" {
 			return false
@@ -210,7 +208,7 @@ func liveLobbyScenario(t *testing.T, h http.Handler, serverURL string) {
 		json.Unmarshal(body, &snapshot)
 		for _, p := range snapshot.View.Participants {
 			if p.User.Id == a.User.Id {
-				return p.Seat != nil && *p.Seat == 0
+				return p.Seat != nil && *p.Seat == 3
 			}
 		}
 		return false

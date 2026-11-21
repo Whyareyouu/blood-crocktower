@@ -204,7 +204,12 @@ func (p *Policy) CreateRoom(ctx context.Context, userID string, c contracts.Crea
 		if err := tx.Create(&r).Error; err != nil {
 			return err
 		}
-		if err := tx.Create(&Membership{RoomID: r.ID, UserID: userID, Player: player}).Error; err != nil {
+		member := Membership{RoomID: r.ID, UserID: userID, Player: player}
+		if player {
+			firstSeat := 0
+			member.Seat = &firstSeat
+		}
+		if err := tx.Create(&member).Error; err != nil {
 			return err
 		}
 		var err error
@@ -218,18 +223,32 @@ func resetReady(tx *gorm.DB, roomID string) error {
 	return tx.Model(&Membership{}).Where(&Membership{RoomID: roomID}).Update("ready", false).Error
 }
 
+func takeFreeSeat(occupied map[int]bool, capacity int) *int {
+	for seat := 0; seat < capacity; seat++ {
+		if !occupied[seat] {
+			occupied[seat] = true
+			return &seat
+		}
+	}
+	return nil
+}
+
 func (p *Policy) Join(ctx context.Context, userID, roomID string) error {
 	return p.JoinWithPassword(ctx, userID, roomID, "")
 }
 
 func (p *Policy) JoinWithPassword(ctx context.Context, userID, roomID, password string) error {
 	return p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
-		if _, err := membership(tx, userID, roomID); err == nil {
-			return nil
+		member, err := membership(tx, userID, roomID)
+		existing := err == nil
+		if existing {
+			if r.State != contracts.RoomStateWaiting || !member.Player || member.Seat != nil {
+				return nil
+			}
 		} else if !errors.Is(err, ErrDenied) {
 			return err
 		}
-		if r.PasswordHash != "" {
+		if !existing && r.PasswordHash != "" {
 			if length := utf8.RuneCountInString(password); length < 8 || length > 128 {
 				return ErrRoomPassword
 			}
@@ -244,14 +263,27 @@ func (p *Policy) JoinWithPassword(ctx context.Context, userID, roomID, password 
 		if r.State != contracts.RoomStateWaiting {
 			return ErrConflict
 		}
-		var count int64
-		if err := tx.Model(&Membership{}).Where(map[string]any{"room_id": roomID, "player": true}).Count(&count).Error; err != nil {
+		var players []Membership
+		if err := tx.Select("seat").Where(map[string]any{"room_id": roomID, "player": true}).Find(&players).Error; err != nil {
 			return err
 		}
-		if count >= int64(r.Capacity) {
+		if !existing && len(players) >= r.Capacity {
 			return ErrConflict
 		}
-		if err := tx.Create(&Membership{RoomID: roomID, UserID: userID, Player: true}).Error; err != nil {
+		occupied := make(map[int]bool, len(players))
+		for _, player := range players {
+			if player.Seat != nil {
+				occupied[*player.Seat] = true
+			}
+		}
+		seat := takeFreeSeat(occupied, r.Capacity)
+		if seat == nil {
+			return ErrConflict
+		}
+		if existing {
+			return tx.Model(&member).Update("seat", *seat).Error
+		}
+		if err := tx.Create(&Membership{RoomID: roomID, UserID: userID, Player: true, Seat: seat}).Error; err != nil {
 			return err
 		}
 		return resetReady(tx, roomID)
@@ -350,7 +382,8 @@ func (p *Policy) Storyteller(ctx context.Context, userID, roomID, target string)
 		if r.State != contracts.RoomStateWaiting || r.Mode != contracts.ModeHumanStoryteller {
 			return ErrConflict
 		}
-		if _, err := membership(tx, target, roomID); err != nil {
+		nextStoryteller, err := membership(tx, target, roomID)
+		if err != nil {
 			return err
 		}
 		if r.StorytellerID != nil && *r.StorytellerID == target {
@@ -364,13 +397,14 @@ func (p *Policy) Storyteller(ctx context.Context, userID, roomID, target string)
 		if r.StorytellerID != nil && count > int64(r.Capacity) {
 			return ErrConflict
 		}
-		if r.StorytellerID != nil {
-			if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: *r.StorytellerID}).Update("player", true).Error; err != nil {
-				return err
-			}
-		}
 		if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: target}).Updates(map[string]any{"player": false, "seat": nil}).Error; err != nil {
 			return err
+		}
+		if r.StorytellerID != nil {
+			if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID, UserID: *r.StorytellerID}).
+				Updates(map[string]any{"player": true, "seat": nextStoryteller.Seat}).Error; err != nil {
+				return err
+			}
 		}
 		if err := tx.Model(&r).Update("storyteller_id", target).Error; err != nil {
 			return err

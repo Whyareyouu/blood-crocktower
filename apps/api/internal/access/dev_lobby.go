@@ -60,21 +60,12 @@ func (p *Policy) FillDevLobby(ctx context.Context, userID, roomID string) error 
 				occupied[*player.Seat] = true
 			}
 		}
-		freeSeat := func() *int {
-			for seat := 0; seat < room.Capacity; seat++ {
-				if !occupied[seat] {
-					occupied[seat] = true
-					return &seat
-				}
-			}
-			return nil
-		}
 		for _, player := range players {
 			if player.UserID != userID && !strings.HasPrefix(player.UserID, devPlayerPrefix) {
 				continue
 			}
 			if player.Seat == nil {
-				player.Seat = freeSeat()
+				player.Seat = takeFreeSeat(occupied, room.Capacity)
 				if player.Seat == nil {
 					return ErrConflict
 				}
@@ -88,7 +79,7 @@ func (p *Policy) FillDevLobby(ctx context.Context, userID, roomID string) error 
 			if used[id] {
 				continue
 			}
-			seat := freeSeat()
+			seat := takeFreeSeat(occupied, room.Capacity)
 			if seat == nil {
 				return ErrConflict
 			}
