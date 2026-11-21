@@ -1,15 +1,6 @@
 import { useRoleCatalog } from '@entities/role';
 import type { GameView, Script } from '@shared/api';
-import { useClientState } from '@shared/model';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  Text,
-} from '@shared/ui';
+import { Text, Title } from '@shared/ui';
 import type { Send } from '../../model/types';
 import {
   NightAbility,
@@ -23,7 +14,6 @@ export const PlayerActions = ({
   view,
   userId,
   script,
-  night,
   disabled,
   error,
   send,
@@ -31,66 +21,55 @@ export const PlayerActions = ({
   view: GameView;
   userId: string;
   script: Script;
-  night: boolean;
   disabled: boolean;
   error?: string;
   send: Send;
 }) => {
   const { roleName } = useRoleCatalog();
-  const [open, setOpen] = useClientState(false);
 
+  const night = view.phase === 'night' || view.phase === 'first_night';
   const action = view.self?.nightAction;
   const ability = night ? action?.ability : view.self?.dayAbility;
   const timer = view.arbitration?.timer;
   const expiresAt = timer?.kind === 'night_turn' ? timer.expiresAt : undefined;
   const remaining = useDeadlineClock(expiresAt, view.arbitration?.serverTime, !!expiresAt);
 
-  const unavailable = !ability || (!!expiresAt && remaining === 0);
+  if (!ability || (expiresAt && remaining === 0)) return null;
+
   const allowClarification = !night && (ability === 'artist' || ability === 'gossip');
   const locked = disabled || (!!view.arbitration?.paused && !action && !allowClarification);
-  const waitingForStoryteller = night && !view.arbitration;
   const structured = ability === 'artist' || ability === 'savant' || ability === 'gossip';
   const ordinary = ability === 'slayer' || ability === 'juggler' || ability === 'moonchild';
   const showStatement = view.arbitration && structured;
 
-  const sendAbility: Send = (command) => send(command, () => setOpen(false));
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        disabled={unavailable || locked}
-        render={<Button type="button" variant={ability ? 'default' : 'outline'} />}
-      >
-        Использовать способность
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{ability ? roleName(ability) : 'Способность недоступна'}</DialogTitle>
-        </DialogHeader>
-        {error && (
-          <Text role="alert" className="m-0 text-destructive">
-            {error}
-          </Text>
-        )}
-        {unavailable ? (
-          <Text role="status">{waitingForStoryteller ? 'Дождитесь хода.' : 'Ход завершён.'}</Text>
-        ) : night && action ? (
-          <NightAbility
-            action={action}
-            view={view}
-            userId={userId}
-            script={script}
-            disabled={locked}
-            send={sendAbility}
-          />
-        ) : showStatement ? (
-          <StatementForm view={view} ability={ability} disabled={locked} send={sendAbility} />
-        ) : ordinary || structured ? (
-          <PublicAbilities view={view} ability={ability} disabled={locked} send={sendAbility} />
-        ) : (
-          <PublicReactions view={view} ability={ability} disabled={locked} send={sendAbility} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <section className="grid min-w-0 gap-4" aria-label="Действие способности">
+      {ability !== view.self?.role && (
+        <Title as="h3" variant="subtitle" className="m-0">
+          {roleName(ability)}
+        </Title>
+      )}
+      {error && (
+        <Text role="alert" className="m-0 text-destructive">
+          {error}
+        </Text>
+      )}
+      {night && action ? (
+        <NightAbility
+          action={action}
+          view={view}
+          userId={userId}
+          script={script}
+          disabled={locked}
+          send={send}
+        />
+      ) : showStatement ? (
+        <StatementForm view={view} ability={ability} disabled={locked} send={send} />
+      ) : ordinary || structured ? (
+        <PublicAbilities view={view} ability={ability} disabled={locked} send={send} />
+      ) : (
+        <PublicReactions view={view} ability={ability} disabled={locked} send={send} />
+      )}
+    </section>
   );
 };
