@@ -63,6 +63,16 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 				candidate.Targets = nil
 				break
 			}
+			if len(matching) == 0 {
+				// Keep an eligible witness when optional registration hid every match.
+				for _, q := range players {
+					if RoleType(q.Role) == team {
+						matching = append(matching, q)
+						candidate.Registration = map[string]string{q.ID: q.Role}
+						break
+					}
+				}
+			}
 			q := players[rng.IntN(len(players))]
 			if len(matching) > 0 {
 				q = matching[rng.IntN(len(matching))]

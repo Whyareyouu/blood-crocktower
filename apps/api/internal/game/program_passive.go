@@ -12,7 +12,7 @@ func (s *State) programMayorTarget(mayor *Player, key string) string {
 	}
 	var targets []string
 	for _, p := range s.Players {
-		if p.ID != mayor.ID && !p.Exiled {
+		if p.ID != mayor.ID && !p.Exiled && p.Role != "imp" {
 			targets = append(targets, p.ID)
 		}
 	}
