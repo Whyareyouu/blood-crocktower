@@ -145,11 +145,11 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			if len(c.Targets) != 1 {
 				return c, false
 			}
-			role, side, _ := s.registered(s.player(c.Targets[0]), c)
+			role, _, _ := s.registered(s.player(c.Targets[0]), c)
 			evil := append(s.pool("minion"), s.pool("demon")...)
 			candidate.Bluffs = []string{good[rng.IntN(len(good))], evil[rng.IntN(len(evil))]}
-			if !s.snvFalseInfo(p) {
-				if side == "good" {
+			if s.snvActive(p) && !s.snvFalseInfo(p) {
+				if alignment(role) == "good" {
 					candidate.Bluffs[0] = role
 				} else {
 					candidate.Bluffs[1] = role
@@ -185,11 +185,11 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			candidate.Targets = []string{players[rng.IntN(len(players))].ID}
 		case "gossip":
 			candidate.Yes = s.Program.Gossip[p.ID]
-			candidate.Targets = []string{players[rng.IntN(len(players))].ID}
-		case "lunatic":
-			if s.Phase == "first_night" {
-				candidate.Bluffs = append([]string{}, s.Bluffs...)
-				candidate.Text = "Вам показаны роли для блефа."
+			for _, q := range players {
+				if q.Alive && !q.Exiled {
+					candidate.Targets = []string{q.ID}
+					break
+				}
 			}
 		}
 		// The existing role resolver is the source of legality and truth. Trying

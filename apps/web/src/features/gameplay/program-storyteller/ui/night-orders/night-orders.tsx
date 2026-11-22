@@ -21,7 +21,7 @@ export const NightAbility = ({
   disabled: boolean;
   send: Send;
 }) => {
-  const { scriptRoles } = useRoleCatalog();
+  const { roleName, scriptRoles } = useRoleCatalog();
   const fieldId = useId();
 
   const fields = Array.from({ length: action.targets }, (_, i) => i + 1);
@@ -96,7 +96,13 @@ export const NightAbility = ({
             <option value="" disabled>
               Выберите роль
             </option>
-            {action.ability === 'pithag' ? (
+            {action.roleOptions ? (
+              action.roleOptions.map((role) => (
+                <option key={role} value={role}>
+                  {roleName(role)}
+                </option>
+              ))
+            ) : action.ability === 'pithag' ? (
               scriptRoles(script).map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.nameRu}

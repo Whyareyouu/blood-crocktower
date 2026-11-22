@@ -168,8 +168,9 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 		!w.PausedAt.IsZero() && !w.PausedAt.Before(w.ExpiresAt) &&
 		len(p.Clarifications) == 0 && s.activeProposal() == nil {
 		if owner, _ := s.currentNightAction(); owner != "" && owner == w.PlayerID {
-			s.passNightTurn()
-			p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+			if err := s.passNightTurn(); err == nil {
+				p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+			}
 		}
 	}
 	if p.BlockedStep && len(p.Clarifications) == 0 && s.activeProposal() == nil {
@@ -219,7 +220,9 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 	if w.Kind == "night_turn" {
 		owner, _ := s.currentNightAction()
 		if w.PlayerID != "" && owner == w.PlayerID {
-			s.passNightTurn()
+			if err := s.passNightTurn(); err != nil {
+				s.pauseProgram()
+			}
 		} else {
 			s.Program.Timing.Window = nil
 		}

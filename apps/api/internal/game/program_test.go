@@ -54,12 +54,20 @@ func TestProgramSetupAllScriptsAndCounts(t *testing.T) {
 				roles := map[string]bool{}
 				ordinary := 0
 				for _, p := range s.Players {
+					if p.Role == "mutant" || p.Role == "cerenovus" {
+						t.Fatal("Роль для ведущего-человека попала в автоматическую партию", p.Role)
+					}
 					if roles[p.Role] {
 						t.Fatal("Повтор роли")
 					}
 					roles[p.Role] = true
 					if RoleType(p.Role) != "traveller" {
 						ordinary++
+					}
+				}
+				for _, role := range s.Bluffs {
+					if role == "mutant" {
+						t.Fatal("Мутант предложен Демону для блефа в автоматической партии")
 					}
 				}
 				if ordinary != min(n, 15) {

@@ -1976,6 +1976,13 @@
             "good"
           ]
         },
+        "roleOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
         "optional": {
           "type": "boolean"
         }

@@ -1916,6 +1916,7 @@
         "ability": {"type": "string", "maxLength": 80},
         "targets": {"type": "integer", "minimum": 0, "maximum": 3},
         "role": {"type": "string", "enum": ["character", "good"]},
+        "roleOptions": {"type": "array", "items": {"type": "string", "maxLength": 80}},
         "optional": {"type": "boolean"}
       }
     },

@@ -554,10 +554,11 @@ type GameArtistQuestionOption struct {
 }
 
 type GameNightAction struct {
-	Ability  string  `json:"ability"`
-	Targets  int     `json:"targets"`
-	Role     *string `json:"role,omitempty"`
-	Optional *bool   `json:"optional,omitempty"`
+	Ability     string    `json:"ability"`
+	Targets     int       `json:"targets"`
+	Role        *string   `json:"role,omitempty"`
+	RoleOptions *[]string `json:"roleOptions,omitempty"`
+	Optional    *bool     `json:"optional,omitempty"`
 }
 
 type GameGrimoire struct {

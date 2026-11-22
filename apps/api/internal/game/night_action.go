@@ -5,10 +5,11 @@ import "time"
 // NightAction is projected only to the player who can make the current choice.
 // It describes input, without revealing impairment or the result of the action.
 type NightAction struct {
-	Ability  string `json:"ability"`
-	Targets  int    `json:"targets"`
-	Role     string `json:"role,omitempty"`
-	Optional bool   `json:"optional,omitempty"`
+	Ability     string   `json:"ability"`
+	Targets     int      `json:"targets"`
+	Role        string   `json:"role,omitempty"`
+	RoleOptions []string `json:"roleOptions,omitempty"`
+	Optional    bool     `json:"optional,omitempty"`
 }
 
 func (s *State) nightAction(step NightStep) (string, NightAction) {
@@ -42,7 +43,7 @@ func (s *State) nightAction(step NightStep) (string, NightAction) {
 			return "", NightAction{}
 		}
 	case "lunatic":
-		if s.Phase == "first_night" {
+		if s.Phase == "first_night" && (s.Program == nil || p.ShownRole != "pukka") {
 			return "", NightAction{}
 		}
 		return owner, s.demonNightAction(p, p.ShownRole)
@@ -104,9 +105,14 @@ func (s *State) publicNightTurnSeat() int {
 	return s.player(owner).Seat + 1
 }
 
-func (s *State) passNightTurn() {
+func (s *State) passNightTurn() error {
 	if step, ok := s.currentNightStep(); ok {
 		s.programShabalothRevival(step)
+		if step.Role == "pukka" {
+			if err := s.bmrPukka(s.player(step.PlayerID), nil); err != nil {
+				return err
+			}
+		}
 		if step.Role == "barber" && s.SNV != nil && s.SNV.Reactions[step.PlayerID] == "barber" {
 			delete(s.SNV.Reactions, step.PlayerID)
 			delete(s.SNV.DeathImpaired, step.PlayerID)
@@ -115,6 +121,7 @@ func (s *State) passNightTurn() {
 		}
 	}
 	s.Program.Timing.Window = nil
+	return nil
 }
 
 func (s *State) currentNightStep() (NightStep, bool) {
@@ -142,6 +149,13 @@ func (s *State) availableNightAction(id string, now time.Time) *NightAction {
 	if s.Program != nil {
 		if s.Program.Timing == nil || !s.nightInputOpen(id, now) {
 			return nil
+		}
+		if action.Ability == "pithag" || action.Ability == "philosopher" {
+			action.RoleOptions = append(s.pool("townsfolk"), s.pool("outsider")...)
+			if action.Ability == "pithag" {
+				action.RoleOptions = append(action.RoleOptions, s.pool("minion")...)
+				action.RoleOptions = append(action.RoleOptions, s.pool("demon")...)
+			}
 		}
 	} else if s.matchesNightChoice(s.Choices[id], action.Ability) {
 		return nil
@@ -288,6 +302,9 @@ func (s *State) playerNightChoice(id string, c Command, action NightAction) (Com
 	}
 	if action.Optional && len(c.Targets) == 0 && c.Role == "" {
 		return Command{Kind: "night_choice", Ability: action.Ability}, nil
+	}
+	if (action.Ability == "pithag" || action.Ability == "philosopher") && !s.roleAllowedInMode(c.Role) {
+		return Command{}, ErrInvalid
 	}
 	if err := s.targets(c.Targets, action.Targets, true, ""); err != nil {
 		return Command{}, err

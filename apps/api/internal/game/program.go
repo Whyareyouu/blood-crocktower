@@ -134,10 +134,14 @@ func (s *State) rng(key string) *random.Rand {
 	return random.New(random.NewChaCha8(seed))
 }
 
+func (s *State) roleAllowedInMode(role string) bool {
+	return s.Program == nil || (role != "mutant" && role != "cerenovus")
+}
+
 func (s *State) pool(team string) []string {
 	roles := []string{}
 	for id, r := range roleCatalog {
-		if r.Team == team && (team == "traveller" || s.roleOnScript(id)) {
+		if r.Team == team && s.roleAllowedInMode(id) && (team == "traveller" || s.roleOnScript(id)) {
 			roles = append(roles, id)
 		}
 	}
@@ -505,6 +509,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 				return ErrDenied
 			}
 		}
+		if (c.Ability == "pithag" || c.Ability == "philosopher") && !s.roleAllowedInMode(c.Role) {
+			return ErrInvalid
+		}
 		if err := s.targets(c.Targets, -1, false, ""); err != nil {
 			return err
 		}
@@ -586,11 +593,11 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		return s.apply(id, false, c)
 	case "gossip":
 		c = Command{Kind: "gossip", Text: c.Text, Statements: append([]Statement{}, c.Statements...)}
-		if !s.isDay() || strings.TrimSpace(c.Text) == "" {
+		if !s.isDay() || (len(c.Statements) == 0 && strings.TrimSpace(c.Text) == "") {
 			return ErrInvalid
 		}
 		s.recordRequest(id, c)
-		if len(c.Statements) != 1 {
+		if len(c.Statements) == 0 {
 			s.pauseQuestion(id, "gossip")
 			s.Choices[id] = c
 			p.Notes[id] = blindPause
@@ -600,12 +607,18 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			delete(p.Clarifications, id)
 		}
 		s.Choices[id] = c
-		truth := s.statementTruth(c.Statements[0])
-		c.Text += "\n" + s.statementText(c.Statements[0])
+		truth := true
+		parts := make([]string, 0, len(c.Statements))
+		for _, statement := range c.Statements {
+			truth = s.statementTruth(statement) && truth
+			parts = append(parts, s.statementText(statement))
+		}
+		c.Text = strings.Join(parts, "\nи\n")
+		alreadySubmitted := s.BMR != nil && s.BMR.Gossip[id]
 		if err := s.apply(id, false, c); err != nil {
 			return err
 		}
-		if s.ability(actor) == "gossip" {
+		if s.ability(actor) == "gossip" && !alreadySubmitted {
 			p.Gossip[id] = truth
 		}
 		return nil
@@ -805,6 +818,9 @@ func (s *State) programNight() bool {
 		}
 		step := s.NightQueue[s.NightIndex]
 		s.programShabalothRevival(step)
+		if s.Phase == "first_night" && step.Role == "lunatic" {
+			s.programLunaticIntro(s.player(step.PlayerID))
+		}
 		key := s.decisionKey()
 		c, ok := s.Program.Decisions[key]
 		if !ok {

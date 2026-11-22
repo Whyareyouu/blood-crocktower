@@ -68,6 +68,39 @@ func (s *State) programExecution(p *Player) (*Player, bool) {
 	return p, save
 }
 
+func (s *State) programLunaticIntro(lunatic *Player) {
+	key := "lunatic_intro/" + lunatic.ID
+	if _, done := s.Program.Decisions[key]; done {
+		return
+	}
+	s.Program.Decisions[key] = Command{Kind: "lunatic_intro"}
+	ordinary, minions := 0, 0
+	var candidates []string
+	for _, p := range s.Players {
+		if RoleType(p.Role) != "traveller" {
+			ordinary++
+			if p.ID != lunatic.ID {
+				candidates = append(candidates, p.ID)
+			}
+		}
+		switch RoleType(p.Role) {
+		case "demon":
+			s.info(p.ID, Information{Role: "lunatic", Targets: []string{lunatic.ID}, Text: "Вы узнали Безумца."})
+		case "minion":
+			minions++
+		}
+	}
+	if ordinary < 7 && !s.hasFabled("toymaker") {
+		return
+	}
+	rng := s.rng(key)
+	rng.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
+	targets := candidates[:minions]
+	bluffs := append(s.pool("townsfolk"), s.pool("outsider")...)
+	rng.Shuffle(len(bluffs), func(i, j int) { bluffs[i], bluffs[j] = bluffs[j], bluffs[i] })
+	s.info(lunatic.ID, Information{Role: "demoninfo", Targets: targets, Bluffs: bluffs[:3], Text: "Приспешники: " + s.names(targets)})
+}
+
 func (s *State) programRegistration(p *Player) string {
 	if !s.healthy(p) {
 		return ""

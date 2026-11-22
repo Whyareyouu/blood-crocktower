@@ -16,11 +16,34 @@
 | [Советы Рассказчику](https://wiki.bloodontheclocktower.com/Storyteller_Advice) | Закрытые решения не определяют доступность публичных форм; вопрос о правилах получает общий условный пример | `TestProgramArbitrationDoesNotProvideTruthOracle`, `TestProgramFullMatchesHTTPWebSocket` |
 | [Вудуист](https://wiki.bloodontheclocktower.com/Voudon) | Поднятая рука принимается одинаково независимо от здоровья Вудуиста; действующая способность учитывается при подсчёте | `TestProgramVoteAcceptanceDoesNotRevealVoudonImpairment` |
 | [Художник](https://wiki.bloodontheclocktower.com/Artist) | Выбор вопроса из серверного списка и один адресный ответ днём. Вортокс и опьянение обрабатываются прежним движком | `TestProgramArtistQuestions`, `TestProgramArtistQuestionValidation`, `TestProgramFullMatchesHTTPWebSocket` |
-| [Учёный](https://wiki.bloodontheclocktower.com/Savant), [Вортокс](https://wiki.bloodontheclocktower.com/Vortox) | Два формальных утверждения: одно истинно и одно ложно; при Вортоксе оба ложны | `TestProgramFormalInformationVortoxAndPrivacy` |
-| [Сплетница](https://wiki.bloodontheclocktower.com/Gossip) | Истинность формального утверждения фиксируется при его произнесении; ночью прежний обработчик применяет возможную смерть | `TestProgramGossipFormalTruthAndUnknownQuestion` |
+| [Эрудит](https://wiki.bloodontheclocktower.com/Savant), [Вортокс](https://wiki.bloodontheclocktower.com/Vortox) | Оба утверждения берутся из общих шаблонов проверки роли и стороны. При действующем Вортоксе оба ложны, в обычной ситуации одно истинно | `TestProgramSavantAssertionsHaveRequiredTruthValues`, `TestProgramFormalInformationVortoxAndPrivacy` |
+| [Сплетник](https://wiki.bloodontheclocktower.com/Gossip) | Первый формальный слух дня может состоять из одного или двух условий, соединённых «и». Сервер фиксирует истинность в момент публикации и ночью выбирает живую неизгнанную цель. Защиты от смерти учитываются | `TestProgramGossipCompoundStatement`, `TestProgramGossipFormalTruthAndUnknownQuestion` |
+| [Мутант](https://wiki.bloodontheclocktower.com/Mutant), [Цереновус](https://wiki.bloodontheclocktower.com/Cerenovus) | Раздача и новые превращения в эти роли доступны в режиме ведущего-человека. Сохранённые роли и уже принятые ходы в действующих партиях сохраняются | `TestProgramSetupAllScriptsAndCounts`, `TestProgramHumanOnlyRoleChoices` |
+| [Пукка](https://wiki.bloodontheclocktower.com/Pukka) | На следующую ночь после отравления сервер обрабатывает попытку смерти, даже если игрок пропустил окно новой цели. Защита действует, опьянение Пукки откладывает старый эффект | `TestProgramPukkaTimeoutResolvesPreviousPoison`, `TestBMRPukkaExorcismStillResolvesPreviousVictim` |
+| [Сновидец](https://wiki.bloodontheclocktower.com/Dreamer) | Сервер подбирает роли по типу карты выбранного игрока, учитывает Вортокса и перемешивает порядок личной подсказки | `TestProgramDreamerShufflesPrivatePair` |
+| [Безумец](https://wiki.bloodontheclocktower.com/Lunatic) | Получает поддельные стартовые сведения и ход показанного Демона, в том числе ход Пукки в первую ночь. После дневной смерти Зомбул и Безумец с его картой пропускают ход. Настоящий Демон приватно узнаёт о фиктивном выборе | `TestProgramLunaticMirrorsShownDemon`, `TestBMRRoles/lunatic` |
 | [Цирюльник](https://wiki.bloodontheclocktower.com/Barber), [Милая](https://wiki.bloodontheclocktower.com/Sweetheart), [Ведьма](https://wiki.bloodontheclocktower.com/Pit-Hag) | Адресный выбор Демона, немедленное опьянение, сохранённые произвольные смерти после создания Демона | `TestProgramSweetheartBarberAndPitHag` |
 | [Куртизанка](https://wiki.bloodontheclocktower.com/Harlot), [Епископ](https://wiki.bloodontheclocktower.com/Bishop) | Собственное явное согласие на визит; обязательная номинация Епископа выбирается программой без проверки стороны произвольной цели по запросу игрока | `TestProgramHarlotExplicitConsentAndBishopNoOracle` |
 | [Этап 7 roadmap](../../../../ROADMAP.md), уточнение пользователя о досрочном завершении | Публичная жизнь определяет фиксированный состав без создателя; `ceil(N/2)`, 60 секунд, досрочный результат после ответа всех, повторная проверка и однократный эффект | `TestCorrectionEligibilityAndThreshold`, `TestCorrectionAllVotesRejectEarlyAndCanChangeVote`, `TestCorrectionVotingHTTPWebSocketAndAutomaticTimeout` |
+
+## Сверка с предложенной адаптацией
+
+В документе «Адаптация правил.md» есть 71 из 72 обычных ролей трёх
+текущих сценариев. Сопоставление выполнено по способности и идентификатору
+каталога. Например, Чёрт соответствует `imp` (Бес), Затворник — `recluse`
+(Отшельник), Уродец — `mutant` (Мутант), а Савант — `savant` (Эрудит).
+Одноимённый Отшельник из предложения, объединяющий способности Изгоев,
+соответствует `hermit`. В текущем каталоге такой роли нет.
+
+| Сценарий | Совпадающие роли | Реализация и поведенческие проверки |
+| --- | --- | --- |
+| «Тучи сгущаются» | 22 из 22 | [Базовый движок](RULES.md) |
+| «Восход кровавой луны» | 25 из 25 | [Способности и взаимодействия](bmr.md), а также автоматические решения выше |
+| «Секты и фиалки» | 24 из 25 | [Способности и взаимодействия](snv.md), а также автоматические решения выше |
+
+Фан Гу присутствует в «Сектах и фиалках» и отсутствует в предложении. Остальные
+60 ролей из предложения относятся к расширению каталога за пределами трёх
+сценариев. Их механики не входят в эту сверку исполняемого поведения.
 
 ## Политика решений
 

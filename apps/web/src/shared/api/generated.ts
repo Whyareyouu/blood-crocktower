@@ -465,6 +465,7 @@ export interface GameNightAction {
   ability: string;
   targets: number;
   role?: "character" | "good";
+  roleOptions?: Array<string>;
   optional?: boolean;
 }
 
