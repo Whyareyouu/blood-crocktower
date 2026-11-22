@@ -386,6 +386,8 @@ export interface GameCommand {
   redHerring?: string;
   ability?: string;
   statements?: Array<GameStatement>;
+  questionId?: string;
+  questionRole?: string;
   proposalId?: string;
   reason?: string;
 }
@@ -449,6 +451,14 @@ export interface GameSelf {
   choice?: GameCommand;
   nightAction?: GameNightAction;
   dayAbility?: string;
+  artistQuestions?: Array<GameArtistQuestionOption>;
+}
+
+export interface GameArtistQuestionOption {
+  id: string;
+  label: string;
+  needsPlayer?: boolean;
+  needsRole?: boolean;
 }
 
 export interface GameNightAction {

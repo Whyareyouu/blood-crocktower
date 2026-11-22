@@ -649,6 +649,9 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.Self.AuraColor = shownRoleAura(v.Self.Role)
 		v.Self.NightAction = s.availableNightAction(userID, time.Now())
 		v.Self.DayAbility = s.dayAbility(p)
+		if s.Program != nil && v.Self.DayAbility == "artist" {
+			v.Self.ArtistQuestions = artistQuestionOptions()
+		}
 		if c, ok := s.Choices[userID]; ok {
 			cc := c
 			v.Self.Choice = &cc

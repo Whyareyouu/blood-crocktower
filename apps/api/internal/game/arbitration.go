@@ -75,15 +75,28 @@ func (s *State) statementText(st Statement) string {
 }
 
 func (s *State) programAbility(actor *Player, c Command) error {
-	c = Command{Kind: "ability", Role: c.Role, Text: c.Text, Statements: append([]Statement{}, c.Statements...)}
 	if !s.isDay() || (c.Role != "artist" && c.Role != "savant") || c.Role != s.shownAbility(actor) {
 		return ErrInvalid
+	}
+	var question *artistQuestion
+	if c.QuestionID != "" {
+		var err error
+		question, err = s.validateArtistQuestion(c)
+		if err != nil {
+			return err
+		}
+		c = Command{Kind: "ability", Role: c.Role, QuestionID: c.QuestionID, TargetID: c.TargetID, QuestionRole: c.QuestionRole}
+	} else {
+		if c.QuestionRole != "" {
+			return ErrInvalid
+		}
+		c = Command{Kind: "ability", Role: c.Role, Text: c.Text, Statements: append([]Statement{}, c.Statements...)}
 	}
 	s.Choices[actor.ID] = c
 	s.recordRequest(actor.ID, c)
 	// All participants, including bluffs and spent abilities, receive the same
 	// acknowledgement. No public validation depends on actual capability.
-	if c.Role == "artist" && len(c.Statements) != 1 {
+	if c.Role == "artist" && question == nil && len(c.Statements) != 1 {
 		s.Program.Notes[actor.ID] = blindPause
 		s.pauseQuestion(actor.ID, "artist")
 		return nil
@@ -100,14 +113,23 @@ func (s *State) programAbility(actor *Player, c Command) error {
 		if !s.extraOnceAvailable(actor, "artist", x.Used[actor.ID+"|artist"]) {
 			return nil
 		}
-		truth := s.statementTruth(c.Statements[0])
-		resolve := Command{Kind: "resolve_ability", PlayerID: actor.ID, Role: "artist", Text: s.statementText(c.Statements[0]), Registration: map[string]string{"truth": fmt.Sprint(truth)}, Yes: s.rng(fmt.Sprintf("artist/%s/%d", actor.ID, s.Day)).IntN(2) == 1}
+		var truth bool
+		var text string
+		if question != nil {
+			target := s.player(c.TargetID)
+			truth = question.truth(s, target, c.QuestionRole)
+			text = question.text(target, c.QuestionRole)
+		} else {
+			truth = s.statementTruth(c.Statements[0])
+			text = "Проверенное утверждение: " + s.statementText(c.Statements[0])
+		}
+		resolve := Command{Kind: "resolve_ability", PlayerID: actor.ID, Role: "artist", Text: text, Registration: map[string]string{"truth": fmt.Sprint(truth)}, Yes: s.rng(fmt.Sprintf("artist/%s/%d", actor.ID, s.Day)).IntN(2) == 1}
 		previous := len(s.Information[actor.ID])
 		if _, err := s.snvCommand(nil, true, resolve); err != nil {
 			s.pauseProgram()
 		}
 		if len(s.Information[actor.ID]) > previous {
-			s.Information[actor.ID][len(s.Information[actor.ID])-1].Text = "Проверенное утверждение: " + resolve.Text
+			s.Information[actor.ID][len(s.Information[actor.ID])-1].Text = text
 		}
 		return nil
 	}

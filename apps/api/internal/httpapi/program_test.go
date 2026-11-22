@@ -287,10 +287,23 @@ func TestProgramFullMatchesHTTPWebSocket(t *testing.T) {
 					t.Fatal("Пауза не восстановлена", err)
 				}
 				request(owner, base+"/game/commands", game.Command{Kind: "resume"}, http.StatusConflict)
-				request(artist, base+"/game/commands", game.Command{Kind: "ability", Role: "artist", Statements: []game.Statement{{Kind: "role", PlayerID: users[0], Value: roles[0]}}}, 200)
+				answered := request(artist, base+"/game/commands", game.Command{
+					Kind: "ability", Role: "artist", QuestionID: "player_role", TargetID: users[0], QuestionRole: roles[0],
+				}, 200)
+				if answered.Self == nil || len(answered.Self.ArtistQuestions) == 0 || len(answered.Self.Information) == 0 {
+					t.Fatal("HTTP-ответ не содержит выбор вопросов и личные сведения Художника")
+				}
+				info := answered.Self.Information[len(answered.Self.Information)-1]
+				if info.Role != "artist" || info.Yes == nil || !strings.Contains(info.Text, "Выбранная роль") {
+					t.Fatalf("Не получен ответ на выбранный вопрос: %+v", info)
+				}
 				view = request(owner, base+"/game/commands", game.Command{Kind: "retry_step"}, 200)
 				if view.Phase != "day" || view.Arbitration.Paused {
 					t.Fatal("Не разрешена уточнённая формулировка")
+				}
+				if len(view.Self.ArtistQuestions) != 0 || (view.Self.Choice != nil && view.Self.Choice.QuestionID != "") ||
+					slices.ContainsFunc(view.Self.Information, func(info game.Information) bool { return info.Role == "artist" }) {
+					t.Fatal("Чужой выбор или ответ Художника раскрыт через HTTP")
 				}
 			}
 			view = request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)

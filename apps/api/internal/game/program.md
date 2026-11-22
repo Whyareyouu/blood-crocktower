@@ -15,7 +15,7 @@
 | [Бес](https://wiki.bloodontheclocktower.com/Imp) и [способности](https://wiki.bloodontheclocktower.com/Abilities) | Смерть после ночной атаки объявляется на рассвете. Когда Бес погибает от собственной атаки и есть живой приспешник, приспешник получает роль Беса и личное сообщение. Мёртвые теряют обычные способности, сохраняются предусмотренные персонажами исключения | `TestProgramImpNightChoiceAndSuccession`, `TestDeadPlayerCannotSubmitDayAbilityButKeepsDeathReaction` |
 | [Советы Рассказчику](https://wiki.bloodontheclocktower.com/Storyteller_Advice) | Закрытые решения не определяют доступность публичных форм; вопрос о правилах получает общий условный пример | `TestProgramArbitrationDoesNotProvideTruthOracle`, `TestProgramFullMatchesHTTPWebSocket` |
 | [Вудуист](https://wiki.bloodontheclocktower.com/Voudon) | Поднятая рука принимается одинаково независимо от здоровья Вудуиста; действующая способность учитывается при подсчёте | `TestProgramVoteAcceptanceDoesNotRevealVoudonImpairment` |
-| [Художник](https://wiki.bloodontheclocktower.com/Artist) | Одна проверяемая формулировка, один адресный ответ; Вортокс и опьянение обрабатываются прежним движком; неизвестный текст сохраняется на паузе | `TestProgramArbitrationDoesNotProvideTruthOracle` |
+| [Художник](https://wiki.bloodontheclocktower.com/Artist) | Выбор вопроса из серверного списка и один адресный ответ днём. Вортокс и опьянение обрабатываются прежним движком | `TestProgramArtistQuestions`, `TestProgramArtistQuestionValidation`, `TestProgramFullMatchesHTTPWebSocket` |
 | [Учёный](https://wiki.bloodontheclocktower.com/Savant), [Вортокс](https://wiki.bloodontheclocktower.com/Vortox) | Два формальных утверждения: одно истинно и одно ложно; при Вортоксе оба ложны | `TestProgramFormalInformationVortoxAndPrivacy` |
 | [Сплетница](https://wiki.bloodontheclocktower.com/Gossip) | Истинность формального утверждения фиксируется при его произнесении; ночью прежний обработчик применяет возможную смерть | `TestProgramGossipFormalTruthAndUnknownQuestion` |
 | [Цирюльник](https://wiki.bloodontheclocktower.com/Barber), [Милая](https://wiki.bloodontheclocktower.com/Sweetheart), [Ведьма](https://wiki.bloodontheclocktower.com/Pit-Hag) | Адресный выбор Демона, немедленное опьянение, сохранённые произвольные смерти после создания Демона | `TestProgramSweetheartBarberAndPitHag` |
@@ -77,9 +77,15 @@ seed для каждого ключа шага через SHA-256. Имена р
 пропускаются. Уже исполненные шаги и ранее выданные сведения сохраняются.
 Техническая пауза и восстановление сохраняют остаток времени текущего окна.
 
-Свободные вопросы Художника, неформальные сплетни и социальная оценка Чудака
-не получают выдуманной истинности. Формализуемый вопрос уточняется
-конструктором. Неформализуемая ситуация остаётся на сохранённой паузе;
+Вопросы Художника о роли проверяют текущую настоящую роль, вопросы о стороне
+учитывают текущую сторону игрока. «В партии» включает мёртвых, а вопросы
+о живых проверяют фактическую жизнь. Общие вопросы исключают изгнанных.
+Список зависит от показанной способности, поэтому его видит и Пьяница с
+картой Художника. Ответ выдаётся только по правилам действующей способности.
+
+Выбор готового вопроса также позволяет уточнить старую заявку Художника.
+Неформальные сплетни, свободные вопросы из старых заявок и социальная оценка
+Чудака остаются на сохранённой паузе при невозможности формализации;
 подмена её другим вопросом не снимает блокировку. Серьёзные спорные поправки
 публикуются с отдельной причиной и статусом `pending`. На срок до 60 секунд
 фиксируется состав остальных публично живых участников с ролями, включая
