@@ -169,13 +169,13 @@ func (s *State) expansionOutsiderBuildNight(first bool) {
 	}
 }
 
-func (s *State) expansionOutsiderImpaired(p *Player) bool {
+func (s *State) expansionOutsiderImpaired(p *Player, path map[string]bool) bool {
 	if p == nil || s.Expansion == nil {
 		return false
 	}
 	for i := range s.Players {
 		q := &s.Players[i]
-		if s.Expansion.Targets["puzzlemaster-drunk|"+q.ID] == p.ID && !q.Exiled && s.hasAbility(q, "puzzlemaster") && healthy(q) && !s.bmrImpaired(q) && !s.snvImpaired(q) {
+		if s.Expansion.Targets["puzzlemaster-drunk|"+q.ID] == p.ID && !q.Exiled && s.hasAbility(q, "puzzlemaster") && healthy(q) && !s.bmrImpairedSeen(q, path) && !s.snvImpairedWithBMRPath(q, path) {
 			return true
 		}
 	}

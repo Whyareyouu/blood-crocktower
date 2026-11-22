@@ -81,7 +81,7 @@ func (s *State) expansionMinionDecision(p *Player, role, key string, c Command) 
 }
 
 func (s *State) expansionWidowSnapshot() Information {
-	return Information{Day: s.Day, Role: "widow", Grimoire: slices.Clone(s.Players), RedHerring: s.RedHerring, Bluffs: slices.Clone(s.Bluffs)}
+	return Information{Day: s.Day, Role: "widow", Grimoire: s.grimoirePlayerSnapshot(), RedHerring: s.RedHerring, Bluffs: slices.Clone(s.Bluffs)}
 }
 
 func (s *State) expansionWidowPreview(p *Player, now time.Time) []Information {

@@ -54,20 +54,28 @@ func (s *State) expansionTownSetup() {
 }
 
 func (s *State) expansionTownDrunkOrPoisoned(p *Player) bool {
+	return s.expansionTownDrunkOrPoisonedWithBMRPath(p, nil)
+}
+
+func (s *State) expansionTownDrunkOrPoisonedWithBMRPath(p *Player, path map[string]bool) bool {
 	return p != nil && !p.Exiled && !s.extraSober(p) &&
-		(!healthy(p) || s.bmrImpaired(p) || s.snvImpaired(p) || s.extraImpaired(p))
+		(!healthy(p) || s.bmrImpairedSeen(p, path) || s.snvImpairedWithBMRPath(p, path) || s.extraImpaired(p))
 }
 
 // Preacher disables a Minion ability without making its owner drunk or
 // poisoned. The effect follows the living Preacher's health.
 func (s *State) expansionTownImpaired(p *Player) bool {
+	return s.expansionTownImpairedWithBMRPath(p, nil)
+}
+
+func (s *State) expansionTownImpairedWithBMRPath(p *Player, path map[string]bool) bool {
 	if p == nil || s.Town == nil || RoleType(p.Role) != "minion" {
 		return false
 	}
 	for id, targets := range s.Town.Preached {
 		source := s.player(id)
 		if source != nil && source.Alive && !source.Exiled && s.ability(source) == "preacher" &&
-			slices.Contains(targets, p.ID) && !s.expansionTownDrunkOrPoisoned(source) {
+			slices.Contains(targets, p.ID) && !s.expansionTownDrunkOrPoisonedWithBMRPath(source, path) {
 			return true
 		}
 	}

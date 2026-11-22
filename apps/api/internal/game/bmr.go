@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -37,6 +38,8 @@ type BMREffect struct {
 	Kind       string `json:"kind"`
 	UntilDusk  int    `json:"untilDusk"`
 }
+
+const poisonerEffectKind = "poisoner"
 
 func (s *State) bmr() *BMRState {
 	if s.BMR == nil {
@@ -96,7 +99,7 @@ func (s *State) bmrSource(e BMREffect) bool {
 	return p != nil && p.Alive && p.Role == e.SourceRole && healthy(p)
 }
 func (s *State) bmrImpaired(p *Player) bool {
-	return s.bmrImpairedSeen(p, map[string]bool{})
+	return s.bmrImpairedSeen(p, nil)
 }
 func (s *State) bmrImpairedSeen(p *Player, seen map[string]bool) bool {
 	if p == nil || s.BMR == nil {
@@ -104,6 +107,9 @@ func (s *State) bmrImpairedSeen(p *Player, seen map[string]bool) bool {
 	}
 	if seen[p.ID] {
 		return false
+	}
+	if seen == nil {
+		seen = map[string]bool{}
 	}
 	seen[p.ID] = true
 	defer delete(seen, p.ID)
@@ -123,7 +129,31 @@ func (s *State) bmrImpairedSeen(p *Player, seen map[string]bool) bool {
 			}
 		}
 	}
+	return s.poisonerImpaired(p, seen)
+}
+
+func (s *State) poisonerImpaired(p *Player, path map[string]bool) bool {
+	if s.BMR == nil {
+		return false
+	}
+	for _, e := range s.BMR.Effects {
+		if e.Kind != poisonerEffectKind || e.Target != p.ID || e.UntilDusk < s.Day {
+			continue
+		}
+		source := s.player(e.Source)
+		if source != nil && source.Alive && source.Role == e.SourceRole && s.ability(source) == "poisoner" && s.healthyWithBMRPath(source, path) {
+			return true
+		}
+	}
 	return false
+}
+
+func (s *State) clearPoisonerEffect(sourceID string) {
+	if s.BMR != nil {
+		s.BMR.Effects = slices.DeleteFunc(s.BMR.Effects, func(e BMREffect) bool {
+			return e.Kind == poisonerEffectKind && e.Source == sourceID
+		})
+	}
 }
 func (s *State) bmrHas(p *Player, kind string) bool {
 	if p == nil || s.BMR == nil {

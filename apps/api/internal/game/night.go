@@ -392,6 +392,11 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			for i := range s.Players {
 				s.Players[i].Poisoned = false
 			}
+			if s.Program != nil {
+				s.clearPoisonerEffect(p.ID)
+				s.bmrEffect(p, target.ID, poisonerEffectKind, s.Day)
+				break
+			}
 			target.Poisoned = true
 		case "monk":
 			target.Protected = true
@@ -556,7 +561,7 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 		s.info(p.ID, info)
 	case "spy":
 		// A poisoned Spy may receive true information or a fabricated legal snapshot.
-		snapshot := append([]Player{}, s.Players...)
+		snapshot := s.grimoirePlayerSnapshot()
 		if impaired && len(c.Assignments) > 0 {
 			if len(c.Assignments) != len(snapshot) {
 				return invalid("В ложном Гримуаре должен быть каждый игрок.")
@@ -655,11 +660,11 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		p.PublicAlive = false
 		s.event("death", p.ID, "", "")
 	}
-	s.endPersistent(wasAbility)
+	s.endPersistent(p.ID, wasAbility)
 	if successor != nil {
 		oldRole := successor.Role
 		successor.Role = wasRole
-		s.endPersistent(oldRole)
+		s.endPersistent(successor.ID, oldRole)
 		if s.isNight() {
 			successor.ShownRole = wasRole
 			s.info(successor.ID, Information{Role: "role_change", LearnedRole: wasRole, Text: "Ваша новая роль — " + roleRussianName(wasRole) + "."})
@@ -685,7 +690,8 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	s.checkVictory()
 	return nil
 }
-func (s *State) endPersistent(role string) {
+func (s *State) endPersistent(id, role string) {
+	s.clearPoisonerEffect(id)
 	if role == "poisoner" {
 		for i := range s.Players {
 			s.Players[i].Poisoned = false
@@ -696,6 +702,17 @@ func (s *State) endPersistent(role string) {
 			s.Players[i].Protected = false
 		}
 	}
+}
+
+func (s *State) grimoirePlayerSnapshot() []Player {
+	players := append([]Player{}, s.Players...)
+	if s.Program != nil && s.BMR != nil {
+		for i := range players {
+			p := &players[i]
+			p.Poisoned = p.Poisoned || !s.extraSober(p) && s.poisonerImpaired(p, map[string]bool{p.ID: true})
+		}
+	}
+	return players
 }
 
 func (s *State) names(ids []string) string {

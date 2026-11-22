@@ -126,9 +126,12 @@ func (s *State) snvNightRoles(p *Player, first bool) []string {
 // Impairment is evaluated from sources, without modifying another ability's
 // poison markers. The visited set breaks circular Philosopher drunkenness.
 func (s *State) snvImpaired(p *Player) bool {
-	return s.snvImpairedSeen(p, map[string]bool{})
+	return s.snvImpairedWithBMRPath(p, nil)
 }
-func (s *State) snvImpairedSeen(p *Player, seen map[string]bool) bool {
+func (s *State) snvImpairedWithBMRPath(p *Player, path map[string]bool) bool {
+	return s.snvImpairedSeen(p, map[string]bool{}, path)
+}
+func (s *State) snvImpairedSeen(p *Player, seen, path map[string]bool) bool {
 	if p == nil {
 		return false
 	}
@@ -146,7 +149,7 @@ func (s *State) snvImpairedSeen(p *Player, seen map[string]bool) bool {
 	}
 	for source, target := range x.Sweetheart {
 		q := s.player(source)
-		if target == p.ID && q != nil && s.snvAbility(q) == "sweetheart" && healthy(q) && !s.bmrImpaired(q) && !s.snvImpairedSeen(q, seen) {
+		if target == p.ID && q != nil && s.snvAbility(q) == "sweetheart" && healthy(q) && !s.bmrImpairedSeen(q, path) && !s.snvImpairedSeen(q, seen, path) {
 			return true
 		}
 	}
@@ -155,7 +158,7 @@ func (s *State) snvImpairedSeen(p *Player, seen map[string]bool) bool {
 		if q.Role != "philosopher" && q.Role != "nodashii" {
 			continue
 		}
-		if !q.Alive || q.ID == p.ID || !healthy(q) || s.bmrImpaired(q) || s.snvImpairedSeen(q, seen) {
+		if !q.Alive || q.ID == p.ID || !healthy(q) || s.bmrImpairedSeen(q, path) || s.snvImpairedSeen(q, seen, path) {
 			continue
 		}
 		if q.Role == "philosopher" && x.Abilities[q.ID] == p.Role {
@@ -171,7 +174,7 @@ func (s *State) snvImpairedSeen(p *Player, seen map[string]bool) bool {
 	}
 	for id, selection := range x.Vigormortis {
 		minion, demon := s.player(id), s.player(selection.Source)
-		if minion == nil || minion.Alive || RoleType(minion.Role) != "minion" || demon == nil || !demon.Alive || demon.Role != "vigormortis" || !healthy(demon) || s.bmrImpaired(demon) || s.snvImpairedSeen(demon, seen) {
+		if minion == nil || minion.Alive || RoleType(minion.Role) != "minion" || demon == nil || !demon.Alive || demon.Role != "vigormortis" || !healthy(demon) || s.bmrImpairedSeen(demon, path) || s.snvImpairedSeen(demon, seen, path) {
 			continue
 		}
 		neighbors := s.snvTownsfolkNeighbors(minion)
@@ -635,7 +638,7 @@ func (s *State) snvChangeRole(p *Player, role string, queue bool) {
 	if s.isNight() {
 		x.FirstDay[p.ID] = s.Day
 	}
-	s.endPersistent(old)
+	s.endPersistent(p.ID, old)
 	s.info(p.ID, Information{Role: "role_change", LearnedRole: role, Text: "Ваша роль изменилась; сторона сохранена."})
 	if p.Alive && queue {
 		s.snvInsertStep(p.ID, role)
