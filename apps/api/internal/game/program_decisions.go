@@ -126,9 +126,6 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			}
 			candidate.TargetID = options[rng.IntN(len(options))]
 		case "imp":
-			if len(c.Targets) == 1 && s.healthy(p) {
-				candidate.TargetID = s.programMayorTarget(s.player(c.Targets[0]), key)
-			}
 			minions := []string{}
 			for _, q := range players {
 				if q.Alive && !q.Exiled && RoleType(q.Role) == "minion" {

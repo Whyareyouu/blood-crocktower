@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Moon, Skull, Sun } from 'lucide-react';
+import { Check, Moon, Skull, Sun } from 'lucide-react';
 import type { GamePublicPlayer, GameView } from '@shared/api';
 import {
   Avatar,
@@ -66,11 +66,13 @@ const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTim
 const GameSeat = ({
   player,
   count,
+  voted,
   nightTurnEnd,
   serverTime,
 }: {
   player: GamePublicPlayer;
   count: number;
+  voted: boolean;
   nightTurnEnd?: string;
   serverTime?: string;
 }) => {
@@ -96,7 +98,7 @@ const GameSeat = ({
               variant="ghost"
               type="button"
               className="grid w-full justify-items-center gap-1 px-1 py-2 font-normal hover:bg-transparent hover:text-link"
-              aria-label={`Место ${player.seat + 1}: ${player.name}. ${player.exiled ? 'Изгнан' : player.alive ? 'Жив' : 'Мёртв'}. Открыть сведения`}
+              aria-label={`Место ${player.seat + 1}: ${player.name}. ${player.exiled ? 'Изгнан' : player.alive ? 'Жив' : 'Мёртв'}.${voted ? ' Проголосовал за текущего кандидата.' : ''} Открыть сведения`}
             />
           }
         >
@@ -113,6 +115,11 @@ const GameSeat = ({
               {portrait && <AvatarImage src={portrait.src} alt="" />}
               <AvatarFallback>{player.name.slice(0, 1).toLocaleUpperCase('ru')}</AvatarFallback>
             </Avatar>
+            {voted && (
+              <span className="absolute end-0 top-0 grid size-6 place-items-center rounded-full border border-background bg-primary text-primary-foreground">
+                <Check className="size-4" />
+              </span>
+            )}
             {inactive && (
               <span className="absolute end-0 bottom-0 grid size-7 place-items-center rounded-full border border-input bg-background">
                 <Skull className="size-4!" />
@@ -224,6 +231,7 @@ export const GameTable = ({
                   key={player.id}
                   player={player}
                   count={seats}
+                  voted={!!view.ballot?.hands[player.id] && view.ballot.kind !== 'exile'}
                   nightTurnEnd={player.id === nightTurn?.playerId ? nightTurn.expiresAt : undefined}
                   serverTime={
                     player.id === nightTurn?.playerId ? view.arbitration?.serverTime : undefined

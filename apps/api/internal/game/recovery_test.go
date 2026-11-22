@@ -82,7 +82,7 @@ func TestDisconnectedPlayerIsNeverGivenMandatoryChoice(t *testing.T) {
 	programOK(t, s, "1", Command{Kind: "night_choice", Ability: "poisoner", Targets: []string{"2"}})
 	programOK(t, s, "1", Command{Kind: "night_ready", Yes: true})
 	programOK(t, s, "0", Command{Kind: "retry_step"})
-	if !s.player("2").Poisoned || s.NightIndex != 1 {
+	if !s.bmrImpaired(s.player("2")) || s.NightIndex != 1 {
 		t.Fatal("Сохранённый выбор вернувшегося игрока не выполнен")
 	}
 }

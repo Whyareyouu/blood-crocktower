@@ -669,7 +669,6 @@ func (s *State) beginNight() {
 	s.Nominated = map[string]bool{}
 	s.Nominators = map[string]bool{}
 	s.Nominees = nil
-	s.RoundVotes = nil
 	if s.Program != nil && s.Program.Timing != nil {
 		s.Program.Timing.DayVotes = nil
 	}
@@ -752,12 +751,9 @@ func Project(s *State, userID string, storyteller bool) View {
 	if s.CandidateVoting && v.Phase == "day" && s.Pending != nil && s.Pending.Kind == "nomination" {
 		v.Nominees = append(v.Nominees, Nominee{NominatorID: s.Pending.PlayerID, NomineeID: s.Pending.TargetID})
 	}
-	if s.candidateVotingActive() && s.Ballot != nil && !storyteller {
-		ballot := *s.Ballot
-		ballot.Hands = map[string]bool{}
-		v.Ballot = &ballot
+	if s.candidateVotingActive() && s.Ballot != nil && s.Ballot.Hands[userID] {
+		v.VoteTargetID = s.Ballot.NomineeID
 	}
-	v.VoteTargetID = s.RoundVotes[userID]
 	// Stage 9: reveal only the final roles and sides to room members after victory.
 	// Keep choices, private information and chat permissions unchanged.
 	if s.Phase == "finished" && s.Winner != "" {

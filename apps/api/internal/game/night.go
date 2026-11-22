@@ -392,17 +392,26 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			for i := range s.Players {
 				s.Players[i].Poisoned = false
 			}
+			if s.Program != nil {
+				s.clearBMRSourceEffects(p.ID, poisonerEffectKind)
+				s.bmrEffect(p, target.ID, poisonerEffectKind, s.Day)
+				break
+			}
 			target.Poisoned = true
 		case "monk":
-			target.Protected = true
+			if s.Program != nil {
+				s.bmrEffect(p, target.ID, monkProtectionKind, s.Day)
+			} else {
+				target.Protected = true
+			}
 		case "imp":
 			if c.TargetID != "" && s.player(c.TargetID) == nil {
 				return invalid("Неизвестное дополнительное решение.")
 			}
-			if s.mayorCanRedirect(target) && c.TargetID != "" {
+			if s.Program == nil && s.mayorCanRedirect(target) && c.TargetID != "" {
 				target = s.player(c.TargetID)
 			}
-			if target.Alive && !target.Protected && !(s.ability(target) == "soldier" && s.active(target)) {
+			if target.Alive && !s.demonAttackProtected(target) {
 				// The Imp's suicide is based on who actually died, including Mayor bounce.
 				selfKill := target.ID == p.ID
 				successor := c.SuccessorID
@@ -556,7 +565,7 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 		s.info(p.ID, info)
 	case "spy":
 		// A poisoned Spy may receive true information or a fabricated legal snapshot.
-		snapshot := append([]Player{}, s.Players...)
+		snapshot := s.grimoirePlayerSnapshot()
 		if impaired && len(c.Assignments) > 0 {
 			if len(c.Assignments) != len(snapshot) {
 				return invalid("В ложном Гримуаре должен быть каждый игрок.")
@@ -587,24 +596,48 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 }
 
 func (s *State) mayorCanRedirect(p *Player) bool {
-	return p != nil && p.Alive && s.ability(p) == "mayor" && s.active(p) && !p.Protected
+	return p != nil && p.Alive && s.ability(p) == "mayor" && s.active(p) && !s.protectedFromDemon(p)
+}
+
+func (s *State) protectedFromDemon(p *Player) bool {
+	return p.Protected || s.isNight() && s.bmrHas(p, monkProtectionKind)
+}
+
+func (s *State) demonAttackProtected(p *Player) bool {
+	return s.protectedFromDemon(p) || s.ability(p) == "soldier" && s.active(p)
+}
+
+func (s *State) deathPrevented(p *Player, cause string) bool {
+	if p == nil || !p.Alive {
+		return true
+	}
+	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
+		return true
+	}
+	if cause != "assassin" && s.isNight() && s.Expansion != nil && s.Expansion.Days["wizard-protection|"+p.ID] == s.Day {
+		return true
+	}
+	return s.expansionMinionProtects(p, cause) || s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause)
 }
 
 // kill resolves replacements before checking victory. A real Demon, not a
 // Recluse's registration, determines victory. Scarlet Woman has priority over
 // the Imp's freely chosen Minion when at least five players were alive.
 func (s *State) kill(p *Player, cause string, selfKill bool, successorID string) error {
-	if p == nil || !p.Alive {
+	if s.deathPrevented(p, cause) {
 		return nil
 	}
-	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
-		return nil
-	}
-	if cause != "assassin" && s.isNight() && s.Expansion != nil && s.Expansion.Days["wizard-protection|"+p.ID] == s.Day {
-		return nil
-	}
-	if s.expansionMinionProtects(p, cause) || s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause) {
-		return nil
+	if s.Program != nil && s.isNight() && cause != "assassin" && cause != "execution" && s.ability(p) == "mayor" && s.active(p) {
+		if cause == "demon" && s.demonAttackProtected(p) {
+			return nil
+		}
+		if targetID := s.programMayorTarget(p, s.decisionKey()); targetID != "" {
+			p = s.player(targetID)
+			selfKill = false
+			if cause == "demon" && s.demonAttackProtected(p) || s.deathPrevented(p, cause) {
+				return nil
+			}
+		}
 	}
 	aliveBefore := s.aliveCount()
 	wasHealthy := s.healthy(p)
@@ -655,11 +688,11 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		p.PublicAlive = false
 		s.event("death", p.ID, "", "")
 	}
-	s.endPersistent(wasAbility)
+	s.endPersistent(p.ID, wasAbility)
 	if successor != nil {
 		oldRole := successor.Role
 		successor.Role = wasRole
-		s.endPersistent(oldRole)
+		s.endPersistent(successor.ID, oldRole)
 		if s.isNight() {
 			successor.ShownRole = wasRole
 			s.info(successor.ID, Information{Role: "role_change", LearnedRole: wasRole, Text: "Ваша новая роль — " + roleRussianName(wasRole) + "."})
@@ -685,7 +718,8 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	s.checkVictory()
 	return nil
 }
-func (s *State) endPersistent(role string) {
+func (s *State) endPersistent(id, role string) {
+	s.clearBMRSourceEffects(id, poisonerEffectKind, monkProtectionKind)
 	if role == "poisoner" {
 		for i := range s.Players {
 			s.Players[i].Poisoned = false
@@ -696,6 +730,18 @@ func (s *State) endPersistent(role string) {
 			s.Players[i].Protected = false
 		}
 	}
+}
+
+func (s *State) grimoirePlayerSnapshot() []Player {
+	players := append([]Player{}, s.Players...)
+	if s.Program != nil && s.BMR != nil {
+		for i := range players {
+			p := &players[i]
+			p.Poisoned = p.Poisoned || !s.extraSober(p) && s.poisonerImpaired(p, map[string]bool{p.ID: true})
+			p.Protected = s.protectedFromDemon(p)
+		}
+	}
+	return players
 }
 
 func (s *State) names(ids []string) string {

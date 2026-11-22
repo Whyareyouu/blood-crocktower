@@ -61,7 +61,7 @@ export const Nomination = ({
     ).length >= (view.self?.bansheeActivated ? 2 : 1);
 
   const canTarget = (player: GamePublicPlayer) =>
-    player.alive && !nominated.has(player.id) && !player.exiled && !player.travelerRole;
+    !nominated.has(player.id) && !player.exiled && !player.travelerRole;
 
   const reason = view.winner
     ? 'Партия завершена.'
@@ -126,8 +126,7 @@ export const Nomination = ({
                 disabled={!!reason}
               >
                 <option value="">Выберите игрока</option>
-                {view.players
-                  .filter((player) => player.alive)
+                {[...view.players]
                   .sort((a, b) => a.seat - b.seat)
                   .map((player) => (
                     <option key={player.id} value={player.id} disabled={!canTarget(player)}>
@@ -138,7 +137,9 @@ export const Nomination = ({
                           ? ' — изгнан'
                           : player.travelerRole
                             ? ' — доступно изгнание'
-                            : ''}
+                            : player.alive
+                              ? ''
+                              : ' — мёртв'}
                     </option>
                   ))}
               </Select>

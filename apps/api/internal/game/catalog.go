@@ -98,7 +98,21 @@ func (s *State) roleOnScript(role string) bool {
 	return ok && (s.Script == "" || metadata.Edition == scriptEdition(s.Script) || (s.Script == "experimental" && metadata.Edition == "tb"))
 }
 func (s *State) healthy(p *Player) bool {
-	return p != nil && !p.Exiled && p.Role != "marionette" && p.ID != s.fictionalAbilityOwner && (p.ID == s.independentAbilityOwner || s.extraSober(p) || (healthy(p) && !s.bmrImpaired(p) && !s.snvImpaired(p) && !s.extraImpaired(p) && !s.expansionTownImpaired(p) && !s.expansionOutsiderImpaired(p) && !s.expansionGrantImpaired(p)))
+	return s.healthyWithBMRPath(p, nil)
+}
+
+// A poison source can itself depend on an effect checked by another role family.
+// Keep the BMR path across those calls to avoid following the same cycle twice.
+func (s *State) healthyWithBMRPath(p *Player, path map[string]bool) bool {
+	if p == nil || p.Exiled || p.Role == "marionette" || p.ID == s.fictionalAbilityOwner {
+		return false
+	}
+	if p.ID == s.independentAbilityOwner || s.extraSober(p) {
+		return true
+	}
+	return healthy(p) && !s.bmrImpairedSeen(p, path) && !s.snvImpairedWithBMRPath(p, path) &&
+		!s.extraImpaired(p) && !s.expansionTownImpairedWithBMRPath(p, path) &&
+		!s.expansionOutsiderImpaired(p, path) && !s.expansionGrantImpaired(p)
 }
 func (s *State) active(p *Player) bool {
 	return p != nil && (p.Alive || s.extraCanActDead(p)) && s.healthy(p)

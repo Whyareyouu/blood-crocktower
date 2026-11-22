@@ -105,7 +105,7 @@ func TestProgramFullTBMatchAndSavedDecisions(t *testing.T) {
 	copy := programCopy(s)
 	programOK(t, s, "0", Command{Kind: "advance"})
 	programOK(t, copy, "0", Command{Kind: "advance"})
-	if !reflect.DeepEqual(s, copy) || s.Phase != "day" || s.Program.Paused || !s.player("5").Poisoned {
+	if !reflect.DeepEqual(s, copy) || s.Phase != "day" || s.Program.Paused || !s.bmrImpaired(s.player("5")) {
 		t.Fatalf("Ночь не воспроизводится: %s %+v", s.Phase, s.Program)
 	}
 	if len(s.Information["2"]) == 0 || len(s.Information["3"]) == 0 {
