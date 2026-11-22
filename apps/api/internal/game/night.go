@@ -393,13 +393,17 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 				s.Players[i].Poisoned = false
 			}
 			if s.Program != nil {
-				s.clearPoisonerEffect(p.ID)
+				s.clearBMRSourceEffects(p.ID, poisonerEffectKind)
 				s.bmrEffect(p, target.ID, poisonerEffectKind, s.Day)
 				break
 			}
 			target.Poisoned = true
 		case "monk":
-			target.Protected = true
+			if s.Program != nil {
+				s.bmrEffect(p, target.ID, monkProtectionKind, s.Day)
+			} else {
+				target.Protected = true
+			}
 		case "imp":
 			if c.TargetID != "" && s.player(c.TargetID) == nil {
 				return invalid("Неизвестное дополнительное решение.")
@@ -407,7 +411,7 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			if s.mayorCanRedirect(target) && c.TargetID != "" {
 				target = s.player(c.TargetID)
 			}
-			if target.Alive && !target.Protected && !(s.ability(target) == "soldier" && s.active(target)) {
+			if target.Alive && !s.protectedFromDemon(target) && !(s.ability(target) == "soldier" && s.active(target)) {
 				// The Imp's suicide is based on who actually died, including Mayor bounce.
 				selfKill := target.ID == p.ID
 				successor := c.SuccessorID
@@ -592,7 +596,11 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 }
 
 func (s *State) mayorCanRedirect(p *Player) bool {
-	return p != nil && p.Alive && s.ability(p) == "mayor" && s.active(p) && !p.Protected
+	return p != nil && p.Alive && s.ability(p) == "mayor" && s.active(p) && !s.protectedFromDemon(p)
+}
+
+func (s *State) protectedFromDemon(p *Player) bool {
+	return p.Protected || s.isNight() && s.bmrHas(p, monkProtectionKind)
 }
 
 // kill resolves replacements before checking victory. A real Demon, not a
@@ -691,7 +699,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	return nil
 }
 func (s *State) endPersistent(id, role string) {
-	s.clearPoisonerEffect(id)
+	s.clearBMRSourceEffects(id, poisonerEffectKind, monkProtectionKind)
 	if role == "poisoner" {
 		for i := range s.Players {
 			s.Players[i].Poisoned = false
@@ -710,6 +718,7 @@ func (s *State) grimoirePlayerSnapshot() []Player {
 		for i := range players {
 			p := &players[i]
 			p.Poisoned = p.Poisoned || !s.extraSober(p) && s.poisonerImpaired(p, map[string]bool{p.ID: true})
+			p.Protected = s.protectedFromDemon(p)
 		}
 	}
 	return players

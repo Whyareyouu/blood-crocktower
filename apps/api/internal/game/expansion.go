@@ -154,7 +154,7 @@ func (s *State) expansionDemonKill(target *Player, redirect string) error {
 			}
 		}
 	}
-	if !target.Alive || target.Protected || (s.ability(target) == "soldier" && s.active(target)) {
+	if !target.Alive || s.protectedFromDemon(target) || (s.ability(target) == "soldier" && s.active(target)) {
 		return nil
 	}
 	return s.kill(target, "demon", false, "")

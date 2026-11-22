@@ -532,7 +532,7 @@ func (s *State) snvNight(p *Player, role string, c Command) (bool, error) {
 			return true, err
 		}
 		q := s.player(c.Targets[0])
-		if !works || !q.Alive || q.Protected {
+		if !works || !q.Alive || s.protectedFromDemon(q) {
 			return true, nil
 		}
 		if x.ArbitraryNight == s.Day {

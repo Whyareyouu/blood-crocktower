@@ -39,7 +39,10 @@ type BMREffect struct {
 	UntilDusk  int    `json:"untilDusk"`
 }
 
-const poisonerEffectKind = "poisoner"
+const (
+	poisonerEffectKind = "poisoner"
+	monkProtectionKind = "demon_safe"
+)
 
 func (s *State) bmr() *BMRState {
 	if s.BMR == nil {
@@ -148,10 +151,10 @@ func (s *State) poisonerImpaired(p *Player, path map[string]bool) bool {
 	return false
 }
 
-func (s *State) clearPoisonerEffect(sourceID string) {
+func (s *State) clearBMRSourceEffects(sourceID string, kinds ...string) {
 	if s.BMR != nil {
 		s.BMR.Effects = slices.DeleteFunc(s.BMR.Effects, func(e BMREffect) bool {
-			return e.Kind == poisonerEffectKind && e.Source == sourceID
+			return e.Source == sourceID && slices.Contains(kinds, e.Kind)
 		})
 	}
 }
@@ -160,7 +163,16 @@ func (s *State) bmrHas(p *Player, kind string) bool {
 		return false
 	}
 	for _, e := range s.BMR.Effects {
-		if e.Target == p.ID && e.Kind == kind && s.bmrSource(e) && s.healthy(s.player(e.Source)) {
+		if e.Target != p.ID || e.Kind != kind {
+			continue
+		}
+		source := s.player(e.Source)
+		if kind == monkProtectionKind {
+			if source != nil && source.Alive && !source.Exiled && source.Role == e.SourceRole &&
+				(s.ability(source) == "monk" && s.healthy(source) || s.expansionBoffinGift(source) == "monk") {
+				return true
+			}
+		} else if s.bmrSource(e) && s.healthy(source) {
 			return true
 		}
 	}
@@ -602,7 +614,7 @@ func (s *State) bmrDemon(p *Player, role string, c Command) error {
 		if role == "shabaloth" {
 			b.Shabaloth[p.ID] = append(b.Shabaloth[p.ID], id)
 		}
-		if q.Alive && !q.Protected && !(s.ability(q) == "soldier" && s.active(q)) {
+		if q.Alive && !s.protectedFromDemon(q) && !(s.ability(q) == "soldier" && s.active(q)) {
 			if err := s.kill(q, "demon", false, ""); err != nil {
 				return err
 			}
@@ -810,7 +822,7 @@ func (s *State) bmrDawn() {
 	b := s.bmr()
 	kept := b.Effects[:0]
 	for _, e := range b.Effects {
-		if e.Kind != "night_safe" && e.Kind != "exorcised" {
+		if e.Kind != "night_safe" && e.Kind != "exorcised" && e.Kind != monkProtectionKind {
 			kept = append(kept, e)
 		}
 	}
