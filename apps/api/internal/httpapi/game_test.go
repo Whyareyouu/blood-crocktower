@@ -104,6 +104,9 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 		roles = []string{"nodashii", "witch", "clockmaker", "dreamer", "seamstress", "artist", "sage"}
 		start.Bluffs = []string{"mathematician", "flowergirl", "towncrier"}
 	}
+	if script == contracts.ScriptExperimental {
+		roles = []string{"ojo", "poisoner", "soldier", "banshee", "virgin", "mayor", "ravenkeeper"}
+	}
 	for i, id := range users {
 		start.Assignments = append(start.Assignments, game.Assignment{PlayerID: id, Role: roles[i]})
 	}
@@ -223,6 +226,8 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 				c.Bluffs = []string{"artist", "nodashii"}
 			case "po", "nodashii":
 				c.Targets = []string{users[3]}
+			case "ojo":
+				c.Role = "banshee"
 			}
 			apply(c)
 		}
@@ -275,6 +280,12 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 				}
 			}
 		}
+		if script == contracts.ScriptExperimental {
+			banshee := expectLobby(t, players[3], h, "GET", base+"/game", "", 200, "GameView")
+			if !strings.Contains(string(banshee), `"bansheeActivated":true`) {
+				t.Fatal("Активация Банши не показана после объявления смерти")
+			}
+		}
 		request(players[2], base+"/game/commands", game.Command{Kind: "nominate", TargetID: users[0]}, 200)
 		apply(game.Command{Kind: "resolve_nomination"})
 		apply(game.Command{Kind: "advance"})
@@ -312,7 +323,7 @@ func gameMatchScenarioScriptWithActors(t *testing.T, h http.Handler, wsBase stri
 }
 
 func TestGameFullMatchHTTPAndWebSocket(t *testing.T) {
-	for _, script := range []contracts.Script{contracts.ScriptTroubleBrewing, contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets} {
+	for _, script := range []contracts.Script{contracts.ScriptTroubleBrewing, contracts.ScriptBadMoonRising, contracts.ScriptSectsAndViolets, contracts.ScriptExperimental} {
 		t.Run(string(script), func(t *testing.T) {
 			h, _ := setup(t)
 			defer h.(*Handler).Close()

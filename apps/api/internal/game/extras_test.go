@@ -253,8 +253,14 @@ func TestTravelerAbilities(t *testing.T) {
 	})
 }
 func TestCatalogAndScriptSetup(t *testing.T) {
-	if len(roleCatalog) != 99 {
-		t.Fatal(len(roleCatalog))
+	base := 0
+	for _, role := range roleCatalog {
+		if role.Edition != "carousel" {
+			base++
+		}
+	}
+	if base != 99 {
+		t.Fatal(base)
 	}
 	for _, script := range []string{"bad_moon_rising", "sects_and_violets"} {
 		players := []Player{}

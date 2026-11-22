@@ -24,6 +24,8 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			choice = &order
 		}
 		c.Targets, c.Role, c.Yes, c.Text = choice.Targets, choice.Role, choice.Yes, choice.Text
+		c.Assignments = choice.Assignments
+		c.RoleChoices = choice.RoleChoices
 		if role == "barber" {
 			c.TargetID = owner
 			return c, true
@@ -43,6 +45,8 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			candidate.Yes = rng.IntN(2) == 1
 		}
 		switch role {
+		case "ojo":
+			candidate = s.expansionOjoDecision(p, key, candidate)
 		case "harlot":
 			if len(c.Targets) != 1 {
 				return c, false
@@ -192,6 +196,11 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 				}
 			}
 		}
+		candidate = s.expansionTownDecision(p, role, key, candidate)
+		candidate = s.expansionTownRecurringDecision(p, role, key, candidate)
+		candidate = s.expansionTeamDecision(p, role, key, candidate)
+		candidate = s.expansionOutsiderDecision(p, role, key, candidate)
+		candidate = s.expansionMinionDecision(p, role, key, candidate)
 		// The existing role resolver is the source of legality and truth. Trying
 		// a detached state also handles Vortox's mandatory false information.
 		data, _ := json.Marshal(s)

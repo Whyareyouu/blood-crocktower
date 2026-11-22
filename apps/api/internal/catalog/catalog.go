@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"reflect"
 
 	"blood/apps/api/internal/contracts"
 	"gorm.io/gorm"
@@ -39,6 +41,51 @@ func Seed(tx *gorm.DB) error {
 		return err
 	}
 	return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&records).Error
+}
+
+// Expand обновляет справочник без перезаписи сохранённых переводов карточек.
+func Expand(tx *gorm.DB) error {
+	source, roles, err := loadSeed()
+	if err != nil {
+		return err
+	}
+	var dataset Dataset
+	if err := tx.Where(&Dataset{ID: source.ID}).Take(&dataset).Error; err != nil {
+		return err
+	}
+	var records []RoleRecord
+	if err := tx.Find(&records).Error; err != nil {
+		return err
+	}
+	stored := make(map[string]RoleRecord, len(records))
+	for _, record := range records {
+		stored[record.ID] = record
+	}
+	var additions []RoleRecord
+	for _, role := range roles {
+		record, exists := stored[role.ID]
+		if !exists {
+			additions = append(additions, role)
+			continue
+		}
+		// Позиции ночных действий обновляются вместе с глобальным порядком.
+		if !reflect.DeepEqual(record.Document["night"], role.Document["night"]) {
+			record.Document["night"] = role.Document["night"]
+			if err := tx.Select("Document").Updates(&record).Error; err != nil {
+				return err
+			}
+		}
+	}
+	if len(additions) > 0 {
+		if err := tx.Create(&additions).Error; err != nil {
+			return err
+		}
+	}
+	for _, key := range []string{"rulesetVersion", "scope", "verifiedAt", "nightOrder"} {
+		dataset.Metadata[key] = source.Metadata[key]
+	}
+	dataset.RulesetVersion = source.RulesetVersion
+	return tx.Select("RulesetVersion", "Metadata").Updates(&dataset).Error
 }
 
 // BackfillAbilityTypes adds the classification to role documents in existing databases.
@@ -84,7 +131,7 @@ func loadSeed() (Dataset, []RoleRecord, error) {
 		return Dataset{}, nil, err
 	}
 	roles, ok := document["roles"].([]any)
-	if !ok || len(roles) != 99 {
+	if !ok || len(roles) != 159 {
 		return Dataset{}, nil, errors.New("неполный исходный каталог")
 	}
 	records := make([]RoleRecord, 0, len(roles))
@@ -128,7 +175,11 @@ func (s *Service) Public(ctx context.Context) (contracts.RulesCatalog, error) {
 	view := contracts.RulesCatalog{RulesetVersion: dataset.RulesetVersion, Roles: make([]contracts.CatalogRole, 0, len(records)), Mechanics: []contracts.CatalogMechanic{}}
 	for _, record := range records {
 		var role contracts.CatalogRole
-		if err := project(record.Document, &role); err != nil {
+		document := maps.Clone(record.Document)
+		if implementation, ok := document["implementation"].(map[string]any); ok {
+			document["implementationStatus"] = implementation["status"]
+		}
+		if err := project(document, &role); err != nil {
 			return contracts.RulesCatalog{}, fmt.Errorf("карточка %s: %w", record.ID, err)
 		}
 		view.Roles = append(view.Roles, role)

@@ -9,7 +9,7 @@ import (
 func (s *State) buildNight(first bool) {
 	for i := range s.Players {
 		p := &s.Players[i]
-		if p.Role != "drunk" && p.Role != "lunatic" && p.Role != p.ShownRole {
+		if p.Role != "drunk" && p.Role != "lunatic" && p.Role != "marionette" && p.Role != "hermit" && p.Role != p.ShownRole {
 			p.ShownRole = p.Role
 			s.info(p.ID, Information{Role: "role_change", LearnedRole: p.Role, Text: "Ваша роль изменилась."})
 		}
@@ -35,9 +35,9 @@ func (s *State) buildNight(first bool) {
 			ordinary++
 		}
 	}
-	if first && (ordinary >= 7 || s.hasFabled("toymaker")) {
+	if first && !s.expansionBabyConfigured() && (ordinary >= 7 || s.hasFabled("toymaker")) {
 		for _, p := range s.Players {
-			if RoleType(p.Role) == "minion" {
+			if RoleType(p.Role) == "minion" && p.Role != "marionette" {
 				s.NightQueue = append(s.NightQueue, NightStep{PlayerID: p.ID, Role: "minioninfo"})
 			}
 		}
@@ -58,8 +58,14 @@ func (s *State) buildNight(first bool) {
 			}
 		}
 	}
+	if !first && s.Expansion != nil && s.Expansion.Days["poppygrower-intro"] == s.Day {
+		s.expansionAppendEvilInformation()
+	}
+	s.expansionHatterSchedule(false)
+	s.expansionBabyNightQueue()
 	s.bmrBuildNight(first)
 	s.extraBuildNight(first)
+	s.expansionOutsiderBuildNight(first)
 	s.skipDeadSteps()
 }
 func (s *State) skipDeadSteps() {
@@ -79,11 +85,38 @@ func (s *State) validNightStep(step NightStep) bool {
 	if step.Role == "ravenkeeper" {
 		return !p.Alive && s.RavenkeeperID == p.ID
 	}
+	if step.Role == "hatter" {
+		return s.expansionHatterMember(p)
+	}
+	if step.Role == "lilmonsta" {
+		return s.expansionBabyEligible(p)
+	}
+	if step.Role == "farmer" || step.Role == "choirboy" {
+		return s.Expansion != nil && s.Expansion.Days[step.Role+"-reaction|"+p.ID] == s.Day
+	}
+	if step.Role == "summoner" && s.Day != 1 && s.Day != 3 {
+		return false
+	}
+	if step.Role == "wizard" || step.Role == "princess" || step.Role == "banshee" || step.Role == "plaguedoctor" || step.Role == "scarletwoman" {
+		return false
+	}
+	if step.Role == "engineer" && s.Expansion != nil && !s.extraOnceAvailable(p, step.Role, s.Expansion.Used["engineer|"+p.ID]) {
+		return false
+	}
 	if s.bmrValidStep(p, step.Role) {
 		return true
 	}
 	if s.SNV != nil && s.SNV.Reactions[p.ID] == step.Role && (step.Role == "sage" || step.Role == "sweetheart" || step.Role == "barber") {
 		return true
+	}
+	if s.expansionTownNightSpent(p, step.Role) {
+		return false
+	}
+	if step.Role == "huntsman" && s.Expansion != nil && !s.extraOnceAvailable(p, step.Role, s.Expansion.Used[step.Role+"|"+p.ID]) {
+		return false
+	}
+	if step.Role != "minioninfo" && step.Role != "demoninfo" && s.expansionTownImpaired(p) {
+		return false
 	}
 	return (p.Alive || s.snvCanActDead(p) || s.extraCanActDead(p)) &&
 		(s.nightRoleMatches(p, step.Role, s.Phase == "first_night") || step.Role == "minioninfo" || step.Role == "demoninfo")
@@ -96,6 +129,9 @@ func (s *State) registered(p *Player, c Command) (string, string, error) {
 	if p == nil {
 		return "", "", invalid("Неизвестный игрок.")
 	}
+	if s.expansionBabyHolder(p) {
+		return "lilmonsta", p.Alignment, nil
+	}
 	if r, a, handled, err := s.fabledRegistration(p, c); handled {
 		return r, a, err
 	}
@@ -104,6 +140,9 @@ func (s *State) registered(p *Player, c Command) (string, string, error) {
 		r = s.programRegistration(p)
 	}
 	if r == "" || r == p.Role || r == p.Alignment {
+		if s.Expansion != nil && s.Expansion.Targets["lycanthrope-register"] == p.ID && s.hasActiveRole("lycanthrope") && p.Alignment == "good" {
+			return p.Role, "evil", nil
+		}
 		return p.Role, p.Alignment, nil
 	}
 	if !s.healthy(p) {
@@ -115,7 +154,7 @@ func (s *State) registered(p *Player, c Command) (string, string, error) {
 		}
 		return r, "good", nil
 	}
-	if s.ability(p) == "recluse" && (r == "evil" || RoleType(r) == "minion" || RoleType(r) == "demon") {
+	if s.hasAbility(p, "recluse") && (r == "evil" || RoleType(r) == "minion" || RoleType(r) == "demon") {
 		if r == "evil" {
 			return p.Role, "evil", nil
 		}
@@ -175,7 +214,13 @@ func (s *State) resolveNight(c Command) error {
 			if c.Role == "" {
 				c.Role = choice.Role
 			}
-			if step.Role == "professor" {
+			if len(c.Assignments) == 0 {
+				c.Assignments = choice.Assignments
+			}
+			if len(c.RoleChoices) == 0 {
+				c.RoleChoices = choice.RoleChoices
+			}
+			if step.Role == "professor" || step.Role == "nightwatchman" || step.Role == "organgrinder" {
 				c.Yes = c.Yes || choice.Yes
 			}
 		} else if len(c.Targets) == 0 && choice.Ability == "" && choice.Role == step.Role {
@@ -194,6 +239,10 @@ func (s *State) resolveNightStep(step NightStep, c Command) error {
 	if err := s.resolveStep(p, step.Role, c); err != nil {
 		return err
 	}
+	s.expansionMinionRecordWake(p, step.Role)
+	if err := s.expansionTownAfterNightStep(); err != nil {
+		return err
+	}
 	if metadata := roleCatalog[step.Role]; metadata.Night.First != nil && metadata.Night.Other == nil {
 		s.extras().Used["first|"+p.ID+"|"+step.Role] = true
 	}
@@ -202,6 +251,14 @@ func (s *State) resolveNightStep(step NightStep, c Command) error {
 	return nil
 }
 func (s *State) resolveStep(p *Player, role string, c Command) error {
+	if p.Role == "hermit" && role == p.ShownRole && role != p.Role && !s.hasAbility(p, role) {
+		s.fictionalAbilityOwner = p.ID
+		defer func() { s.fictionalAbilityOwner = "" }()
+	}
+	if role != "" && s.expansionBoffinGift(p) == role {
+		s.independentAbilityOwner = p.ID
+		defer func() { s.independentAbilityOwner = "" }()
+	}
 	// Only player selections trigger the Goon: Storyteller-chosen information
 	// pairs, gossip victims and passive reactions do not count as selections.
 	playerChoice := map[string]bool{"poisoner": true, "monk": true, "butler": true, "imp": true, "fortuneteller": true, "ravenkeeper": true, "snakecharmer": true, "dreamer": true, "seamstress": true, "witch": true, "cerenovus": true, "pithag": true, "fanggu": true, "nodashii": true, "vortox": true, "vigormortis": true, "bureaucrat": true, "thief": true, "harlot": true, "bonecollector": true}
@@ -226,6 +283,39 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 	if handled, err := s.snvNight(p, role, c); handled {
 		return err
 	}
+	if handled, err := s.expansionDemonNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionTownNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionTownRecurringNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionTeamNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionHumanNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionGrantNight(p, role, c); handled {
+		return err
+	}
+	if role == "engineer" {
+		return s.expansionEngineerNight(p, c)
+	}
+	if role == "hatter" {
+		return s.expansionHatterNight(p, c)
+	}
+	if role == "amnesiac" {
+		return s.expansionAmnesiacNight(p, c)
+	}
+	if handled, err := s.expansionOutsiderNight(p, role, c); handled {
+		return err
+	}
+	if handled, err := s.expansionMinionNight(p, role, c); handled {
+		return err
+	}
 	impaired := !s.healthy(p)
 	if role == "ravenkeeper" {
 		impaired = impaired || s.RavenkeeperImpaired
@@ -233,11 +323,28 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 	info := Information{Role: role}
 	switch role {
 	case "minioninfo", "demoninfo":
+		if s.expansionPoppyBlocks() {
+			return nil
+		}
+		if role == "demoninfo" {
+			s.expansionMarionetteInfo(p)
+		}
 		targets := []string{}
 		demons := []string{}
 		minions := []string{}
 		for _, other := range s.Players {
 			if RoleType(other.Role) == "traveller" {
+				continue
+			}
+			if other.Role == "marionette" {
+				continue
+			}
+			if s.ability(&other) == "magician" && s.active(&other) {
+				if role == "minioninfo" {
+					demons = append(demons, other.ID)
+				} else {
+					minions = append(minions, other.ID)
+				}
 				continue
 			}
 			registered, _, err := s.registered(&other, c)
@@ -490,7 +597,13 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	if p == nil || !p.Alive {
 		return nil
 	}
-	if s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause) {
+	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
+		return nil
+	}
+	if cause != "assassin" && s.isNight() && s.Expansion != nil && s.Expansion.Days["wizard-protection|"+p.ID] == s.Day {
+		return nil
+	}
+	if s.expansionMinionProtects(p, cause) || s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause) {
 		return nil
 	}
 	aliveBefore := s.aliveCount()
@@ -498,7 +611,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	wasRole := p.Role
 	wasAbility := s.ability(p)
 	var successor *Player
-	if wasRole == "imp" {
+	if RoleType(wasRole) == "demon" {
 		if aliveBefore >= 5 {
 			for i := range s.Players {
 				candidate := &s.Players[i]
@@ -508,7 +621,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 				}
 			}
 		}
-		if successor == nil && selfKill {
+		if successor == nil && selfKill && wasRole == "imp" {
 			candidates := []*Player{}
 			for i := range s.Players {
 				candidate := &s.Players[i]
@@ -533,6 +646,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		}
 	}
 	p.Alive = false
+	s.expansionBabySuccessor(p, aliveBefore)
 	if s.isNight() && (p.ShownRole == "ravenkeeper" || wasAbility == "ravenkeeper") {
 		s.RavenkeeperID = p.ID
 		s.RavenkeeperImpaired = !wasHealthy
@@ -544,15 +658,19 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	s.endPersistent(wasAbility)
 	if successor != nil {
 		oldRole := successor.Role
-		successor.Role = "imp"
+		successor.Role = wasRole
 		s.endPersistent(oldRole)
 		if s.isNight() {
-			successor.ShownRole = "imp"
-			s.info(successor.ID, Information{Role: "role_change", LearnedRole: "imp", Text: "Вы стали Бесом."})
+			successor.ShownRole = wasRole
+			s.info(successor.ID, Information{Role: "role_change", LearnedRole: wasRole, Text: "Ваша новая роль — " + roleRussianName(wasRole) + "."})
 		}
 	}
-	if cause == "execution" && wasRole == "saint" && wasHealthy {
-		s.finish("evil")
+	if cause == "execution" && s.hasAbility(p, "saint") && wasHealthy {
+		winner := "evil"
+		if p.Alignment == "evil" {
+			winner = "good"
+		}
+		s.finish(winner)
 		return nil
 	}
 	s.bmrAfterKill(p, cause, wasHealthy)
@@ -560,6 +678,10 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		return err
 	}
 	s.extraAfterKill(p, cause)
+	s.expansionTownDeath(p, cause, wasHealthy)
+	s.expansionEvilInformationDeath(p, wasHealthy)
+	s.expansionPlagueDeath(p, wasHealthy)
+	s.expansionHatterDeath(p, wasHealthy)
 	s.checkVictory()
 	return nil
 }

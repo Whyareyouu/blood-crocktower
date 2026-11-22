@@ -755,7 +755,7 @@ func (s *State) bmrRolloverDay() {
 	b := s.bmr()
 	kept := []BMREffect{}
 	for _, e := range b.Effects {
-		if e.UntilDusk > s.Day {
+		if e.UntilDusk == -1 || e.UntilDusk > s.Day {
 			kept = append(kept, e)
 		}
 	}
@@ -923,7 +923,7 @@ func (s *State) bmrBuildNight(first bool) {
 // Called once a night step is actually resolved; minion/demon setup information
 // does not count as waking due to an ability for the Chambermaid.
 func (s *State) bmrRecordWake(p *Player, role string) {
-	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || role == "tinker" || s.bmrHas(p, "exorcised") {
+	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || role == "tinker" || role == "wraith" || role == "vizier" || role == "xaan" || s.bmrHas(p, "exorcised") {
 		return
 	}
 	if role == "zombuul" && s.bmr().PreviousDayDeath {

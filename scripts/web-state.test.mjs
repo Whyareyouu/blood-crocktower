@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import { createClientStore } from '../apps/web/src/shared/model/use-client-state.ts';
 import { clearPrivateQueries } from '../apps/web/src/features/authentication/model/session-cache.ts';
+import { isRoleImplemented } from '../apps/web/src/entities/role/model/catalog.ts';
 
 const requireWeb = createRequire(new URL('../apps/web/package.json', import.meta.url));
 const { QueryClient } = requireWeb('@tanstack/react-query');
@@ -34,4 +35,15 @@ test('выход очищает комнаты, Гримуар и перепис
   for (const key of keys) assert.equal(client.getQueryData(key), undefined);
   assert.equal(client.getQueryData(['auth', 'session']), null);
   client.clear();
+});
+
+test('выбор ролей исключает справочные карточки и поддерживает старый каталог', () => {
+  const roles = [
+    { id: 'imp', edition: 'tb' },
+    { id: 'fool', edition: 'bmr', implementationStatus: 'implemented' },
+    { id: 'sage', edition: 'snv', implementationStatus: 'not_implemented' },
+    { id: 'knight', edition: 'carousel', implementationStatus: 'not_implemented' },
+    { id: 'steward', edition: 'carousel' },
+  ];
+  assert.deepEqual(roles.filter(isRoleImplemented).map(({ id }) => id), ['imp', 'fool']);
 });

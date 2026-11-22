@@ -7,7 +7,10 @@ const rulesRoot = new URL('../', import.meta.url);
 const phases = ['firstNight', 'otherNight'];
 const systemSteps = new Set(['dusk', 'minioninfo', 'demoninfo', 'dawn']);
 const baseEditions = new Set(['tb', 'bmr', 'snv', 'fabled']);
+const ordinaryTeams = ['townsfolk', 'outsider', 'minion', 'demon'];
+const excludedDemons = new Set(['alhadikhia', 'legion', 'leviathan', 'lleech', 'lordoftyphon', 'riot']);
 const abilityTypes = new Set(['active', 'passive', 'mixed']);
+const adaptationLevels = new Set(['A', 'B', 'C', 'D']);
 
 export async function loadRules() {
   const catalog = JSON.parse(await readFile(new URL('apps/api/internal/catalog/data/catalog.json', rulesRoot), 'utf8'));
@@ -30,23 +33,28 @@ function russianText(value, label) {
 export function validateCatalog(catalog, reference) {
   assert.equal(catalog.schemaVersion, 1);
   assert.match(catalog.upstream.commit, /^[a-f0-9]{40}$/u);
-  const expected = reference.roles.filter((role) => baseEditions.has(role.edition));
-  const expectedIds = expected.map((role) => role.id).sort();
-  assert.equal(expectedIds.length, 99, 'Официальный состав базовой коробки: 99 уникальных ролей');
-  assert.deepEqual(catalog.roles.map((role) => role.id).sort(), expectedIds, 'Неполный состав, дубликат или дополнительная роль');
-  const ids = new Set(expectedIds);
-  const counts = Object.fromEntries(['townsfolk', 'outsider', 'minion', 'demon', 'traveller', 'fabled'].map((team) => [team, catalog.roles.filter((role) => role.team === team).length]));
-  assert.deepEqual(counts, { townsfolk: 39, outsider: 12, minion: 12, demon: 9, traveller: 15, fabled: 12 });
+  const baseRoles = reference.roles.filter((role) => baseEditions.has(role.edition));
+  const expansion = reference.roles.filter((role) => role.edition === 'carousel' && ordinaryTeams.includes(role.team) && !excludedDemons.has(role.id));
+  assert.equal(baseRoles.length, 99, 'Официальный состав базовой коробки: 99 уникальных ролей');
+  assert.equal(expansion.length, 60, 'Состав расширения из предложения: 60 уникальных ролей');
+  const baseIds = new Set(baseRoles.map((role) => role.id));
+  const expected = new Map([...baseRoles, ...expansion].map((role) => [role.id, role]));
+  assert.deepEqual(catalog.roles.map((role) => role.id).sort(), [...expected.keys()].sort(), 'Неполный состав, дубликат или дополнительная роль');
+  const counts = Object.fromEntries([...ordinaryTeams, 'traveller', 'fabled'].map((team) => [team, catalog.roles.filter((role) => role.team === team).length]));
+  assert.deepEqual(counts, { townsfolk: 69, outsider: 23, minion: 27, demon: 13, traveller: 15, fabled: 12 });
   for (const phase of phases) {
-    assert.deepEqual(catalog.nightOrder[phase], reference.nightsheet[phase].filter((id) => ids.has(id) || systemSteps.has(id)), `Изменён официальный порядок ${phase}`);
+    assert.deepEqual(catalog.nightOrder[phase], reference.nightsheet[phase].filter((id) => expected.has(id) || systemSteps.has(id)), `Изменён официальный порядок ${phase}`);
   }
   for (const role of catalog.roles) {
-    const source = expected.find((item) => item.id === role.id);
+    const source = expected.get(role.id);
     for (const key of ['nameEn', 'edition', 'team', 'setup']) {
       assert.equal(role[key], source[key === 'nameEn' ? 'name' : key], `${role.id}: ${key}`);
     }
     for (const key of ['nameRu', 'abilityRu']) russianText(role[key], `${role.id}: ${key}`);
     assert.ok(abilityTypes.has(role.abilityType), `${role.id}: неверный тип способности`);
+    if (source.edition === 'carousel') {
+      assert.ok(adaptationLevels.has(role.adaptationLevel), `${role.id}: неверный уровень адаптации`);
+    }
     assert.ok(Array.isArray(role.exceptionsRu) && role.exceptionsRu.length > 0, `${role.id}: нет исключений`);
     role.exceptionsRu.forEach((text) => russianText(text, `${role.id}: исключение`));
     assert.deepEqual(role.reminders.map((item) => item.key), source.reminders ?? [], `${role.id}: изменены метки или их количество`);
@@ -70,7 +78,7 @@ export function validateCatalog(catalog, reference) {
     }
     assert.equal(role.verification.catalog, 'node scripts/check-rules.mjs');
   }
-  const pairs = reference.jinxes.flatMap((row) => ids.has(row.id) ? row.jinx.filter((jinx) => ids.has(jinx.id)).map((jinx) => [row.id, jinx.id]) : []);
+  const pairs = reference.jinxes.flatMap((row) => baseIds.has(row.id) ? row.jinx.filter((jinx) => baseIds.has(jinx.id)).map((jinx) => [row.id, jinx.id]) : []);
   assert.deepEqual(catalog.baseJinxes.map((jinx) => jinx.characters), pairs, 'Неполный набор особых взаимодействий базовых ролей');
   catalog.baseJinxes.forEach((jinx) => russianText(jinx.reasonRu, `${jinx.characters.join('/')}: исключение совместимости`));
   return counts;
@@ -101,7 +109,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       assert.ok(source.includes(`func ${name}(`), `${role.id}: поведенческий тест не найден`);
     }
     const implemented = catalog.roles.filter((role) => role.implementation.status === 'implemented').length;
-    console.log(`Каталог проверен: 99 ролей, 7 особых взаимодействий, состав, ночной порядок, метки и SHA-256; реализовано ${implemented} ролей. Поведение проверяется отдельными Go-тестами.`);
+    console.log(`Каталог проверен: ${catalog.roles.length} ролей, ${catalog.baseJinxes.length} базовых особых взаимодействий, состав, ночной порядок, метки и SHA-256; реализовано ${implemented} ролей. Поведение проверяется отдельными Go-тестами.`);
   } catch (error) {
     console.error(`Проверка правил не пройдена: ${error.message}`);
     process.exitCode = 1;

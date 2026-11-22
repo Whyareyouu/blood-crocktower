@@ -26,6 +26,10 @@ import {
   useDeadlineClock,
 } from '../../program-storyteller';
 import { ArtistQuestionForm } from '../artist-question-form/artist-question-form';
+import {
+  ExpansionDayAction,
+  isExpansionDayAbility,
+} from '../expansion-day-action/expansion-day-action';
 import { PublicAbilities } from '../public-abilities';
 import { InformationList } from '../information-list';
 
@@ -210,6 +214,14 @@ export const PlayerActions = ({
                 ) : view.arbitration && structured ? (
                   <StatementForm
                     view={view}
+                    ability={ability}
+                    disabled={!!reason}
+                    send={sendAbility}
+                  />
+                ) : isExpansionDayAbility(ability) ? (
+                  <ExpansionDayAction
+                    view={view}
+                    script={script}
                     ability={ability}
                     disabled={!!reason}
                     send={sendAbility}

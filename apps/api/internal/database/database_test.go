@@ -273,7 +273,7 @@ func TestUpgradeFromVersionFourSeedsCatalog(t *testing.T) {
 		t.Fatalf("миграция изменила аккаунт: %v", err)
 	}
 	var count int64
-	if err := db.Model(&catalog.RoleRecord{}).Count(&count).Error; err != nil || count != 99 {
+	if err := db.Model(&catalog.RoleRecord{}).Count(&count).Error; err != nil || count != 159 {
 		t.Fatalf("каталог: count=%d err=%v", count, err)
 	}
 	if err := Ready(db)(ctx); err != nil {

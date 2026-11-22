@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { CloudLightning, Flower2, MoonStar, Plus } from 'lucide-react';
+import { CloudLightning, Flower2, MoonStar, Plus, Sparkles } from 'lucide-react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useClientState } from '@shared/model';
 import {
@@ -42,6 +42,13 @@ const scenarios = [
     note: 'Для опытных игроков',
     description: 'Неожиданные смерти и спасения. Разберитесь, что происходит по ночам.',
     Icon: MoonStar,
+  },
+  {
+    id: 'experimental',
+    name: 'Дополнительные персонажи',
+    note: 'Для опытных игроков',
+    description: 'Сыграйте с персонажами расширения и ролями из «Тучи сгущаются».',
+    Icon: Sparkles,
   },
 ];
 

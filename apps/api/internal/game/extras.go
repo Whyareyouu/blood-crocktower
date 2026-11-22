@@ -79,8 +79,17 @@ func (s *State) extraCanActDead(p *Player) bool {
 }
 func (s *State) extraPending() bool { return s.Extra != nil && len(s.Extra.Fiddler) > 0 }
 func (s *State) nightRoleMatches(p *Player, role string, first bool) bool {
+	if s.expansionBoffinGift(p) == role && role != "" {
+		return true
+	}
 	if p.Role == "drunk" {
 		return p.ShownRole == role
+	}
+	if p.Role == "hermit" {
+		return s.hasAbility(p, role) || role == p.ShownRole
+	}
+	if p.Role == "marionette" {
+		return role == "marionette" || p.ShownRole == role
 	}
 	if p.Role == "lunatic" {
 		return role == "lunatic"

@@ -1,7 +1,7 @@
 import { Form } from '@shared/ui';
 import { useClientState } from '@shared/model';
 import { useRoleCatalog } from '@entities/role';
-import type { GameCommand, GameView } from '@shared/api';
+import type { GameCommand, GameView, Script } from '@shared/api';
 import { Button, Input, Select, Text, Textarea } from '@shared/ui';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import {} from 'react';
@@ -14,10 +14,12 @@ import { RoleOptions } from '../role-options';
 
 export const StorytellerTools = ({
   view,
+  script,
   disabled,
   send,
 }: {
   view: GameView;
+  script: Script;
   disabled: boolean;
   send: Send;
 }) => {
@@ -36,12 +38,27 @@ export const StorytellerTools = ({
     ['abnormal', 'Ненормальный результат для Математика'],
     ['bmr_resolve', 'Решение о смерти Лудильщика / Миротворца'],
   ];
+  if (script === 'experimental') {
+    actions.push(['expansion_resolve', 'Решение по дополнительному персонажу']);
+  }
   const roles =
     kind === 'traveler_action'
       ? travelerRoles
       : kind === 'fabled_action'
         ? fabledRoles
-        : playableRoles;
+        : kind === 'expansion_resolve'
+          ? playableRoles.filter((entry) =>
+              [
+                'amnesiac',
+                'atheist',
+                'harpy',
+                'mezepheles',
+                'pixie',
+                'puzzlemaster',
+                'yaggababble',
+              ].includes(entry.id),
+            )
+          : playableRoles;
 
   const handleFiddlerResolve = () => {
     return send({ kind: 'fiddler_resolve' });
@@ -62,6 +79,7 @@ export const StorytellerTools = ({
     const data = new FormData(event.currentTarget);
     send({
       kind,
+      ability: kind === 'expansion_resolve' ? role : undefined,
       playerId: String(data.get('playerId') ?? ''),
       targetId: String(data.get('targetId') ?? ''),
       role: String(data.get('role') ?? ''),
@@ -144,6 +162,17 @@ export const StorytellerTools = ({
             </Select>
           </label>
           <Text>{roleDescription(role)}</Text>
+          {kind === 'expansion_resolve' && (
+            <Text className="text-sm text-muted-foreground">
+              Укажите владельца способности. Для Гарпии выберите жертв в пронумерованных полях, для
+              Мецефеля и Головоломщика — игрока в поле «Цель последствия / штрафа». Для Пикси
+              отметьте «Да», если условие выполнено. Для Ягатрёпа отправьте решение один раз за
+              каждое произнесение фразы, которое ещё не учтено общим чатом или игровым заявлением.
+              Для Амнезиака укажите 0 — холодно, 1 — тепло, 2 — горячо, 3 — точно. Атеист позволяет
+              отправить выбранному игроку произвольный текст, казнить его по отметке «Да» или
+              вернуть к жизни без текста и отметки.
+            </Text>
+          )}
           <label className={'my-4 grid min-w-0 gap-2'}>
             Цель последствия / штрафа
             <Select name="targetId" disabled={disabled}>

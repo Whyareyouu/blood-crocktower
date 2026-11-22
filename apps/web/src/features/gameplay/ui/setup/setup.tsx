@@ -50,7 +50,7 @@ export const Setup = ({
       ...(travelerRoles.some((r) => r.id === roles[p.id])
         ? { alignment: String(data.get(`alignment:${p.id}`)) as 'good' | 'evil' }
         : {}),
-      ...(['drunk', 'lunatic'].includes(roles[p.id])
+      ...(['drunk', 'lunatic', 'marionette', 'hermit'].includes(roles[p.id])
         ? { shownRole: String(data.get(`shown:${p.id}`)) }
         : {}),
     }));

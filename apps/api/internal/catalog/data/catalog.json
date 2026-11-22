@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "base-2026-11-17",
-  "verifiedAt": "2026-11-17",
-  "scope": "Базовая коробка: три сценария, 15 Странников и 12 Сказочников; экспериментальные роли исключены.",
+  "rulesetVersion": "base-2026-11-17+carousel-2026-11-22",
+  "verifiedAt": "2026-11-22",
+  "scope": "Три базовых сценария, 15 Странников, 12 Сказочников и 60 дополнительных ролей из предложения по адаптации правил.",
   "localization": "Собственные краткие переводы и пересказы проекта; nameRu — рабочие названия, не утверждение об официальной локализации. Для обмена используются устойчивые id и nameEn.",
   "upstream": {
     "repository": "https://github.com/ThePandemoniumInstitute/botc-release",
@@ -33,24 +33,49 @@
       "angel",
       "buddhist",
       "toymaker",
+      "wraith",
+      "kazali",
       "apprentice",
       "barista",
       "bureaucrat",
       "thief",
+      "boffin",
       "philosopher",
+      "alchemist",
+      "poppygrower",
+      "yaggababble",
+      "magician",
       "minioninfo",
+      "snitch",
       "lunatic",
+      "summoner",
       "demoninfo",
+      "king",
       "sailor",
+      "marionette",
+      "engineer",
+      "preacher",
+      "lilmonsta",
+      "xaan",
       "poisoner",
+      "widow",
       "courtier",
+      "wizard",
       "snakecharmer",
       "godfather",
+      "organgrinder",
       "devilsadvocate",
       "eviltwin",
       "witch",
       "cerenovus",
+      "fearmonger",
+      "harpy",
+      "mezepheles",
       "pukka",
+      "pixie",
+      "huntsman",
+      "damsel",
+      "amnesiac",
       "washerwoman",
       "librarian",
       "investigator",
@@ -62,35 +87,62 @@
       "clockmaker",
       "dreamer",
       "seamstress",
+      "steward",
+      "knight",
+      "noble",
+      "balloonist",
+      "shugenja",
+      "villageidiot",
+      "bountyhunter",
+      "nightwatchman",
+      "cultleader",
       "spy",
+      "ogre",
+      "highpriestess",
+      "general",
       "chambermaid",
       "mathematician",
-      "dawn"
+      "dawn",
+      "vizier"
     ],
     "otherNight": [
       "dusk",
       "duchess",
       "toymaker",
+      "wraith",
       "barista",
       "bureaucrat",
       "thief",
       "harlot",
       "bonecollector",
       "philosopher",
+      "poppygrower",
       "sailor",
+      "engineer",
+      "preacher",
+      "xaan",
       "poisoner",
       "courtier",
       "innkeeper",
+      "wizard",
       "gambler",
+      "acrobat",
       "snakecharmer",
       "monk",
+      "organgrinder",
       "devilsadvocate",
       "witch",
       "cerenovus",
       "pithag",
+      "fearmonger",
+      "harpy",
+      "mezepheles",
       "scarletwoman",
+      "summoner",
       "lunatic",
       "exorcist",
+      "lycanthrope",
+      "princess",
       "imp",
       "zombuul",
       "pukka",
@@ -100,13 +152,25 @@
       "nodashii",
       "vortox",
       "vigormortis",
+      "ojo",
+      "lilmonsta",
+      "yaggababble",
+      "kazali",
       "assassin",
       "godfather",
       "gossip",
+      "hatter",
       "barber",
       "sweetheart",
+      "plaguedoctor",
       "sage",
+      "banshee",
       "professor",
+      "choirboy",
+      "huntsman",
+      "damsel",
+      "amnesiac",
+      "farmer",
       "tinker",
       "moonchild",
       "grandmother",
@@ -120,8 +184,16 @@
       "oracle",
       "seamstress",
       "juggler",
+      "balloonist",
+      "villageidiot",
+      "king",
+      "bountyhunter",
+      "nightwatchman",
+      "cultleader",
       "butler",
       "spy",
+      "highpriestess",
+      "general",
       "chambermaid",
       "mathematician",
       "dawn"
@@ -138,7 +210,7 @@
       "abilityRu": "В начале игры узнаёт число соседствующих пар злых игроков.",
       "setup": false,
       "night": {
-        "firstNight": 26,
+        "firstNight": 51,
         "otherNight": null
       },
       "reminders": [],
@@ -172,8 +244,8 @@
       "abilityRu": "Каждую ночь узнаёт число злых среди двух ближайших живых соседей.",
       "setup": false,
       "night": {
-        "firstNight": 27,
-        "otherNight": 44
+        "firstNight": 52,
+        "otherNight": 70
       },
       "reminders": [],
       "exceptionsRu": [
@@ -206,8 +278,8 @@
       "abilityRu": "Каждую ночь выбирает двух игроков и узнаёт, есть ли среди них Демон. Один добрый игрок определяется для неё как Демон.",
       "setup": false,
       "night": {
-        "firstNight": 28,
-        "otherNight": 45
+        "firstNight": 53,
+        "otherNight": 71
       },
       "reminders": [
         {
@@ -245,7 +317,7 @@
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Приспешника.",
       "setup": false,
       "night": {
-        "firstNight": 25,
+        "firstNight": 50,
         "otherNight": null
       },
       "reminders": [
@@ -288,7 +360,7 @@
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Изгоя, либо узнаёт, что Изгоев нет.",
       "setup": false,
       "night": {
-        "firstNight": 24,
+        "firstNight": 49,
         "otherNight": null
       },
       "reminders": [
@@ -366,7 +438,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 16
+        "otherNight": 23
       },
       "reminders": [
         {
@@ -405,7 +477,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 43
+        "otherNight": 69
       },
       "reminders": [],
       "exceptionsRu": [
@@ -512,7 +584,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 46
+        "otherNight": 72
       },
       "reminders": [
         {
@@ -589,7 +661,7 @@
       "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Горожанина.",
       "setup": false,
       "night": {
-        "firstNight": 23,
+        "firstNight": 48,
         "otherNight": null
       },
       "reminders": [
@@ -632,8 +704,8 @@
       "abilityRu": "Каждую ночь выбирает другого игрока; завтра может голосовать только когда выбранный тоже голосует.",
       "setup": false,
       "night": {
-        "firstNight": 29,
-        "otherNight": 53
+        "firstNight": 54,
+        "otherNight": 85
       },
       "reminders": [
         {
@@ -807,8 +879,8 @@
       "abilityRu": "Каждую ночь выбирает игрока: тот отравлен этой ночью и следующим днём.",
       "setup": false,
       "night": {
-        "firstNight": 14,
-        "otherNight": 11
+        "firstNight": 29,
+        "otherNight": 16
       },
       "reminders": [
         {
@@ -847,7 +919,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 21
+        "otherNight": 32
       },
       "reminders": [
         {
@@ -885,8 +957,8 @@
       "abilityRu": "Каждую ночь видит Гримуар; может определяться добрым, Горожанином или Изгоем, даже после смерти.",
       "setup": false,
       "night": {
-        "firstNight": 34,
-        "otherNight": 54
+        "firstNight": 68,
+        "otherNight": 86
       },
       "reminders": [],
       "exceptionsRu": [
@@ -920,7 +992,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 24
+        "otherNight": 38
       },
       "reminders": [
         {
@@ -992,8 +1064,8 @@
       "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается за три.",
       "setup": false,
       "night": {
-        "firstNight": 7,
-        "otherNight": 5
+        "firstNight": 9,
+        "otherNight": 6
       },
       "reminders": [
         {
@@ -1099,8 +1171,8 @@
       "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается отрицательным.",
       "setup": false,
       "night": {
-        "firstNight": 8,
-        "otherNight": 6
+        "firstNight": 10,
+        "otherNight": 7
       },
       "reminders": [
         {
@@ -1138,8 +1210,8 @@
       "abilityRu": "Каждую ночь выбирает двух других живых игроков и узнаёт, сколько из них просыпались этой ночью из-за своей способности.",
       "setup": false,
       "night": {
-        "firstNight": 35,
-        "otherNight": 55
+        "firstNight": 72,
+        "otherNight": 89
       },
       "reminders": [],
       "exceptionsRu": [
@@ -1172,8 +1244,8 @@
       "abilityRu": "Один раз за игру ночью выбирает роль: её обладатель пьян три ночи и три дня.",
       "setup": false,
       "night": {
-        "firstNight": 15,
-        "otherNight": 12
+        "firstNight": 31,
+        "otherNight": 17
       },
       "reminders": [
         {
@@ -1224,7 +1296,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 23
+        "otherNight": 35
       },
       "reminders": [
         {
@@ -1302,7 +1374,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 14
+        "otherNight": 20
       },
       "reminders": [
         {
@@ -1341,7 +1413,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 35
+        "otherNight": 53
       },
       "reminders": [
         {
@@ -1379,8 +1451,8 @@
       "abilityRu": "В начале игры узнаёт доброго игрока и его роль; если Демон убивает этого игрока, тоже умирает.",
       "setup": false,
       "night": {
-        "firstNight": 30,
-        "otherNight": 42
+        "firstNight": 55,
+        "otherNight": 68
       },
       "reminders": [
         {
@@ -1423,7 +1495,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 13
+        "otherNight": 18
       },
       "reminders": [
         {
@@ -1543,7 +1615,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 39
+        "otherNight": 60
       },
       "reminders": [
         {
@@ -1585,8 +1657,8 @@
       "abilityRu": "Каждую ночь выбирает живого игрока: до заката либо выбранный, либо сам Моряк пьян. Моряк не может умереть.",
       "setup": false,
       "night": {
-        "firstNight": 13,
-        "otherNight": 10
+        "firstNight": 23,
+        "otherNight": 12
       },
       "reminders": [
         {
@@ -1706,8 +1778,8 @@
       "abilityRu": "Считает себя Демоном, хотя им не является; настоящий Демон знает его и его ночные выборы.",
       "setup": false,
       "night": {
-        "firstNight": 11,
-        "otherNight": 22
+        "firstNight": 19,
+        "otherNight": 34
       },
       "reminders": [
         {
@@ -1754,7 +1826,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 41
+        "otherNight": 67
       },
       "reminders": [
         {
@@ -1793,7 +1865,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 40
+        "otherNight": 66
       },
       "reminders": [
         {
@@ -1832,7 +1904,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 33
+        "otherNight": 51
       },
       "reminders": [
         {
@@ -1874,8 +1946,8 @@
       "abilityRu": "Каждую ночь выбирает живого игрока, отличного от прошлого выбора: при завтрашней казни тот не умирает.",
       "setup": false,
       "night": {
-        "firstNight": 18,
-        "otherNight": 17
+        "firstNight": 36,
+        "otherNight": 25
       },
       "reminders": [
         {
@@ -1913,8 +1985,8 @@
       "abilityRu": "В начале знает роли Изгоев в партии. Если днём умер Изгой, ночью выбирает жертву, которая умирает. При подготовке Изгоев на одного больше или меньше.",
       "setup": true,
       "night": {
-        "firstNight": 17,
-        "otherNight": 34
+        "firstNight": 34,
+        "otherNight": 52
       },
       "reminders": [
         {
@@ -1991,7 +2063,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 28
+        "otherNight": 42
       },
       "reminders": [
         {
@@ -2041,8 +2113,8 @@
       "abilityRu": "Каждую ночь выбирает игрока и отравляет его; предыдущая отравленная жертва умирает и затем становится здоровой.",
       "setup": false,
       "night": {
-        "firstNight": 22,
-        "otherNight": 26
+        "firstNight": 43,
+        "otherNight": 40
       },
       "reminders": [
         {
@@ -2089,7 +2161,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 27
+        "otherNight": 41
       },
       "reminders": [
         {
@@ -2136,7 +2208,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 25
+        "otherNight": 39
       },
       "reminders": [
         {
@@ -2178,7 +2250,7 @@
       "abilityRu": "В свою первую ночь получает способность Горожанина, если добрый, либо Приспешника, если злой.",
       "setup": false,
       "night": {
-        "firstNight": 5,
+        "firstNight": 7,
         "otherNight": null
       },
       "reminders": [
@@ -2406,7 +2478,7 @@
       "abilityRu": "В начале игры узнаёт расстояние по кругу от Демона до ближайшего Приспешника.",
       "setup": false,
       "night": {
-        "firstNight": 31,
+        "firstNight": 56,
         "otherNight": null
       },
       "reminders": [],
@@ -2440,8 +2512,8 @@
       "abilityRu": "Каждую ночь выбирает игрока, кроме себя и Странников, и узнаёт добрую и злую роли: одна из них верна.",
       "setup": false,
       "night": {
-        "firstNight": 32,
-        "otherNight": 47
+        "firstNight": 57,
+        "otherNight": 73
       },
       "reminders": [],
       "exceptionsRu": [
@@ -2475,7 +2547,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 48
+        "otherNight": 74
       },
       "reminders": [
         {
@@ -2518,7 +2590,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 52
+        "otherNight": 78
       },
       "reminders": [
         {
@@ -2572,8 +2644,8 @@
       "abilityRu": "Каждую ночь узнаёт, у скольких игроков с рассвета способности сработали ненормально из-за способности другого персонажа.",
       "setup": false,
       "night": {
-        "firstNight": 36,
-        "otherNight": 56
+        "firstNight": 73,
+        "otherNight": 90
       },
       "reminders": [
         {
@@ -2628,7 +2700,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 50
+        "otherNight": 76
       },
       "reminders": [],
       "exceptionsRu": [
@@ -2661,8 +2733,8 @@
       "abilityRu": "Один раз за игру ночью выбирает добрую роль и получает её способность; если роль уже в партии, её обладатель пьян.",
       "setup": false,
       "night": {
-        "firstNight": 9,
-        "otherNight": 9
+        "firstNight": 12,
+        "otherNight": 10
       },
       "reminders": [
         {
@@ -2701,7 +2773,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 38
+        "otherNight": 58
       },
       "reminders": [],
       "exceptionsRu": [
@@ -2768,8 +2840,8 @@
       "abilityRu": "Один раз за игру ночью выбирает двух других игроков и узнаёт, одинаковые ли у них стороны.",
       "setup": false,
       "night": {
-        "firstNight": 33,
-        "otherNight": 51
+        "firstNight": 58,
+        "otherNight": 77
       },
       "reminders": [
         {
@@ -2807,8 +2879,8 @@
       "abilityRu": "Каждую ночь выбирает живого игрока; если это Демон, меняется с ним ролями и сторонами, а прежний Демон становится отравленным.",
       "setup": false,
       "night": {
-        "firstNight": 16,
-        "otherNight": 15
+        "firstNight": 33,
+        "otherNight": 22
       },
       "reminders": [
         {
@@ -2847,7 +2919,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 49
+        "otherNight": 75
       },
       "reminders": [
         {
@@ -2890,7 +2962,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 36
+        "otherNight": 55
       },
       "reminders": [
         {
@@ -2997,7 +3069,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 37
+        "otherNight": 56
       },
       "reminders": [
         {
@@ -3035,8 +3107,8 @@
       "abilityRu": "Каждую ночь выбирает игрока и добрую роль; завтра цель должна убеждать других, что имеет эту роль, иначе может быть казнена.",
       "setup": false,
       "night": {
-        "firstNight": 21,
-        "otherNight": 19
+        "firstNight": 39,
+        "otherNight": 27
       },
       "reminders": [
         {
@@ -3074,7 +3146,7 @@
       "abilityRu": "Знает игрока противоположной стороны, и тот знает его. Казнь доброго близнеца даёт победу злу; пока оба живы, добро не может победить.",
       "setup": false,
       "night": {
-        "firstNight": 19,
+        "firstNight": 37,
         "otherNight": null
       },
       "reminders": [
@@ -3114,7 +3186,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 20
+        "otherNight": 28
       },
       "reminders": [],
       "exceptionsRu": [
@@ -3147,8 +3219,8 @@
       "abilityRu": "Каждую ночь выбирает игрока: если завтра тот номинирует, он умирает. При трёх живых игроках способность утрачивается.",
       "setup": false,
       "night": {
-        "firstNight": 20,
-        "otherNight": 18
+        "firstNight": 38,
+        "otherNight": 26
       },
       "reminders": [
         {
@@ -3187,7 +3259,7 @@
       "setup": true,
       "night": {
         "firstNight": null,
-        "otherNight": 29
+        "otherNight": 43
       },
       "reminders": [
         {
@@ -3230,7 +3302,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 30
+        "otherNight": 44
       },
       "reminders": [
         {
@@ -3277,7 +3349,7 @@
       "setup": true,
       "night": {
         "firstNight": null,
-        "otherNight": 32
+        "otherNight": 46
       },
       "reminders": [
         {
@@ -3340,7 +3412,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 31
+        "otherNight": 45
       },
       "reminders": [
         {
@@ -3378,8 +3450,8 @@
       "abilityRu": "Каждую ночь до заката один игрок либо трезв, здоров и получает правдивую информацию, либо действует своей способностью дважды; он узнаёт какой эффект получил.",
       "setup": false,
       "night": {
-        "firstNight": 6,
-        "otherNight": 4
+        "firstNight": 8,
+        "otherNight": 5
       },
       "reminders": [
         {
@@ -3430,7 +3502,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 8
+        "otherNight": 9
       },
       "reminders": [
         {
@@ -3541,7 +3613,7 @@
       "setup": false,
       "night": {
         "firstNight": null,
-        "otherNight": 7
+        "otherNight": 8
       },
       "reminders": [
         {
@@ -4038,6 +4110,2400 @@
         "catalog": "node scripts/check-rules.mjs",
         "behaviorStatus": "verified",
         "behaviorTest": "apps/api/internal/game/extras_fabled_test.go#TestFabledRoles"
+      }
+    },
+    {
+      "id": "steward",
+      "nameEn": "Steward",
+      "nameRu": "Управляющий",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт одного доброго игрока.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 59,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        }
+      ],
+      "exceptionsRu": [
+        "Рассказчик выбирает одного подходящего игрока и сообщает только его личность."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Steward",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-steward",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionSteward"
+      }
+    },
+    {
+      "id": "knight",
+      "nameEn": "Knight",
+      "nameRu": "Рыцарь",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт двух игроков, каждый из которых не является Демоном.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 60,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        },
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        }
+      ],
+      "exceptionsRu": [
+        "Сведения относятся к ролям игроков на момент получения подсказки."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Knight",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-knight",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionKnight"
+      }
+    },
+    {
+      "id": "noble",
+      "nameEn": "Noble",
+      "nameRu": "Аристократ",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт трёх игроков, среди которых ровно один злой.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 61,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        },
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        },
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        }
+      ],
+      "exceptionsRu": [
+        "Сведения не указывают, кто именно из троих относится к злу."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Noble",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-noble",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionNoble"
+      }
+    },
+    {
+      "id": "shugenja",
+      "nameEn": "Shugenja",
+      "nameRu": "Сюгэндзя",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт, по часовой стрелке или против неё находится ближайший злой игрок.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 63,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Если расстояние в обе стороны одинаковое, Рассказчик выбирает одно из направлений."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Shugenja",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-shugenja",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionShugenja"
+      }
+    },
+    {
+      "id": "pixie",
+      "nameEn": "Pixie",
+      "nameRu": "Пикси",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт одну роль Горожанина в партии. Если Пикси убеждал других, что играет за этого Горожанина, после его смерти получает его способность.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 44,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Mad",
+          "labelRu": "Помешательство"
+        },
+        {
+          "key": "Has Ability",
+          "labelRu": "Получена способность"
+        }
+      ],
+      "exceptionsRu": [
+        "Рассказчик оценивает, выполнил ли Пикси условие о заявленной роли."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Pixie",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-pixie",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionPixie"
+      }
+    },
+    {
+      "id": "bountyhunter",
+      "nameEn": "Bounty Hunter",
+      "nameRu": "Охотник за головами",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт одного злого игрока. Когда тот умирает, ближайшей ночью узнаёт другого. При подготовке один Горожанин становится злым.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": 65,
+        "otherNight": 82
+      },
+      "reminders": [
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        }
+      ],
+      "exceptionsRu": [
+        "Изменение стороны Горожанина при подготовке сохраняется при потере способности Охотником."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Bounty_Hunter",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-bountyhunter",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionBountyHunter"
+      }
+    },
+    {
+      "id": "highpriestess",
+      "nameEn": "High Priestess",
+      "nameRu": "Верховная жрица",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Каждую ночь узнаёт игрока, с которым, по мнению Рассказчика, ей важнее всего поговорить.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 70,
+        "otherNight": 87
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Смысл выбора определяет Рассказчик по обстоятельствам партии."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/High_Priestess",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-highpriestess",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionHighPriestess"
+      }
+    },
+    {
+      "id": "balloonist",
+      "nameEn": "Balloonist",
+      "nameRu": "Аэронавт",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Каждую ночь узнаёт игрока, тип роли которого отличается от типа в предыдущей подсказке. При подготовке в партии может быть на одного Изгоя больше.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": 62,
+        "otherNight": 79
+      },
+      "reminders": [
+        {
+          "key": "Know",
+          "labelRu": "Известен"
+        }
+      ],
+      "exceptionsRu": [
+        "В первую ночь ограничение по предыдущему типу отсутствует. Аэронавт узнаёт игрока без названия его роли."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Balloonist",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-balloonist",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionBalloonist"
+      }
+    },
+    {
+      "id": "general",
+      "nameEn": "General",
+      "nameRu": "Генерал",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Каждую ночь узнаёт, кто, по оценке Рассказчика, ближе к победе: добро, зло или ни одна сторона.",
+      "adaptationLevel": "C",
+      "setup": false,
+      "night": {
+        "firstNight": 71,
+        "otherNight": 88
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Третья подсказка означает отсутствие явного преимущества."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/General",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-general",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionGeneral"
+      }
+    },
+    {
+      "id": "preacher",
+      "nameEn": "Preacher",
+      "nameRu": "Проповедник",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь выбирает игрока. Если это Приспешник, тот узнаёт о выборе, и его способность отключается.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 26,
+        "otherNight": 14
+      },
+      "reminders": [
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        },
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        },
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "Пока способность Проповедника действует, подавление сохраняется у всех выбранных Приспешников."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Preacher",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-preacher",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionPreacher"
+      }
+    },
+    {
+      "id": "villageidiot",
+      "nameEn": "Village Idiot",
+      "nameRu": "Дурачок",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь выбирает игрока и узнаёт его сторону. При подготовке допустимо добавить до двух Дурачков, один из добавленных пьян.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": 64,
+        "otherNight": 80
+      },
+      "reminders": [
+        {
+          "key": "Drunk",
+          "labelRu": "Пьян"
+        }
+      ],
+      "exceptionsRu": [
+        "Пьяный Дурачок видит свою роль и выполняет выбор так же, как трезвый."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Village_Idiot",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-villageidiot",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionVillageIdiot"
+      }
+    },
+    {
+      "id": "king",
+      "nameEn": "King",
+      "nameRu": "Король",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Каждую ночь, когда мёртвых не меньше, чем живых, узнаёт роль одного живого игрока. Демон знает, кто Король.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 22,
+        "otherNight": 81
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Король получает название роли без указания игрока."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/King",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-king",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionKing"
+      }
+    },
+    {
+      "id": "cultleader",
+      "nameEn": "Cult Leader",
+      "nameRu": "Лидер культа",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Каждую ночь принимает сторону одного живого соседа. Если все добрые игроки вступают в культ, побеждает его сторона.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 67,
+        "otherNight": 84
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Если соседи представляют разные стороны, Рассказчик определяет, чью сторону примет Лидер."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Cult_Leader",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-cultleader",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionCultLeader"
+      }
+    },
+    {
+      "id": "acrobat",
+      "nameEn": "Acrobat",
+      "nameRu": "Акробат",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь, кроме первой, выбирает игрока. Если тот пьян или отравлен либо становится таким в эту ночь, Акробат умирает.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 21
+      },
+      "reminders": [
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        },
+        {
+          "key": "Chosen",
+          "labelRu": "Выбран"
+        }
+      ],
+      "exceptionsRu": [
+        "Учитывается состояние выбранного игрока в течение той же ночи."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Acrobat",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-acrobat",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionAcrobat"
+      }
+    },
+    {
+      "id": "lycanthrope",
+      "nameEn": "Lycanthrope",
+      "nameRu": "Оборотень",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Каждую ночь, кроме первой, выбирает живого игрока. Добрая цель умирает, а Демон этой ночью лишается своего убийства. Один добрый игрок определяется злым.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 36
+      },
+      "reminders": [
+        {
+          "key": "Faux Paw",
+          "labelRu": "Ложный след"
+        },
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        }
+      ],
+      "exceptionsRu": [
+        "Ложная регистрация может повлиять на проверки стороны другими способностями."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Lycanthrope",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-lycanthrope",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionLycanthrope"
+      }
+    },
+    {
+      "id": "alsaahir",
+      "nameEn": "Alsaahir",
+      "nameRu": "Аль-Сахер",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Каждый день может публично назвать, кто из игроков Демон, а кто Приспешник. Если распределение верно, добро побеждает.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Для победы нужно верно указать всех требуемых Демонов и Приспешников."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Alsaahir",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-alsaahir",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionAlsaahir"
+      }
+    },
+    {
+      "id": "engineer",
+      "nameEn": "Engineer",
+      "nameRu": "Инженер",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Один раз за игру ночью выбирает, какие Приспешники или какой Демон будут в партии.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 25,
+        "otherNight": 13
+      },
+      "reminders": [
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "За один выбор меняются либо роли Приспешников, либо роль Демона."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Engineer",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-engineer",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionEngineer"
+      }
+    },
+    {
+      "id": "nightwatchman",
+      "nameEn": "Nightwatchman",
+      "nameRu": "Ночной дозорный",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Один раз за игру ночью выбирает игрока, который приватно узнаёт, кто Ночной дозорный.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 66,
+        "otherNight": 83
+      },
+      "reminders": [
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "Сведения получает только выбранный игрок."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Nightwatchman",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-nightwatchman",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_town_night_test.go#TestExpansionNightwatchman"
+      }
+    },
+    {
+      "id": "huntsman",
+      "nameEn": "Huntsman",
+      "nameRu": "Егерь",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Один раз за игру ночью выбирает живого игрока. Если это Дамочка, она становится Горожанином, отсутствовавшим в партии. При подготовке в партии должна быть Дамочка.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": 45,
+        "otherNight": 62
+      },
+      "reminders": [
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "При подготовке добавляется Дамочка, только если её ещё нет в составе."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Huntsman",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-huntsman",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionHuntsman"
+      }
+    },
+    {
+      "id": "fisherman",
+      "nameEn": "Fisherman",
+      "nameRu": "Рыбак",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "active",
+      "abilityRu": "Один раз за игру днём получает от Рассказчика личный совет, который может помочь своей стороне победить.",
+      "adaptationLevel": "C",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "Совет зависит от обстоятельств партии и остаётся личным."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Fisherman",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-fisherman",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionFisherman"
+      }
+    },
+    {
+      "id": "princess",
+      "nameEn": "Princess",
+      "nameRu": "Принцесса",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Если в свой первый день Принцесса номинировала игрока и того казнили, этой ночью Демон лишается убийства.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 37
+      },
+      "reminders": [
+        {
+          "key": "Doesn't Kill",
+          "labelRu": "Без убийства"
+        }
+      ],
+      "exceptionsRu": [
+        "Номинатором казнённого должна быть сама Принцесса."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Princess",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-princess",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionPrincess"
+      }
+    },
+    {
+      "id": "alchemist",
+      "nameEn": "Alchemist",
+      "nameRu": "Алхимик",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Получает способность Приспешника. При её применении Рассказчик может потребовать изменить выбор.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 13,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Тип роли Алхимика остаётся Горожанином."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Alchemist",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-alchemist",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionAlchemist"
+      }
+    },
+    {
+      "id": "cannibal",
+      "nameEn": "Cannibal",
+      "nameRu": "Каннибал",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Получает способность игрока, последним погибшего от казни. Если тот был злым, Каннибал отравлен до гибели доброго игрока от казни.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Poisoned",
+          "labelRu": "Отравлен"
+        },
+        {
+          "key": "Lunch",
+          "labelRu": "Обед"
+        }
+      ],
+      "exceptionsRu": [
+        "Для смены полученной способности казнённый игрок должен погибнуть."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Cannibal",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-cannibal",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionCannibal"
+      }
+    },
+    {
+      "id": "amnesiac",
+      "nameEn": "Amnesiac",
+      "nameRu": "Амнезиак",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "mixed",
+      "abilityRu": "Имеет неизвестную ему способность. Каждый день может приватно предложить объяснение её работы и узнать у Рассказчика, насколько близка догадка.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 47,
+        "otherNight": 64
+      },
+      "reminders": [
+        {
+          "key": "?",
+          "labelRu": "Неизвестно"
+        },
+        {
+          "key": "?",
+          "labelRu": "Неизвестно"
+        },
+        {
+          "key": "?",
+          "labelRu": "Неизвестно"
+        }
+      ],
+      "exceptionsRu": [
+        "Обратная связь описывает близость догадки, а содержание способности определяет Рассказчик."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Amnesiac",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-amnesiac",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionAmnesiac"
+      }
+    },
+    {
+      "id": "farmer",
+      "nameEn": "Farmer",
+      "nameRu": "Фермер",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Когда Фермер умирает ночью, живой добрый игрок становится Фермером.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 65
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Новый Фермер получает ту же способность и может передать её дальше после своей ночной смерти."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Farmer",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-farmer",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionFarmer"
+      }
+    },
+    {
+      "id": "choirboy",
+      "nameEn": "Choirboy",
+      "nameRu": "Хорист",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Если Демон убивает Короля, узнаёт личность Демона. При подготовке в партии должен быть Король.",
+      "adaptationLevel": "A",
+      "setup": true,
+      "night": {
+        "firstNight": null,
+        "otherNight": 61
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Условие связано со смертью именно от способности Демона."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Choirboy",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-choirboy",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionChoirboy"
+      }
+    },
+    {
+      "id": "banshee",
+      "nameEn": "Banshee",
+      "nameRu": "Банши",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Если Демон убивает Банши, это объявляют всем. После этого Банши может дважды номинировать каждый день и дважды голосовать на каждой номинации.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 59
+      },
+      "reminders": [
+        {
+          "key": "Has Ability",
+          "labelRu": "Есть способность"
+        }
+      ],
+      "exceptionsRu": [
+        "Особые права на номинации и голоса действуют после смерти Банши."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Banshee",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-banshee",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionBanshee"
+      }
+    },
+    {
+      "id": "magician",
+      "nameEn": "Magician",
+      "nameRu": "Фокусник",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Демону представляют Фокусника как Приспешника, а Приспешникам как Демона.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 16,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Поддельное знакомство меняет сведения злой команды о Фокуснике."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Magician",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-magician",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionMagician"
+      }
+    },
+    {
+      "id": "poppygrower",
+      "nameEn": "Poppy Grower",
+      "nameRu": "Дурманщик",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Приспешники и Демоны не узнают друг друга. После смерти Дурманщика они знакомятся ближайшей ночью.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 14,
+        "otherNight": 11
+      },
+      "reminders": [
+        {
+          "key": "Evil Wakes",
+          "labelRu": "Злые просыпаются"
+        }
+      ],
+      "exceptionsRu": [
+        "Пока способность действует, стандартное знакомство злой команды откладывается."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Poppy_Grower",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-poppygrower",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionPoppyGrower"
+      }
+    },
+    {
+      "id": "atheist",
+      "nameEn": "Atheist",
+      "nameRu": "Атеист",
+      "edition": "carousel",
+      "team": "townsfolk",
+      "abilityType": "passive",
+      "abilityRu": "Рассказчик может отступать от правил. Если его казнят, добро побеждает, даже если Атеист мёртв. При подготовке в партии нет злых ролей.",
+      "adaptationLevel": "D",
+      "setup": true,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Казнь Рассказчика входит в особые условия сценария с Атеистом."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Atheist",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-atheist",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionAtheist"
+      }
+    },
+    {
+      "id": "hermit",
+      "nameEn": "Hermit",
+      "nameRu": "Отшельник (Hermit)",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "mixed",
+      "abilityRu": "Обладает всеми способностями Изгоев сценария. При подготовке число Изгоев может уменьшиться на одного.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "1",
+          "labelRu": "Первая способность"
+        },
+        {
+          "key": "2",
+          "labelRu": "Вторая способность"
+        },
+        {
+          "key": "3",
+          "labelRu": "Третья способность"
+        }
+      ],
+      "exceptionsRu": [
+        "Состав полученных способностей определяется списком ролей сценария."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Hermit",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-hermit",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionHermit"
+      }
+    },
+    {
+      "id": "ogre",
+      "nameEn": "Ogre",
+      "nameRu": "Огр",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "active",
+      "abilityRu": "В свою первую ночь выбирает другого игрока и принимает его сторону, даже будучи пьяным или отравленным.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 69,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Friend",
+          "labelRu": "Друг"
+        }
+      ],
+      "exceptionsRu": [
+        "Огру не сообщают получившуюся сторону."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Ogre",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-ogre",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionOgreChoosesFriendPrivately"
+      }
+    },
+    {
+      "id": "golem",
+      "nameEn": "Golem",
+      "nameRu": "Голем",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "active",
+      "abilityRu": "За всю игру может номинировать только один раз. Если выбранный игрок не Демон, тот умирает.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "May Not Nominate",
+          "labelRu": "Больше не номинирует"
+        }
+      ],
+      "exceptionsRu": [
+        "Ограничение учитывает саму номинацию, независимо от смерти цели."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Golem",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-golem",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionGolemNomination"
+      }
+    },
+    {
+      "id": "plaguedoctor",
+      "nameEn": "Plague Doctor",
+      "nameRu": "Чумной доктор",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "После смерти Чумного доктора Рассказчик получает способность Приспешника.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 57
+      },
+      "reminders": [
+        {
+          "key": "Storyteller Ability",
+          "labelRu": "Способность Рассказчика"
+        }
+      ],
+      "exceptionsRu": [
+        "Полученную способность применяет Рассказчик."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Plague_Doctor",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-plaguedoctor",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionPlagueDoctor"
+      }
+    },
+    {
+      "id": "hatter",
+      "nameEn": "Hatter",
+      "nameRu": "Шляпник",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "Если Шляпник умер днём или ночью, игроки с ролями Приспешников и Демонов могут выбрать новые роли своего типа.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 54
+      },
+      "reminders": [
+        {
+          "key": "Tea Party Tonight",
+          "labelRu": "Сегодня чаепитие"
+        }
+      ],
+      "exceptionsRu": [
+        "Превращения сохраняют типы ролей: Приспешник остаётся Приспешником, Демон остаётся Демоном."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Hatter",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-hatter",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionHatter"
+      }
+    },
+    {
+      "id": "politician",
+      "nameEn": "Politician",
+      "nameRu": "Политик",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "Если Политик больше всех способствовал проигрышу своей стороны, он меняет сторону и побеждает, даже будучи мёртвым.",
+      "adaptationLevel": "C",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Вклад Политика оценивается по результату партии."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Politician",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-politician",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionPolitician"
+      }
+    },
+    {
+      "id": "zealot",
+      "nameEn": "Zealot",
+      "nameRu": "Фанатик",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "Пока живы хотя бы пять игроков, обязан голосовать за каждого номинированного.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Порог относится к числу живых игроков на момент голосования."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Zealot",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-zealot",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionZealotVotesOnEachEligibleNomination"
+      }
+    },
+    {
+      "id": "damsel",
+      "nameEn": "Damsel",
+      "nameRu": "Дамочка",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "Приспешники знают, что Дамочка в партии. Если Приспешник публично угадывает, кто Дамочка, её сторона проигрывает.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 46,
+        "otherNight": 63
+      },
+      "reminders": [
+        {
+          "key": "Guess Used",
+          "labelRu": "Догадка использована"
+        }
+      ],
+      "exceptionsRu": [
+        "На всех Приспешников приходится одна попытка."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Damsel",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-damsel",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionDamselSharesOneMinionGuess"
+      }
+    },
+    {
+      "id": "snitch",
+      "nameEn": "Snitch",
+      "nameRu": "Болтун",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "Каждый Приспешник получает три роли для блефа.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 18,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Список блефов сообщается каждому Приспешнику лично."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Snitch",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-snitch",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionSnitchSuppliesPrivateBluffs"
+      }
+    },
+    {
+      "id": "heretic",
+      "nameEn": "Heretic",
+      "nameRu": "Еретик",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "passive",
+      "abilityRu": "В конце партии победа и поражение меняются местами, даже если Еретик мёртв.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Способность изменяет результат для обеих сторон."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Heretic",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-heretic",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionHereticReversesVictoryAfterDeath"
+      }
+    },
+    {
+      "id": "puzzlemaster",
+      "nameEn": "Puzzlemaster",
+      "nameRu": "Головоломщик",
+      "edition": "carousel",
+      "team": "outsider",
+      "abilityType": "mixed",
+      "abilityRu": "Один игрок пьян, даже после смерти Головоломщика. Один раз можно угадать этого игрока: верная догадка раскрывает Демона, ошибочная даёт ложную подсказку.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Drunk",
+          "labelRu": "Пьян"
+        },
+        {
+          "key": "Guess Used",
+          "labelRu": "Догадка использована"
+        }
+      ],
+      "exceptionsRu": [
+        "Выбор пьяного и попытка его угадать относятся к одной и той же цели."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Puzzlemaster",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-puzzlemaster",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_outsiders_test.go#TestExpansionPuzzlemasterRemembersDrunkAndPrivateGuess"
+      }
+    },
+    {
+      "id": "mezepheles",
+      "nameEn": "Mezepheles",
+      "nameRu": "Мецефель",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "passive",
+      "abilityRu": "В начале игры узнаёт тайное слово. Первый добрый игрок, произнёсший это слово, станет злым ближайшей ночью.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 42,
+        "otherNight": 31
+      },
+      "reminders": [
+        {
+          "key": "Turns Evil",
+          "labelRu": "Станет злым"
+        },
+        {
+          "key": "No Ability",
+          "labelRu": "Без способности"
+        }
+      ],
+      "exceptionsRu": [
+        "Срабатывает на первом добром игроке, произнёсшем слово."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Mezepheles",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-mezepheles",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionMezepheles"
+      }
+    },
+    {
+      "id": "harpy",
+      "nameEn": "Harpy",
+      "nameRu": "Гарпия",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь выбирает двоих. На следующий день первый должен убеждать других, что второй злой, либо один из них или оба могут умереть.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 41,
+        "otherNight": 30
+      },
+      "reminders": [
+        {
+          "key": "Mad",
+          "labelRu": "Помешательство"
+        },
+        {
+          "key": "2nd",
+          "labelRu": "Второй игрок"
+        }
+      ],
+      "exceptionsRu": [
+        "Рассказчик оценивает выполнение условия и определяет возможные смерти."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Harpy",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-harpy",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionHarpy"
+      }
+    },
+    {
+      "id": "fearmonger",
+      "nameEn": "Fearmonger",
+      "nameRu": "Страшила",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "Каждую ночь выбирает игрока. Если Страшила его номинирует и того казнят, сторона выбранного игрока проигрывает. О смене цели узнают все.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 40,
+        "otherNight": 29
+      },
+      "reminders": [
+        {
+          "key": "Fear",
+          "labelRu": "Страх"
+        }
+      ],
+      "exceptionsRu": [
+        "Оповещение о смене цели не называет выбранного игрока."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Fearmonger",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-fearmonger",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionFearmonger"
+      }
+    },
+    {
+      "id": "psychopath",
+      "nameEn": "Psychopath",
+      "nameRu": "Психопат",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "Каждый день до номинаций может публично выбрать игрока, который умирает. При казни Психопат умирает только после проигрыша в «камень, ножницы, бумага».",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Игра определяет, переживёт ли Психопат казнь."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Psychopath",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-psychopath",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionPsychopath"
+      }
+    },
+    {
+      "id": "wizard",
+      "nameEn": "Wizard",
+      "nameRu": "Волшебник",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "active",
+      "abilityRu": "Один раз за игру может загадать желание. Исполнение может иметь цену и оставить подсказку о сути желания.",
+      "adaptationLevel": "C",
+      "setup": false,
+      "night": {
+        "firstNight": 32,
+        "otherNight": 19
+      },
+      "reminders": [
+        {
+          "key": "?",
+          "labelRu": "Неизвестно"
+        },
+        {
+          "key": "?",
+          "labelRu": "Неизвестно"
+        }
+      ],
+      "exceptionsRu": [
+        "Рассказчик решает, исполнимо ли желание и какие условия к нему применяются."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Wizard",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-wizard",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionWizard"
+      }
+    },
+    {
+      "id": "widow",
+      "nameEn": "Widow",
+      "nameRu": "Вдова",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "В свою первую ночь видит Гримуар и выбирает игрока, который становится отравлен. Один добрый игрок узнаёт о присутствии Вдовы.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 30,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Poisoned",
+          "labelRu": "Отравлен"
+        },
+        {
+          "key": "Know",
+          "labelRu": "Известно"
+        }
+      ],
+      "exceptionsRu": [
+        "Уведомление доброму игроку сообщает о присутствии роли, без имени Вдовы."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Widow",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-widow",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionWidow"
+      }
+    },
+    {
+      "id": "xaan",
+      "nameEn": "Xaan",
+      "nameRu": "Ксаан",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "passive",
+      "abilityRu": "В ночь с номером, равным числу Изгоев при подготовке, отравляет всех Горожан до заката.",
+      "adaptationLevel": "A",
+      "setup": true,
+      "night": {
+        "firstNight": 28,
+        "otherNight": 15
+      },
+      "reminders": [
+        {
+          "key": "Night 1",
+          "labelRu": "Ночь 1"
+        },
+        {
+          "key": "Night 2",
+          "labelRu": "Ночь 2"
+        },
+        {
+          "key": "Night 3",
+          "labelRu": "Ночь 3"
+        },
+        {
+          "key": "X",
+          "labelRu": "Число Изгоев"
+        }
+      ],
+      "exceptionsRu": [
+        "При нуле Изгоев подходящей ночи нет."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Xaan",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-xaan",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionXaan"
+      }
+    },
+    {
+      "id": "marionette",
+      "nameEn": "Marionette",
+      "nameRu": "Марионетка",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "passive",
+      "abilityRu": "Считает себя добрым персонажем. Демон знает её личность. При подготовке Марионетка сидит рядом с Демоном.",
+      "adaptationLevel": "A",
+      "setup": true,
+      "night": {
+        "firstNight": 24,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Показанная роль и сторона отделены от настоящей роли злого Приспешника."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Marionette",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-marionette",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionMarionette"
+      }
+    },
+    {
+      "id": "wraith",
+      "nameEn": "Wraith",
+      "nameRu": "Призрак",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "active",
+      "abilityRu": "Может открывать глаза ночью. Просыпается, когда просыпаются другие злые игроки.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 5,
+        "otherNight": 4
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Ему доступно наблюдение во время пробуждений других злых игроков."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Wraith",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-wraith",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionWraith"
+      }
+    },
+    {
+      "id": "summoner",
+      "nameEn": "Summoner",
+      "nameRu": "Призыватель",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "Получает три роли для блефа. На третью ночь выбирает игрока и роль Демона: игрок становится злым Демоном выбранной роли. При подготовке Демона в партии нет.",
+      "adaptationLevel": "A",
+      "setup": true,
+      "night": {
+        "firstNight": 20,
+        "otherNight": 33
+      },
+      "reminders": [
+        {
+          "key": "Night 1",
+          "labelRu": "Ночь 1"
+        },
+        {
+          "key": "Night 2",
+          "labelRu": "Ночь 2"
+        },
+        {
+          "key": "Night 3",
+          "labelRu": "Ночь 3"
+        }
+      ],
+      "exceptionsRu": [
+        "Превращение определяет одновременно роль и злую сторону."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Summoner",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-summoner",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionSummoner"
+      }
+    },
+    {
+      "id": "goblin",
+      "nameEn": "Goblin",
+      "nameRu": "Гоблин",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "active",
+      "abilityRu": "Если после номинации публично объявил себя Гоблином и в тот же день был казнён, его сторона побеждает.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [
+        {
+          "key": "Claimed",
+          "labelRu": "Объявлен Гоблином"
+        }
+      ],
+      "exceptionsRu": [
+        "Объявление должно относиться к номинации Гоблина в день казни."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Goblin",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-goblin",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionGoblin"
+      }
+    },
+    {
+      "id": "boomdandy",
+      "nameEn": "Boomdandy",
+      "nameRu": "Подрывник",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "passive",
+      "abilityRu": "Если его казнят, остаются трое игроков. После обратного отсчёта умирает тот, на кого указало больше всего игроков.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Финальный выбор цели происходит после отсчёта от десяти до одного."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Boomdandy",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-boomdandy",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionBoomdandy"
+      }
+    },
+    {
+      "id": "vizier",
+      "nameEn": "Vizier",
+      "nameRu": "Визирь",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "Всем сообщают, кто Визирь. Он защищён от дневной смерти. Если за номинацию голосовал добрый игрок, Визирь может немедленно провести казнь.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 75,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Достаточно хотя бы одного голоса доброго игрока за номинацию."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Vizier",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-vizier",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionVizier"
+      }
+    },
+    {
+      "id": "organgrinder",
+      "nameEn": "Organ Grinder",
+      "nameRu": "Шарманщик",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "mixed",
+      "abilityRu": "При голосовании все закрывают глаза, а число голосов держат в секрете. Каждую ночь Шарманщик может стать пьяным до заката.",
+      "adaptationLevel": "A",
+      "setup": false,
+      "night": {
+        "firstNight": 35,
+        "otherNight": 24
+      },
+      "reminders": [
+        {
+          "key": "About To Die",
+          "labelRu": "Под угрозой казни"
+        },
+        {
+          "key": "Drunk",
+          "labelRu": "Пьян"
+        }
+      ],
+      "exceptionsRu": [
+        "При добровольном опьянении тайное голосование отключается до заката."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Organ_Grinder",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-organgrinder",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_reactions_test.go#TestExpansionOrganGrinder"
+      }
+    },
+    {
+      "id": "boffin",
+      "nameEn": "Boffin",
+      "nameRu": "Умник",
+      "edition": "carousel",
+      "team": "minion",
+      "abilityType": "passive",
+      "abilityRu": "Передаёт Демону способность доброй роли, отсутствующей в партии. Оба знают, какую способность получил Демон.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": 11,
+        "otherNight": null
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Демон сохраняет подаренную способность, даже если сам пьян или отравлен."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Boffin",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-boffin",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionBoffin"
+      }
+    },
+    {
+      "id": "yaggababble",
+      "nameEn": "Yaggababble",
+      "nameRu": "Ягатрёп",
+      "edition": "carousel",
+      "team": "demon",
+      "abilityType": "mixed",
+      "abilityRu": "В начале игры узнаёт тайную фразу. За каждое её публичное произнесение за день может умереть один игрок.",
+      "adaptationLevel": "D",
+      "setup": false,
+      "night": {
+        "firstNight": 15,
+        "otherNight": 49
+      },
+      "reminders": [
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        },
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        },
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        }
+      ],
+      "exceptionsRu": [
+        "Учитываются случаи, когда фразу публично произносил сам Ягатрёп."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Yaggababble",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-yaggababble",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_human_test.go#TestExpansionYaggababble"
+      }
+    },
+    {
+      "id": "lilmonsta",
+      "nameEn": "Lil' Monsta",
+      "nameRu": "Монстрёнок",
+      "edition": "carousel",
+      "team": "demon",
+      "abilityType": "mixed",
+      "abilityRu": "Каждую ночь Приспешники выбирают, кто присматривает за Монстрёнком и считается Демоном. Со второй ночи может погибнуть игрок. При подготовке добавляется Приспешник.",
+      "adaptationLevel": "B",
+      "setup": true,
+      "night": {
+        "firstNight": 27,
+        "otherNight": 48
+      },
+      "reminders": [],
+      "exceptionsRu": [
+        "Статус Демона получает носитель Монстрёнка."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Lil'_Monsta",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-lilmonsta",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_advanced_test.go#TestExpansionLilMonsta"
+      }
+    },
+    {
+      "id": "ojo",
+      "nameEn": "Ojo",
+      "nameRu": "Охо",
+      "edition": "carousel",
+      "team": "demon",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь, кроме первой, называет роль, обладатель которой умирает. Если роли нет в партии, жертву выбирает Рассказчик.",
+      "adaptationLevel": "B",
+      "setup": false,
+      "night": {
+        "firstNight": null,
+        "otherNight": 47
+      },
+      "reminders": [
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        }
+      ],
+      "exceptionsRu": [
+        "Цель указывается названием роли."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Ojo",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-ojo",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionOjo"
+      }
+    },
+    {
+      "id": "kazali",
+      "nameEn": "Kazali",
+      "nameRu": "Казали",
+      "edition": "carousel",
+      "team": "demon",
+      "abilityType": "active",
+      "abilityRu": "Каждую ночь, кроме первой, выбирает игрока, который умирает. При подготовке Казали выбирает будущих Приспешников и их роли, а число Изгоев может измениться.",
+      "adaptationLevel": "A",
+      "setup": true,
+      "night": {
+        "firstNight": 6,
+        "otherNight": 50
+      },
+      "reminders": [
+        {
+          "key": "Dead",
+          "labelRu": "Мёртв"
+        }
+      ],
+      "exceptionsRu": [
+        "Выбранные игроки становятся Приспешниками до обычных ночных убийств."
+      ],
+      "source": {
+        "url": "https://wiki.bloodontheclocktower.com/Kazali",
+        "section": "Summary / How to Run",
+        "snapshotCheckedAt": "2026-11-22",
+        "datasetCommit": "f10cd02e3401af227ce406287eaae7bb99a06a42"
+      },
+      "requirementId": "ROLE-kazali",
+      "implementation": {
+        "status": "implemented",
+        "path": "apps/api/internal/game"
+      },
+      "verification": {
+        "catalog": "node scripts/check-rules.mjs",
+        "behaviorStatus": "verified",
+        "behaviorTest": "apps/api/internal/game/expansion_test.go#TestExpansionKazali"
       }
     }
   ],

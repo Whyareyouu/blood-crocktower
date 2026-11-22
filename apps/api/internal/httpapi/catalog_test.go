@@ -25,7 +25,7 @@ func TestCatalogIsPublicAndStoredInDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	var view contracts.RulesCatalog
-	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil || len(view.Roles) != 99 {
+	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil || len(view.Roles) != 159 {
 		t.Fatalf("каталог: err=%v", err)
 	}
 	examples := map[string]contracts.CatalogAbilityType{
@@ -38,7 +38,10 @@ func TestCatalogIsPublicAndStoredInDatabase(t *testing.T) {
 			t.Errorf("%s: тип способности %q вместо %q", role.Id, role.AbilityType, want)
 		}
 	}
-	if strings.Contains(w.Body.String(), "implementation") {
+	if !strings.Contains(w.Body.String(), `"implementationStatus":"implemented"`) || !strings.Contains(w.Body.String(), `"adaptationLevel":"D"`) {
+		t.Fatal("Публичный ответ не содержит статус реализации или уровень адаптации")
+	}
+	if strings.Contains(w.Body.String(), `"implementation":`) {
 		t.Fatal("публичный ответ содержит внутренние метаданные")
 	}
 }

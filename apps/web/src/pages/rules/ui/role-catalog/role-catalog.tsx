@@ -52,9 +52,9 @@ export const RoleCatalog = () => {
           <Input value={search} onChange={handleSearch} />
         </label>
         <label className="grid gap-2">
-          Сценарий
+          Набор персонажей
           <Select value={edition} onChange={handleEdition}>
-            <option value="">Все сценарии</option>
+            <option value="">Все наборы</option>
             {Object.entries(editions).map(([id, name]) => (
               <option value={id} key={id}>
                 {name}

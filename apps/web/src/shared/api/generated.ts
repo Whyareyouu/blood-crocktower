@@ -31,7 +31,7 @@ export interface Session {
   csrfToken: string;
 }
 
-export type Script = "trouble_brewing" | "bad_moon_rising" | "sects_and_violets";
+export type Script = "trouble_brewing" | "bad_moon_rising" | "sects_and_violets" | "experimental";
 
 export type Mode = "human_storyteller" | "program_storyteller";
 
@@ -371,7 +371,7 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "expansion_ability" | "expansion_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -382,6 +382,7 @@ export interface GameCommand {
   text?: string;
   registration?: Record<string, string>;
   assignments?: Array<GameAssignment>;
+  roleChoices?: Array<string>;
   bluffs?: Array<string>;
   redHerring?: string;
   ability?: string;
@@ -444,6 +445,7 @@ export interface GamePublicPlayer {
 }
 
 export interface GameSelf {
+  bansheeActivated?: boolean;
   auraColor?: string;
   role: string;
   alignment: string;
@@ -464,12 +466,13 @@ export interface GameArtistQuestionOption {
 export interface GameNightAction {
   ability: string;
   targets: number;
-  role?: "character" | "good";
+  role?: "character" | "good" | "demon" | "minions" | "evil_team";
   roleOptions?: Array<string>;
   optional?: boolean;
 }
 
 export interface GameGrimoire {
+  expansionNotes?: Array<string>;
   information: Record<string, Array<GameInformation>>;
   players: Array<GamePlayer>;
   nightQueue: Array<GameNightStep>;
@@ -493,7 +496,17 @@ export interface GameResult {
   players: Array<GameRevealedPlayer>;
 }
 
+export interface GameExpansionContest {
+  kind: "psychopath" | "boomdandy" | "politician";
+  expiresAt: string;
+  targets: Array<string>;
+  canAct: boolean;
+  paused?: boolean;
+}
+
 export interface GameView {
+  secretVoting?: boolean;
+  expansionContest?: GameExpansionContest;
   result?: GameResult;
   recoveryPaused?: boolean;
   nightTurnSeat?: number;
@@ -704,6 +717,10 @@ export interface CatalogSource {
 
 export type CatalogAbilityType = "active" | "passive" | "mixed";
 
+export type CatalogImplementationStatus = "implemented" | "not_implemented";
+
+export type CatalogAdaptationLevel = "A" | "B" | "C" | "D";
+
 export interface CatalogRole {
   id: string;
   nameEn: string;
@@ -711,6 +728,8 @@ export interface CatalogRole {
   edition: string;
   team: string;
   abilityType: CatalogAbilityType;
+  implementationStatus?: CatalogImplementationStatus;
+  adaptationLevel?: CatalogAdaptationLevel;
   abilityRu: string;
   setup: boolean;
   night: CatalogNight;

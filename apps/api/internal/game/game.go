@@ -85,10 +85,17 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	seen, roles, shown := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	lunaticShown := map[string]bool{}
 	counts := map[string]int{}
+	villageIdiots := 0
 	for _, a := range assignments {
 		p := s.player(a.PlayerID)
-		if p == nil || seen[a.PlayerID] || RoleType(a.Role) == "" || RoleType(a.Role) == "fabled" || roles[a.Role] || (s.Script != "" && RoleType(a.Role) != "traveller" && roleCatalog[a.Role].Edition != scriptEdition(s.Script)) {
+		if p == nil || seen[a.PlayerID] || RoleType(a.Role) == "" || RoleType(a.Role) == "fabled" || (roles[a.Role] && a.Role != "villageidiot") || (RoleType(a.Role) != "traveller" && !s.roleOnScript(a.Role)) || !s.roleAllowedInMode(a.Role) {
 			return invalid("Состав содержит неизвестную или повторяющуюся роль.")
+		}
+		if a.Role == "villageidiot" {
+			villageIdiots++
+			if villageIdiots > 3 {
+				return invalid("В партии может быть не больше трёх Дурачков.")
+			}
 		}
 		seen[a.PlayerID] = true
 		roles[a.Role] = true
@@ -97,17 +104,20 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 		if display == "" {
 			display = a.Role
 		}
-		if a.Role == "drunk" || a.Role == "lunatic" {
+		if a.Role == "drunk" || a.Role == "lunatic" || a.Role == "marionette" || a.Role == "hermit" {
 			if !s.roleOnScript(display) {
 				return invalid("Показанная роль должна входить в сценарий.")
 			}
-			if (a.Role == "drunk" && RoleType(display) != "townsfolk") || (a.Role == "lunatic" && RoleType(display) != "demon") {
+			if ((a.Role == "drunk" || a.Role == "hermit") && RoleType(display) != "townsfolk") || (a.Role == "lunatic" && RoleType(display) != "demon") {
 				return invalid("Пьянице показывается роль Горожанина.")
+			}
+			if a.Role == "marionette" && RoleType(display) != "townsfolk" && RoleType(display) != "outsider" {
+				return invalid("Марионетке показывается добрая роль.")
 			}
 		} else if display != a.Role {
 			return invalid("Показанная роль отличается только у Пьяницы.")
 		}
-		if shown[display] && a.Role != "lunatic" && !(RoleType(a.Role) == "demon" && lunaticShown[display]) {
+		if shown[display] && a.Role != "lunatic" && a.Role != "villageidiot" && !(RoleType(a.Role) == "demon" && lunaticShown[display]) {
 			return invalid("Показанные роли не должны повторяться.")
 		}
 		if a.Role == "lunatic" {
@@ -133,10 +143,7 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	if n < 5 || n > 15 {
 		return invalid("Нужно 5–15 обычных игроков и не более 20 участников со Странниками.")
 	}
-	minions := 1 + (n-7)/3
-	if n < 7 {
-		minions = 1
-	}
+	minions := startingMinions(n)
 	outsiders := (n - 7) % 3
 	if n < 7 {
 		outsiders = n - 5
@@ -154,6 +161,22 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 		outsiders--
 		townsfolk++
 	}
+	if roles["balloonist"] {
+		outsiders++
+		townsfolk--
+	}
+	if roles["huntsman"] {
+		if !roles["damsel"] {
+			return invalid("Егерю нужна Дамочка в начальном составе.")
+		}
+		if counts["outsider"] == outsiders+1 {
+			outsiders++
+			townsfolk--
+		}
+	}
+	if roles["choirboy"] && !roles["king"] {
+		return invalid("Хористу нужен Король в начальном составе.")
+	}
 	adjust := counts["outsider"] - outsiders
 	if roles["godfather"] {
 		if adjust != -1 && adjust != 1 {
@@ -166,12 +189,39 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 		outsiders += adjust
 		townsfolk -= adjust
 	}
-	if counts["demon"] != 1 || counts["minion"] != minions || counts["outsider"] != outsiders || counts["townsfolk"] != townsfolk {
+	if roles["xaan"] {
+		outsiders = counts["outsider"]
+		townsfolk = n - minions - outsiders - 1
+	}
+	demons := 1
+	if roles["atheist"] {
+		demons, minions, townsfolk = 0, 0, n-outsiders
+	} else if roles["kazali"] {
+		townsfolk, outsiders, minions = n-1-counts["outsider"], counts["outsider"], 0
+	} else if roles["summoner"] {
+		demons = 0
+		townsfolk++
+	}
+	if counts["demon"] != demons || counts["minion"] != minions || counts["outsider"] != outsiders || counts["townsfolk"] != townsfolk {
 		return invalid("Состав не соответствует числу игроков и Барону.")
 	}
-	if roles["drunk"] {
+	if roles["atheist"] {
 		for _, p := range s.Players {
-			if p.Role == "drunk" && roles[p.ShownRole] {
+			if p.Alignment != "good" {
+				return invalid("Партия Атеиста начинается без злых игроков.")
+			}
+		}
+	}
+	if roles["marionette"] {
+		for i, p := range s.Players {
+			if p.Role == "marionette" && (roles[p.ShownRole] || !s.expansionNeighborsDemon(i)) {
+				return invalid("Марионетке нужна отсутствующая добрая роль и соседство с Демоном.")
+			}
+		}
+	}
+	if roles["drunk"] || roles["hermit"] {
+		for _, p := range s.Players {
+			if (p.Role == "drunk" || p.Role == "hermit") && roles[p.ShownRole] {
 				return invalid("Показанная Пьянице роль уже находится в игре.")
 			}
 		}
@@ -206,6 +256,11 @@ func (s *State) configure(assignments []Assignment, bluffs []string, redHerring 
 	}
 	s.Bluffs = append([]string{}, bluffs...)
 	s.RedHerring = redHerring
+	if err := s.expansionConfigureBaby(roles); err != nil {
+		return err
+	}
+	s.expansionTownSetup()
+	s.expansionMinionSetup()
 	s.captureInitialEvil()
 	return nil
 }
@@ -237,6 +292,12 @@ func ApplyAt(s *State, actorID string, storyteller bool, c Command, now time.Tim
 	}
 	var next State
 	if err = json.Unmarshal(data, &next); err != nil {
+		return err
+	}
+	if next.Contest != nil {
+		if err = next.expansionContestCommand(actorID, storyteller, c, now); err == nil {
+			*s = next
+		}
 		return err
 	}
 	if next.Choices == nil {
@@ -277,12 +338,16 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 			return invalid("Заявление должно содержать 1–2000 символов.")
 		}
 		s.event("claim", actorID, "", text)
+		s.expansionPublicPhrase(actor, text)
 		return nil
 	}
 	if s.Winner != "" {
 		return invalid("Партия завершена.")
 	}
-	if !storyteller && !s.canUseDayAbilityCommand(actor, c.Kind) {
+	if (c.Kind == "expansion_ability" || c.Kind == "expansion_resolve") && s.Script != "experimental" {
+		return ErrDenied
+	}
+	if !storyteller && !(c.Kind == "expansion_ability" && (c.Ability == "cult_join" || c.Ability == "storyteller_vote")) && !s.canUseDayAbilityCommand(actor, c.Kind) {
 		return invalid("Способность недоступна после смерти.")
 	}
 	if handled, err := s.fabledContestCommand(actor, storyteller, c); handled {
@@ -295,6 +360,33 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		return err
 	}
 	if handled, err := s.snvCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionOutsiderCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionMinionCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionTownDayCommand(actor, c); handled {
+		return err
+	}
+	if handled, err := s.expansionHumanCommand(storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionCultCommand(actor, c); handled {
+		return err
+	}
+	if handled, err := s.expansionWizardCommand(actor, c); handled {
+		return err
+	}
+	if handled, err := s.expansionAmnesiacCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionAtheistCommand(actor, storyteller, c); handled {
+		return err
+	}
+	if handled, err := s.expansionPsychopathCommand(actor, c); handled {
 		return err
 	}
 	switch c.Kind {
@@ -322,14 +414,20 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		if err := s.extraNomination(actor, storyteller, c); err != nil {
 			return err
 		}
-		if actor == nil || !s.nominationOpen() || s.Pending != nil || !actor.PublicAlive || s.Nominators[actorID] || s.Nominated[c.TargetID] || s.player(c.TargetID) == nil {
+		if actor == nil || !s.nominationOpen() || s.Pending != nil || !s.expansionCanNominate(actor) || s.Nominated[c.TargetID] || s.player(c.TargetID) == nil {
 			return invalid("Номинация сейчас недоступна.")
+		}
+		if !s.expansionOutsiderNominationAllowed(actor) {
+			return invalid("Лимит номинаций исчерпан.")
 		}
 		if err := s.snvBeforeNominate(actor); err != nil {
 			return err
 		}
 		s.snvRecordNomination(actor)
 		s.Nominators[actorID] = true
+		if s.expansionBansheeAnnounced(actor) {
+			s.extras().Daily["banshee-nomination|"+actor.ID]++
+		}
 		s.Nominated[c.TargetID] = true
 		s.Pending = &PublicAction{Kind: "nomination", PlayerID: actorID, TargetID: c.TargetID}
 		s.event("nomination", actorID, c.TargetID, "")
@@ -368,7 +466,7 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		if _, ok := b.Counted[actorID]; ok {
 			return invalid("Голос уже подсчитан.")
 		}
-		if c.Yes && s.Ballot.Kind != "exile" && !s.voudonActive() && !actor.PublicAlive && !actor.GhostVote {
+		if c.Yes && s.Ballot.Kind != "exile" && !s.voudonActive() && !actor.PublicAlive && !actor.GhostVote && !s.expansionBansheeAnnounced(actor) {
 			return invalid("Посмертный голос уже использован.")
 		}
 		b.Hands[actorID] = c.Yes
@@ -415,11 +513,22 @@ func (s *State) advance() error {
 	case "preparation":
 		a := []Assignment{}
 		for _, p := range s.Players {
-			a = append(a, Assignment{PlayerID: p.ID, Role: p.Role, ShownRole: p.ShownRole, Alignment: p.Alignment})
+			entry := Assignment{PlayerID: p.ID, Role: p.Role, ShownRole: p.ShownRole, Alignment: p.Alignment}
+			if s.expansionBabyConfigured() && s.Expansion.Targets["lilmonsta-setup-seat"] == p.ID {
+				entry.Role, entry.ShownRole = "lilmonsta", "lilmonsta"
+			}
+			a = append(a, entry)
 		}
 		if err := s.configure(a, s.Bluffs, s.RedHerring); err != nil {
 			return err
 		}
+		if s.expansionHasAtheist() {
+			s.expansionState().Used["atheist-setup"] = true
+		} else {
+			s.expansionBountySetup()
+		}
+		s.expansionLycanthropeSetup()
+		s.captureInitialEvil()
 		s.Day = 1
 		s.Phase = "first_night"
 		s.buildNight(true)
@@ -427,6 +536,19 @@ func (s *State) advance() error {
 		s.skipDeadSteps()
 		if s.NightIndex < len(s.NightQueue) {
 			return invalid("Ночные действия ещё не разрешены.")
+		}
+		if err := s.expansionTownAfterNightStep(); err != nil {
+			return err
+		}
+		if err := s.expansionBabyAttack(); err != nil {
+			return err
+		}
+		if s.expansionFailedSummoning() {
+			s.expansionState().Used["summoner-closed"] = true
+			s.checkVictory()
+		}
+		if s.Winner != "" {
+			return nil
 		}
 		s.beginDawn()
 	case "dawn":
@@ -495,6 +617,7 @@ func (s *State) beginDay() {
 	s.Phase = "day"
 	s.ExecutedID, s.ExecutedDiedID = "", ""
 	s.publishLifeChanges()
+	s.expansionMinionDawn()
 }
 
 func (s *State) restoreGhostVote(p *Player) {
@@ -527,6 +650,7 @@ func (s *State) publishLifeChanges() {
 			resurrected = append(resurrected, p.ID)
 		} else {
 			s.event("death", p.ID, "", "")
+			s.expansionBansheePublish(p)
 		}
 	}
 	for _, id := range resurrected {
@@ -555,9 +679,25 @@ func (s *State) beginNight() {
 		s.Players[i].Poisoned = false
 		s.Players[i].Protected = false
 	}
+	s.expansionPlagueNight()
 	s.buildNight(false)
 }
 func (s *State) finish(winner string) {
+	winner = s.expansionOutsiderWinner(winner)
+	if !s.suppressVictory && s.Script == "experimental" && s.Contest == nil {
+		for i := range s.Players {
+			p := &s.Players[i]
+			if s.hasAbility(p, "politician") && s.healthy(p) && p.Alignment != winner {
+				s.expansionStartContest("politician", 60*time.Second).Winner = winner
+				s.publishLifeChanges()
+				return
+			}
+		}
+	}
+	s.finalizeWinner(winner)
+}
+
+func (s *State) finalizeWinner(winner string) {
 	s.Winner = winner
 	s.Phase = "finished"
 	// A terminal night has no next day. Include its announcements in the result.
@@ -565,7 +705,7 @@ func (s *State) finish(winner string) {
 	s.event("victory", "", "", winner)
 }
 func (s *State) checkVictory() {
-	if s.Winner != "" {
+	if s.Winner != "" || s.suppressVictory || s.Contest != nil {
 		return
 	}
 	if s.bmrVictory() {
@@ -573,11 +713,12 @@ func (s *State) checkVictory() {
 	}
 	demon := false
 	for _, p := range s.Players {
-		if p.Alive && !p.Exiled && RoleType(p.Role) == "demon" {
+		if p.Alive && !p.Exiled && s.expansionIsDemon(&p) {
 			demon = true
 		}
 	}
-	if !demon && !s.snvBlocksGoodWin() {
+	if !demon && !s.snvBlocksGoodWin() && !s.expansionAwaitSummoning() && !s.expansionHasAtheist() &&
+		(!s.expansionBabyConfigured() || s.Expansion.Targets["lilmonsta-holder"] != "") {
 		s.finish("good")
 	} else if s.aliveCount() <= 2 {
 		s.finish("evil")
@@ -592,6 +733,7 @@ func Project(s *State, userID string, storyteller bool) View {
 		storyteller = false
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	v.Contest = s.expansionContestView(userID, storyteller)
 	v.CandidateVoting = s.CandidateVoting
 	v.VoteTimer = s.projectCandidateTimer(time.Now())
 	if s.CandidateVoting && v.Phase == "nominations" {
@@ -603,7 +745,7 @@ func Project(s *State, userID string, storyteller bool) View {
 			v.Phase = "role_deal"
 		}
 	}
-	if userID != "" {
+	if userID != "" && v.Contest == nil {
 		v.NightTurnSeat = s.publicNightTurnSeat()
 	}
 	v.Nominees = append([]Nominee{}, s.Nominees...)
@@ -637,6 +779,9 @@ func Project(s *State, userID string, storyteller bool) View {
 		}
 		v.Players = append(v.Players, PublicPlayer{ID: p.ID, Name: p.Name, Seat: p.Seat, ColorSeat: p.ColorSeat, Alive: p.PublicAlive, GhostVote: p.GhostVote, TravelerRole: role, Exiled: p.Exiled})
 	}
+	if !storyteller {
+		s.expansionProjectSecretBallot(&v, userID)
+	}
 	if s.Extra != nil {
 		v.Fabled = append([]string{}, s.Extra.Fabled...)
 		v.Fiddler = append([]string{}, s.Extra.Fiddler...)
@@ -646,9 +791,20 @@ func Project(s *State, userID string, storyteller bool) View {
 		if p.Role == "lunatic" {
 			v.Self.Alignment = "evil"
 		}
+		if p.Role == "marionette" || p.Role == "hermit" {
+			v.Self.Alignment = "good"
+		}
+		if p.Role == "ogre" {
+			v.Self.Alignment = ""
+		}
 		v.Self.AuraColor = shownRoleAura(v.Self.Role)
+		v.Self.BansheeActivated = s.expansionBansheeAnnounced(p)
 		v.Self.NightAction = s.availableNightAction(userID, time.Now())
+		v.Self.Information = append(v.Self.Information, s.expansionWidowPreview(p, time.Now())...)
 		v.Self.DayAbility = s.dayAbility(p)
+		if v.Contest != nil {
+			v.Self.NightAction, v.Self.DayAbility = nil, ""
+		}
 		if s.Program != nil && v.Self.DayAbility == "artist" {
 			v.Self.ArtistQuestions = artistQuestionOptions()
 		}
@@ -662,6 +818,16 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.Grimoire.BMR = s.BMR
 		v.Grimoire.SNV = s.SNV
 		v.Grimoire.Extra = s.Extra
+		v.Grimoire.ExpansionNotes = s.expansionStorytellerNotes()
+		if s.Phase == "preparation" && s.expansionBabyConfigured() {
+			v.Grimoire.Players = append([]Player{}, s.Players...)
+			for i := range v.Grimoire.Players {
+				p := &v.Grimoire.Players[i]
+				if p.ID == s.Expansion.Targets["lilmonsta-setup-seat"] {
+					p.Role, p.ShownRole = "lilmonsta", "lilmonsta"
+				}
+			}
+		}
 	}
 	if s.Deal != nil && s.Deal.TurnID != "" {
 		if _, picked := s.Deal.Taken[userID]; !picked {

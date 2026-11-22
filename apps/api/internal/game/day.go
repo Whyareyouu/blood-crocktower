@@ -129,6 +129,7 @@ func (s *State) projectCandidateTimer(now time.Time) *VoteTimerView {
 // Круг по кандидатам — согласованное изменение правил проекта (макет 06),
 // а не официальная схема поднятых рук. Старые сохранения сохраняют свой порядок.
 func (s *State) openCandidateWindow() {
+	s.expansionVizierClosesWindow()
 	sort.SliceStable(s.Nominees, func(i, j int) bool {
 		return s.player(s.Nominees[i].NomineeID).Seat < s.player(s.Nominees[j].NomineeID).Seat
 	})
@@ -147,6 +148,7 @@ func (s *State) openCandidateWindow() {
 			threshold = 1
 		}
 		s.Ballot = &Ballot{NominatorID: candidate.NominatorID, NomineeID: candidate.NomineeID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: threshold}
+		s.expansionStartVoting()
 		s.Phase = "voting"
 		return
 	}
@@ -157,7 +159,7 @@ func (s *State) castCandidateVote(actor *Player, c Command) error {
 	if actor == nil || actor.Exiled || s.Phase != "voting" || s.Ballot == nil || !c.Yes || c.TargetID != s.Ballot.NomineeID {
 		return invalid("Выберите кандидата в открытом окне голосования.")
 	}
-	if s.RoundVotes[actor.ID] != "" {
+	if previous := s.RoundVotes[actor.ID]; previous != "" && (!s.expansionBansheeAnnounced(actor) || previous == s.Ballot.NomineeID) {
 		return invalid("Голос за этот круг уже использован.")
 	}
 	publicVoudon := false
@@ -166,7 +168,7 @@ func (s *State) castCandidateVote(actor *Player, c Command) error {
 			publicVoudon = true
 		}
 	}
-	if !publicVoudon && !actor.PublicAlive && !actor.GhostVote {
+	if !publicVoudon && !actor.PublicAlive && !actor.GhostVote && !s.expansionBansheeAnnounced(actor) {
 		return invalid("Посмертный голос уже использован.")
 	}
 	if s.RoundVotes == nil {
@@ -189,7 +191,7 @@ func (s *State) closeCandidateWindow() error {
 		if b.Index < len(b.Order) {
 			p := s.player(b.Order[b.Index])
 			voudon := s.voudonActive()
-			if (voudon && p.PublicAlive && p.Role != "voudon") || (!voudon && !p.PublicAlive && !p.GhostVote) || (!voudon && p.Role == "beggar" && s.extras().Tokens[p.ID] < 1) {
+			if (voudon && p.PublicAlive && p.Role != "voudon") || (!voudon && !p.PublicAlive && !p.GhostVote && !s.expansionBansheeVote(p)) || (!voudon && p.Role == "beggar" && s.extras().Tokens[p.ID] < 1) {
 				b.Hands[p.ID] = false
 			}
 		}
@@ -208,6 +210,10 @@ func (s *State) closeCandidateWindow() error {
 			}
 		}
 	}
+	if s.expansionVizierOpensWindow(id) {
+		s.Phase = "vote_preparation"
+		return nil
+	}
 	s.openCandidateWindow()
 	return nil
 }
@@ -222,6 +228,13 @@ func (s *State) resolveNomination(c Command) error {
 		return err
 	}
 	nominator, nominee := s.player(pending.PlayerID), s.player(pending.TargetID)
+	if err := s.expansionOutsiderNomination(nominator, nominee, c); err != nil {
+		return err
+	}
+	if s.Winner != "" {
+		s.Pending = nil
+		return nil
+	}
 	if s.ability(nominee) == "virgin" && s.extraOnceAvailable(nominee, "virgin", nominee.VirginUsed) {
 		nominee.VirginUsed = true
 		s.extraAfterOnceUse(nominee, "virgin")
@@ -264,6 +277,7 @@ func (s *State) resolveNomination(c Command) error {
 		threshold = 1
 	}
 	s.Ballot = &Ballot{NominatorID: nominator.ID, NomineeID: nominee.ID, Order: order, Hands: map[string]bool{}, Counted: map[string]bool{}, Threshold: threshold}
+	s.expansionStartVoting()
 	s.Pending = nil
 	s.Phase = "voting"
 	return nil
@@ -310,8 +324,11 @@ func (s *State) countVote() error {
 	}
 	id := b.Order[b.Index]
 	p := s.player(id)
-	yes := b.Hands[id]
-	if yes && b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive && !p.GhostVote {
+	yes := b.Hands[id] || (b.Kind != "exile" && s.expansionOutsiderRequiresVote(p))
+	if yes && s.expansionSecretBallot() && b.Kind != "exile" && s.ability(p) == "butler" && s.active(p) && !b.Hands[p.MasterID] {
+		yes = false
+	}
+	if yes && b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive && !p.GhostVote && !s.expansionBansheeVote(p) {
 		return invalid("Посмертный голос уже использован.")
 	}
 	// Butler's illegal vote is still tallied, exactly as the official almanac
@@ -324,9 +341,12 @@ func (s *State) countVote() error {
 			if err != nil {
 				return err
 			}
+			if s.expansionBansheeVote(p) {
+				weight *= 2
+			}
 		}
 		b.Votes += weight
-		if b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive {
+		if b.Kind != "exile" && !s.voudonActive() && !p.PublicAlive && !s.expansionBansheeVote(p) {
 			p.GhostVote = false
 		}
 	}
@@ -383,13 +403,25 @@ func (s *State) execute(p *Player) {
 	}
 	s.ExecutedID = p.ID
 	s.event("execution", p.ID, "", "")
+	s.expansionPrincessExecution(p)
+	if s.expansionMinionExecutionWin(p) {
+		return
+	}
+	if s.expansionExecutionContest(p) {
+		return
+	}
+	s.expansionResolveExecution(p)
+}
+
+func (s *State) expansionResolveExecution(p *Player) {
 	wasAlive := p.Alive
 	_ = s.kill(p, "execution", false, "")
-	if saved {
+	if s.BMR != nil {
 		delete(s.BMR.PacifistSaved, p.ID)
 	}
 	s.bmrAfterExecute(p)
 	if wasAlive && !p.Alive {
 		s.ExecutedDiedID = p.ID
+		s.expansionAfterExecuted(p)
 	}
 }

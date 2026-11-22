@@ -576,6 +576,10 @@ func (s *State) snvInsertStep(id, role string) {
 	if !s.isNight() {
 		return
 	}
+	metadata := roleCatalog[role]
+	if metadata.Night.First == nil && metadata.Night.Other == nil {
+		return
+	}
 	switch role {
 	case "artist", "savant", "mutant", "sweetheart", "barber", "klutz", "virgin", "slayer", "soldier", "mayor", "saint", "recluse", "drunk":
 		return

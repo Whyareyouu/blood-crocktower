@@ -12,7 +12,7 @@ func (s *State) programMayorTarget(mayor *Player, key string) string {
 	}
 	var targets []string
 	for _, p := range s.Players {
-		if p.ID != mayor.ID && !p.Exiled && p.Role != "imp" {
+		if p.ID != mayor.ID && !p.Exiled && RoleType(p.Role) != "demon" {
 			targets = append(targets, p.ID)
 		}
 	}
@@ -112,7 +112,10 @@ func (s *State) programRegistration(p *Player) string {
 	case "recluse":
 		team1, team2 = "minion", "demon"
 	default:
-		return ""
+		if !s.hasAbility(p, "recluse") {
+			return ""
+		}
+		team1, team2 = "minion", "demon"
 	}
 	position := len(s.History)
 	if s.isNight() {

@@ -4,6 +4,7 @@ export const scripts: Record<Script, string> = {
   trouble_brewing: 'Тучи сгущаются',
   bad_moon_rising: 'Восход кровавой луны',
   sects_and_violets: 'Секты и Вистерии',
+  experimental: 'Дополнительные персонажи',
 };
 export const modes: Record<Mode, string> = {
   human_storyteller: 'Человек-Рассказчик',

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	random "math/rand/v2"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -135,7 +136,7 @@ func (s *State) rng(key string) *random.Rand {
 }
 
 func (s *State) roleAllowedInMode(role string) bool {
-	return s.Program == nil || (role != "mutant" && role != "cerenovus")
+	return s.Program == nil || (role != "mutant" && role != "cerenovus" && roleCatalog[role].AdaptationLevel != "D")
 }
 
 func (s *State) pool(team string) []string {
@@ -160,10 +161,7 @@ func (s *State) programSetup() error {
 			pools[team] = s.pool(team)
 			rng.Shuffle(len(pools[team]), func(i, j int) { pools[team][i], pools[team][j] = pools[team][j], pools[team][i] })
 		}
-		m := 1
-		if n >= 7 {
-			m = 1 + (n-7)/3
-		}
+		m := startingMinions(n)
 		o := (n - 7) % 3
 		if n < 7 {
 			o = n - 5
@@ -175,7 +173,12 @@ func (s *State) programSetup() error {
 		if demon == "vigormortis" && o > 0 {
 			o--
 		}
-		for _, role := range pools["minion"][:m] {
+		minionRoles := pools["minion"][:m]
+		if demon == "kazali" {
+			minionRoles = nil
+			o = rng.IntN(min(len(pools["outsider"]), n-m-2) + 1)
+		}
+		for _, role := range minionRoles {
 			if role == "baron" {
 				o += 2
 			}
@@ -183,15 +186,61 @@ func (s *State) programSetup() error {
 				o += []int{-1, 1}[rng.IntN(2)]
 			}
 		}
-		t := n - m - o - 1
+		hasXaan := slices.Contains(minionRoles, "xaan")
+		if hasXaan {
+			o = rng.IntN(min(len(pools["outsider"]), n-m-2) + 1)
+		}
+		demons := []string{demon}
+		if slices.Contains(minionRoles, "summoner") {
+			demons = nil
+		}
+		t := n - len(minionRoles) - o - len(demons)
 		if o < 0 || o > len(pools["outsider"]) || t < 0 || t > len(pools["townsfolk"]) {
 			continue
 		}
-		roles := append([]string{demon}, pools["minion"][:m]...)
-		roles = append(roles, pools["outsider"][:o]...)
-		roles = append(roles, pools["townsfolk"][:t]...)
+		townRoles := append([]string{}, pools["townsfolk"][:t]...)
+		if at := slices.Index(townRoles, "balloonist"); at >= 0 && !hasXaan && demon != "kazali" {
+			if o == len(pools["outsider"]) || len(townRoles) < 2 {
+				continue
+			}
+			remove := len(townRoles) - 1
+			if at == remove {
+				remove--
+			}
+			townRoles = slices.Delete(townRoles, remove, remove+1)
+			o++
+		}
+		if i := slices.Index(townRoles, "villageidiot"); i >= 0 && rng.IntN(2) == 0 {
+			duplicates := min(1+rng.IntN(2), len(townRoles)-i-1)
+			for j := range duplicates {
+				townRoles[len(townRoles)-1-j] = "villageidiot"
+			}
+		}
+		outsiderRoles := append([]string{}, pools["outsider"][:o]...)
+		if i := slices.Index(townRoles, "huntsman"); i >= 0 && !slices.Contains(outsiderRoles, "damsel") {
+			if len(townRoles) < 2 {
+				continue
+			}
+			remove := len(townRoles) - 1
+			if i == remove {
+				remove--
+			}
+			townRoles = slices.Delete(townRoles, remove, remove+1)
+			outsiderRoles = append(outsiderRoles, "damsel")
+		}
+		roles := append(demons, minionRoles...)
+		roles = append(roles, outsiderRoles...)
+		roles = append(roles, townRoles...)
 		roles = append(roles, pools["traveller"][:len(s.Players)-n]...)
 		rng.Shuffle(len(roles), func(i, j int) { roles[i], roles[j] = roles[j], roles[i] })
+		if marionette := slices.Index(roles, "marionette"); marionette >= 0 {
+			if len(demons) == 0 {
+				continue
+			}
+			demonAt := slices.Index(roles, demon)
+			neighbor := (demonAt + 1) % len(roles)
+			roles[neighbor], roles[marionette] = roles[marionette], roles[neighbor]
+		}
 		// The creator receives an ordinary character, including at 16–20
 		// participants; the extra Traveler slots belong to other participants.
 		for i, p := range s.Players {
@@ -215,7 +264,7 @@ func (s *State) programSetup() error {
 		redCandidates := []string{}
 		for i, role := range roles {
 			entry := Assignment{PlayerID: s.Players[i].ID, Role: role}
-			if role == "drunk" {
+			if role == "drunk" || role == "marionette" || role == "hermit" {
 				for _, r := range pools["townsfolk"] {
 					if !used[r] {
 						entry.ShownRole = r
@@ -277,6 +326,13 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	}
 	var next State
 	if err = json.Unmarshal(data, &next); err != nil {
+		return err
+	}
+	if next.Contest != nil && c.Kind != "pause" && c.Kind != "resume" {
+		if err = next.expansionContestCommand(actorID, false, c, now); err == nil {
+			next.settleTimedProgram(c, now)
+			*s = next
+		}
 		return err
 	}
 	next.restoreCandidateDiscussion()
@@ -344,7 +400,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			return ErrDenied
 		}
 	}
-	if !s.canUseDayAbilityCommand(actor, c.Kind) {
+	if !(c.Kind == "expansion_ability" && c.Ability == "cult_join") && !s.canUseDayAbilityCommand(actor, c.Kind) {
 		return invalid("Способность недоступна после смерти.")
 	}
 	if len(c.Text) > 8000 || utf8.RuneCountInString(c.Text) > 2000 || len(c.Statements) > 2 {
@@ -362,7 +418,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 				return ErrInvalid
 			}
 			fallthrough
-		case "end_day_vote", "nominate", "vote", "exile", "slayer", "ability", "traveler_action", "donate_vote", "gossip", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
+		case "end_day_vote", "nominate", "vote", "exile", "slayer", "ability", "expansion_ability", "traveler_action", "donate_vote", "gossip", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
 			if w := timing.Window; w != nil && !p.Paused && !now.Before(w.ExpiresAt) {
 				return ErrInvalid
 			}
@@ -576,7 +632,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 		s.Ballot.Hands[id] = c.Yes
 		return nil
 	case "nominate":
-		if !s.nominationOpen() || s.Pending != nil || !actor.PublicAlive || s.Nominators[id] || s.Nominated[c.TargetID] {
+		if !s.nominationOpen() || s.Pending != nil || !s.expansionCanNominate(actor) || s.Nominated[c.TargetID] {
 			return ErrInvalid
 		}
 		target := s.player(c.TargetID)
@@ -649,7 +705,7 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 			*s = next
 		}
 		return nil
-	case "claim", "slayer", "exile", "donate_vote", "moonchild", "juggle", "fiddler_vote", "duchess_visit":
+	case "claim", "slayer", "exile", "donate_vote", "moonchild", "juggle", "fiddler_vote", "duchess_visit", "expansion_ability":
 		// These commands already have public-only validation in the manual engine.
 		c.Registration = nil
 		return s.apply(id, false, c)
@@ -659,6 +715,9 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 }
 
 func (s *State) programAdvance() error {
+	if s.Contest != nil {
+		return nil
+	}
 	p := s.Program
 	if s.isNight() {
 		if p.Timing == nil {
@@ -710,7 +769,7 @@ func (s *State) programAdvance() error {
 			voter := s.player(b.Order[b.Index])
 			if voter != nil {
 				voudon := s.voudonActive()
-				if (voudon && voter.PublicAlive && voter.Role != "voudon") || (!voudon && !voter.PublicAlive && !voter.GhostVote) || (!voudon && voter.Role == "beggar" && s.extras().Tokens[voter.ID] < 1) {
+				if (voudon && voter.PublicAlive && voter.Role != "voudon") || (!voudon && !voter.PublicAlive && !voter.GhostVote && !s.expansionBansheeVote(voter)) || (!voudon && voter.Role == "beggar" && s.extras().Tokens[voter.ID] < 1) {
 					b.Hands[voter.ID] = false
 				}
 			}
@@ -756,7 +815,7 @@ func (s *State) programAdvance() error {
 		return nil
 	}
 	// Execution and dusk contain no human pacing choice. Resolve them together.
-	for (s.Phase == "execution" || s.Phase == "dusk" || s.Phase == "dawn") && s.Winner == "" {
+	for (s.Phase == "execution" || s.Phase == "dusk" || s.Phase == "dawn") && s.Winner == "" && s.Contest == nil {
 		if err := s.advance(); err != nil {
 			s.pauseProgram()
 			break
