@@ -96,6 +96,8 @@ export const PlayerActions = ({
     if (open && resultStart !== null) resultHeading.current?.focus();
   }, [open, resultStart]);
 
+  if (role?.abilityType === 'passive') return null;
+
   const allowClarification = !night && (ability === 'artist' || ability === 'gossip');
   const reason = view.winner
     ? 'Партия завершена.'
