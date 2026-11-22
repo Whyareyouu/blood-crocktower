@@ -85,22 +85,23 @@ func TestCandidateRoundOrderVotePersistenceAndTie(t *testing.T) {
 	}
 	s = &restored
 	if Project(s, "0", false).VoteTargetID != "2" || Project(s, "1", false).VoteTargetID != "" ||
-		len(Project(s, "1", false).Ballot.Hands) != 0 {
-		t.Fatal("личный выбор потерян или раскрыт другому")
+		!Project(s, "1", false).Ballot.Hands["0"] {
+		t.Fatal("голос не восстановлен или не виден остальным игрокам")
 	}
 	expireCandidateWindow(t, s)
 	if s.Ballot.NomineeID != "4" || !s.Nominees[0].Completed || s.Nominees[0].Votes != 1 {
 		t.Fatal("не сохранён итог первого кандидата")
 	}
-	if Apply(s, "0", false, Command{Kind: "vote", TargetID: "4", Yes: true}) == nil {
-		t.Fatal("игрок проголосовал за двух кандидатов")
+	if view := Project(s, "0", false); view.VoteTargetID != "" || view.Ballot.Hands["0"] {
+		t.Fatal("голос перенесён в следующее окно")
 	}
+	applyOK(t, s, "0", false, Command{Kind: "vote", TargetID: "4", Yes: true})
 	applyOK(t, s, "1", false, Command{Kind: "vote", TargetID: "4", Yes: true})
 	expireCandidateWindow(t, s)
 	if s.Phase != "execution" || s.Ballot != nil || s.BlockID != "" {
 		t.Fatal("не завершён круг или проигнорирован порог")
 	}
-	if len(s.Nominees) != 2 || s.Nominees[1].Votes != 1 {
+	if len(s.Nominees) != 2 || s.Nominees[1].Votes != 2 {
 		t.Fatal("потеряны результаты")
 	}
 }
@@ -120,6 +121,9 @@ func TestCandidateRoundGhostThresholdAndReset(t *testing.T) {
 	if s.player("0").GhostVote || s.BlockID != "3" {
 		t.Fatal("посмертный голос или порог подсчитан неверно")
 	}
+	if err := Apply(s, "0", false, Command{Kind: "vote", TargetID: "4", Yes: true}); !errors.Is(err, ErrInvalid) {
+		t.Fatal("принят второй посмертный голос", err)
+	}
 	for _, id := range []string{"2", "3"} {
 		applyOK(t, s, id, false, Command{Kind: "vote", TargetID: "4", Yes: true})
 	}
@@ -132,8 +136,8 @@ func TestCandidateRoundGhostThresholdAndReset(t *testing.T) {
 		t.Fatal("при равенстве произошла казнь")
 	}
 	applyOK(t, s, "st", true, Command{Kind: "advance"})
-	if len(s.RoundVotes) != 0 || len(s.Nominees) != 0 {
-		t.Fatal("новый день сохранил расход голосов")
+	if s.Ballot != nil || len(s.Nominees) != 0 {
+		t.Fatal("новая ночь сохранила дневное голосование")
 	}
 }
 
@@ -215,20 +219,55 @@ func TestCandidateTimerPreservesRemainingAfterPause(t *testing.T) {
 	}
 }
 
-func TestCandidateNominationRejectsPubliclyDeadPlayer(t *testing.T) {
+func TestCandidateNominationExecutesPubliclyDeadPlayer(t *testing.T) {
 	for _, program := range []bool{false, true} {
 		s := candidateFixture(t)
 		s.player("2").Alive, s.player("2").PublicAlive = false, false
 		command := Command{Kind: "nominate", TargetID: "2"}
-		var err error
+		apply := func(actor string, c Command) {
+			applyOK(t, s, actor, actor == "st", c)
+		}
+		moderator := "st"
 		if program {
 			attachProgram(s)
-			err = ApplyProgram(s, "0", command)
-		} else {
-			err = Apply(s, "0", false, command)
+			moderator = s.Program.ModeratorID
+			apply = func(actor string, c Command) { programOK(t, s, actor, c) }
 		}
-		if !errors.Is(err, ErrInvalid) || s.Nominators["0"] || s.Pending != nil {
-			t.Fatal("Номинация погибшего принята или израсходовала дневную номинацию", err)
+		apply("0", command)
+		if !s.Nominators["0"] || !s.Nominated["2"] {
+			t.Fatal("номинация мёртвого не использовала дневные лимиты")
+		}
+		if program {
+			apply(moderator, Command{Kind: "advance"})
+		} else {
+			apply(moderator, Command{Kind: "resolve_nomination"})
+		}
+		apply(moderator, Command{Kind: "advance"})
+		expireCandidateWindow(t, s)
+		for _, voter := range []string{"0", "1"} {
+			apply(voter, Command{Kind: "vote", TargetID: "2", Yes: true})
+		}
+		expireCandidateWindow(t, s)
+		apply(moderator, Command{Kind: "advance"})
+		if s.ExecutedID != "2" || s.ExecutedDiedID != "" || s.player("2").Alive {
+			t.Fatal("казнь мёртвого не учтена или записана как новая смерть")
+		}
+	}
+}
+
+func TestCandidateSecretVoteMarksOnlyOwnSeat(t *testing.T) {
+	s := candidateFixture(t)
+	nominateCandidate(t, s, "0", "4")
+	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	expireCandidateWindow(t, s)
+	s.expansionState().Used[expansionSecretBallotKey(s.Day)] = true
+	applyOK(t, s, "0", false, Command{Kind: "vote", TargetID: "4", Yes: true})
+	if own := Project(s, "0", false); !own.Ballot.Hands["0"] || own.VoteTargetID != "4" {
+		t.Fatal("игрок не видит свой тайный голос")
+	}
+	for _, viewer := range []string{"1", ""} {
+		if other := Project(s, viewer, false); len(other.Ballot.Hands) != 0 || other.VoteTargetID != "" {
+			t.Fatal("чужой тайный голос раскрыт")
 		}
 	}
 }

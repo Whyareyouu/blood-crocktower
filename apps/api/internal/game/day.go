@@ -159,8 +159,8 @@ func (s *State) castCandidateVote(actor *Player, c Command) error {
 	if actor == nil || actor.Exiled || s.Phase != "voting" || s.Ballot == nil || !c.Yes || c.TargetID != s.Ballot.NomineeID {
 		return invalid("Выберите кандидата в открытом окне голосования.")
 	}
-	if previous := s.RoundVotes[actor.ID]; previous != "" && (!s.expansionBansheeAnnounced(actor) || previous == s.Ballot.NomineeID) {
-		return invalid("Голос за этот круг уже использован.")
+	if s.Ballot.Hands[actor.ID] {
+		return invalid("Вы уже проголосовали за этого кандидата.")
 	}
 	publicVoudon := false
 	for _, player := range s.Players {
@@ -171,10 +171,6 @@ func (s *State) castCandidateVote(actor *Player, c Command) error {
 	if !publicVoudon && !actor.PublicAlive && !actor.GhostVote && !s.expansionBansheeAnnounced(actor) {
 		return invalid("Посмертный голос уже использован.")
 	}
-	if s.RoundVotes == nil {
-		s.RoundVotes = map[string]string{}
-	}
-	s.RoundVotes[actor.ID] = s.Ballot.NomineeID
 	s.Ballot.Hands[actor.ID] = true
 	return nil
 }

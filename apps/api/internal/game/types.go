@@ -99,7 +99,6 @@ type State struct {
 	CandidateVoting         bool                     `json:"candidateVoting,omitempty"`
 	CandidateWindow         *ProgramWindow           `json:"candidateWindow,omitempty"`
 	Nominees                []Nominee                `json:"nominees,omitempty"`
-	RoundVotes              map[string]string        `json:"roundVotes,omitempty"`
 	RecoveryPaused          bool                     `json:"recoveryPaused,omitempty"`
 	Program                 *ProgramState            `json:"program,omitempty"`
 	Script                  string                   `json:"script,omitempty"`

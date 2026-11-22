@@ -82,10 +82,7 @@ export const CandidateRound = ({
   const nominee = active ? byId.get(active) : undefined;
   const player = controls && byId.get(controls.userId);
   const banshee = view.self?.bansheeActivated;
-  const votedFor =
-    view.voteTargetId && (!banshee || view.voteTargetId === active)
-      ? byId.get(view.voteTargetId)
-      : undefined;
+  const votedFor = view.voteTargetId === active ? nominee : undefined;
   const noGhostVote =
     !player?.alive &&
     !player?.ghostVote &&
