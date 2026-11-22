@@ -408,10 +408,10 @@ func (s *State) resolveStep(p *Player, role string, c Command) error {
 			if c.TargetID != "" && s.player(c.TargetID) == nil {
 				return invalid("Неизвестное дополнительное решение.")
 			}
-			if s.mayorCanRedirect(target) && c.TargetID != "" {
+			if s.Program == nil && s.mayorCanRedirect(target) && c.TargetID != "" {
 				target = s.player(c.TargetID)
 			}
-			if target.Alive && !s.protectedFromDemon(target) && !(s.ability(target) == "soldier" && s.active(target)) {
+			if target.Alive && !s.demonAttackProtected(target) {
 				// The Imp's suicide is based on who actually died, including Mayor bounce.
 				selfKill := target.ID == p.ID
 				successor := c.SuccessorID
@@ -603,21 +603,41 @@ func (s *State) protectedFromDemon(p *Player) bool {
 	return p.Protected || s.isNight() && s.bmrHas(p, monkProtectionKind)
 }
 
+func (s *State) demonAttackProtected(p *Player) bool {
+	return s.protectedFromDemon(p) || s.ability(p) == "soldier" && s.active(p)
+}
+
+func (s *State) deathPrevented(p *Player, cause string) bool {
+	if p == nil || !p.Alive {
+		return true
+	}
+	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
+		return true
+	}
+	if cause != "assassin" && s.isNight() && s.Expansion != nil && s.Expansion.Days["wizard-protection|"+p.ID] == s.Day {
+		return true
+	}
+	return s.expansionMinionProtects(p, cause) || s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause)
+}
+
 // kill resolves replacements before checking victory. A real Demon, not a
 // Recluse's registration, determines victory. Scarlet Woman has priority over
 // the Imp's freely chosen Minion when at least five players were alive.
 func (s *State) kill(p *Player, cause string, selfKill bool, successorID string) error {
-	if p == nil || !p.Alive {
+	if s.deathPrevented(p, cause) {
 		return nil
 	}
-	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
-		return nil
-	}
-	if cause != "assassin" && s.isNight() && s.Expansion != nil && s.Expansion.Days["wizard-protection|"+p.ID] == s.Day {
-		return nil
-	}
-	if s.expansionMinionProtects(p, cause) || s.bmrBeforeKill(p, cause) || s.extraBeforeKill(p, cause) {
-		return nil
+	if s.Program != nil && s.isNight() && cause != "assassin" && cause != "execution" && s.ability(p) == "mayor" && s.active(p) {
+		if cause == "demon" && s.demonAttackProtected(p) {
+			return nil
+		}
+		if targetID := s.programMayorTarget(p, s.decisionKey()); targetID != "" {
+			p = s.player(targetID)
+			selfKill = false
+			if cause == "demon" && s.demonAttackProtected(p) || s.deathPrevented(p, cause) {
+				return nil
+			}
+		}
 	}
 	aliveBefore := s.aliveCount()
 	wasHealthy := s.healthy(p)

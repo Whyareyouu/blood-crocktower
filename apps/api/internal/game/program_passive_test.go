@@ -26,7 +26,6 @@ func TestProgramMayorRedirect(t *testing.T) {
 		{name: "другая цель", replacement: "1", dead: "1"},
 		{name: "Солдат", replacement: "3"},
 		{name: "мёртвая цель", replacement: "1", alreadyDead: true},
-		{name: "без перенаправления", dead: "4"},
 		{name: "отравленный Мэр", replacement: "1", dead: "4", poisoned: true},
 		{name: "защищённый Мэр", replacement: "1", protected: true},
 	} {
@@ -55,13 +54,6 @@ func TestProgramMayorRedirect(t *testing.T) {
 			if err := ApplyProgramAt(s, "0", order, now); err != nil {
 				t.Fatal(err)
 			}
-			wantReplacement := tt.replacement
-			if tt.poisoned || tt.protected {
-				wantReplacement = ""
-			}
-			if actual := programCopy(s).Program.Decisions[key].TargetID; actual != wantReplacement {
-				t.Fatalf("Сохранена цель %q вместо %q", actual, wantReplacement)
-			}
 			for _, p := range s.Players[:5] {
 				wasDead := tt.alreadyDead && p.ID == "1"
 				if p.Alive != (!wasDead && p.ID != tt.dead) || p.PublicAlive != !wasDead {
@@ -84,9 +76,39 @@ func TestProgramMayorNeverRedirectsToImp(t *testing.T) {
 	attachProgram(s)
 	for seed := range 256 {
 		s.Program.Seed[0] = byte(seed)
-		if target := s.programMayorTarget(s.player("4"), s.decisionKey()); target == "0" {
-			t.Fatalf("При зерне %d программный Рассказчик перенаправил атаку на Беса", seed)
+		if target := s.programMayorTarget(s.player("4"), s.decisionKey()); target == "0" || target == "" {
+			t.Fatalf("При зерне %d получена недопустимая цель %q", seed, target)
 		}
+	}
+}
+
+func TestProgramMayorRedirectsNightDeath(t *testing.T) {
+	for _, tt := range []struct {
+		name, phase, cause, dead string
+		nightSafe                bool
+	}{
+		{name: "Оборотень", phase: "night", cause: "lycanthrope", dead: "1"},
+		{name: "защита до перенаправления", phase: "night", cause: "gossip", nightSafe: true},
+		{name: "Ассасин", phase: "night", cause: "assassin", dead: "4"},
+		{name: "казнь", phase: "day", cause: "execution", dead: "4"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			s := fixture(t, "imp", "poisoner", "fortuneteller", "soldier", "mayor")
+			s.Phase, s.Day = tt.phase, 2
+			attachProgram(s)
+			seedProgram(t, s, func() bool { return s.programMayorTarget(s.player("4"), s.decisionKey()) == "1" })
+			if tt.nightSafe {
+				s.bmrEffect(s.player("2"), "4", "night_safe", s.Day)
+			}
+			if err := s.kill(s.player("4"), tt.cause, false, ""); err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range s.Players {
+				if p.Alive != (p.ID != tt.dead) {
+					t.Fatalf("Неверный исход для игрока %s: жив=%t", p.ID, p.Alive)
+				}
+			}
+		})
 	}
 }
 

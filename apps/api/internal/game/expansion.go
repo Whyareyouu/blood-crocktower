@@ -143,18 +143,13 @@ func (s *State) expansionDemonNight(p *Player, role string, c Command) (bool, er
 }
 
 func (s *State) expansionDemonKill(target *Player, redirect string) error {
-	if s.mayorCanRedirect(target) {
-		if s.Program != nil {
-			redirect = s.programMayorTarget(target, s.decisionKey())
-		}
-		if redirect != "" {
-			target = s.player(redirect)
-			if target == nil || target.Exiled {
-				return ErrInvalid
-			}
+	if s.Program == nil && s.mayorCanRedirect(target) && redirect != "" {
+		target = s.player(redirect)
+		if target == nil || target.Exiled {
+			return ErrInvalid
 		}
 	}
-	if !target.Alive || s.protectedFromDemon(target) || (s.ability(target) == "soldier" && s.active(target)) {
+	if !target.Alive || s.demonAttackProtected(target) {
 		return nil
 	}
 	return s.kill(target, "demon", false, "")

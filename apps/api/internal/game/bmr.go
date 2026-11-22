@@ -614,7 +614,7 @@ func (s *State) bmrDemon(p *Player, role string, c Command) error {
 		if role == "shabaloth" {
 			b.Shabaloth[p.ID] = append(b.Shabaloth[p.ID], id)
 		}
-		if q.Alive && !s.protectedFromDemon(q) && !(s.ability(q) == "soldier" && s.active(q)) {
+		if q.Alive && !s.demonAttackProtected(q) {
 			if err := s.kill(q, "demon", false, ""); err != nil {
 				return err
 			}

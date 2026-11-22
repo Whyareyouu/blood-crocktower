@@ -3,23 +3,16 @@ package game
 import "fmt"
 
 func (s *State) programMayorTarget(mayor *Player, key string) string {
-	if !s.mayorCanRedirect(mayor) {
-		return ""
-	}
-	rng := s.rng("mayor/" + key)
-	if rng.IntN(3) != 0 {
-		return ""
-	}
 	var targets []string
 	for _, p := range s.Players {
-		if p.ID != mayor.ID && !p.Exiled && RoleType(p.Role) != "demon" {
+		if p.ID != mayor.ID && !p.Exiled && !s.expansionIsDemon(&p) {
 			targets = append(targets, p.ID)
 		}
 	}
 	if len(targets) == 0 {
 		return ""
 	}
-	return targets[rng.IntN(len(targets))]
+	return targets[s.rng("mayor/"+key).IntN(len(targets))]
 }
 
 func (s *State) programShabalothRevival(step NightStep) {
