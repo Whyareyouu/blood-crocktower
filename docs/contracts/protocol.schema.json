@@ -1627,6 +1627,14 @@
           },
           "maxItems": 2
         },
+        "questionId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "questionRole": {
+          "type": "string",
+          "maxLength": 80
+        },
         "proposalId": {
           "type": "string",
           "maxLength": 128
@@ -1882,7 +1890,22 @@
           "$ref": "#/$defs/GameCommand"
         },
         "nightAction": {"$ref": "#/$defs/GameNightAction"},
-        "dayAbility": {"type": "string", "maxLength": 80}
+        "dayAbility": {"type": "string", "maxLength": 80},
+        "artistQuestions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/GameArtistQuestionOption"}
+        }
+      }
+    },
+    "GameArtistQuestionOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"type": "string", "maxLength": 80},
+        "label": {"type": "string", "maxLength": 200},
+        "needsPlayer": {"type": "boolean"},
+        "needsRole": {"type": "boolean"}
       }
     },
     "GameNightAction": {

@@ -25,6 +25,7 @@ import {
   StatementForm,
   useDeadlineClock,
 } from '../../program-storyteller';
+import { ArtistQuestionForm } from '../artist-question-form/artist-question-form';
 import { PublicAbilities } from '../public-abilities';
 import { InformationList } from '../information-list';
 
@@ -109,8 +110,12 @@ export const PlayerActions = ({
               : expiresAt && remaining === 0
                 ? 'Время на действие истекло.'
                 : '';
-  const structured = ability === 'artist' || ability === 'savant' || ability === 'gossip';
-  const ordinary = ability === 'slayer' || ability === 'juggler' || ability === 'moonchild';
+  const structured = ability === 'savant' || ability === 'gossip';
+  const ordinary =
+    ability === 'slayer' ||
+    ability === 'juggler' ||
+    ability === 'moonchild' ||
+    ability === 'artist';
 
   const handleOpen = (value: boolean) => {
     if (value) setResultStart(null);
@@ -191,6 +196,13 @@ export const PlayerActions = ({
                     action={action}
                     view={view}
                     userId={userId}
+                    script={script}
+                    disabled={!!reason}
+                    send={sendAbility}
+                  />
+                ) : view.arbitration && ability === 'artist' ? (
+                  <ArtistQuestionForm
+                    view={view}
                     script={script}
                     disabled={!!reason}
                     send={sendAbility}

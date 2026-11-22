@@ -679,6 +679,18 @@
     }
   },
   {
+    "name": "Готовый вопрос Художника об игроке и роли",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "questionId": "player_role",
+      "targetId": "player",
+      "questionRole": "witch"
+    }
+  },
+  {
     "name": "Формальный вопрос Художника в программном режиме",
     "schema": "GameCommand",
     "valid": true,

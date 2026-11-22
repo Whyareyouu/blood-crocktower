@@ -34,6 +34,8 @@ type Player struct {
 }
 type Command struct {
 	ProposalID   string            `json:"proposalId,omitempty"`
+	QuestionID   string            `json:"questionId,omitempty"`
+	QuestionRole string            `json:"questionRole,omitempty"`
 	Reason       string            `json:"reason,omitempty"`
 	Ability      string            `json:"ability,omitempty"`
 	Statements   []Statement       `json:"statements,omitempty"`
@@ -134,13 +136,14 @@ type PublicPlayer struct {
 	GhostVote    bool   `json:"ghostVote"`
 }
 type Self struct {
-	Role        string        `json:"role"`
-	Alignment   string        `json:"alignment"`
-	AuraColor   string        `json:"auraColor,omitempty"`
-	Information []Information `json:"information"`
-	Choice      *Command      `json:"choice,omitempty"`
-	NightAction *NightAction  `json:"nightAction,omitempty"`
-	DayAbility  string        `json:"dayAbility,omitempty"`
+	Role            string                 `json:"role"`
+	Alignment       string                 `json:"alignment"`
+	AuraColor       string                 `json:"auraColor,omitempty"`
+	Information     []Information          `json:"information"`
+	Choice          *Command               `json:"choice,omitempty"`
+	NightAction     *NightAction           `json:"nightAction,omitempty"`
+	DayAbility      string                 `json:"dayAbility,omitempty"`
+	ArtistQuestions []ArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
 type Grimoire struct {
 	BMR         *BMRState                `json:"bmr,omitempty"`

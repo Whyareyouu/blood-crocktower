@@ -15,7 +15,7 @@ export const StatementForm = ({
 }: {
   send: Send;
   disabled: boolean;
-  ability: 'artist' | 'savant' | 'gossip';
+  ability: 'savant' | 'gossip';
   view: GameView;
 }) => {
   const { playableRoles } = useRoleCatalog();
@@ -40,11 +40,7 @@ export const StatementForm = ({
     send(
       ability === 'gossip'
         ? { kind: 'gossip', text: 'Формализованная сплетня', statements: [statement] }
-        : {
-            kind: 'ability',
-            role: ability,
-            statements: ability === 'artist' ? [statement] : [],
-          },
+        : { kind: 'ability', role: ability },
     );
   };
 
@@ -105,11 +101,7 @@ export const StatementForm = ({
         </>
       )}
       <Button disabled={disabled || !!view.winner}>
-        {ability === 'savant'
-          ? 'Получить утверждения'
-          : ability === 'artist'
-            ? 'Узнать ответ'
-            : 'Объявить сплетню'}
+        {ability === 'savant' ? 'Получить утверждения' : 'Объявить сплетню'}
       </Button>
     </Form>
   );

@@ -478,6 +478,8 @@ type GameCommand struct {
 	RedHerring   *string            `json:"redHerring,omitempty"`
 	Ability      *string            `json:"ability,omitempty"`
 	Statements   *[]GameStatement   `json:"statements,omitempty"`
+	QuestionID   *string            `json:"questionId,omitempty"`
+	QuestionRole *string            `json:"questionRole,omitempty"`
 	ProposalID   *string            `json:"proposalId,omitempty"`
 	Reason       *string            `json:"reason,omitempty"`
 }
@@ -534,13 +536,21 @@ type GamePublicPlayer struct {
 }
 
 type GameSelf struct {
-	AuraColor   *string           `json:"auraColor,omitempty"`
-	Role        string            `json:"role"`
-	Alignment   string            `json:"alignment"`
-	Information []GameInformation `json:"information"`
-	Choice      *GameCommand      `json:"choice,omitempty"`
-	NightAction *GameNightAction  `json:"nightAction,omitempty"`
-	DayAbility  *string           `json:"dayAbility,omitempty"`
+	AuraColor       *string                     `json:"auraColor,omitempty"`
+	Role            string                      `json:"role"`
+	Alignment       string                      `json:"alignment"`
+	Information     []GameInformation           `json:"information"`
+	Choice          *GameCommand                `json:"choice,omitempty"`
+	NightAction     *GameNightAction            `json:"nightAction,omitempty"`
+	DayAbility      *string                     `json:"dayAbility,omitempty"`
+	ArtistQuestions *[]GameArtistQuestionOption `json:"artistQuestions,omitempty"`
+}
+
+type GameArtistQuestionOption struct {
+	Id          string `json:"id"`
+	Label       string `json:"label"`
+	NeedsPlayer *bool  `json:"needsPlayer,omitempty"`
+	NeedsRole   *bool  `json:"needsRole,omitempty"`
 }
 
 type GameNightAction struct {
