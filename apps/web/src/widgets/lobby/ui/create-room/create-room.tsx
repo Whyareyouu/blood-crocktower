@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { CloudLightning, Flower2, MoonStar, Plus } from 'lucide-react';
+import { CloudLightning, Flower2, MoonStar, Plus, Sparkles } from 'lucide-react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useClientState } from '@shared/model';
 import {
@@ -43,13 +43,19 @@ const scenarios = [
     description: 'Неожиданные смерти и спасения. Разберитесь, что происходит по ночам.',
     Icon: MoonStar,
   },
+  {
+    id: 'experimental',
+    name: 'Дополнительные персонажи',
+    note: 'Для опытных игроков',
+    description: 'Сыграйте с персонажами расширения и ролями из «Тучи сгущаются».',
+    Icon: Sparkles,
+  },
 ];
 
 export const CreateRoom = () => {
   const { blocked, create, error, busy } = useLobbyContext();
   const [open, setOpen] = useClientState(false);
   const [step, setStep] = useClientState(1);
-  const [mode, setMode] = useClientState('human_storyteller');
   const [visibility, setVisibility] = useClientState('public');
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -59,7 +65,6 @@ export const CreateRoom = () => {
     setOpen(value);
     if (value) {
       setStep(1);
-      setMode('human_storyteller');
       setVisibility('public');
     }
   };
@@ -76,8 +81,6 @@ export const CreateRoom = () => {
   };
 
   const handleBack = () => move(Math.max(1, step - 1));
-
-  const handleMode = (event: ChangeEvent<HTMLInputElement>) => setMode(event.target.value);
 
   const handleVisibility = (event: ChangeEvent<HTMLSelectElement>) =>
     setVisibility(event.target.value);
@@ -156,24 +159,23 @@ export const CreateRoom = () => {
                 }).map(([id, label]) => (
                   <label
                     key={id}
-                    className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl border border-solid border-(--border) bg-muted p-5 has-checked:border-ring has-checked:bg-secondary"
+                    className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl border border-solid border-(--border) bg-muted p-5 has-checked:border-ring has-checked:bg-secondary has-disabled:cursor-not-allowed has-disabled:opacity-55"
                   >
                     <span>{label}</span>
                     <Input
                       type="radio"
                       name="mode"
                       value={id}
-                      checked={mode === id}
-                      onChange={handleMode}
+                      defaultChecked={id === 'program_storyteller'}
+                      disabled={id === 'human_storyteller'}
                       className="min-h-0 w-5 shrink-0"
                     />
                   </label>
                 ))}
               </fieldset>
               <FieldDescription>
-                {mode === 'human_storyteller'
-                  ? 'Вы ведёте партию и получаете Гримуар. Рассказчик не занимает игровое место.'
-                  : 'Вы играете вместе со всеми и управляете темпом партии. Чужие роли и личные беседы вам недоступны.'}
+                Вы играете вместе со всеми и управляете темпом партии. Чужие роли и личные беседы
+                вам недоступны.
               </FieldDescription>
             </Field>
             <Field>
@@ -183,16 +185,12 @@ export const CreateRoom = () => {
                 type="number"
                 name="capacity"
                 min={5}
-                max={mode === 'human_storyteller' ? 20 : 15}
+                max={15}
                 defaultValue={15}
                 required
                 aria-describedby="create-capacity-help"
               />
-              <FieldDescription id="create-capacity-help">
-                {mode === 'human_storyteller'
-                  ? 'От 5 до 20. Для 16–20 участников потребуются Странники.'
-                  : 'От 5 до 15 игроков.'}
-              </FieldDescription>
+              <FieldDescription id="create-capacity-help">От 5 до 15 игроков.</FieldDescription>
             </Field>
           </section>
           <section hidden={step !== 3} className="space-y-6" aria-label="Настройки лобби">

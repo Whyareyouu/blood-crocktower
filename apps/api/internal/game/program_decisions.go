@@ -24,6 +24,8 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			choice = &order
 		}
 		c.Targets, c.Role, c.Yes, c.Text = choice.Targets, choice.Role, choice.Yes, choice.Text
+		c.Assignments = choice.Assignments
+		c.RoleChoices = choice.RoleChoices
 		if role == "barber" {
 			c.TargetID = owner
 			return c, true
@@ -43,6 +45,8 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			candidate.Yes = rng.IntN(2) == 1
 		}
 		switch role {
+		case "ojo":
+			candidate = s.expansionOjoDecision(p, key, candidate)
 		case "harlot":
 			if len(c.Targets) != 1 {
 				return c, false
@@ -145,11 +149,11 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			if len(c.Targets) != 1 {
 				return c, false
 			}
-			role, side, _ := s.registered(s.player(c.Targets[0]), c)
+			role, _, _ := s.registered(s.player(c.Targets[0]), c)
 			evil := append(s.pool("minion"), s.pool("demon")...)
 			candidate.Bluffs = []string{good[rng.IntN(len(good))], evil[rng.IntN(len(evil))]}
-			if !s.snvFalseInfo(p) {
-				if side == "good" {
+			if s.snvActive(p) && !s.snvFalseInfo(p) {
+				if alignment(role) == "good" {
 					candidate.Bluffs[0] = role
 				} else {
 					candidate.Bluffs[1] = role
@@ -185,13 +189,18 @@ func (s *State) programDecisionWithChoice(step NightStep, key string, choice *Co
 			candidate.Targets = []string{players[rng.IntN(len(players))].ID}
 		case "gossip":
 			candidate.Yes = s.Program.Gossip[p.ID]
-			candidate.Targets = []string{players[rng.IntN(len(players))].ID}
-		case "lunatic":
-			if s.Phase == "first_night" {
-				candidate.Bluffs = append([]string{}, s.Bluffs...)
-				candidate.Text = "Вам показаны роли для блефа."
+			for _, q := range players {
+				if q.Alive && !q.Exiled {
+					candidate.Targets = []string{q.ID}
+					break
+				}
 			}
 		}
+		candidate = s.expansionTownDecision(p, role, key, candidate)
+		candidate = s.expansionTownRecurringDecision(p, role, key, candidate)
+		candidate = s.expansionTeamDecision(p, role, key, candidate)
+		candidate = s.expansionOutsiderDecision(p, role, key, candidate)
+		candidate = s.expansionMinionDecision(p, role, key, candidate)
 		// The existing role resolver is the source of legality and truth. Trying
 		// a detached state also handles Vortox's mandatory false information.
 		data, _ := json.Marshal(s)

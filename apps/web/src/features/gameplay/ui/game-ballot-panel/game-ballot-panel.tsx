@@ -28,34 +28,38 @@ export const GameBallotPanel = ({
     return send({ kind: 'vote', yes: !ballot.hands[userId] });
   };
 
+  const secret = view.secretVoting && ballot.kind !== 'exile';
+
   return (
     <div className={'grid gap-4 rounded-xl bg-card p-4'} aria-labelledby="ballot-title">
       <Title as="h4" variant="subtitle" id="ballot-title">
         {ballot.kind === 'exile' ? 'Изгнание' : 'Голосование за'} {name(ballot.nomineeId)}
       </Title>
       <Text>
-        Номинирует {name(ballot.nominatorId)}. Порог: {ballot.threshold}. Подсчитано «за»:{' '}
-        {ballot.votes}.
+        Номинирует {name(ballot.nominatorId)}. Порог: {ballot.threshold}.{' '}
+        {secret ? 'Голосование тайное.' : `Подсчитано «за»: ${ballot.votes}.`}
       </Text>
       <Text role="status">
         {ballot.index < ballot.order.length
           ? `Следующий голос: ${name(ballot.order[ballot.index])}`
           : 'Подсчёт завершён'}
       </Text>
-      <ol>
-        {ballot.order.map((id, index) => (
-          <li key={id} aria-current={index === ballot.index ? 'step' : undefined}>
-            {name(id)}:{' '}
-            {index < ballot.index
-              ? ballot.counted[id]
-                ? 'за'
-                : 'против'
-              : ballot.hands[id]
-                ? 'рука поднята'
-                : 'рука опущена'}
-          </li>
-        ))}
-      </ol>
+      {!secret && (
+        <ol>
+          {ballot.order.map((id, index) => (
+            <li key={id} aria-current={index === ballot.index ? 'step' : undefined}>
+              {name(id)}:{' '}
+              {index < ballot.index
+                ? ballot.counted[id]
+                  ? 'за'
+                  : 'против'
+                : ballot.hands[id]
+                  ? 'рука поднята'
+                  : 'рука опущена'}
+            </li>
+          ))}
+        </ol>
+      )}
       {playing && !finished && (
         <div className={'flex flex-wrap items-center gap-3'}>
           <Button
@@ -64,6 +68,7 @@ export const GameBallotPanel = ({
               userId in ballot.counted ||
               (ballot.kind !== 'exile' &&
                 !publicVoudon &&
+                !view.self?.bansheeActivated &&
                 !view.players.find((p) => p.id === userId)?.alive &&
                 !view.players.find((p) => p.id === userId)?.ghostVote)
             }

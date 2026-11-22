@@ -19,11 +19,13 @@ const Candidate = ({
   nomination,
   nominator,
   active,
+  secret,
 }: {
   player: GamePublicPlayer;
   nomination: GameNominee;
   nominator?: GamePublicPlayer;
   active: boolean;
+  secret: boolean;
 }) => (
   <li className="min-w-0">
     <Popover>
@@ -53,7 +55,11 @@ const Candidate = ({
         {nominator && (
           <Text className="m-0 wrap-anywhere">Номинировал игрок {nominator.name}.</Text>
         )}
-        {nomination.completed && <Text className="m-0">Голосов за казнь · {nomination.votes}</Text>}
+        {nomination.completed && (
+          <Text className="m-0">
+            {secret ? 'Голоса скрыты' : `Голосов за казнь · ${nomination.votes}`}
+          </Text>
+        )}
       </PopoverContent>
     </Popover>
   </li>
@@ -75,10 +81,15 @@ export const CandidateRound = ({
   const byId = new Map(view.players.map((player) => [player.id, player]));
   const nominee = active ? byId.get(active) : undefined;
   const player = controls && byId.get(controls.userId);
-  const votedFor = view.voteTargetId ? byId.get(view.voteTargetId) : undefined;
+  const banshee = view.self?.bansheeActivated;
+  const votedFor =
+    view.voteTargetId && (!banshee || view.voteTargetId === active)
+      ? byId.get(view.voteTargetId)
+      : undefined;
   const noGhostVote =
     !player?.alive &&
     !player?.ghostVote &&
+    !banshee &&
     !view.players.some((p) => p.travelerRole === 'voudon' && p.alive && !p.exiled);
   const nominations = new Map(view.nominees?.map((item) => [item.nomineeId, item]));
   const candidates = view.players
@@ -129,6 +140,7 @@ export const CandidateRound = ({
             if (!nomination) return null;
             return (
               <Candidate
+                secret={!!view.secretVoting}
                 key={candidate.id}
                 player={candidate}
                 nomination={nomination}

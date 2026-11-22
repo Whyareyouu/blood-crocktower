@@ -8,6 +8,7 @@ import { Button, Select, Text } from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ProgramTools } from '../../program-storyteller';
+import { ExpansionContest } from '../expansion-contest/expansion-contest';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { TableAbilities } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
@@ -104,11 +105,23 @@ const GamePanel = ({
           </Text>
         </div>
       )}
-      <GameTable view={view} showPhase={compactWaiting} voting={{ userId, disabled, send }} />
+      {view.expansionContest && (
+        <ExpansionContest
+          contest={view.expansionContest}
+          name={name}
+          send={send}
+          disabled={disabled}
+        />
+      )}
+      <GameTable
+        view={view}
+        showPhase={compactWaiting}
+        voting={{ userId, disabled: disabled || !!view.expansionContest, send }}
+      />
       <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
         {playing && <GameNotes />}
-        {player && (
+        {player && !view.expansionContest && (
           <>
             <PlayerActions
               view={view}

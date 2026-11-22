@@ -168,7 +168,7 @@ func (p *Policy) CreateRoom(ctx context.Context, userID string, c contracts.Crea
 	c.Name = strings.TrimSpace(c.Name)
 	if userID == "" || utf8.RuneCountInString(c.Name) < 1 || utf8.RuneCountInString(c.Name) > 80 || c.Capacity < 5 || c.Capacity > 20 ||
 		(c.Mode != contracts.ModeHumanStoryteller && c.Mode != contracts.ModeProgramStoryteller) ||
-		(c.Script != contracts.ScriptTroubleBrewing && c.Script != contracts.ScriptBadMoonRising && c.Script != contracts.ScriptSectsAndViolets) {
+		(c.Script != contracts.ScriptTroubleBrewing && c.Script != contracts.ScriptBadMoonRising && c.Script != contracts.ScriptSectsAndViolets && c.Script != contracts.ScriptExperimental) {
 		return result, ErrInvalid
 	}
 	var passwordHash string
@@ -653,6 +653,11 @@ func (p *Policy) Send(ctx context.Context, userID, roomID, conversationID, text,
 		if err := tx.Create(&m).Error; err != nil {
 			return err
 		}
+		if conversationID == "" && r.State == contracts.RoomStateRunning && r.Script == contracts.ScriptExperimental && r.Mode == contracts.ModeHumanStoryteller {
+			if err := recordPublicRoleMessage(tx, roomID, &m); err != nil {
+				return err
+			}
+		}
 		if err := tx.Preload("Sender").Where(&ChatMessage{ID: m.ID}).Take(&m).Error; err != nil {
 			return err
 		}
@@ -660,6 +665,20 @@ func (p *Policy) Send(ctx context.Context, userID, roomID, conversationID, text,
 		return nil
 	})
 	return result, err
+}
+
+func recordPublicRoleMessage(tx *gorm.DB, roomID string, message *ChatMessage) error {
+	var record GameRecord
+	if err := tx.Where(&GameRecord{RoomID: roomID}).Take(&record).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
+		return err
+	}
+	if !record.State.RecordPublicRoleMessage(message.SenderID, message.Text) {
+		return nil
+	}
+	return saveGameTransition(tx, &record, "public_role_message", message.SenderID, message.RequestID, map[string]string{"messageId": message.ID})
 }
 
 // Матрона ограничивает новые приватные разговоры соседними местами, но не

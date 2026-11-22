@@ -19,6 +19,16 @@ test('Снимки официальных данных подтверждают 
   assert.equal(validateCatalog(catalog, reference).traveller, 15);
 });
 
+test('В каталоге есть все 60 ролей расширения из предложения', () => {
+  const expanded = catalog.roles.filter((role) => role.edition === 'carousel');
+  assert.equal(expanded.length, 60);
+  assert.equal(expanded.filter((role) => role.implementation.status === 'implemented').length, 60);
+  assert.deepEqual(
+    expanded.filter((role) => role.adaptationLevel === 'D').map((role) => role.id).sort(),
+    ['amnesiac', 'atheist', 'harpy', 'highpriestess', 'mezepheles', 'pixie', 'yaggababble'],
+  );
+});
+
 test('Готовность роли требует реализации и конкретного поведенческого теста', () => {
   const copy = structuredClone(catalog);
   const role = copy.roles.find((item) => item.id === 'imp');
@@ -32,6 +42,8 @@ for (const [name, mutate] of [
   ['Пропущенный персонаж', (copy) => copy.roles.pop()],
   ['Дубликат вместо другой роли', (copy) => { copy.roles[0] = copy.roles[1]; }],
   ['Экспериментальная роль вместо базовой', (copy) => { copy.roles[0].id = 'alchemist'; }],
+  ['Роль вне предложения вместо роли расширения', (copy) => { copy.roles.find((r) => r.id === 'ojo').id = 'leviathan'; }],
+  ['Пропущенный уровень адаптации', (copy) => { delete copy.roles.find((r) => r.id === 'ojo').adaptationLevel; }],
   ['Пропущенный тип способности', (copy) => { delete copy.roles[0].abilityType; }],
   ['Неизвестный тип способности', (copy) => { copy.roles[0].abilityType = 'unknown'; }],
   ['Перестановка ночных действий', (copy) => copy.nightOrder.otherNight.reverse()],

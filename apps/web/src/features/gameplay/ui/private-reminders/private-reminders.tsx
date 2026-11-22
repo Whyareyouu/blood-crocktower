@@ -29,6 +29,9 @@ export const PrivateReminders = ({
       <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
         Закрытые метки и ожидающие последствия
       </summary>
+      {grimoire.expansionNotes?.map((note) => (
+        <Text key={note}>{note}</Text>
+      ))}
       {bmr?.effects?.map((effect, index) => (
         <Text key={index}>
           {name(effect.target)}: {effects[effect.kind] ?? effect.kind} от{' '}

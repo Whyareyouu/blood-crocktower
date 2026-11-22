@@ -45,11 +45,13 @@ export const PrivateCharacter = ({
   const [opened, setOpened] = useClientState(false);
   const [entering, setEntering] = useClientState(false);
   const [tab, setTab] = useClientState('role');
-  const [seenCount, setSeenCount] = useClientState(0);
+  const [seenInformation, setSeenInformation] = useClientState('[]');
   const noticeId = useId();
 
   const information = self.information ?? [];
-  const unread = information.length > seenCount;
+  const informationSnapshot = JSON.stringify(information);
+  const unread = information.length > 0 && informationSnapshot !== seenInformation;
+  const showUnread = unread && !(open && tab === 'information');
 
   const name = (id?: string) => players.find((player) => player.id === id)?.name ?? '—';
 
@@ -63,19 +65,19 @@ export const PrivateCharacter = ({
   const handleOpenChange = (value: boolean) => {
     if (value && unread) {
       setTab('information');
-      setSeenCount(information.length);
+      setSeenInformation(informationSnapshot);
     } else if (value) {
       setTab('role');
       showRole();
     } else {
-      if (tab === 'information') setSeenCount(information.length);
+      if (tab === 'information') setSeenInformation(informationSnapshot);
       setEntering(false);
     }
     setOpen(value);
   };
 
   const handleTab = (value: unknown) => {
-    if (tab === 'information' || value === 'information') setSeenCount(information.length);
+    if (tab === 'information' || value === 'information') setSeenInformation(informationSnapshot);
     if (value === 'role') showRole();
     else setEntering(false);
     setTab(String(value));
@@ -99,12 +101,18 @@ export const PrivateCharacter = ({
             <Button
               type="button"
               variant="outline"
-              aria-describedby={unread ? noticeId : undefined}
+              aria-describedby={showUnread ? noticeId : undefined}
             />
           }
         >
           <BookOpen aria-hidden="true" />
-          Роль и способность
+          Личные сведения
+          {showUnread && (
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full bg-destructive motion-safe:animate-pulse"
+            />
+          )}
         </DialogTrigger>
         <DialogContent
           className={cn(
@@ -113,7 +121,7 @@ export const PrivateCharacter = ({
           )}
         >
           <DialogHeader>
-            <DialogTitle>Ваша роль</DialogTitle>
+            <DialogTitle>Личные сведения</DialogTitle>
           </DialogHeader>
           {open &&
             (information.length ? (
@@ -146,8 +154,8 @@ export const PrivateCharacter = ({
             ))}
         </DialogContent>
       </Dialog>
-      <Text id={noticeId} role="status" className={unread ? 'm-0 text-xs text-link' : 'sr-only'}>
-        {unread ? 'Новые личные сведения' : ''}
+      <Text id={noticeId} role="status" className="sr-only">
+        {showUnread ? 'Новые личные сведения' : ''}
       </Text>
     </div>
   );

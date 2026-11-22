@@ -48,7 +48,7 @@ export const RoleAssignment = ({
           </Select>
         </label>
       )}
-      {['drunk', 'lunatic'].includes(roles[p.id]) && (
+      {['drunk', 'lunatic', 'marionette', 'hermit'].includes(roles[p.id]) && (
         <label className={'my-4 grid min-w-0 gap-2'}>
           Показанная роль {p.name}
           <Select
@@ -70,7 +70,11 @@ export const RoleAssignment = ({
                   </option>
                 ))
             ) : (
-              <RoleOptions townsfolk script={script} />
+              <RoleOptions
+                townsfolk={roles[p.id] === 'drunk' || roles[p.id] === 'hermit'}
+                good={roles[p.id] === 'marionette'}
+                script={script}
+              />
             )}
           </Select>
         </label>

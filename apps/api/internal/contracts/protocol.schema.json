@@ -147,7 +147,8 @@
       "enum": [
         "trouble_brewing",
         "bad_moon_rising",
-        "sects_and_violets"
+        "sects_and_violets",
+        "experimental"
       ]
     },
     "Mode": {
@@ -1534,6 +1535,8 @@
             "advance",
             "night_choice",
             "night_resolve",
+            "expansion_ability",
+            "expansion_resolve",
             "claim",
             "nominate",
             "resolve_nomination",
@@ -1627,6 +1630,14 @@
             "$ref": "#/$defs/GameAssignment"
           },
           "maxItems": 10000
+        },
+        "roleChoices": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
         },
         "bluffs": {
           "type": "array",
@@ -1890,6 +1901,9 @@
         "information"
       ],
       "properties": {
+        "bansheeActivated": {
+          "type": "boolean"
+        },
         "auraColor": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$",
@@ -1973,8 +1987,18 @@
           "type": "string",
           "enum": [
             "character",
-            "good"
+            "good",
+            "demon",
+            "minions",
+            "evil_team"
           ]
+        },
+        "roleOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
         },
         "optional": {
           "type": "boolean"
@@ -1994,6 +2018,12 @@
         "redHerring"
       ],
       "properties": {
+        "expansionNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "information": {
           "type": "object",
           "additionalProperties": {
@@ -2100,6 +2130,43 @@
         }
       }
     },
+    "GameExpansionContest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "expiresAt",
+        "targets",
+        "canAct"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "psychopath",
+            "boomdandy",
+            "politician"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20
+        },
+        "canAct": {
+          "type": "boolean"
+        },
+        "paused": {
+          "type": "boolean"
+        }
+      }
+    },
     "GameView": {
       "type": "object",
       "additionalProperties": false,
@@ -2112,6 +2179,12 @@
         "tied"
       ],
       "properties": {
+        "secretVoting": {
+          "type": "boolean"
+        },
+        "expansionContest": {
+          "$ref": "#/$defs/GameExpansionContest"
+        },
         "result": {
           "$ref": "#/$defs/GameResult"
         },
@@ -3064,6 +3137,22 @@
         "mixed"
       ]
     },
+    "CatalogImplementationStatus": {
+      "type": "string",
+      "enum": [
+        "implemented",
+        "not_implemented"
+      ]
+    },
+    "CatalogAdaptationLevel": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
     "CatalogRole": {
       "type": "object",
       "additionalProperties": false,
@@ -3099,6 +3188,12 @@
         },
         "abilityType": {
           "$ref": "#/$defs/CatalogAbilityType"
+        },
+        "implementationStatus": {
+          "$ref": "#/$defs/CatalogImplementationStatus"
+        },
+        "adaptationLevel": {
+          "$ref": "#/$defs/CatalogAdaptationLevel"
         },
         "abilityRu": {
           "type": "string"

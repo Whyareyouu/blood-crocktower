@@ -462,7 +462,11 @@ func (s *State) bmrNight(p *Player, role string, c Command) (bool, error) {
 			return true, invalid("Слишком много целей.")
 		}
 		if s.Phase == "first_night" {
-			s.info(p.ID, Information{Role: "demoninfo", Targets: append([]string{}, c.Targets...), Bluffs: append([]string{}, c.Bluffs...), Text: c.Text})
+			if s.Program == nil {
+				s.info(p.ID, Information{Role: "demoninfo", Targets: append([]string{}, c.Targets...), Bluffs: append([]string{}, c.Bluffs...), Text: c.Text})
+			} else if len(c.Targets) == 0 {
+				return true, nil
+			}
 		} else if p.ShownRole == "po" {
 			b.PoCharged[p.ID] = len(c.Targets) == 0
 		}
@@ -482,43 +486,48 @@ func (s *State) bmrNight(p *Player, role string, c Command) (bool, error) {
 	}
 	return true, nil
 }
+func (s *State) bmrPukka(p, target *Player) error {
+	b := s.bmr()
+	if target != nil {
+		s.bmrChoose(p, target)
+	}
+	if !s.healthy(p) {
+		return nil
+	}
+	previous := b.Pukka[p.ID]
+	// Keep both poisons active through the previous victim's death reactions.
+	if previous != "" {
+		s.bmrEffect(p, previous, "poison", s.Day)
+	}
+	if target != nil {
+		b.Pukka[p.ID] = target.ID
+	} else {
+		delete(b.Pukka, p.ID)
+	}
+	if err := s.kill(s.player(previous), "demon", false, ""); err != nil {
+		return err
+	}
+	kept := b.Effects[:0]
+	for _, e := range b.Effects {
+		if !(e.Source == p.ID && e.Kind == "poison") {
+			kept = append(kept, e)
+		}
+	}
+	b.Effects = kept
+	return nil
+}
+
 func (s *State) bmrDemon(p *Player, role string, c Command) error {
 	b := s.bmr()
 	blocked := s.bmrHas(p, "exorcised")
 	if role == "pukka" {
-		previous := b.Pukka[p.ID]
-		if !blocked {
-			if err := s.targets(c.Targets, 1, false, ""); err != nil {
-				return err
-			}
-			s.bmrChoose(p, s.player(c.Targets[0]))
+		if blocked {
+			return s.bmrPukka(p, nil)
 		}
-		if !s.healthy(p) {
-			return nil
+		if err := s.targets(c.Targets, 1, false, ""); err != nil {
+			return err
 		}
-		// New poisoning precedes the old victim's death; the old poison remains
-		// active through death-triggered abilities and is removed afterwards.
-		if previous != "" {
-			s.bmrEffect(p, previous, "poison", s.Day)
-		}
-		if !blocked {
-			b.Pukka[p.ID] = c.Targets[0]
-		} else {
-			delete(b.Pukka, p.ID)
-		}
-		if previous != "" {
-			if err := s.kill(s.player(previous), "demon", false, ""); err != nil {
-				return err
-			}
-		}
-		kept := b.Effects[:0]
-		for _, e := range b.Effects {
-			if !(e.Source == p.ID && e.Kind == "poison") {
-				kept = append(kept, e)
-			}
-		}
-		b.Effects = kept
-		return nil
+		return s.bmrPukka(p, s.player(c.Targets[0]))
 	}
 	if blocked {
 		return nil
@@ -746,7 +755,7 @@ func (s *State) bmrRolloverDay() {
 	b := s.bmr()
 	kept := []BMREffect{}
 	for _, e := range b.Effects {
-		if e.UntilDusk > s.Day {
+		if e.UntilDusk == -1 || e.UntilDusk > s.Day {
 			kept = append(kept, e)
 		}
 	}
@@ -877,7 +886,7 @@ func (s *State) bmrBuildNight(first bool) {
 		if !first && step.Role == "godfather" && !b.PreviousOutsiderDeath {
 			continue
 		}
-		if step.Role == "zombuul" && b.PreviousDayDeath {
+		if b.PreviousDayDeath && (step.Role == "zombuul" || (step.Role == "lunatic" && p.ShownRole == "zombuul" && s.Program != nil)) {
 			continue
 		}
 		if step.Role == "tinker" && s.Program == nil {
@@ -914,13 +923,16 @@ func (s *State) bmrBuildNight(first bool) {
 // Called once a night step is actually resolved; minion/demon setup information
 // does not count as waking due to an ability for the Chambermaid.
 func (s *State) bmrRecordWake(p *Player, role string) {
-	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || role == "tinker" || s.bmrHas(p, "exorcised") {
+	if role == "minioninfo" || role == "demoninfo" || role == "moonchild" || role == "gossip" || role == "tinker" || role == "wraith" || role == "vizier" || role == "xaan" || s.bmrHas(p, "exorcised") {
 		return
 	}
 	if role == "zombuul" && s.bmr().PreviousDayDeath {
 		return
 	}
 	if role == "godfather" && s.Phase != "first_night" && !s.bmr().PreviousOutsiderDeath {
+		return
+	}
+	if role == "lunatic" && s.Program != nil && s.Phase == "first_night" && p.ShownRole != "pukka" {
 		return
 	}
 	s.bmr().Woke[p.ID] = true

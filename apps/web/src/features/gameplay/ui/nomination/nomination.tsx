@@ -51,20 +51,21 @@ export const Nomination = ({
       .filter((event) => event.kind === 'nomination' && event.day === view.day)
       .map((event) => event.targetId),
   );
-  const used = view.history.some(
-    (event) =>
-      (event.kind === 'nomination' ||
-        (view.candidateVoting && event.kind === 'nomination_request')) &&
-      event.day === view.day &&
-      event.playerId === userId,
-  );
+  const used =
+    view.history.filter(
+      (event) =>
+        (event.kind === 'nomination' ||
+          (view.candidateVoting && event.kind === 'nomination_request')) &&
+        event.day === view.day &&
+        event.playerId === userId,
+    ).length >= (view.self?.bansheeActivated ? 2 : 1);
 
   const canTarget = (player: GamePublicPlayer) =>
     player.alive && !nominated.has(player.id) && !player.exiled && !player.travelerRole;
 
   const reason = view.winner
     ? 'Партия завершена.'
-    : !me?.alive || me.exiled
+    : (!me?.alive && !view.self?.bansheeActivated) || me?.exiled
       ? 'Номинировать могут только живые участники.'
       : expiresAt && remaining === 0
         ? 'Номинации сейчас закрыты.'

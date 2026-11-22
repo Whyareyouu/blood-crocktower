@@ -3,17 +3,19 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sync"
 )
 
 var catalogInitialization sync.Once
 
 type roleMetadata struct {
-	NameRu  string `json:"nameRu"`
-	ID      string `json:"id"`
-	Team    string `json:"team"`
-	Edition string `json:"edition"`
-	Night   struct {
+	NameRu          string `json:"nameRu"`
+	ID              string `json:"id"`
+	Team            string `json:"team"`
+	Edition         string `json:"edition"`
+	AdaptationLevel string `json:"adaptationLevel,omitempty"`
+	Night           struct {
 		First *int `json:"firstNight"`
 		Other *int `json:"otherNight"`
 	} `json:"night"`
@@ -37,23 +39,41 @@ func LoadCatalog(data []byte) error {
 	if err := json.Unmarshal(data, &catalog); err != nil {
 		return err
 	}
-	if len(catalog.Roles) != 99 || len(catalog.NightOrder.First) == 0 || len(catalog.NightOrder.Other) == 0 {
-		return fmt.Errorf("неполные данные правил в БД")
-	}
 	roles := map[string]roleMetadata{}
+	baseCount := 0
 	for _, r := range catalog.Roles {
-		if r.ID == "" || r.Team == "" || r.NameRu == "" {
+		switch r.Edition {
+		case "tb", "bmr", "snv", "fabled":
+			baseCount++
+		case "carousel":
+			if !expansionRoleImplemented(r.ID) {
+				continue
+			}
+		default:
+			continue
+		}
+		if r.ID == "" || r.Team == "" || r.NameRu == "" || roles[r.ID].ID != "" {
 			return fmt.Errorf("неверная карточка в БД")
 		}
 		roles[r.ID] = r
 	}
-	if len(roles) != 99 {
-		return fmt.Errorf("повторные роли в БД")
+	excludedStep := func(id string) bool {
+		switch id {
+		case "dusk", "minioninfo", "demoninfo", "dawn":
+			return false
+		}
+		_, supported := roles[id]
+		return !supported
+	}
+	first := slices.DeleteFunc(catalog.NightOrder.First, excludedStep)
+	other := slices.DeleteFunc(catalog.NightOrder.Other, excludedStep)
+	if baseCount != 99 || len(first) == 0 || len(other) == 0 {
+		return fmt.Errorf("неполные данные правил в БД")
 	}
 	catalogInitialization.Do(func() {
 		roleCatalog = roles
-		nightOrder.First = catalog.NightOrder.First
-		nightOrder.Other = catalog.NightOrder.Other
+		nightOrder.First = first
+		nightOrder.Other = other
 	})
 	return nil
 }
@@ -68,14 +88,17 @@ func scriptEdition(script string) string {
 		return "bmr"
 	case "sects_and_violets":
 		return "snv"
+	case "experimental":
+		return "carousel"
 	}
 	return ""
 }
 func (s *State) roleOnScript(role string) bool {
-	return RoleType(role) != "" && (s.Script == "" || roleCatalog[role].Edition == scriptEdition(s.Script))
+	metadata, ok := roleCatalog[role]
+	return ok && (s.Script == "" || metadata.Edition == scriptEdition(s.Script) || (s.Script == "experimental" && metadata.Edition == "tb"))
 }
 func (s *State) healthy(p *Player) bool {
-	return p != nil && !p.Exiled && (s.extraSober(p) || (healthy(p) && !s.bmrImpaired(p) && !s.snvImpaired(p) && !s.extraImpaired(p)))
+	return p != nil && !p.Exiled && p.Role != "marionette" && p.ID != s.fictionalAbilityOwner && (p.ID == s.independentAbilityOwner || s.extraSober(p) || (healthy(p) && !s.bmrImpaired(p) && !s.snvImpaired(p) && !s.extraImpaired(p) && !s.expansionTownImpaired(p) && !s.expansionOutsiderImpaired(p) && !s.expansionGrantImpaired(p)))
 }
 func (s *State) active(p *Player) bool {
 	return p != nil && (p.Alive || s.extraCanActDead(p)) && s.healthy(p)
@@ -84,6 +107,11 @@ func (s *State) ability(p *Player) string {
 	if p == nil {
 		return ""
 	}
+	if (p.Role == "pixie" || p.Role == "alchemist" || p.Role == "cannibal") && s.Expansion != nil {
+		if role := s.Expansion.Targets["granted|"+p.ID]; role != "" {
+			return role
+		}
+	}
 	if p.Role == "apprentice" && s.Extra != nil && s.Extra.Abilities[p.ID] != "" {
 		return s.Extra.Abilities[p.ID]
 	}
@@ -91,6 +119,11 @@ func (s *State) ability(p *Player) string {
 		return s.SNV.Abilities[p.ID]
 	}
 	return p.Role
+}
+
+func (s *State) hasAbility(p *Player, role string) bool {
+	return p != nil && (s.ability(p) == role ||
+		p.Role == "hermit" && role != "hermit" && RoleType(role) == "outsider" && s.roleOnScript(role))
 }
 func (s *State) allowEvilChange(p *Player) bool {
 	if p == nil {

@@ -2,6 +2,11 @@ import type { CatalogRole } from '@shared/api';
 
 export type Role = CatalogRole;
 
+export const isRoleImplemented = (role: Role) =>
+  role.implementationStatus === 'implemented' ||
+  (role.implementationStatus === undefined &&
+    ['tb', 'bmr', 'snv', 'fabled'].includes(role.edition));
+
 export const abilityTypeLabels: Record<Role['abilityType'], string> = {
   active: 'Активная способность',
   passive: 'Пассивная способность',

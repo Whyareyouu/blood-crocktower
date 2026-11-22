@@ -346,7 +346,11 @@ func (s *State) snvNight(p *Player, role string, c Command) (bool, error) {
 		if !match {
 			s.snvAbnormal(p.ID)
 		}
-		s.info(p.ID, Information{Role: role, Targets: c.Targets, Bluffs: append([]string{}, c.Bluffs...)})
+		shown := append([]string{}, c.Bluffs...)
+		if s.Program != nil && s.rng("dreamer/order/"+s.decisionKey()).IntN(2) == 1 {
+			shown[0], shown[1] = shown[1], shown[0]
+		}
+		s.info(p.ID, Information{Role: role, Targets: c.Targets, Bluffs: shown})
 	case "snakecharmer":
 		if err := s.targets(c.Targets, 1, false, ""); err != nil {
 			return true, err
@@ -570,6 +574,10 @@ func (s *State) snvNight(p *Player, role string, c Command) (bool, error) {
 func (s *State) snvInsertStep(id, role string) {
 	// Acquired start-knowing abilities act tonight, even after night one.
 	if !s.isNight() {
+		return
+	}
+	metadata := roleCatalog[role]
+	if metadata.Night.First == nil && metadata.Night.Other == nil {
 		return
 	}
 	switch role {

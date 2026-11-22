@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@shared/api';
 import type { RulesCatalog, Script } from '@shared/api';
 import { Button, Text } from '@shared/ui';
-import { describeRoleAbility } from '../model/catalog';
+import { describeRoleAbility, isRoleImplemented } from '../model/catalog';
 
 const CatalogContext = createContext<RulesCatalog | null>(null);
 
@@ -37,13 +37,17 @@ export const useRoleCatalog = () => {
 
   if (!catalog) throw new Error('Каталог должен быть загружен с сервера.');
   const allRoles = catalog.roles;
+  const implementedRoles = allRoles.filter(isRoleImplemented);
+  const playableRoles = implementedRoles.filter((role) => role.team !== 'fabled');
 
   const scriptRoles = (script: Script) =>
-    allRoles.filter(
+    playableRoles.filter(
       (role) =>
-        role.edition ===
-          { trouble_brewing: 'tb', bad_moon_rising: 'bmr', sects_and_violets: 'snv' }[script] &&
-        role.team !== 'traveller',
+        role.team !== 'traveller' &&
+        (script === 'experimental'
+          ? role.edition === 'carousel' || role.edition === 'tb'
+          : role.edition ===
+            { trouble_brewing: 'tb', bad_moon_rising: 'bmr', sects_and_violets: 'snv' }[script]),
     );
 
   const roleName = (id?: string) =>
@@ -65,9 +69,9 @@ export const useRoleCatalog = () => {
   return {
     allRoles,
     mechanics: catalog.mechanics,
-    playableRoles: allRoles.filter((role) => role.team !== 'fabled'),
-    travelerRoles: allRoles.filter((role) => role.team === 'traveller'),
-    fabledRoles: allRoles.filter((role) => role.team === 'fabled'),
+    playableRoles,
+    travelerRoles: playableRoles.filter((role) => role.team === 'traveller'),
+    fabledRoles: implementedRoles.filter((role) => role.team === 'fabled'),
     scriptRoles,
     roleName,
     roleDescription,

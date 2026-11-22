@@ -1,6 +1,13 @@
-import { abilityTypeLabels, type Role } from '@entities/role';
+import { abilityTypeLabels, isRoleImplemented, type Role } from '@entities/role';
 import { AccordionItem, AccordionTrigger, AccordionContent, Anchor, Text } from '@shared/ui';
 import { editions, teams } from '../../lib/constants';
+
+const adaptationLabels: Record<NonNullable<Role['adaptationLevel']>, string> = {
+  A: 'Способность можно автоматизировать по формальным правилам.',
+  B: 'Для автоматизации нужно определить правила выбора за ведущего.',
+  C: 'Для автоматизации нужна адаптация способности.',
+  D: 'Для этой способности нужен ведущий-человек.',
+};
 
 export const RoleCard = ({ role }: { role: Role }) => (
   <AccordionItem value={role.id}>
@@ -8,7 +15,12 @@ export const RoleCard = ({ role }: { role: Role }) => (
       <span className="min-w-0">
         <strong className="block">{role.nameRu}</strong>
         <span className="mt-1 block text-sm text-muted-foreground">
-          {[role.nameEn, teams[role.team], abilityTypeLabels[role.abilityType]]
+          {[
+            role.nameEn,
+            teams[role.team],
+            abilityTypeLabels[role.abilityType],
+            !isRoleImplemented(role) && 'Доступен только в справочнике',
+          ]
             .filter(Boolean)
             .join(' · ')}
         </span>
@@ -20,6 +32,11 @@ export const RoleCard = ({ role }: { role: Role }) => (
         {editions[role.edition]}
         {role.setup && ' · изменяет подготовку'}
       </Text>
+      {role.adaptationLevel && (
+        <Text className="text-sm text-muted-foreground">
+          {adaptationLabels[role.adaptationLevel]}
+        </Text>
+      )}
       {!!role.exceptionsRu.length && (
         <ul className="space-y-2 ps-5">
           {role.exceptionsRu.map((exception) => (

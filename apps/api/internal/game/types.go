@@ -50,6 +50,7 @@ type Command struct {
 	Text         string            `json:"text,omitempty"`
 	Registration map[string]string `json:"registration,omitempty"`
 	Assignments  []Assignment      `json:"assignments,omitempty"`
+	RoleChoices  []string          `json:"roleChoices,omitempty"`
 	Bluffs       []string          `json:"bluffs,omitempty"`
 	RedHerring   string            `json:"redHerring,omitempty"`
 }
@@ -90,40 +91,46 @@ type Ballot struct {
 	Threshold   int             `json:"threshold"`
 }
 type State struct {
-	Deal                *RoleDeal                `json:"deal,omitempty"`
-	CandidateVoting     bool                     `json:"candidateVoting,omitempty"`
-	CandidateWindow     *ProgramWindow           `json:"candidateWindow,omitempty"`
-	Nominees            []Nominee                `json:"nominees,omitempty"`
-	RoundVotes          map[string]string        `json:"roundVotes,omitempty"`
-	RecoveryPaused      bool                     `json:"recoveryPaused,omitempty"`
-	Program             *ProgramState            `json:"program,omitempty"`
-	Script              string                   `json:"script,omitempty"`
-	BMR                 *BMRState                `json:"bmr,omitempty"`
-	SNV                 *SNVState                `json:"snv,omitempty"`
-	Extra               *ExtraState              `json:"extra,omitempty"`
-	Phase               string                   `json:"phase"`
-	Day                 int                      `json:"day"`
-	Players             []Player                 `json:"players"`
-	Bluffs              []string                 `json:"bluffs"`
-	RedHerring          string                   `json:"redHerring"`
-	NightQueue          []NightStep              `json:"nightQueue"`
-	NightIndex          int                      `json:"nightIndex"`
-	Choices             map[string]Command       `json:"choices"`
-	NightGhostVotes     map[string]bool          `json:"nightGhostVotes,omitempty"`
-	Information         map[string][]Information `json:"information"`
-	History             []PublicEvent            `json:"history"`
-	Nominated           map[string]bool          `json:"nominated"`
-	Nominators          map[string]bool          `json:"nominators"`
-	Ballot              *Ballot                  `json:"ballot,omitempty"`
-	Pending             *PublicAction            `json:"pending,omitempty"`
-	BlockID             string                   `json:"blockId,omitempty"`
-	BlockVotes          int                      `json:"blockVotes"`
-	Tied                bool                     `json:"tied"`
-	ExecutedID          string                   `json:"executedId,omitempty"`
-	ExecutedDiedID      string                   `json:"executedDiedId,omitempty"`
-	Winner              string                   `json:"winner,omitempty"`
-	RavenkeeperID       string                   `json:"ravenkeeperId,omitempty"`
-	RavenkeeperImpaired bool                     `json:"ravenkeeperImpaired"`
+	independentAbilityOwner string
+	fictionalAbilityOwner   string
+	suppressVictory         bool
+	Contest                 *ExpansionContest        `json:"expansionContest,omitempty"`
+	Deal                    *RoleDeal                `json:"deal,omitempty"`
+	CandidateVoting         bool                     `json:"candidateVoting,omitempty"`
+	CandidateWindow         *ProgramWindow           `json:"candidateWindow,omitempty"`
+	Nominees                []Nominee                `json:"nominees,omitempty"`
+	RoundVotes              map[string]string        `json:"roundVotes,omitempty"`
+	RecoveryPaused          bool                     `json:"recoveryPaused,omitempty"`
+	Program                 *ProgramState            `json:"program,omitempty"`
+	Script                  string                   `json:"script,omitempty"`
+	BMR                     *BMRState                `json:"bmr,omitempty"`
+	SNV                     *SNVState                `json:"snv,omitempty"`
+	Extra                   *ExtraState              `json:"extra,omitempty"`
+	Expansion               *ExpansionState          `json:"expansion,omitempty"`
+	Town                    *ExpansionTownState      `json:"expansionTown,omitempty"`
+	Phase                   string                   `json:"phase"`
+	Day                     int                      `json:"day"`
+	Players                 []Player                 `json:"players"`
+	Bluffs                  []string                 `json:"bluffs"`
+	RedHerring              string                   `json:"redHerring"`
+	NightQueue              []NightStep              `json:"nightQueue"`
+	NightIndex              int                      `json:"nightIndex"`
+	Choices                 map[string]Command       `json:"choices"`
+	NightGhostVotes         map[string]bool          `json:"nightGhostVotes,omitempty"`
+	Information             map[string][]Information `json:"information"`
+	History                 []PublicEvent            `json:"history"`
+	Nominated               map[string]bool          `json:"nominated"`
+	Nominators              map[string]bool          `json:"nominators"`
+	Ballot                  *Ballot                  `json:"ballot,omitempty"`
+	Pending                 *PublicAction            `json:"pending,omitempty"`
+	BlockID                 string                   `json:"blockId,omitempty"`
+	BlockVotes              int                      `json:"blockVotes"`
+	Tied                    bool                     `json:"tied"`
+	ExecutedID              string                   `json:"executedId,omitempty"`
+	ExecutedDiedID          string                   `json:"executedDiedId,omitempty"`
+	Winner                  string                   `json:"winner,omitempty"`
+	RavenkeeperID           string                   `json:"ravenkeeperId,omitempty"`
+	RavenkeeperImpaired     bool                     `json:"ravenkeeperImpaired"`
 }
 type PublicPlayer struct {
 	TravelerRole string `json:"travelerRole,omitempty"`
@@ -136,26 +143,28 @@ type PublicPlayer struct {
 	GhostVote    bool   `json:"ghostVote"`
 }
 type Self struct {
-	Role            string                 `json:"role"`
-	Alignment       string                 `json:"alignment"`
-	AuraColor       string                 `json:"auraColor,omitempty"`
-	Information     []Information          `json:"information"`
-	Choice          *Command               `json:"choice,omitempty"`
-	NightAction     *NightAction           `json:"nightAction,omitempty"`
-	DayAbility      string                 `json:"dayAbility,omitempty"`
-	ArtistQuestions []ArtistQuestionOption `json:"artistQuestions,omitempty"`
+	BansheeActivated bool                   `json:"bansheeActivated,omitempty"`
+	Role             string                 `json:"role"`
+	Alignment        string                 `json:"alignment"`
+	AuraColor        string                 `json:"auraColor,omitempty"`
+	Information      []Information          `json:"information"`
+	Choice           *Command               `json:"choice,omitempty"`
+	NightAction      *NightAction           `json:"nightAction,omitempty"`
+	DayAbility       string                 `json:"dayAbility,omitempty"`
+	ArtistQuestions  []ArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
 type Grimoire struct {
-	BMR         *BMRState                `json:"bmr,omitempty"`
-	SNV         *SNVState                `json:"snv,omitempty"`
-	Extra       *ExtraState              `json:"extra,omitempty"`
-	Information map[string][]Information `json:"information"`
-	Players     []Player                 `json:"players"`
-	NightQueue  []NightStep              `json:"nightQueue"`
-	NightIndex  int                      `json:"nightIndex"`
-	Choices     map[string]Command       `json:"choices"`
-	Bluffs      []string                 `json:"bluffs"`
-	RedHerring  string                   `json:"redHerring"`
+	ExpansionNotes []string                 `json:"expansionNotes,omitempty"`
+	BMR            *BMRState                `json:"bmr,omitempty"`
+	SNV            *SNVState                `json:"snv,omitempty"`
+	Extra          *ExtraState              `json:"extra,omitempty"`
+	Information    map[string][]Information `json:"information"`
+	Players        []Player                 `json:"players"`
+	NightQueue     []NightStep              `json:"nightQueue"`
+	NightIndex     int                      `json:"nightIndex"`
+	Choices        map[string]Command       `json:"choices"`
+	Bluffs         []string                 `json:"bluffs"`
+	RedHerring     string                   `json:"redHerring"`
 }
 
 // Result discloses the final composition, never the closed game journal or messages.
@@ -171,29 +180,31 @@ type RevealedPlayer struct {
 }
 
 type View struct {
-	Deal            *RoleDeal        `json:"deal,omitempty"`
-	CandidateVoting bool             `json:"candidateVoting,omitempty"`
-	VoteTimer       *VoteTimerView   `json:"voteTimer,omitempty"`
-	Nominees        []Nominee        `json:"nominees,omitempty"`
-	VoteTargetID    string           `json:"voteTargetId,omitempty"`
-	Result          *Result          `json:"result,omitempty"`
-	RecoveryPaused  bool             `json:"recoveryPaused,omitempty"`
-	Arbitration     *ArbitrationView `json:"arbitration,omitempty"`
-	Fiddler         []string         `json:"fiddler,omitempty"`
-	Fabled          []string         `json:"fabled,omitempty"`
-	Phase           string           `json:"phase"`
-	Day             int              `json:"day"`
-	NightTurnSeat   int              `json:"nightTurnSeat,omitempty"`
-	Players         []PublicPlayer   `json:"players"`
-	History         []PublicEvent    `json:"history"`
-	Ballot          *Ballot          `json:"ballot,omitempty"`
-	Pending         *PublicAction    `json:"pending,omitempty"`
-	BlockID         string           `json:"blockId,omitempty"`
-	BlockVotes      int              `json:"blockVotes"`
-	Tied            bool             `json:"tied"`
-	Winner          string           `json:"winner,omitempty"`
-	Self            *Self            `json:"self,omitempty"`
-	Grimoire        *Grimoire        `json:"grimoire,omitempty"`
+	Contest         *ExpansionContestView `json:"expansionContest,omitempty"`
+	SecretVoting    bool                  `json:"secretVoting,omitempty"`
+	Deal            *RoleDeal             `json:"deal,omitempty"`
+	CandidateVoting bool                  `json:"candidateVoting,omitempty"`
+	VoteTimer       *VoteTimerView        `json:"voteTimer,omitempty"`
+	Nominees        []Nominee             `json:"nominees,omitempty"`
+	VoteTargetID    string                `json:"voteTargetId,omitempty"`
+	Result          *Result               `json:"result,omitempty"`
+	RecoveryPaused  bool                  `json:"recoveryPaused,omitempty"`
+	Arbitration     *ArbitrationView      `json:"arbitration,omitempty"`
+	Fiddler         []string              `json:"fiddler,omitempty"`
+	Fabled          []string              `json:"fabled,omitempty"`
+	Phase           string                `json:"phase"`
+	Day             int                   `json:"day"`
+	NightTurnSeat   int                   `json:"nightTurnSeat,omitempty"`
+	Players         []PublicPlayer        `json:"players"`
+	History         []PublicEvent         `json:"history"`
+	Ballot          *Ballot               `json:"ballot,omitempty"`
+	Pending         *PublicAction         `json:"pending,omitempty"`
+	BlockID         string                `json:"blockId,omitempty"`
+	BlockVotes      int                   `json:"blockVotes"`
+	Tied            bool                  `json:"tied"`
+	Winner          string                `json:"winner,omitempty"`
+	Self            *Self                 `json:"self,omitempty"`
+	Grimoire        *Grimoire             `json:"grimoire,omitempty"`
 }
 
 // RoleDeal содержит только выбор закрытой карты. Роль назначена сервером

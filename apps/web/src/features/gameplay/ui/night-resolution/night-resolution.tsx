@@ -63,6 +63,11 @@ export const NightResolution = ({
         {choice
           ? [
               ...(choice.targets ?? []).map((id) => view.players.find((p) => p.id === id)?.name),
+              ...(choice.assignments ?? []).map(
+                ({ playerId, role }) =>
+                  `${view.players.find((p) => p.id === playerId)?.name ?? '—'} — ${roleName(role)}`,
+              ),
+              ...(choice.roleChoices ?? []).map(roleName),
               choice.ability && choice.role ? roleName(choice.role) : undefined,
             ]
               .filter(Boolean)

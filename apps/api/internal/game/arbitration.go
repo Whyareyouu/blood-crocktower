@@ -1,9 +1,6 @@
 package game
 
-import (
-	"fmt"
-	"strings"
-)
+import "fmt"
 
 // A finite predicate language, not evaluation of untrusted code or free text.
 // Validity depends only on public IDs and the full catalog, never actual roles.
@@ -137,29 +134,51 @@ func (s *State) programAbility(actor *Player, c Command) error {
 	if !s.extraOnceAvailable(actor, "savant", x.Used[key]) {
 		return nil
 	}
-	rng := s.rng(key)
-	target := s.Players[rng.IntN(len(s.Players))]
-	actual := Statement{Kind: "alignment", PlayerID: target.ID, Value: target.Alignment}
-	other := s.Players[rng.IntN(len(s.Players))]
-	roles := append(s.pool("townsfolk"), s.pool("minion")...)
-	wrong := Statement{Kind: "role", PlayerID: other.ID, Value: roles[rng.IntN(len(roles))]}
-	for wrong.Value == other.Role {
-		wrong.Value = roles[rng.IntN(len(roles))]
-	}
-	parts := []string{s.statementText(actual), s.statementText(wrong)}
-	a, b := true, false
-	if s.snvFalseInfo(actor) {
-		actual.Not = true
-		parts[0] = s.statementText(actual)
-		a = false
-	}
-	if rng.IntN(2) == 1 {
-		parts[0], parts[1] = parts[1], parts[0]
-		a, b = b, a
-	}
-	_, err := s.snvCommand(nil, true, Command{Kind: "resolve_ability", PlayerID: actor.ID, Role: "savant", Text: strings.Join(parts, "\n"), Registration: map[string]string{"first": fmt.Sprint(a), "second": fmt.Sprint(b)}})
+	first, second := s.programSavantStatements(actor, key)
+	_, err := s.snvCommand(nil, true, Command{
+		Kind: "resolve_ability", PlayerID: actor.ID, Role: "savant",
+		Text:         s.statementText(first) + "\n" + s.statementText(second),
+		Registration: map[string]string{"first": fmt.Sprint(s.statementTruth(first)), "second": fmt.Sprint(s.statementTruth(second))},
+	})
 	if err != nil {
 		s.pauseProgram()
 	}
 	return nil
+}
+
+func (s *State) programSavantStatements(actor *Player, key string) (Statement, Statement) {
+	rng := s.rng(key)
+	players := make([]Player, 0, len(s.Players))
+	for _, p := range s.Players {
+		if p.ID != actor.ID && !p.Exiled {
+			players = append(players, p)
+		}
+	}
+	rng.Shuffle(len(players), func(i, j int) { players[i], players[j] = players[j], players[i] })
+	roles := append(s.pool("townsfolk"), s.pool("outsider")...)
+	roles = append(roles, s.pool("minion")...)
+	roles = append(roles, s.pool("demon")...)
+	facts := [2]Statement{}
+	for i, want := range [2]bool{!s.snvFalseInfo(actor), false} {
+		p := players[i]
+		kind, values := "alignment", []string{"good", "evil"}
+		if rng.IntN(2) == 1 && RoleType(p.Role) != "traveller" {
+			kind, values = "role", roles
+			if want {
+				values = []string{p.Role}
+			}
+		}
+		options := make([]Statement, 0, len(values))
+		for _, value := range values {
+			fact := Statement{Kind: kind, PlayerID: p.ID, Value: value}
+			if s.statementTruth(fact) == want {
+				options = append(options, fact)
+			}
+		}
+		facts[i] = options[rng.IntN(len(options))]
+	}
+	if rng.IntN(2) == 1 {
+		facts[0], facts[1] = facts[1], facts[0]
+	}
+	return facts[0], facts[1]
 }

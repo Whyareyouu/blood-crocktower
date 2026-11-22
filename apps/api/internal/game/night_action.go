@@ -5,10 +5,11 @@ import "time"
 // NightAction is projected only to the player who can make the current choice.
 // It describes input, without revealing impairment or the result of the action.
 type NightAction struct {
-	Ability  string `json:"ability"`
-	Targets  int    `json:"targets"`
-	Role     string `json:"role,omitempty"`
-	Optional bool   `json:"optional,omitempty"`
+	Ability     string   `json:"ability"`
+	Targets     int      `json:"targets"`
+	Role        string   `json:"role,omitempty"`
+	RoleOptions []string `json:"roleOptions,omitempty"`
+	Optional    bool     `json:"optional,omitempty"`
 }
 
 func (s *State) nightAction(step NightStep) (string, NightAction) {
@@ -23,10 +24,39 @@ func (s *State) nightAction(step NightStep) (string, NightAction) {
 	action := NightAction{Ability: step.Role, Targets: 1}
 	switch step.Role {
 	case "poisoner", "monk", "butler", "imp", "ravenkeeper", "sailor", "exorcist", "devilsadvocate", "zombuul", "pukka", "dreamer", "snakecharmer", "witch", "fanggu", "nodashii", "vigormortis", "vortox", "bureaucrat", "thief", "harlot":
-	case "fortuneteller", "innkeeper", "chambermaid", "shabaloth":
+	case "fortuneteller", "innkeeper", "chambermaid", "shabaloth", "harpy":
 		action.Targets = 2
 	case "gambler", "pithag":
 		action.Role = "character"
+	case "acrobat", "fearmonger", "lycanthrope", "ogre", "preacher", "villageidiot", "widow":
+	case "lilmonsta":
+	case "nightwatchman", "huntsman":
+		action.Optional = true
+	case "organgrinder":
+		action.Targets, action.Optional = 0, true
+	case "engineer":
+		action.Role, action.Optional = "evil_team", true
+		action.Targets = startingMinions(len(s.Players) - s.expansionTravellerCount())
+		action.RoleOptions = append(s.expansionChangeOptions("demon"), s.expansionChangeOptions("minion")...)
+	case "hatter":
+		action.Targets, action.Role, action.Optional = 0, "character", true
+		action.RoleOptions = s.expansionChangeOptions(RoleType(p.Role))
+	case "ojo":
+		action.Targets, action.Role = 0, "character"
+	case "kazali":
+		if s.Phase == "first_night" {
+			action.Targets, action.Role = startingMinions(s.aliveCount()), "minions"
+			for _, role := range s.pool("minion") {
+				if role != "summoner" && role != "marionette" {
+					action.RoleOptions = append(action.RoleOptions, role)
+				}
+			}
+		}
+	case "summoner":
+		if s.Day != 3 {
+			return "", NightAction{}
+		}
+		action.Role, action.RoleOptions = "demon", s.expansionChangeOptions("demon")
 	case "cerenovus":
 		action.Role = "good"
 	case "courtier":
@@ -42,7 +72,7 @@ func (s *State) nightAction(step NightStep) (string, NightAction) {
 			return "", NightAction{}
 		}
 	case "lunatic":
-		if s.Phase == "first_night" {
+		if s.Phase == "first_night" && (s.Program == nil || p.ShownRole != "pukka") {
 			return "", NightAction{}
 		}
 		return owner, s.demonNightAction(p, p.ShownRole)
@@ -104,9 +134,29 @@ func (s *State) publicNightTurnSeat() int {
 	return s.player(owner).Seat + 1
 }
 
-func (s *State) passNightTurn() {
+func (s *State) passNightTurn() error {
 	if step, ok := s.currentNightStep(); ok {
 		s.programShabalothRevival(step)
+		if step.Role == "pukka" {
+			if err := s.bmrPukka(s.player(step.PlayerID), nil); err != nil {
+				return err
+			}
+		}
+		if step.Role == "hatter" {
+			if err := s.expansionHatterNight(s.player(step.PlayerID), Command{}); err != nil {
+				return err
+			}
+		}
+		if step.Role == "lilmonsta" {
+			if err := s.expansionBabyNight(s.player(step.PlayerID), Command{}); err != nil {
+				return err
+			}
+		}
+		if step.Role == "kazali" && s.Phase == "first_night" {
+			if err := s.expansionKazaliTimeout(s.player(step.PlayerID)); err != nil {
+				return err
+			}
+		}
 		if step.Role == "barber" && s.SNV != nil && s.SNV.Reactions[step.PlayerID] == "barber" {
 			delete(s.SNV.Reactions, step.PlayerID)
 			delete(s.SNV.DeathImpaired, step.PlayerID)
@@ -115,6 +165,7 @@ func (s *State) passNightTurn() {
 		}
 	}
 	s.Program.Timing.Window = nil
+	return nil
 }
 
 func (s *State) currentNightStep() (NightStep, bool) {
@@ -142,6 +193,13 @@ func (s *State) availableNightAction(id string, now time.Time) *NightAction {
 	if s.Program != nil {
 		if s.Program.Timing == nil || !s.nightInputOpen(id, now) {
 			return nil
+		}
+		if action.Ability == "pithag" || action.Ability == "philosopher" {
+			action.RoleOptions = append(s.pool("townsfolk"), s.pool("outsider")...)
+			if action.Ability == "pithag" {
+				action.RoleOptions = append(action.RoleOptions, s.pool("minion")...)
+				action.RoleOptions = append(action.RoleOptions, s.pool("demon")...)
+			}
 		}
 	} else if s.matchesNightChoice(s.Choices[id], action.Ability) {
 		return nil
@@ -204,7 +262,7 @@ func (s *State) useManualNightAbility(id string, c Command) error {
 }
 
 func (s *State) shownAbility(p *Player) string {
-	if p.Role == "drunk" || p.Role == "lunatic" {
+	if p.Role == "drunk" || p.Role == "lunatic" || p.Role == "marionette" || p.Role == "hermit" {
 		return p.ShownRole
 	}
 	return s.ability(p)
@@ -223,7 +281,7 @@ func (s *State) canUseDayAbilityCommand(p *Player, kind string) bool {
 		return s.pendingDeathChoice(p) == "moonchild"
 	case "reaction_choice":
 		return s.pendingDeathChoice(p) == "klutz"
-	case "ability", "slayer", "gossip", "juggle", "traveler_action":
+	case "ability", "slayer", "gossip", "juggle", "traveler_action", "expansion_ability":
 		return false
 	default:
 		return true
@@ -262,18 +320,41 @@ func (s *State) dayAbility(p *Player) string {
 		return ""
 	}
 	role := s.shownAbility(p)
+	if s.expansionCultOpen() && s.Expansion.Days["cult-joined|"+p.ID] != s.Day {
+		return "cult_join"
+	}
+	if s.Program == nil && s.Script == "experimental" && s.expansionAtheistTrialOpen() && s.Expansion.Days["storyteller-voted|"+p.ID] != s.Day {
+		return "storyteller_vote"
+	}
 	if role == "moonchild" || role == "klutz" {
 		return s.pendingDeathChoice(p)
 	}
 	if p.PublicAlive || s.retainsAbilityAfterDeath(p) {
+		if p.Role == "hermit" {
+			if ability := s.expansionOutsiderDayAbility(p, role); ability != "" {
+				return ability
+			}
+		}
 		switch role {
-		case "slayer", "artist", "savant", "gossip", "juggler":
+		case "slayer", "artist", "savant", "gossip", "juggler", "alsaahir", "fisherman", "cultleader", "wizard", "amnesiac", "psychopath":
 			return role
 		case "matron", "gunslinger", "judge", "butcher", "deviant":
 			if s.Program != nil {
 				return role
 			}
 		}
+		if ability := s.expansionOutsiderDayAbility(p, role); ability != "" {
+			return ability
+		}
+		if s.expansionVizierCanExecute(p) {
+			return "vizier"
+		}
+		if s.expansionGoblinCanClaim(p) {
+			return "goblin"
+		}
+	}
+	if s.Script == "experimental" && s.Program == nil && s.nominationOpen() && s.expansionCanNominate(p) && !s.expansionAtheistTrialOpen() {
+		return "storyteller_trial"
 	}
 	return ""
 }
@@ -286,8 +367,23 @@ func (s *State) playerNightChoice(id string, c Command, action NightAction) (Com
 	if c.Ability != action.Ability {
 		return Command{}, ErrDenied
 	}
-	if action.Optional && len(c.Targets) == 0 && c.Role == "" {
+	if action.Role == "minions" {
+		if err := s.expansionKazaliChoices(s.player(id), c.Assignments); err != nil {
+			return Command{}, err
+		}
+		return Command{Kind: "night_choice", Ability: action.Ability, Assignments: c.Assignments}, nil
+	}
+	if action.Role == "evil_team" {
+		if len(c.RoleChoices) != 0 && !s.expansionValidRoleChoices(c.RoleChoices, action.Targets) {
+			return Command{}, ErrInvalid
+		}
+		return Command{Kind: "night_choice", Ability: action.Ability, RoleChoices: c.RoleChoices}, nil
+	}
+	if action.Optional && !c.Yes && len(c.Targets) == 0 && c.Role == "" {
 		return Command{Kind: "night_choice", Ability: action.Ability}, nil
+	}
+	if (action.Ability == "pithag" || action.Ability == "philosopher") && !s.roleAllowedInMode(c.Role) {
+		return Command{}, ErrInvalid
 	}
 	if err := s.targets(c.Targets, action.Targets, true, ""); err != nil {
 		return Command{}, err
@@ -298,7 +394,11 @@ func (s *State) playerNightChoice(id string, c Command, action NightAction) (Com
 			return Command{}, ErrInvalid
 		}
 	case "character":
-		if RoleType(c.Role) == "" || (action.Ability == "pithag" && !s.roleOnScript(c.Role)) {
+		if RoleType(c.Role) == "" || ((action.Ability == "pithag" || action.Ability == "ojo") && !s.roleOnScript(c.Role)) || (action.Ability == "ojo" && (RoleType(c.Role) == "traveller" || RoleType(c.Role) == "fabled")) {
+			return Command{}, ErrInvalid
+		}
+	case "demon":
+		if RoleType(c.Role) != "demon" || c.Role == "lilmonsta" || !s.roleOnScript(c.Role) || !s.roleAllowedInMode(c.Role) {
 			return Command{}, ErrInvalid
 		}
 	default:
@@ -312,7 +412,7 @@ func (s *State) playerNightChoice(id string, c Command, action NightAction) (Com
 			return Command{}, ErrInvalid
 		}
 		switch action.Ability {
-		case "monk", "butler", "dreamer", "seamstress", "chambermaid", "bureaucrat", "thief":
+		case "monk", "butler", "dreamer", "seamstress", "chambermaid", "bureaucrat", "thief", "ogre":
 			if target == id {
 				return Command{}, ErrInvalid
 			}
@@ -321,12 +421,16 @@ func (s *State) playerNightChoice(id string, c Command, action NightAction) (Com
 			return Command{}, ErrInvalid
 		}
 		switch action.Ability {
-		case "sailor", "innkeeper", "devilsadvocate", "chambermaid", "snakecharmer", "harlot":
+		case "sailor", "innkeeper", "devilsadvocate", "chambermaid", "snakecharmer", "harlot", "huntsman", "lycanthrope":
 			if !q.PublicAlive {
 				return Command{}, ErrInvalid
 			}
 		case "professor", "bonecollector":
 			if q.PublicAlive {
+				return Command{}, ErrInvalid
+			}
+		case "summoner", "lilmonsta":
+			if !q.PublicAlive || RoleType(q.Role) == "traveller" {
 				return Command{}, ErrInvalid
 			}
 		}

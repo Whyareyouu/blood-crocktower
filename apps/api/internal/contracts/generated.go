@@ -51,6 +51,7 @@ const (
 	ScriptTroubleBrewing  Script = "trouble_brewing"
 	ScriptBadMoonRising   Script = "bad_moon_rising"
 	ScriptSectsAndViolets Script = "sects_and_violets"
+	ScriptExperimental    Script = "experimental"
 )
 
 type Mode string
@@ -474,6 +475,7 @@ type GameCommand struct {
 	Text         *string            `json:"text,omitempty"`
 	Registration *map[string]string `json:"registration,omitempty"`
 	Assignments  *[]GameAssignment  `json:"assignments,omitempty"`
+	RoleChoices  *[]string          `json:"roleChoices,omitempty"`
 	Bluffs       *[]string          `json:"bluffs,omitempty"`
 	RedHerring   *string            `json:"redHerring,omitempty"`
 	Ability      *string            `json:"ability,omitempty"`
@@ -536,14 +538,15 @@ type GamePublicPlayer struct {
 }
 
 type GameSelf struct {
-	AuraColor       *string                     `json:"auraColor,omitempty"`
-	Role            string                      `json:"role"`
-	Alignment       string                      `json:"alignment"`
-	Information     []GameInformation           `json:"information"`
-	Choice          *GameCommand                `json:"choice,omitempty"`
-	NightAction     *GameNightAction            `json:"nightAction,omitempty"`
-	DayAbility      *string                     `json:"dayAbility,omitempty"`
-	ArtistQuestions *[]GameArtistQuestionOption `json:"artistQuestions,omitempty"`
+	BansheeActivated *bool                       `json:"bansheeActivated,omitempty"`
+	AuraColor        *string                     `json:"auraColor,omitempty"`
+	Role             string                      `json:"role"`
+	Alignment        string                      `json:"alignment"`
+	Information      []GameInformation           `json:"information"`
+	Choice           *GameCommand                `json:"choice,omitempty"`
+	NightAction      *GameNightAction            `json:"nightAction,omitempty"`
+	DayAbility       *string                     `json:"dayAbility,omitempty"`
+	ArtistQuestions  *[]GameArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
 
 type GameArtistQuestionOption struct {
@@ -554,23 +557,25 @@ type GameArtistQuestionOption struct {
 }
 
 type GameNightAction struct {
-	Ability  string  `json:"ability"`
-	Targets  int     `json:"targets"`
-	Role     *string `json:"role,omitempty"`
-	Optional *bool   `json:"optional,omitempty"`
+	Ability     string    `json:"ability"`
+	Targets     int       `json:"targets"`
+	Role        *string   `json:"role,omitempty"`
+	RoleOptions *[]string `json:"roleOptions,omitempty"`
+	Optional    *bool     `json:"optional,omitempty"`
 }
 
 type GameGrimoire struct {
-	Information map[string][]GameInformation `json:"information"`
-	Players     []GamePlayer                 `json:"players"`
-	NightQueue  []GameNightStep              `json:"nightQueue"`
-	NightIndex  int                          `json:"nightIndex"`
-	Choices     map[string]GameCommand       `json:"choices"`
-	Bluffs      []string                     `json:"bluffs"`
-	RedHerring  string                       `json:"redHerring"`
-	Bmr         *BMRState                    `json:"bmr,omitempty"`
-	Snv         *SNVState                    `json:"snv,omitempty"`
-	Extra       *ExtraState                  `json:"extra,omitempty"`
+	ExpansionNotes *[]string                    `json:"expansionNotes,omitempty"`
+	Information    map[string][]GameInformation `json:"information"`
+	Players        []GamePlayer                 `json:"players"`
+	NightQueue     []GameNightStep              `json:"nightQueue"`
+	NightIndex     int                          `json:"nightIndex"`
+	Choices        map[string]GameCommand       `json:"choices"`
+	Bluffs         []string                     `json:"bluffs"`
+	RedHerring     string                       `json:"redHerring"`
+	Bmr            *BMRState                    `json:"bmr,omitempty"`
+	Snv            *SNVState                    `json:"snv,omitempty"`
+	Extra          *ExtraState                  `json:"extra,omitempty"`
 }
 
 type GameRevealedPlayer struct {
@@ -584,30 +589,40 @@ type GameResult struct {
 	Players []GameRevealedPlayer `json:"players"`
 }
 
+type GameExpansionContest struct {
+	Kind      string   `json:"kind"`
+	ExpiresAt string   `json:"expiresAt"`
+	Targets   []string `json:"targets"`
+	CanAct    bool     `json:"canAct"`
+	Paused    *bool    `json:"paused,omitempty"`
+}
+
 type GameView struct {
-	Result          *GameResult        `json:"result,omitempty"`
-	RecoveryPaused  *bool              `json:"recoveryPaused,omitempty"`
-	NightTurnSeat   *int               `json:"nightTurnSeat,omitempty"`
-	Phase           string             `json:"phase"`
-	Day             int                `json:"day"`
-	Players         []GamePublicPlayer `json:"players"`
-	History         []GamePublicEvent  `json:"history"`
-	Ballot          *GameBallot        `json:"ballot,omitempty"`
-	VoteTimer       *GameVoteTimer     `json:"voteTimer,omitempty"`
-	Pending         *GamePublicAction  `json:"pending,omitempty"`
-	BlockID         *string            `json:"blockId,omitempty"`
-	BlockVotes      int                `json:"blockVotes"`
-	Tied            bool               `json:"tied"`
-	Winner          *string            `json:"winner,omitempty"`
-	Self            *GameSelf          `json:"self,omitempty"`
-	Grimoire        *GameGrimoire      `json:"grimoire,omitempty"`
-	Fabled          *[]string          `json:"fabled,omitempty"`
-	Fiddler         *[]string          `json:"fiddler,omitempty"`
-	Arbitration     *GameArbitration   `json:"arbitration,omitempty"`
-	CandidateVoting *bool              `json:"candidateVoting,omitempty"`
-	Nominees        *[]GameNominee     `json:"nominees,omitempty"`
-	VoteTargetID    *string            `json:"voteTargetId,omitempty"`
-	Deal            *GameRoleDeal      `json:"deal,omitempty"`
+	SecretVoting     *bool                 `json:"secretVoting,omitempty"`
+	ExpansionContest *GameExpansionContest `json:"expansionContest,omitempty"`
+	Result           *GameResult           `json:"result,omitempty"`
+	RecoveryPaused   *bool                 `json:"recoveryPaused,omitempty"`
+	NightTurnSeat    *int                  `json:"nightTurnSeat,omitempty"`
+	Phase            string                `json:"phase"`
+	Day              int                   `json:"day"`
+	Players          []GamePublicPlayer    `json:"players"`
+	History          []GamePublicEvent     `json:"history"`
+	Ballot           *GameBallot           `json:"ballot,omitempty"`
+	VoteTimer        *GameVoteTimer        `json:"voteTimer,omitempty"`
+	Pending          *GamePublicAction     `json:"pending,omitempty"`
+	BlockID          *string               `json:"blockId,omitempty"`
+	BlockVotes       int                   `json:"blockVotes"`
+	Tied             bool                  `json:"tied"`
+	Winner           *string               `json:"winner,omitempty"`
+	Self             *GameSelf             `json:"self,omitempty"`
+	Grimoire         *GameGrimoire         `json:"grimoire,omitempty"`
+	Fabled           *[]string             `json:"fabled,omitempty"`
+	Fiddler          *[]string             `json:"fiddler,omitempty"`
+	Arbitration      *GameArbitration      `json:"arbitration,omitempty"`
+	CandidateVoting  *bool                 `json:"candidateVoting,omitempty"`
+	Nominees         *[]GameNominee        `json:"nominees,omitempty"`
+	VoteTargetID     *string               `json:"voteTargetId,omitempty"`
+	Deal             *GameRoleDeal         `json:"deal,omitempty"`
 }
 
 type StartGame struct {
@@ -805,19 +820,37 @@ const (
 	CatalogAbilityTypeMixed   CatalogAbilityType = "mixed"
 )
 
+type CatalogImplementationStatus string
+
+const (
+	CatalogImplementationStatusImplemented    CatalogImplementationStatus = "implemented"
+	CatalogImplementationStatusNotImplemented CatalogImplementationStatus = "not_implemented"
+)
+
+type CatalogAdaptationLevel string
+
+const (
+	CatalogAdaptationLevelA CatalogAdaptationLevel = "A"
+	CatalogAdaptationLevelB CatalogAdaptationLevel = "B"
+	CatalogAdaptationLevelC CatalogAdaptationLevel = "C"
+	CatalogAdaptationLevelD CatalogAdaptationLevel = "D"
+)
+
 type CatalogRole struct {
-	Id           string             `json:"id"`
-	NameEn       string             `json:"nameEn"`
-	NameRu       string             `json:"nameRu"`
-	Edition      string             `json:"edition"`
-	Team         string             `json:"team"`
-	AbilityType  CatalogAbilityType `json:"abilityType"`
-	AbilityRu    string             `json:"abilityRu"`
-	Setup        bool               `json:"setup"`
-	Night        CatalogNight       `json:"night"`
-	Reminders    []CatalogReminder  `json:"reminders"`
-	ExceptionsRu []string           `json:"exceptionsRu"`
-	Source       CatalogSource      `json:"source"`
+	Id                   string                       `json:"id"`
+	NameEn               string                       `json:"nameEn"`
+	NameRu               string                       `json:"nameRu"`
+	Edition              string                       `json:"edition"`
+	Team                 string                       `json:"team"`
+	AbilityType          CatalogAbilityType           `json:"abilityType"`
+	ImplementationStatus *CatalogImplementationStatus `json:"implementationStatus,omitempty"`
+	AdaptationLevel      *CatalogAdaptationLevel      `json:"adaptationLevel,omitempty"`
+	AbilityRu            string                       `json:"abilityRu"`
+	Setup                bool                         `json:"setup"`
+	Night                CatalogNight                 `json:"night"`
+	Reminders            []CatalogReminder            `json:"reminders"`
+	ExceptionsRu         []string                     `json:"exceptionsRu"`
+	Source               CatalogSource                `json:"source"`
 }
 
 type CatalogMechanic struct {

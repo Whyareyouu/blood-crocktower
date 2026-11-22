@@ -159,6 +159,10 @@ func (s *State) resolveProgramPending() {
 }
 
 func (s *State) settleTimedProgram(c Command, now time.Time) {
+	if s.Contest != nil {
+		s.expansionPauseContest(s.RecoveryPaused || s.Program.Paused, now)
+		return
+	}
 	if s.Program.Timing == nil || s.RecoveryPaused || (s.Deal != nil && s.Deal.TurnID != "") {
 		return
 	}
@@ -168,8 +172,9 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 		!w.PausedAt.IsZero() && !w.PausedAt.Before(w.ExpiresAt) &&
 		len(p.Clarifications) == 0 && s.activeProposal() == nil {
 		if owner, _ := s.currentNightAction(); owner != "" && owner == w.PlayerID {
-			s.passNightTurn()
-			p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+			if err := s.passNightTurn(); err == nil {
+				p.Paused, p.Unresolved, p.BlockedStep = false, false, false
+			}
 		}
 	}
 	if p.BlockedStep && len(p.Clarifications) == 0 && s.activeProposal() == nil {
@@ -204,6 +209,16 @@ func (s *State) settleTimedProgram(c Command, now time.Time) {
 // AdvanceProgramTimer runs under the room lock. A late tick still gives the
 // next player a full window to act.
 func AdvanceProgramTimer(s *State, now time.Time) bool {
+	if s != nil && s.Contest != nil {
+		if s.RecoveryPaused || !s.Contest.PausedAt.IsZero() || now.Before(s.Contest.ExpiresAt) {
+			return false
+		}
+		s.expansionResolveContest()
+		if s.Program != nil {
+			s.settleTimedProgram(Command{}, now)
+		}
+		return true
+	}
 	if s != nil && s.candidateVotingActive() {
 		return AdvanceCandidateTimer(s, now)
 	}
@@ -219,7 +234,9 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 	if w.Kind == "night_turn" {
 		owner, _ := s.currentNightAction()
 		if w.PlayerID != "" && owner == w.PlayerID {
-			s.passNightTurn()
+			if err := s.passNightTurn(); err != nil {
+				s.pauseProgram()
+			}
 		} else {
 			s.Program.Timing.Window = nil
 		}
