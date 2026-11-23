@@ -1,114 +1,45 @@
-import { Title } from '@shared/ui';
-import { Form } from '@shared/ui';
 import type { GameAssignment, GameView } from '@shared/api';
-import { Button, Select, Text, Textarea } from '@shared/ui';
+import { useClientState } from '@shared/model';
+import {
+  Button,
+  Form,
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+  Select,
+  Textarea,
+  Title,
+} from '@shared/ui';
 import type { SubmitEvent } from 'react';
 import { Send } from '../../model/types';
-import { useDeadlineClock } from '../../program-storyteller';
 import { PlayerOptions } from '../player-options';
 import { RoleOptions } from '../role-options';
 
-export const TableAbilities = ({
-  view,
-  userId,
-  disabled,
-  send,
-}: {
-  view: GameView;
-  userId: string;
-  disabled: boolean;
-  send: Send;
-}) => {
-  const arbitration = view.arbitration;
-  const discussion = view.phase === 'day' && arbitration?.timer?.kind === 'discussion';
-  const expiresAt = discussion ? arbitration?.timer?.expiresAt : undefined;
-  const remaining = useDeadlineClock(expiresAt, arbitration?.serverTime, !!expiresAt);
+export const DuchessVisit = ({ disabled, send }: { disabled: boolean; send: Send }) => {
+  const [open, setOpen] = useClientState(false);
 
-  const canVote = view.players.some(
-    (player) => player.id === userId && player.alive && !player.exiled,
-  );
-  const voted = !!arbitration?.endDayVoted;
-  const threshold = arbitration?.endDayThreshold;
+  const closeOnSuccess = () => setOpen(false);
 
-  const handleEndDayVote = () => send({ kind: 'end_day_vote', yes: !voted });
+  const handleVisit = () => send({ kind: 'duchess_visit', yes: true }, closeOnSuccess);
 
-  const handleDonateVote = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    send({
-      kind: 'donate_vote',
-      targetId: String(new FormData(event.currentTarget).get('target')),
-    });
-  };
-
-  const handleDuchessVisit = () => {
-    return send({ kind: 'duchess_visit', yes: true });
-  };
-
-  const handleCancelDuchessVisit = () => {
-    return send({ kind: 'duchess_visit', yes: false });
-  };
-
-  const handleClaim = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    send({ kind: 'claim', text: String(new FormData(form).get('text')) }, () => form.reset());
-  };
+  const handleCancel = () => send({ kind: 'duchess_visit', yes: false }, closeOnSuccess);
 
   return (
-    <details>
-      <summary className="min-h-11 cursor-pointer py-2 text-link">Публичные действия</summary>
-      {discussion && threshold !== undefined && (
-        <div className="my-2 grid justify-items-start gap-2">
-          <Text className="m-0 text-sm text-muted-foreground" role="status">
-            {arbitration?.endDayVotes ?? 0} из {threshold} голосов за завершение обсуждения
-          </Text>
-          {canVote && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled || !expiresAt || remaining === 0}
-              onClick={handleEndDayVote}
-            >
-              {voted ? 'Отозвать голос' : 'Голосовать за завершение обсуждения'}
-            </Button>
-          )}
-        </div>
-      )}
-      <Form onSubmit={handleClaim} className="my-2 grid gap-3">
-        <label className="grid gap-2">
-          Публичное заявление
-          <Textarea name="text" required maxLength={2000} rows={2} disabled={disabled} />
-        </label>
-        <Button disabled={disabled}>Опубликовать заявление</Button>
-      </Form>
-      {view.players.some((p) => p.travelerRole === 'beggar' && !p.exiled) && (
-        <Form onSubmit={handleDonateVote} className="my-2 grid gap-3">
-          <label className="grid gap-2">
-            Передать свой посмертный голос Нищему
-            <Select name="target" required disabled={disabled}>
-              {view.players
-                .filter((p) => p.travelerRole === 'beggar' && !p.exiled)
-                .map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </Select>
-          </label>
-          <Button disabled={disabled}>Передать голос</Button>
-        </Form>
-      )}
-      {view.fabled?.includes('duchess') && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={disabled} onClick={handleDuchessVisit}>
-            Посетить Герцогиню
-          </Button>
-          <Button disabled={disabled} onClick={handleCancelDuchessVisit}>
-            Отменить визит к Герцогине
-          </Button>
-        </div>
-      )}
-    </details>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button type="button" variant="outline" />}>
+        Визит к Герцогине
+      </PopoverTrigger>
+      <PopoverContent>
+        <PopoverTitle>Визит к Герцогине</PopoverTitle>
+        <Button type="button" variant="default" disabled={disabled} onClick={handleVisit}>
+          Посетить Герцогиню
+        </Button>
+        <Button type="button" variant="outline" disabled={disabled} onClick={handleCancel}>
+          Отменить визит
+        </Button>
+      </PopoverContent>
+    </Popover>
   );
 };
 

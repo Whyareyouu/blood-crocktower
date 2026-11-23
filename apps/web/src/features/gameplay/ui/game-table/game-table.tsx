@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Check, Moon, Skull, Sun } from 'lucide-react';
 import { roomPlayerAvatarUrl, type GamePublicPlayer, type GameView } from '@shared/api';
 import { cn } from '@shared/lib/utils';
+import { useClientState } from '@shared/model';
 import {
   Avatar,
   AvatarFallback,
@@ -55,6 +56,7 @@ const GameSeat = ({
   currentNominee,
   nightTurnEnd,
   serverTime,
+  donation,
 }: {
   player: GamePublicPlayer;
   roomId: string;
@@ -65,8 +67,10 @@ const GameSeat = ({
   currentNominee: boolean;
   nightTurnEnd?: string;
   serverTime?: string;
+  donation?: Pick<CandidateVoteControls, 'disabled' | 'send'>;
 }) => {
   const { roleName } = useRoleCatalog();
+  const [open, setOpen] = useClientState(false);
 
   const angle = (player.seat / Math.max(count, 1)) * Math.PI * 2 - Math.PI / 2;
   const position = {
@@ -76,9 +80,17 @@ const GameSeat = ({
   const avatarUrl = roomPlayerAvatarUrl(roomId, player.id);
   const inactive = !player.alive || player.exiled;
   const life = player.exiled ? 'Изгнан' : player.alive ? 'Жив' : 'Мёртв';
-  const seatStatus = [ownSeat && 'Вы', currentNominee && 'Кандидат', inactive && life]
+  const seatStatus = [
+    ownSeat && 'Вы',
+    currentNominee && 'Кандидат',
+    donation && 'Нищий',
+    inactive && life,
+  ]
     .filter(Boolean)
     .join(' · ');
+
+  const handleDonateVote = () =>
+    donation?.send({ kind: 'donate_vote', targetId: player.id }, () => setOpen(false));
 
   return (
     <li
@@ -91,14 +103,14 @@ const GameSeat = ({
             : '@min-[40rem]:absolute @min-[40rem]:left-(--seat-x) @min-[40rem]:top-(--seat-y) @min-[40rem]:w-26 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2'),
       )}
     >
-      <Dialog>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger
           render={
             <Button
               variant="ghost"
               type="button"
               className="grid w-full justify-items-center gap-1 px-1 py-2 font-normal hover:bg-transparent hover:text-link"
-              aria-label={`Место ${player.seat + 1}: ${player.name}. ${life}.${ownSeat ? ' Ваше место.' : ''}${currentNominee ? ' Текущий кандидат.' : ''}${voted ? ' Проголосовал за текущего кандидата.' : ''} Открыть сведения`}
+              aria-label={`Место ${player.seat + 1}: ${player.name}. ${life}.${ownSeat ? ' Ваше место.' : ''}${currentNominee ? ' Текущий кандидат.' : ''}${voted ? ' Проголосовал за текущего кандидата.' : ''}${donation ? ' Нищий. Можно передать посмертный голос.' : ''} Открыть сведения`}
             />
           }
         >
@@ -178,6 +190,16 @@ const GameSeat = ({
             </Text>
           )}
           {player.travelerRole && <Text>Странник: {roleName(player.travelerRole)}</Text>}
+          {donation && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={donation.disabled}
+              onClick={handleDonateVote}
+            >
+              Передать посмертный голос
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
     </li>
@@ -190,12 +212,14 @@ export const GameTable = ({
   showPhase = true,
   scene = false,
   voting,
+  canDonateVote = false,
 }: {
   view: GameView;
   roomId: string;
   showPhase?: boolean;
   scene?: boolean;
   voting?: CandidateVoteControls;
+  canDonateVote?: boolean;
 }) => {
   const night = ['night', 'first_night'].includes(view.phase);
   const timer = view.arbitration?.timer;
@@ -339,6 +363,11 @@ export const GameTable = ({
                   scene={scene}
                   ownSeat={scene && player.id === voting?.userId}
                   currentNominee={player.id === activeNominee}
+                  donation={
+                    canDonateVote && player.travelerRole === 'beggar' && !player.exiled
+                      ? voting
+                      : undefined
+                  }
                   voted={!!view.ballot?.hands[player.id] && view.ballot.kind !== 'exile'}
                   nightTurnEnd={player.id === nightTurn?.playerId ? nightTurn.expiresAt : undefined}
                   serverTime={

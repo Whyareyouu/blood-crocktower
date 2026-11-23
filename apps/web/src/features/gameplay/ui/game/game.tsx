@@ -11,7 +11,7 @@ import { bindGameCommands, type GameCommandConnection } from '../../model/game-c
 import { ProgramTools } from '../../program-storyteller';
 import { ExpansionContest } from '../expansion-contest/expansion-contest';
 import { GameBallotPanel } from '../game-ballot-panel';
-import { TableAbilities } from '../public-abilities';
+import { DuchessVisit } from '../public-abilities';
 import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { GameResult } from '../game-result';
@@ -84,6 +84,7 @@ const GamePanel = ({
   const self = view.self;
   const voting = { userId, disabled: disabled || !!view.expansionContest, send };
   const showVoteHud = !!communication && !!view.voteTimer;
+  const tableActions = playing && day && !finished && !view.expansionContest;
 
   const handleExile = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -138,6 +139,7 @@ const GamePanel = ({
           showPhase={compactWaiting}
           scene={!!communication}
           voting={voting}
+          canDonateVote={tableActions && player?.alive === false && player.ghostVote}
         />
         {communication}
       </div>
@@ -179,6 +181,9 @@ const GamePanel = ({
             )}
             <Nomination view={view} userId={userId} disabled={disabled} error={error} send={send} />
           </>
+        )}
+        {tableActions && view.fabled?.includes('duchess') && (
+          <DuchessVisit disabled={disabled} send={send} />
         )}
         {showVoteHud && (
           <div className="w-full sm:ms-auto sm:w-auto" aria-label="Голосование" role="group">
@@ -236,9 +241,6 @@ const GamePanel = ({
             );
           })}
         </div>
-      )}
-      {playing && day && !finished && (
-        <TableAbilities view={view} userId={userId} disabled={disabled} send={send} />
       )}
       {ballot && !finished && (!view.candidateVoting || ballot.kind === 'exile') && (
         <GameBallotPanel

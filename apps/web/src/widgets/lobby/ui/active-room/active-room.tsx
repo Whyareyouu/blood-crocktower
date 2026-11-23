@@ -102,7 +102,11 @@ export const ActiveRoom = () => {
         </div>
         {game?.arbitration?.timer && (
           <div className="justify-self-center lg:col-start-2 lg:row-start-1">
-            <ProgramClock view={game} compact />
+            <ProgramClock
+              view={game}
+              compact
+              discussionVote={{ roomId, userId: session.user.id, connection: commands }}
+            />
           </div>
         )}
         {!showDesk && game?.storytellerTimer && (
