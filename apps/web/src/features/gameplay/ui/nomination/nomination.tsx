@@ -72,13 +72,11 @@ export const Nomination = ({
         ? 'Номинации сейчас закрыты.'
         : paused
           ? 'Дождитесь возобновления партии.'
-          : used
-            ? 'Вы уже использовали дневную номинацию.'
-            : view.pending
-              ? 'Дождитесь решения Рассказчика по текущей заявке.'
-              : !view.players.some(canTarget)
-                ? 'Сейчас некого номинировать.'
-                : '';
+          : view.pending
+            ? 'Дождитесь решения Рассказчика по текущей заявке.'
+            : !view.players.some(canTarget)
+              ? 'Сейчас некого номинировать.'
+              : '';
   const candidate = view.players.find((player) => player.id === target);
 
   const handleOpen = (value: boolean) => {
@@ -88,11 +86,12 @@ export const Nomination = ({
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (disabled || reason || !candidate || !canTarget(candidate)) return;
+    if (disabled || used || reason || !candidate || !canTarget(candidate)) return;
     send({ kind: 'nominate', targetId: candidate.id }, () => setOpen(false));
   };
 
   if (!phaseOpen) return null;
+  const unavailable = disabled || used || !!reason;
 
   return (
     <div className="grid min-w-0 justify-items-start gap-1">
@@ -101,8 +100,8 @@ export const Nomination = ({
           render={
             <Button
               type="button"
-              variant={reason ? 'outline' : 'default'}
-              disabled={disabled || !!reason}
+              variant={reason || used ? 'outline' : 'default'}
+              disabled={unavailable}
               aria-describedby={reason ? reasonId : undefined}
             />
           }
@@ -124,7 +123,7 @@ export const Nomination = ({
                 {...methods.register('target', { required: 'Выберите игрока.' })}
                 id={targetId}
                 required
-                disabled={disabled || !!reason}
+                disabled={unavailable}
               >
                 <option value="">Выберите игрока</option>
                 {[...view.players]
@@ -156,7 +155,7 @@ export const Nomination = ({
               <Button
                 type="submit"
                 variant="default"
-                disabled={disabled || !!reason || !candidate || !canTarget(candidate)}
+                disabled={unavailable || !candidate || !canTarget(candidate)}
               >
                 Номинировать {candidate?.name ?? 'игрока'}
               </Button>
