@@ -110,7 +110,8 @@ func (s *State) healthyWithBMRPath(p *Player, path map[string]bool) bool {
 	if p.ID == s.independentAbilityOwner || s.extraSober(p) {
 		return true
 	}
-	return healthy(p) && !s.bmrImpairedSeen(p, path) && !s.snvImpairedWithBMRPath(p, path) &&
+	return healthy(p) && !s.storytellerEffect(p, "poison") && !s.storytellerEffect(p, "drunk") &&
+		!s.bmrImpairedSeen(p, path) && !s.snvImpairedWithBMRPath(p, path) &&
 		!s.extraImpaired(p) && !s.expansionTownImpairedWithBMRPath(p, path) &&
 		!s.expansionOutsiderImpaired(p, path) && !s.expansionGrantImpaired(p)
 }

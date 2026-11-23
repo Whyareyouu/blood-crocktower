@@ -63,7 +63,7 @@ func syncGameRoom(tx *gorm.DB, r Room, s *game.State) error {
 	state := contracts.RoomStateRunning
 	if s.Phase == "finished" || s.Winner != "" {
 		state = contracts.RoomStateFinished
-	} else if s.RecoveryPaused || (s.Program != nil && s.Program.Paused) {
+	} else if s.RecoveryPaused || s.StorytellerPaused() || (s.Program != nil && s.Program.Paused) {
 		state = contracts.RoomStatePaused
 	}
 	return tx.Model(&r).Update("state", state).Error

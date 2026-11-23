@@ -283,6 +283,7 @@ func ApplyAt(s *State, actorID string, storyteller bool, c Command, now time.Tim
 			return err
 		}
 		s.restoreCandidateDiscussion()
+		s.syncStoryteller(now, s.Phase, s.Day)
 		s.syncCandidateWindow(now)
 		return nil
 	}
@@ -294,8 +295,30 @@ func ApplyAt(s *State, actorID string, storyteller bool, c Command, now time.Tim
 	if err = json.Unmarshal(data, &next); err != nil {
 		return err
 	}
+	if next.Information == nil {
+		next.Information = map[string][]Information{}
+	}
+	next.restoreCandidateDiscussion()
+	if handled, err := next.storytellerCommand(actorID, storyteller, c, now); handled {
+		if err == nil {
+			if c.Kind == "storyteller_ruling" {
+				next.fabledAfterCommand()
+				if next.isNight() {
+					next.skipDeadSteps()
+				}
+			}
+			next.syncStoryteller(now, s.Phase, s.Day)
+			next.syncCandidateWindow(now)
+			*s = next
+		}
+		return err
+	}
+	if next.StorytellerPaused() {
+		return invalid("Партия на технической паузе.")
+	}
 	if next.Contest != nil {
 		if err = next.expansionContestCommand(actorID, storyteller, c, now); err == nil {
+			next.syncStoryteller(now, s.Phase, s.Day)
 			*s = next
 		}
 		return err
@@ -303,23 +326,23 @@ func ApplyAt(s *State, actorID string, storyteller bool, c Command, now time.Tim
 	if next.Choices == nil {
 		next.Choices = map[string]Command{}
 	}
-	if next.Information == nil {
-		next.Information = map[string][]Information{}
-	}
 	if next.Nominated == nil {
 		next.Nominated = map[string]bool{}
 	}
 	if next.Nominators == nil {
 		next.Nominators = map[string]bool{}
 	}
-	next.restoreCandidateDiscussion()
 	if err := next.checkCandidateWindow(c, now); err != nil {
 		return err
 	}
 	if err = next.apply(actorID, storyteller, c); err != nil {
 		return err
 	}
+	if storyteller {
+		next.recordStorytellerCommand(c, s.Phase)
+	}
 	next.fabledAfterCommand()
+	next.syncStoryteller(now, s.Phase, s.Day)
 	next.syncCandidateWindow(now)
 	*s = next
 	return nil
@@ -606,6 +629,7 @@ func (s *State) advance() error {
 
 func (s *State) beginDawn() {
 	s.bmrDawn()
+	s.expireStorytellerEffects("dawn")
 	s.Phase = "dawn"
 	for i := range s.Players {
 		s.Players[i].Protected = false
@@ -660,6 +684,7 @@ func (s *State) publishLifeChanges() {
 }
 
 func (s *State) beginNight() {
+	s.expireStorytellerEffects("dusk")
 	s.Day++
 	s.extraDusk()
 	s.Phase = "night"
@@ -732,6 +757,9 @@ func Project(s *State, userID string, storyteller bool) View {
 		storyteller = false
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	v.StorytellerPaused = s.StorytellerPaused()
+	v.ManualRulings = s.Storyteller != nil && s.Storyteller.ManualRulings
+	v.StorytellerTimer = s.storytellerTimer(time.Now())
 	v.Contest = s.expansionContestView(userID, storyteller)
 	v.CandidateVoting = s.CandidateVoting
 	v.VoteTimer = s.projectCandidateTimer(time.Now())
@@ -784,6 +812,9 @@ func Project(s *State, userID string, storyteller bool) View {
 	}
 	if p := s.player(userID); p != nil && p.Role != "" {
 		v.Self = &Self{Role: p.ShownRole, Alignment: p.Alignment, Information: append([]Information{}, s.Information[userID]...)}
+		if call := s.currentNightCall(); call != nil && call.PlayerID == userID {
+			v.Self.NightCall = call
+		}
 		if p.Role == "lunatic" {
 			v.Self.Alignment = "evil"
 		}
@@ -815,6 +846,10 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.Grimoire.SNV = s.SNV
 		v.Grimoire.Extra = s.Extra
 		v.Grimoire.ExpansionNotes = s.expansionStorytellerNotes()
+		if s.Storyteller != nil {
+			v.Grimoire.Desk = &s.Storyteller.Desk
+			v.Grimoire.ManualEffects = s.Storyteller.Effects
+		}
 		if s.Phase == "preparation" && s.expansionBabyConfigured() {
 			v.Grimoire.Players = append([]Player{}, s.Players...)
 			for i := range v.Grimoire.Players {

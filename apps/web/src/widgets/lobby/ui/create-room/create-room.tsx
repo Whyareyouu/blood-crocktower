@@ -167,15 +167,14 @@ export const CreateRoom = () => {
                       name="mode"
                       value={id}
                       defaultChecked={id === 'program_storyteller'}
-                      disabled={id === 'human_storyteller'}
                       className="min-h-0 w-5 shrink-0"
                     />
                   </label>
                 ))}
               </fieldset>
               <FieldDescription>
-                Вы играете вместе со всеми и управляете темпом партии. Чужие роли и личные беседы
-                вам недоступны.
+                Рассказчик-человек ведёт партию с закрытым Гримуаром. В автоматическом режиме
+                создатель играет и управляет темпом партии.
               </FieldDescription>
             </Field>
             <Field>

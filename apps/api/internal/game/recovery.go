@@ -12,6 +12,7 @@ func PauseForRecovery(s *State) bool {
 	now := time.Now()
 	s.expansionPauseContest(true, now)
 	s.syncCandidateWindow(now)
+	s.syncStoryteller(now, s.Phase, s.Day)
 	if s.Program != nil {
 		s.syncProgramWindow(now)
 	}
@@ -27,7 +28,7 @@ func resumeRecovery(s *State, actorID string, allowed bool, c Command) error {
 		return ErrInvalid
 	}
 	s.RecoveryPaused = false
-	s.expansionPauseContest(s.Program != nil && s.Program.Paused, time.Now())
+	s.expansionPauseContest(s.StorytellerPaused() || s.Program != nil && s.Program.Paused, time.Now())
 	s.event("recovery_resume", actorID, "", "Ведущий возобновил восстановленную партию. Сохранённые действия не исполнялись повторно.")
 	return nil
 }

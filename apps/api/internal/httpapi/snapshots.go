@@ -42,6 +42,11 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 				timer.ServerTime = ""
 				copy.VoteTimer = &timer
 			}
+			if view.StorytellerTimer != nil {
+				timer := *view.StorytellerTimer
+				timer.ServerTime = ""
+				copy.StorytellerTimer = &timer
+			}
 			cacheBody = &copy
 		}
 		data, err := json.Marshal(cacheBody)

@@ -1,6 +1,13 @@
 import { Moon, Sun, Wifi, WifiOff } from 'lucide-react';
 import { useRef } from 'react';
-import { GameManagement, GamePanel, ProgramClock, gamePhaseLabel } from '@features/gameplay';
+import {
+  GameManagement,
+  GamePanel,
+  ProgramClock,
+  StorytellerClock,
+  StorytellerPanel,
+  gamePhaseLabel,
+} from '@features/gameplay';
 import type { GameView } from '@shared/api';
 import { Button, Text, Title } from '@shared/ui';
 import { scripts } from '../../lib/constants';
@@ -38,7 +45,10 @@ export const ActiveRoom = () => {
 
   if (waiting) return <WaitingRoom />;
   const commands = { disabled: blocked, action, change, onView: handleGameView };
-  const paused = game?.recoveryPaused || game?.arbitration?.paused;
+  const paused = game?.recoveryPaused || game?.arbitration?.paused || game?.storytellerPaused;
+  const storyteller =
+    room?.room.mode === 'human_storyteller' && room.storytellerId === session.user.id;
+  const showDesk = storyteller && !!game?.grimoire;
   const phase = game?.phase ?? '';
   const night = ['first_night', 'night'].includes(phase);
   const daylight = [
@@ -66,7 +76,7 @@ export const ActiveRoom = () => {
             id="room-title"
             ref={heading}
             tabIndex={-1}
-            className="m-0 wrap-anywhere"
+            className={`m-0 wrap-anywhere ${showDesk ? 'font-heading text-(length:--text-xl)' : ''}`}
           >
             {room?.room.name ?? 'Загружаем комнату…'}
           </Title>
@@ -77,13 +87,23 @@ export const ActiveRoom = () => {
                 ? 'Вы — Рассказчик'
                 : game?.arbitration?.moderator
                   ? 'Вы — игрок и модератор'
-                  : 'Вы — игрок'}
+                  : room.room.mode === 'human_storyteller' &&
+                      room.participants.some(
+                        (p) => p.user.id === session.user.id && p.seat === undefined,
+                      )
+                    ? 'Вы — зритель'
+                    : 'Вы — игрок'}
             </Text>
           )}
         </div>
         {game?.arbitration?.timer && (
           <div className="justify-self-center lg:col-start-2 lg:row-start-1">
             <ProgramClock view={game} compact />
+          </div>
+        )}
+        {!showDesk && game?.storytellerTimer && (
+          <div className="justify-self-center lg:col-start-2 lg:row-start-1">
+            <StorytellerClock timer={game.storytellerTimer} />
           </div>
         )}
         <div className="flex min-w-0 flex-wrap items-center gap-3 lg:col-start-3 lg:row-start-1">
@@ -101,7 +121,7 @@ export const ActiveRoom = () => {
             </Text>
           )}
           <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
-            {room && game && (
+            {room && game && (!showDesk || room.canSkipDevPhases) && (
               <GameManagement
                 key={roomId}
                 room={room}
@@ -136,7 +156,32 @@ export const ActiveRoom = () => {
           </div>
         </div>
       </header>
-      {room ? (
+      {game?.manualRulings && !showDesk && (
+        <Text className="m-0 text-sm text-muted-foreground">
+          В этой партии разрешены ручные исключения Рассказчика.
+        </Text>
+      )}
+      {room && game && showDesk ? (
+        <div ref={sidebar} className="min-w-0">
+          <StorytellerPanel
+            key={roomId}
+            room={room}
+            view={game}
+            connection={commands}
+            error={error}
+            communication={<GameCommunication initialTab="private" />}
+            publicArea={
+              <GamePanel
+                room={room}
+                userId={session.user.id}
+                view={game}
+                error={error}
+                connection={commands}
+              />
+            }
+          />
+        </div>
+      ) : room ? (
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8">
           <GamePanel
             key={roomId}

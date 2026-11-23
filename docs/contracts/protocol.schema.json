@@ -1553,11 +1553,26 @@
             "proposal_vote",
             "take_card",
             "end_day_vote",
+            "storyteller_pause",
+            "storyteller_resume",
+            "storyteller_timer",
+            "storyteller_rules",
+            "storyteller_notes",
+            "storyteller_marker",
+            "storyteller_call",
+            "storyteller_call_ack",
+            "storyteller_ruling",
+            "storyteller_correct",
+            "storyteller_invite",
+            "storyteller_accept",
+            "storyteller_cancel_invite",
             "dev_skip_day",
             "dev_skip_night",
             "dev_finish_game"
           ]
         },
+        "ruling": { "$ref": "#/$defs/StorytellerRuling" },
+        "callId": { "type": "string", "maxLength": 100 },
         "playerId": {
           "type": "string",
           "maxLength": 4000
@@ -1874,6 +1889,7 @@
         "information"
       ],
       "properties": {
+        "nightCall": { "$ref": "#/$defs/NightCall" },
         "bansheeActivated": {"type": "boolean"},
         "auraColor": {
           "type": "string",
@@ -1929,6 +1945,71 @@
         "optional": {"type": "boolean"}
       }
     },
+    "StorytellerRuling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect", "phase", "day", "alive"],
+      "properties": {
+        "effect": { "type": "string", "enum": ["execute", "death", "revive", "poison", "drunk", "protect", "clear_poison", "clear_drunk", "clear_protect", "character", "information", "note"] },
+        "phase": { "type": "string", "maxLength": 40 },
+        "day": { "type": "integer", "minimum": 0 },
+        "alive": { "type": "boolean" },
+        "name": { "type": "string", "maxLength": 100 },
+        "until": { "type": "string", "enum": ["dawn", "dusk", "removed"] },
+        "role": { "type": "string", "maxLength": 80 },
+        "side": { "type": "string", "enum": ["good", "evil"] },
+        "survives": { "type": "boolean" }
+      }
+    },
+    "NightCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "playerId", "step"],
+      "properties": {
+        "id": { "type": "string" },
+        "playerId": { "type": "string" },
+        "step": { "type": "integer", "minimum": 0 },
+        "acknowledged": { "type": "boolean" }
+      }
+    },
+    "StorytellerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "day", "phase", "kind"],
+      "properties": {
+        "id": { "type": "integer" },
+        "day": { "type": "integer" },
+        "phase": { "type": "string" },
+        "kind": { "type": "string" },
+        "targetId": { "type": "string" },
+        "name": { "type": "string" },
+        "reason": { "type": "string" },
+        "outcome": { "type": "string" },
+        "corrects": { "type": "integer" }
+      }
+    },
+    "StorytellerEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetId", "kind", "until"],
+      "properties": {
+        "targetId": { "type": "string" },
+        "kind": { "type": "string" },
+        "until": { "type": "string" }
+      }
+    },
+    "StorytellerDesk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "notes": { "type": "string" },
+        "markers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "journal": { "type": "array", "items": { "$ref": "#/$defs/StorytellerDecision" } },
+        "nightCall": { "$ref": "#/$defs/NightCall" },
+        "handoffLogin": { "type": "string" }
+      }
+    },
     "GameGrimoire": {
       "type": "object",
       "additionalProperties": false,
@@ -1942,6 +2023,8 @@
         "redHerring"
       ],
       "properties": {
+        "desk": { "$ref": "#/$defs/StorytellerDesk" },
+        "manualEffects": { "type": "array", "items": { "$ref": "#/$defs/StorytellerEffect" } },
         "expansionNotes": {"type": "array", "items": {"type": "string"}},
         "information": {
           "type": "object",
@@ -2073,6 +2156,9 @@
         "tied"
       ],
       "properties": {
+        "storytellerPaused": { "type": "boolean" },
+        "manualRulings": { "type": "boolean" },
+        "storytellerTimer": { "$ref": "#/$defs/GameVoteTimer" },
         "secretVoting": {"type": "boolean"},
         "expansionContest": {"$ref": "#/$defs/GameExpansionContest"},
         "result": {
@@ -2177,6 +2263,7 @@
       "additionalProperties": false,
       "required": [],
       "properties": {
+        "manualRulings": { "type": "boolean" },
         "assignments": {
           "type": "array",
           "items": {
@@ -3314,6 +3401,7 @@
         "messages"
       ],
       "properties": {
+        "storytellerInvitation": { "type": "boolean" },
         "room": {
           "$ref": "#/$defs/RoomSummary"
         },

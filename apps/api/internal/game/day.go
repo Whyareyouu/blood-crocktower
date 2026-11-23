@@ -71,7 +71,7 @@ func (s *State) syncCandidateWindow(now time.Time) bool {
 		w = &ProgramWindow{Kind: s.Phase, BallotID: ballotID, ExpiresAt: now.Add(candidateWindowDuration)}
 		s.CandidateWindow = w
 	}
-	w.setPaused(s.RecoveryPaused || (s.Program != nil && s.Program.Paused), now)
+	w.setPaused(s.RecoveryPaused || s.StorytellerPaused() || (s.Program != nil && s.Program.Paused), now)
 	return opened
 }
 
@@ -79,7 +79,7 @@ func (s *State) syncCandidateWindow(now time.Time) bool {
 // Each new window gets its full duration, including after a delayed tick.
 func AdvanceCandidateTimer(s *State, now time.Time) bool {
 	if s == nil || !s.candidateVotingActive() || s.Winner != "" || s.RecoveryPaused ||
-		(s.Program != nil && s.Program.Paused) {
+		s.StorytellerPaused() || (s.Program != nil && s.Program.Paused) {
 		return false
 	}
 	if s.syncCandidateWindow(now) {
@@ -98,12 +98,14 @@ func AdvanceCandidateTimer(s *State, now time.Time) bool {
 	if s.snvPending() {
 		return false
 	}
+	phase, day := s.Phase, s.Day
 	if s.Phase == "vote_preparation" {
 		s.openCandidateWindow()
 	} else if err := s.closeCandidateWindow(); err != nil {
 		return false
 	}
 	s.fabledAfterCommand()
+	s.syncStoryteller(now, phase, day)
 	if s.Program != nil {
 		s.settleTimedProgram(Command{}, now)
 	}

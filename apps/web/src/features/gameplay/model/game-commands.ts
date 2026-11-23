@@ -17,7 +17,8 @@ export const bindGameCommands = (
     (proposal) => proposal.id && proposal.status === 'pending',
   );
   const recoveryPaused = !!view?.recoveryPaused;
-  const privateDisabled = disabled || recoveryPaused || pendingCorrection;
+  const privateDisabled =
+    disabled || recoveryPaused || pendingCorrection || !!view?.storytellerPaused;
 
   const send: Send = (command, onSuccess) =>
     void action(async () => {

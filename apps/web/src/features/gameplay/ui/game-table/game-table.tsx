@@ -17,34 +17,13 @@ import {
 } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import { gamePhaseLabel } from '../../lib/constants';
+import { seatPortrait } from '../../lib/seat-portrait';
 import { useDeadlineClock } from '../../program-storyteller';
 import { CandidateRound, type CandidateVoteControls } from './candidate-round';
 import { seatColor } from './seat-color';
 import styles from './night-turn-ring.module.css';
-import portraitOne from './portraits/01.webp';
-import portraitTwo from './portraits/02.webp';
-import portraitThree from './portraits/03.webp';
-import portraitFour from './portraits/04.webp';
-import portraitFive from './portraits/05.webp';
-import portraitSix from './portraits/06.webp';
-import portraitSeven from './portraits/07.webp';
-import portraitEight from './portraits/08.webp';
-import portraitNine from './portraits/09.webp';
-import portraitTen from './portraits/10.webp';
 
 const nightTurnSeconds = 15;
-const portraits = [
-  portraitOne,
-  portraitTwo,
-  portraitThree,
-  portraitFour,
-  portraitFive,
-  portraitSix,
-  portraitSeven,
-  portraitEight,
-  portraitNine,
-  portraitTen,
-];
 
 const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTime: string }) => {
   const remaining = useDeadlineClock(expiresAt, serverTime, true);
@@ -83,7 +62,7 @@ const GameSeat = ({
     '--seat-x': `${50 + 36 * Math.cos(angle)}%`,
     '--seat-y': `${50 + 40.5 * Math.sin(angle)}%`,
   } as CSSProperties;
-  const portrait = portraits[player.seat % portraits.length];
+  const portrait = seatPortrait(player.seat);
   const inactive = !player.alive || player.exiled;
 
   return (

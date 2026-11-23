@@ -9,7 +9,8 @@ import { Button, Text, Title, Tabs, TabsList, TabsTrigger, TabsContent } from '@
 import { useLobbyContext } from '../../model/context';
 
 export const WatchRoom = () => {
-  const { watchRoomId, setWatchRoomId, session } = useLobbyContext();
+  const { watchRoomId, setWatchRoomId, session, action, change, selectRoom, busy } =
+    useLobbyContext();
   const [paused, setPaused] = useClientState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const { data, error, isPending, isFetching, refetch } = useQuery({
@@ -22,12 +23,21 @@ export const WatchRoom = () => {
 
   const handleBack = () => {
     setWatchRoomId('');
+    if (window.location.hash.startsWith('#storyteller/'))
+      window.history.replaceState(null, '', window.location.pathname);
     requestAnimationFrame(() => document.getElementById('rooms-title')?.focus());
   };
 
   const handleRetry = () => void refetch();
 
   const handlePause = () => setPaused((value) => !value);
+
+  const handleAccept = () =>
+    void action(async () => {
+      await change(`/rooms/${watchRoomId}/game/commands`, 'POST', { kind: 'storyteller_accept' });
+      setWatchRoomId('');
+      selectRoom(watchRoomId);
+    });
 
   return (
     <section className="grid gap-6" aria-labelledby="spectator-title">
@@ -63,6 +73,19 @@ export const WatchRoom = () => {
       </div>
       {data?.room.state === 'paused' && (
         <Text role="status">Партия на технической паузе. Дождитесь решения ведущего.</Text>
+      )}
+      {data?.storytellerInvitation && (
+        <div className="grid justify-items-start gap-3 rounded-xl border border-(--border) bg-card p-4">
+          <Title as="h2" variant="section" className="m-0">
+            Вас пригласили вести партию
+          </Title>
+          <Text className="m-0">
+            После принятия откроется закрытый Гримуар. Партия останется на паузе.
+          </Text>
+          <Button variant="default" type="button" onClick={handleAccept} disabled={busy}>
+            Принять ведение
+          </Button>
+        </div>
       )}
       {data && (
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">

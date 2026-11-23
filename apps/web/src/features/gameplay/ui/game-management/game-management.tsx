@@ -23,7 +23,6 @@ import { gamePhaseLabel } from '../../lib/constants';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ModeratorControls } from '../../program-storyteller/ui/moderator-controls';
 import { ModeratorProposal } from '../../program-storyteller/ui/moderator-proposal';
-import { StorytellerPanel } from '../storyteller-panel';
 
 export const GameManagement = ({
   room,
@@ -47,16 +46,16 @@ export const GameManagement = ({
     arbitration?.moderator && !view.winner && view.phase !== 'role_deal' ? arbitration : undefined;
   const canResume =
     view.recoveryPaused &&
-    (storyteller || (room.room.mode === 'program_storyteller' && room.room.creator.id === userId));
+    room.room.mode === 'program_storyteller' &&
+    room.room.creator.id === userId;
   const canFinishDev = room.canSkipDevPhases && !view.winner;
-  if (!programModerator && !canResume && !canFinishDev && !(storyteller && view.grimoire)) {
+  if (!programModerator && !canResume && !canFinishDev) {
     return null;
   }
 
-  const { send, privateDisabled, playDisabled } = bindGameCommands(room.room.id, view, connection);
+  const { send, privateDisabled } = bindGameCommands(room.room.id, view, connection);
   const night = view.phase === 'first_night' || view.phase === 'night';
   const phase = gamePhaseLabel(view.phase, view.day);
-  const ballot = view.ballot;
   const devPhase =
     night || view.phase === 'dawn'
       ? 'night'
@@ -66,11 +65,7 @@ export const GameManagement = ({
         ? 'day'
         : undefined;
 
-  const name = (id?: string) => view.players.find((player) => player.id === id)?.name ?? '—';
-
   const handleResume = () => send({ kind: 'resume' });
-
-  const handleCountVote = () => send({ kind: 'count_vote' });
 
   const handleSkipPhase = () => {
     if (devPhase) send({ kind: devPhase === 'night' ? 'dev_skip_night' : 'dev_skip_day' });
@@ -196,30 +191,6 @@ export const GameManagement = ({
             </Text>
             <ModeratorProposal send={send} disabled={privateDisabled} />
           </>
-        )}
-        {storyteller &&
-          ballot &&
-          !view.winner &&
-          (!view.candidateVoting || ballot.kind === 'exile') && (
-            <Button
-              type="button"
-              variant="default"
-              disabled={playDisabled}
-              onClick={handleCountVote}
-            >
-              Подсчитать следующий голос
-            </Button>
-          )}
-        {storyteller && view.grimoire && (
-          <StorytellerPanel
-            view={view}
-            room={room}
-            disabled={playDisabled}
-            send={send}
-            name={name}
-            finished={!!view.winner}
-            night={night}
-          />
         )}
       </SheetContent>
     </Sheet>

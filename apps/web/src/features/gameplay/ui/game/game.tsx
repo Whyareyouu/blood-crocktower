@@ -84,6 +84,10 @@ const GamePanel = ({
     send({ kind: 'exile', targetId: String(new FormData(e.currentTarget).get('target')) });
   };
 
+  const handleAcknowledge = () => {
+    if (self?.nightCall) send({ kind: 'storyteller_call_ack', callId: self.nightCall.id });
+  };
+
   return (
     <section className="grid min-w-0 gap-6" aria-labelledby="game-title">
       <div className="sr-only">
@@ -118,6 +122,23 @@ const GamePanel = ({
         showPhase={compactWaiting}
         voting={{ userId, disabled: disabled || !!view.expansionContest, send }}
       />
+      {room.room.mode === 'human_storyteller' && self?.nightCall && (
+        <div
+          className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-card p-4"
+          role="status"
+        >
+          <Text className="m-0">
+            {self.nightCall.acknowledged
+              ? 'Вы подтвердили вызов Рассказчика.'
+              : 'Рассказчик позвал вас для ночного хода.'}
+          </Text>
+          {!self.nightCall.acknowledged && (
+            <Button type="button" variant="default" disabled={disabled} onClick={handleAcknowledge}>
+              Подтвердить вызов
+            </Button>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
         {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
         {playing && <GameNotes />}
