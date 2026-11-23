@@ -20,8 +20,8 @@ export const Chat = ({
   showTitle?: boolean;
   gameLayout?: {
     roomId: string;
-    playerIds: ReadonlySet<string>;
-    audience: string;
+    participantIds: ReadonlySet<string>;
+    hideEmpty?: boolean;
   };
   list: MessageList | null;
   disabled: boolean;
@@ -68,14 +68,14 @@ export const Chat = ({
           aria-live="polite"
           aria-relevant="additions"
         >
-          {displayed.length === 0 && <Text>Сообщений пока нет.</Text>}
+          {displayed.length === 0 && !gameLayout?.hideEmpty && <Text>Сообщений пока нет.</Text>}
           {displayed.map((m) => (
             <ChatMessage
               key={m.id}
               entry={m}
               compact={!!gameLayout}
               avatarUrl={
-                gameLayout?.playerIds.has(m.sender.id)
+                gameLayout?.participantIds.has(m.sender.id)
                   ? roomPlayerAvatarUrl(gameLayout.roomId, m.sender.id)
                   : undefined
               }
@@ -84,8 +84,8 @@ export const Chat = ({
         </div>
       )}
       <Form methods={methods} onSubmit={handleSendMessage} className="mt-auto grid gap-3">
-        <label htmlFor={messageId} className="text-sm">
-          {gameLayout?.audience ?? 'Сообщение'}
+        <label htmlFor={messageId} className={gameLayout ? 'sr-only' : 'text-sm'}>
+          Сообщение
         </label>
         <div className="flex items-end gap-3">
           <Textarea

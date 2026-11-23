@@ -80,6 +80,7 @@ export interface RoomView {
   participants: Array<Participant>;
   canFillDevLobby?: boolean;
   canSkipDevPhases?: boolean;
+  devMode?: boolean;
   storytellerId?: string;
   travellerRequests: Array<TravellerApplication>;
 }
@@ -111,6 +112,7 @@ export interface Conversation {
   id: string;
   roomId: string;
   members: Array<User>;
+  latestIncomingMessageId?: string;
 }
 
 export interface ConversationList {
@@ -843,6 +845,7 @@ export interface GameNominee {
 
 export interface SpectatorView {
   storytellerInvitation?: boolean;
+  devMode?: boolean;
   room: RoomSummary;
   game: GameView;
   messages: MessageList;

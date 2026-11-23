@@ -91,14 +91,16 @@ export const WatchRoom = () => {
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
           <GameTable roomId={watchRoomId} view={data.game} />
           <aside className="min-w-0 rounded-xl bg-card p-4 sm:p-6">
-            <Tabs defaultValue="chat">
+            <Tabs key={String(!!data.devMode)} defaultValue="chat">
               <TabsList variant="line" aria-label="Публичное наблюдение">
                 <TabsTrigger className="basis-20 px-2 text-sm" value="chat">
                   Общий чат
                 </TabsTrigger>
-                <TabsTrigger className="basis-20 px-2 text-sm" value="history">
-                  Журнал
-                </TabsTrigger>
+                {data.devMode && (
+                  <TabsTrigger className="basis-20 px-2 text-sm" value="history">
+                    Журнал
+                  </TabsTrigger>
+                )}
               </TabsList>
               <TabsContent value="chat">
                 <Text className="text-sm text-muted-foreground">
@@ -120,9 +122,11 @@ export const WatchRoom = () => {
                   )}
                 </div>
               </TabsContent>
-              <TabsContent value="history">
-                <PublicHistory history={data.game.history} players={data.game.players} expanded />
-              </TabsContent>
+              {data.devMode && (
+                <TabsContent value="history">
+                  <PublicHistory history={data.game.history} players={data.game.players} expanded />
+                </TabsContent>
+              )}
             </Tabs>
           </aside>
         </div>

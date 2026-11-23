@@ -343,6 +343,9 @@
         "canSkipDevPhases": {
           "type": "boolean"
         },
+        "devMode": {
+          "type": "boolean"
+        },
         "storytellerId": {
           "type": "string",
           "minLength": 1,
@@ -483,6 +486,12 @@
           "items": {
             "$ref": "#/$defs/User"
           }
+        },
+        "latestIncomingMessageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
         }
       }
     },
@@ -3661,6 +3670,9 @@
       ],
       "properties": {
         "storytellerInvitation": {
+          "type": "boolean"
+        },
+        "devMode": {
           "type": "boolean"
         },
         "room": {

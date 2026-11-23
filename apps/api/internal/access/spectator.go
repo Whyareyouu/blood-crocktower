@@ -13,6 +13,7 @@ import (
 // Даже участник или Рассказчик видит здесь только публичные сведения.
 type SpectatorView struct {
 	StorytellerInvitation bool                  `json:"storytellerInvitation,omitempty"`
+	DevMode               bool                  `json:"devMode,omitempty"`
 	Room                  contracts.RoomSummary `json:"room"`
 	Game                  game.View             `json:"game"`
 	Messages              contracts.MessageList `json:"messages"`
@@ -77,6 +78,7 @@ func (p *Policy) Spectate(ctx context.Context, userID, roomID string) (Spectator
 				return err
 			}
 		}
+		result.DevMode = p.devMode
 		view := game.Project(record.State, "", false)
 		// Арбитраж содержит персональные действия и не входит в режим зрителя.
 		view.Arbitration = nil

@@ -220,15 +220,39 @@ func liveLobbyScenario(t *testing.T, h http.Handler, serverURL string) {
 	chatBody := expectLobby(t, alice, h, "POST", base+"/conversations", fmt.Sprintf(`{"participantId":%q}`, b.User.Id), 201, "Conversation")
 	var conversation contracts.Conversation
 	json.Unmarshal(chatBody, &conversation)
-	for _, c := range []*websocket.Conn{ca, cb} {
-		exchange(t, c, command("conversation.subscribe", fmt.Sprintf(`{"conversationId":%q}`, conversation.Id)))
-		readLive(t, c, func(kind string, _ json.RawMessage) bool { return kind == "conversation.snapshot" })
-	}
+	subscribe := command("conversation.subscribe", fmt.Sprintf(`{"conversationId":%q}`, conversation.Id))
+	exchange(t, ca, subscribe)
+	readLive(t, ca, func(kind string, _ json.RawMessage) bool { return kind == "conversation.snapshot" })
 	exchange(t, co, command("ping", `{}`)) // Сбрасываем очередь видимых изменений подготовки.
 	privateCommand := command("conversation.message.send", fmt.Sprintf(`{"conversationId":%q,"text":"Приватный секрет"}`, conversation.Id))
 	exchange(t, ca, privateCommand)
+	var incomingID string
 	readLive(t, cb, func(kind string, body json.RawMessage) bool {
-		return kind == "conversation.snapshot" && strings.Contains(string(body), "Приватный секрет")
+		if kind == "conversation.snapshot" || strings.Contains(string(body), "Приватный секрет") {
+			t.Fatalf("Закрытая беседа отправила текст без подписки: %s", body)
+		}
+		var snapshot contracts.ConversationListSnapshotPayload
+		if kind != "room.conversations.snapshot" || json.Unmarshal(body, &snapshot) != nil {
+			return false
+		}
+		for _, entry := range snapshot.View.Conversations {
+			if entry.Id == conversation.Id && entry.LatestIncomingMessageID != nil {
+				incomingID = *entry.LatestIncomingMessageID
+				return true
+			}
+		}
+		return false
+	})
+	sent := expectLobby(t, alice, h, "GET", base+"/conversations", "", 200, "ConversationList")
+	var senderList contracts.ConversationList
+	if json.Unmarshal(sent, &senderList) != nil || len(senderList.Conversations) != 1 ||
+		senderList.Conversations[0].LatestIncomingMessageID != nil {
+		t.Fatal("Собственное сообщение отмечено как входящее")
+	}
+	exchange(t, cb, subscribe)
+	readLive(t, cb, func(kind string, body json.RawMessage) bool {
+		return kind == "conversation.snapshot" && strings.Contains(string(body), incomingID) &&
+			strings.Contains(string(body), "Приватный секрет")
 	})
 	// У создателя нет даже пустого уведомления или изменения ревизии из-за чужого сообщения.
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

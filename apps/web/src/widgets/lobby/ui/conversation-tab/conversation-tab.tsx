@@ -3,11 +3,10 @@ import { Button } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
 
 export const ConversationTab = ({ c }: { c: Conversation }) => {
-  const { conversationId, setMessages, setConversationId, session } = useLobbyContext();
+  const { conversationId, selectConversation, session } = useLobbyContext();
 
   const handleSelectConversation = () => {
-    if (c.id !== conversationId) setMessages(null);
-    setConversationId(c.id);
+    selectConversation(c.id);
   };
 
   return (

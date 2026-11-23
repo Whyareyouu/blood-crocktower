@@ -75,9 +75,17 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const locationRef = useRef({ roomId, conversationId });
   const sender = useRef<((type: string, payload: object) => void) | null>(null);
 
+  const selectConversation = (id: string) => {
+    if (id === locationRef.current.conversationId) return;
+    locationRef.current.conversationId = id;
+    setMessages(null);
+    setConversationId(id);
+  };
+
   const selectRoom = (id: string) => {
     if (id === locationRef.current.roomId)
       sender.current?.(id ? 'room.subscribe' : 'rooms.subscribe', id ? { roomId: id } : {});
+    locationRef.current = { roomId: id, conversationId: '' };
     gameEpochRef.current++;
     setRoomId(id);
     setRoom(null);
@@ -150,7 +158,6 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     return () => controller.abort();
   }, [session.user.id, retry, setError]);
   useEffect(() => {
-    locationRef.current = { roomId, conversationId };
     if (roomId) sender.current?.('room.subscribe', { roomId });
     else sender.current?.('rooms.subscribe', {});
     if (conversationId) sender.current?.('conversation.subscribe', { conversationId });
@@ -370,15 +377,24 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   };
 
   const privateChat = async (userId: string) => {
+    const existing = conversations.conversations.find((c) =>
+      c.members.some((u) => u.id === userId),
+    );
+    if (existing) {
+      selectConversation(existing.id);
+      return;
+    }
     await action(async () => {
       const c = await change<Conversation>(`/rooms/${roomId}/conversations`, 'POST', {
         participantId: userId,
       });
-      setConversations((list) => ({
-        conversations: [...list.conversations.filter((item) => item.id !== c.id), c],
-      }));
-      if (c.id !== conversationId) setMessages(null);
-      setConversationId(c.id);
+      if (locationRef.current.roomId !== roomId) return;
+      setConversations((list) =>
+        list.conversations.some((item) => item.id === c.id)
+          ? list
+          : { conversations: [...list.conversations, c] },
+      );
+      selectConversation(c.id);
     });
   };
 
@@ -422,9 +438,8 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     gameEpochRef,
     setGame,
     conversationId,
-    setConversationId,
+    selectConversation,
     conversations,
-    setMessages,
     connectionEpoch,
     messages,
     publicMessages,

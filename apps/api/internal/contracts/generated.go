@@ -113,6 +113,7 @@ type RoomView struct {
 	Participants      []Participant          `json:"participants"`
 	CanFillDevLobby   *bool                  `json:"canFillDevLobby,omitempty"`
 	CanSkipDevPhases  *bool                  `json:"canSkipDevPhases,omitempty"`
+	DevMode           *bool                  `json:"devMode,omitempty"`
 	StorytellerID     *string                `json:"storytellerId,omitempty"`
 	TravellerRequests []TravellerApplication `json:"travellerRequests"`
 }
@@ -141,9 +142,10 @@ type MessageList struct {
 }
 
 type Conversation struct {
-	Id      string `json:"id"`
-	RoomID  string `json:"roomId"`
-	Members []User `json:"members"`
+	Id                      string  `json:"id"`
+	RoomID                  string  `json:"roomId"`
+	Members                 []User  `json:"members"`
+	LatestIncomingMessageID *string `json:"latestIncomingMessageId,omitempty"`
 }
 
 type ConversationList struct {
@@ -958,6 +960,7 @@ type GameNominee struct {
 
 type SpectatorView struct {
 	StorytellerInvitation *bool       `json:"storytellerInvitation,omitempty"`
+	DevMode               *bool       `json:"devMode,omitempty"`
 	Room                  RoomSummary `json:"room"`
 	Game                  GameView    `json:"game"`
 	Messages              MessageList `json:"messages"`

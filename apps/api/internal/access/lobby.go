@@ -150,6 +150,9 @@ func (p *Policy) View(ctx context.Context, userID, roomID string) (contracts.Roo
 			return err
 		}
 		result, err = roomView(tx, r)
+		if err == nil && p.devMode {
+			result.DevMode = &p.devMode
+		}
 		if err == nil && p.devMode && r.CreatorID == userID && r.State == contracts.RoomStateWaiting {
 			enabled := true
 			result.CanFillDevLobby = &enabled
@@ -446,6 +449,7 @@ func conversationList(tx *gorm.DB, userID, roomID string) (contracts.Conversatio
 	if err := tx.Preload("Conversation").Where(&ConversationMember{UserID: userID}).Order("conversation_id").Find(&own).Error; err != nil {
 		return result, err
 	}
+	conversationIDs := make([]string, 0, len(own))
 	for _, m := range own {
 		if m.Conversation.RoomID != roomID {
 			continue
@@ -459,6 +463,33 @@ func conversationList(tx *gorm.DB, userID, roomID string) (contracts.Conversatio
 			c.Members = append(c.Members, contracts.User{Id: member.User.ID, Login: member.User.Login})
 		}
 		result.Conversations = append(result.Conversations, c)
+		conversationIDs = append(conversationIDs, c.Id)
+	}
+	if len(conversationIDs) == 0 {
+		return result, nil
+	}
+	// Метаданные нужны только для бесед участника. Снимок не содержит тексты и порядковые номера.
+	var ordinals []uint64
+	if err := tx.Model(&ChatMessage{}).Select("MAX(ordinal)").
+		Where(map[string]any{"room_id": roomID, "conversation_id": conversationIDs}).
+		Where(clause.Neq{Column: "sender_id", Value: userID}).
+		Group("conversation_id").Scan(&ordinals).Error; err != nil {
+		return result, err
+	}
+	if len(ordinals) == 0 {
+		return result, nil
+	}
+	var latest []ChatMessage
+	if err := tx.Select("id", "conversation_id").Where(map[string]any{"ordinal": ordinals}).Find(&latest).Error; err != nil {
+		return result, err
+	}
+	incoming := make(map[string]*string, len(latest))
+	for _, message := range latest {
+		incoming[message.ConversationID] = &message.ID
+	}
+	for i := range result.Conversations {
+		c := &result.Conversations[i]
+		c.LatestIncomingMessageID = incoming[c.Id]
 	}
 	return result, nil
 }
