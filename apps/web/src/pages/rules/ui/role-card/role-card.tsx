@@ -1,6 +1,7 @@
 import { abilityTypeLabels, isRoleImplemented, type Role } from '@entities/role';
 import { AccordionItem, AccordionTrigger, AccordionContent, Anchor, Text } from '@shared/ui';
 import { editions, teams } from '../../lib/constants';
+import { getRoleDescription } from '../../lib/role-description';
 
 const adaptationLabels: Record<NonNullable<Role['adaptationLevel']>, string> = {
   A: 'Способность можно автоматизировать по формальным правилам.',
@@ -27,7 +28,7 @@ export const RoleCard = ({ role }: { role: Role }) => (
       </span>
     </AccordionTrigger>
     <AccordionContent>
-      <Text>{role.abilityRu}</Text>
+      <Text className="whitespace-pre-line">{getRoleDescription(role)}</Text>
       <Text className="text-sm text-muted-foreground">
         {editions[role.edition]}
         {role.setup && ' · изменяет подготовку'}
