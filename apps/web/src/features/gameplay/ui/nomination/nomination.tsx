@@ -62,6 +62,7 @@ export const Nomination = ({
 
   const canTarget = (player: GamePublicPlayer) =>
     !nominated.has(player.id) && !player.exiled && !player.travelerRole;
+  const paused = view.recoveryPaused || view.storytellerPaused || view.arbitration?.paused;
 
   const reason = view.winner
     ? 'Партия завершена.'
@@ -69,8 +70,8 @@ export const Nomination = ({
       ? 'Номинировать могут только живые участники.'
       : expiresAt && remaining === 0
         ? 'Номинации сейчас закрыты.'
-        : disabled
-          ? 'Дождитесь возобновления партии или завершения текущего действия.'
+        : paused
+          ? 'Дождитесь возобновления партии.'
           : used
             ? 'Вы уже использовали дневную номинацию.'
             : view.pending
@@ -87,7 +88,7 @@ export const Nomination = ({
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (reason || !candidate || !canTarget(candidate)) return;
+    if (disabled || reason || !candidate || !canTarget(candidate)) return;
     send({ kind: 'nominate', targetId: candidate.id }, () => setOpen(false));
   };
 
@@ -101,7 +102,7 @@ export const Nomination = ({
             <Button
               type="button"
               variant={reason ? 'outline' : 'default'}
-              disabled={!!reason}
+              disabled={disabled || !!reason}
               aria-describedby={reason ? reasonId : undefined}
             />
           }
@@ -123,7 +124,7 @@ export const Nomination = ({
                 {...methods.register('target', { required: 'Выберите игрока.' })}
                 id={targetId}
                 required
-                disabled={!!reason}
+                disabled={disabled || !!reason}
               >
                 <option value="">Выберите игрока</option>
                 {[...view.players]
@@ -155,7 +156,7 @@ export const Nomination = ({
               <Button
                 type="submit"
                 variant="default"
-                disabled={!!reason || !candidate || !canTarget(candidate)}
+                disabled={disabled || !!reason || !candidate || !canTarget(candidate)}
               >
                 Номинировать {candidate?.name ?? 'игрока'}
               </Button>
