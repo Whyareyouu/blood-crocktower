@@ -17,7 +17,6 @@ import {
 } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import { gamePhaseLabel } from '../../lib/constants';
-import { seatPortrait } from '../../lib/seat-portrait';
 import { useDeadlineClock } from '../../program-storyteller';
 import { CandidateRound, type CandidateVoteControls } from './candidate-round';
 import { seatColor } from './seat-color';
@@ -44,12 +43,14 @@ const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTim
 
 const GameSeat = ({
   player,
+  roomId,
   count,
   voted,
   nightTurnEnd,
   serverTime,
 }: {
   player: GamePublicPlayer;
+  roomId: string;
   count: number;
   voted: boolean;
   nightTurnEnd?: string;
@@ -62,7 +63,7 @@ const GameSeat = ({
     '--seat-x': `${50 + 36 * Math.cos(angle)}%`,
     '--seat-y': `${50 + 40.5 * Math.sin(angle)}%`,
   } as CSSProperties;
-  const portrait = seatPortrait(player.seat);
+  const avatarUrl = `/api/v1/rooms/${encodeURIComponent(roomId)}/players/${encodeURIComponent(player.id)}/avatar`;
   const inactive = !player.alive || player.exiled;
 
   return (
@@ -91,7 +92,7 @@ const GameSeat = ({
             <Avatar
               className={`size-full border ${inactive ? 'border-input opacity-60 grayscale' : 'border-link'}`}
             >
-              {portrait && <AvatarImage src={portrait.src} alt="" />}
+              <AvatarImage src={avatarUrl} alt="" />
               <AvatarFallback>{player.name.slice(0, 1).toLocaleUpperCase('ru')}</AvatarFallback>
             </Avatar>
             {voted && (
@@ -136,10 +137,12 @@ const GameSeat = ({
 
 export const GameTable = ({
   view,
+  roomId,
   showPhase = true,
   voting,
 }: {
   view: GameView;
+  roomId: string;
   showPhase?: boolean;
   voting?: CandidateVoteControls;
 }) => {
@@ -209,6 +212,7 @@ export const GameTable = ({
                 <GameSeat
                   key={player.id}
                   player={player}
+                  roomId={roomId}
                   count={seats}
                   voted={!!view.ballot?.hands[player.id] && view.ballot.kind !== 'exile'}
                   nightTurnEnd={player.id === nightTurn?.playerId ? nightTurn.expiresAt : undefined}

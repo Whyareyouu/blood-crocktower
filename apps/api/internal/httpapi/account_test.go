@@ -16,7 +16,7 @@ func TestProfilePersistenceAndIsolation(t *testing.T) {
 	h, _ := setup(t)
 	user, other := newBrowser(), newBrowser()
 	user.signIn(t, h, "profile_user", true)
-	other.signIn(t, h, "profile_other", true)
+	otherSession := other.signIn(t, h, "profile_other", true)
 	if w := newBrowser().request(h, "GET", "/api/v1/users/me/profile", ""); w.Code != 401 {
 		t.Fatal("анонимный доступ", w.Code)
 	}
@@ -51,6 +51,21 @@ func TestProfilePersistenceAndIsolation(t *testing.T) {
 	if w := other.request(h, "GET", *profile.AvatarUrl, ""); w.Code != 404 {
 		t.Fatal("фото другого пользователя раскрыто", w.Code)
 	}
+	roomData := expectLobby(t, user, h, "POST", "/api/v1/rooms", `{"name":"Стол с аватарками","mode":"human_storyteller","script":"trouble_brewing","capacity":5,"password":"table-password"}`, 201, "RoomView")
+	var room contracts.RoomView
+	if err := json.Unmarshal(roomData, &room); err != nil {
+		t.Fatal(err)
+	}
+	roomPath := "/api/v1/rooms/" + room.Room.Id
+	avatarPath := roomPath + "/players/" + profile.User.Id + "/avatar"
+	otherAvatarPath := roomPath + "/players/" + otherSession.User.Id + "/avatar"
+	expectLobby(t, other, h, "GET", avatarPath, "", 403, "APIError")
+	expectLobby(t, user, h, "GET", otherAvatarPath, "", 403, "APIError")
+	expectLobby(t, other, h, "PUT", roomPath+"/members/me", `{"password":"table-password"}`, 200, "RoomView")
+	if w := other.request(h, "GET", avatarPath, ""); w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
+		t.Fatal("аватар участника недоступен за столом", w.Code)
+	}
+	expectLobby(t, user, h, "GET", otherAvatarPath, "", 404, "APIError")
 	update.DisplayName = "   "
 	data, _ = json.Marshal(update)
 	if w := user.request(h, "PUT", "/api/v1/users/me/profile", string(data)); w.Code != 400 {

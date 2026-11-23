@@ -50,6 +50,21 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 		view, err := s.options.Access.Spectate(r.Context(), id.User.Id, r.PathValue("roomId"))
 		s.lobbyResult(w, r, 200, view, err)
 	})
+	register("GET /api/v1/rooms/{roomId}/players/{playerId}/avatar", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
+		playerID := r.PathValue("playerId")
+		if err := s.options.Access.ReadTableAvatar(r.Context(), id.User.Id, r.PathValue("roomId"), playerID); err != nil {
+			s.lobbyResult(w, r, 0, nil, err)
+			return
+		}
+		data, err := s.options.Auth.Avatar(r.Context(), playerID)
+		if err != nil {
+			s.accountResult(w, nil, err)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(data)
+	})
 	register("POST /api/v1/rooms/{roomId}/game/start", func(w http.ResponseWriter, r *http.Request, id auth.Identity) {
 		var c access.StartGame
 		if !decodeJSON(w, r, "StartGame", &c) {

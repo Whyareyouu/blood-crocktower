@@ -118,6 +118,7 @@ const GamePanel = ({
         />
       )}
       <GameTable
+        roomId={room.room.id}
         view={view}
         showPhase={compactWaiting}
         voting={{ userId, disabled: disabled || !!view.expansionContest, send }}
