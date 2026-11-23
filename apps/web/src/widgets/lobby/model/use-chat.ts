@@ -25,7 +25,7 @@ export const useChat = ({
   const [history, setHistory] = useServerState<Message[]>(['chat', path, 'history'], []);
   const [cursor, setCursor] = useClientState<string | undefined>();
   const [loadedHistory, setLoadedHistory] = useClientState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
 
   const cursorValue = loadedHistory ? cursor : list?.nextCursor;
   const displayed = [...history, ...(list?.messages ?? [])].filter(
@@ -33,7 +33,7 @@ export const useChat = ({
   );
   const lastMessageId = list?.messages.at(-1)?.id;
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'nearest' });
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [lastMessageId]);
 
   const handleLoadHistory = () => {
@@ -64,7 +64,7 @@ export const useChat = ({
     cursorValue,
     handleLoadHistory,
     displayed,
-    end,
+    log,
     handleSendMessage,
     text,
     handleTextChange,

@@ -12,6 +12,18 @@ export const registration = (data: FormData): Record<string, string> => {
   );
 };
 
+const votePlural = new Intl.PluralRules('ru');
+const voteForms: Record<Intl.LDMLPluralRule, string> = {
+  zero: 'голосов',
+  one: 'голос',
+  two: 'голоса',
+  few: 'голоса',
+  many: 'голосов',
+  other: 'голоса',
+};
+
+export const voteCountLabel = (votes: number) => `${votes} ${voteForms[votePlural.select(votes)]}`;
+
 export const eventText = (
   event: GamePublicEvent,
   name: (id?: string) => string,
@@ -57,7 +69,9 @@ export const eventText = (
     case 'vote_counted':
       return `${actor}: ${event.yes ? 'за' : 'против'}.`;
     case 'ballot':
-      return `За ${target} подано ${event.number} голосов.`;
+      return event.secret
+        ? `Подсчёт голосов за ${target} скрыт.`
+        : `За ${target} — ${voteCountLabel(event.number ?? 0)}.`;
     case 'slayer_result':
       return `Выстрел ${actor} в ${target} разрешён.`;
     case 'winner':

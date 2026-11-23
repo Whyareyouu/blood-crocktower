@@ -1,6 +1,6 @@
 import { ChatMessage } from '../chat-message/chat-message';
 import { Title } from '@shared/ui';
-import type { MessageList } from '@shared/api';
+import { roomPlayerAvatarUrl, type MessageList } from '@shared/api';
 import { Button, Form, Text, Textarea } from '@shared/ui';
 import { useChat } from '../../model/use-chat';
 import { useId } from 'react';
@@ -9,6 +9,7 @@ import { Send } from 'lucide-react';
 export const Chat = ({
   title,
   showTitle = true,
+  gameLayout,
   list,
   disabled,
   path,
@@ -17,6 +18,11 @@ export const Chat = ({
 }: {
   title: string;
   showTitle?: boolean;
+  gameLayout?: {
+    roomId: string;
+    participantIds: ReadonlySet<string>;
+    hideEmpty?: boolean;
+  };
   list: MessageList | null;
   disabled: boolean;
   path: string;
@@ -28,7 +34,7 @@ export const Chat = ({
     cursorValue,
     handleLoadHistory,
     displayed,
-    end,
+    log,
     handleSendMessage,
     text,
     handleTextChange,
@@ -51,21 +57,34 @@ export const Chat = ({
         <Text role="status">Загружаем сообщения…</Text>
       ) : (
         <div
-          className="max-h-96 min-h-48 grow overflow-y-auto overscroll-contain rounded-lg bg-background p-4"
+          className={
+            gameLayout
+              ? 'max-h-96 min-h-48 grow overflow-y-auto overscroll-contain px-1'
+              : 'max-h-96 min-h-48 grow overflow-y-auto overscroll-contain rounded-lg bg-background p-4'
+          }
+          ref={log}
           role="log"
           aria-label={title}
           aria-live="polite"
           aria-relevant="additions"
         >
-          {displayed.length === 0 && <Text>Сообщений пока нет.</Text>}
+          {displayed.length === 0 && !gameLayout?.hideEmpty && <Text>Сообщений пока нет.</Text>}
           {displayed.map((m) => (
-            <ChatMessage key={m.id} entry={m} />
+            <ChatMessage
+              key={m.id}
+              entry={m}
+              compact={!!gameLayout}
+              avatarUrl={
+                gameLayout?.participantIds.has(m.sender.id)
+                  ? roomPlayerAvatarUrl(gameLayout.roomId, m.sender.id)
+                  : undefined
+              }
+            />
           ))}
-          <div ref={end} />
         </div>
       )}
       <Form methods={methods} onSubmit={handleSendMessage} className="mt-auto grid gap-3">
-        <label htmlFor={messageId} className="text-sm">
+        <label htmlFor={messageId} className={gameLayout ? 'sr-only' : 'text-sm'}>
           Сообщение
         </label>
         <div className="flex items-end gap-3">
@@ -76,6 +95,7 @@ export const Chat = ({
             value={text}
             onChange={handleTextChange}
             required
+            placeholder={gameLayout ? 'Написать сообщение…' : undefined}
             maxLength={2000}
             rows={1}
             disabled={disabled}

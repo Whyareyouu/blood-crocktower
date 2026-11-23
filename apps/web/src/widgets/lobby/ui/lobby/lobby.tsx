@@ -43,7 +43,7 @@ const LobbyContent = ({
       ) : (
         <RoomBrowser />
       )}
-      {!activeGame && (!online || roomId || watchRoomId || account) && (
+      {!activeGame && (!online || roomId || watchRoomId) && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <Text role="status" className="m-0">
             {connection}

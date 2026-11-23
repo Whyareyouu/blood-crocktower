@@ -28,7 +28,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: 'bg-muted',
-        line: 'rounded-none border-0 border-b border-solid border-(--border)',
+        line: 'flex-nowrap rounded-none pb-0 shadow-[inset_0_-1px_var(--border)] group-data-[orientation=vertical]/tabs:pe-0 group-data-[orientation=vertical]/tabs:pb-1 group-data-[orientation=vertical]/tabs:shadow-[inset_-1px_0_var(--border)]',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -54,6 +54,7 @@ export const TabsTrigger = ({ className, ...props }: StyledProps<TabsPrimitive.T
     data-slot="tabs-trigger"
     className={cn(
       'min-h-11 min-w-0 flex-1 basis-40 cursor-pointer rounded-md border-0 border-b-2 border-solid border-transparent bg-transparent px-4 py-2 font-sans text-base font-medium leading-normal text-muted-foreground whitespace-normal [overflow-wrap:anywhere] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-55 data-active:border-ring data-active:bg-background data-active:text-foreground group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:data-active:bg-transparent',
+      'group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:border-e-2 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:border-b-0',
       className,
     )}
   />

@@ -41,7 +41,7 @@ export const WaitingRoom = () => {
     gameEpochRef,
     setGame,
     conversationId,
-    setConversationId,
+    selectConversation,
     conversations,
     connectionEpoch,
     messages,
@@ -89,7 +89,7 @@ export const WaitingRoom = () => {
     }
   };
 
-  const handlePublicChat = () => setConversationId('');
+  const handlePublicChat = () => selectConversation('');
 
   useEffect(() => {
     heading.current?.focus();

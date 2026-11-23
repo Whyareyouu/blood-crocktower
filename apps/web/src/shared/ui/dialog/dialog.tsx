@@ -35,11 +35,15 @@ export const DialogOverlay = ({
 export const DialogContent = ({
   className,
   children,
+  overlayClassName,
   showCloseButton = true,
   ...props
-}: StyledProps<DialogPrimitive.Popup.Props> & { showCloseButton?: boolean }) => (
+}: StyledProps<DialogPrimitive.Popup.Props> & {
+  overlayClassName?: string;
+  showCloseButton?: boolean;
+}) => (
   <DialogPortal>
-    <DialogOverlay />
+    <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Viewport className="fixed inset-0 z-20 grid place-items-center overflow-y-auto overscroll-contain p-4">
       <DialogPrimitive.Popup
         {...props}

@@ -6,6 +6,7 @@ import { useRoleCatalog } from '@entities/role';
 import { Accordion, Button, Input, Select, Text } from '@shared/ui';
 import type { ChangeEvent } from 'react';
 import { editions, teams } from '../../lib/constants';
+import { getRoleDescription } from '../../lib/role-description';
 import { RoleCard } from '../role-card';
 
 export const RoleCatalog = () => {
@@ -20,7 +21,9 @@ export const RoleCatalog = () => {
     (role) =>
       (!edition || role.edition === edition) &&
       (!team || role.team === team) &&
-      `${role.nameRu} ${role.nameEn} ${role.abilityRu}`.toLocaleLowerCase('ru').includes(needle),
+      `${role.nameRu} ${role.nameEn} ${getRoleDescription(role)}`
+        .toLocaleLowerCase('ru')
+        .includes(needle),
   );
 
   const handleSearch = (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {

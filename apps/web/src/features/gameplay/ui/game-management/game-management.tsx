@@ -36,7 +36,7 @@ export const GameManagement = ({
   userId: string;
   view: GameView;
   connection: GameCommandConnection;
-  container: RefObject<HTMLDivElement | null>;
+  container?: RefObject<HTMLDivElement | null>;
   error?: string;
 }) => {
   if (view.phase === 'finished' && !view.winner) return null;
@@ -74,16 +74,20 @@ export const GameManagement = ({
   const handleFinishDev = () => send({ kind: 'dev_finish_game' });
 
   return (
-    <Sheet modal="trap-focus">
+    <Sheet modal={container ? 'trap-focus' : true}>
       <SheetTrigger render={<Button type="button" variant="outline" className="text-sm" />}>
         <SlidersHorizontal aria-hidden="true" className="size-4!" />
         Управление
       </SheetTrigger>
       <SheetContent
         portalContainer={container}
-        overlayClassName="xl:hidden"
+        overlayClassName={container ? 'xl:hidden' : undefined}
         closeLabel="Закрыть управление"
-        className="xl:relative xl:max-h-[max(34rem,calc(100dvh-13rem))] xl:rounded-xl"
+        className={
+          container
+            ? 'xl:relative xl:max-h-[max(34rem,calc(100dvh-13rem))] xl:rounded-xl'
+            : undefined
+        }
       >
         <div className="relative grid gap-5">
           <div className="grid gap-1 pe-12">

@@ -30,7 +30,7 @@ const interactivePhases = [
   'execution',
 ];
 
-const tabClass = 'basis-auto flex-none px-2 text-sm';
+const tabClass = 'basis-0 px-1 text-xs';
 
 export const StorytellerPanel = ({
   view,

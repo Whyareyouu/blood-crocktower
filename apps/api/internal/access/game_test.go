@@ -122,6 +122,20 @@ func TestDevTimerResumesExpiredTestPlayerAndStopsAtHuman(t *testing.T) {
 	if memberView.CanSkipDevPhases == nil || !*memberView.CanSkipDevPhases {
 		t.Fatal("У модератора нет управления временем тестовой партии")
 	}
+	ordinaryPlayer, err := dev.View(ctx, testPlayer, id)
+	must(t, err)
+	if ordinaryPlayer.DevMode == nil || !*ordinaryPlayer.DevMode || ordinaryPlayer.CanSkipDevPhases != nil {
+		t.Fatal("Видимость журнала зависит от режима, а право пропуска фазы — от роли игрока")
+	}
+	regularPlayer, err := regular.View(ctx, testPlayer, id)
+	must(t, err)
+	devSpectator, err := dev.Spectate(ctx, "", id)
+	must(t, err)
+	regularSpectator, err := regular.Spectate(ctx, "", id)
+	must(t, err)
+	if regularPlayer.DevMode != nil || !devSpectator.DevMode || regularSpectator.DevMode {
+		t.Fatal("Режим разработки неверно отражён в проекциях комнаты и наблюдения")
+	}
 	if _, err := regular.GameCommand(ctx, "owner", id, "skip-prod", game.Command{Kind: "dev_skip_night"}); !errors.Is(err, access.ErrDenied) {
 		t.Fatal("Пропуск разрешён вне режима разработки", err)
 	}

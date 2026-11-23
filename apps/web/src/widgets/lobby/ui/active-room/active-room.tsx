@@ -49,6 +49,10 @@ export const ActiveRoom = () => {
   const storyteller =
     room?.room.mode === 'human_storyteller' && room.storytellerId === session.user.id;
   const showDesk = storyteller && !!game?.grimoire;
+  const playerScene =
+    !showDesk &&
+    game?.players.some((player) => player.id === session.user.id) &&
+    (game.phase !== 'finished' || !!game.winner);
   const phase = game?.phase ?? '';
   const night = ['first_night', 'night'].includes(phase);
   const daylight = [
@@ -76,7 +80,7 @@ export const ActiveRoom = () => {
             id="room-title"
             ref={heading}
             tabIndex={-1}
-            className={`m-0 wrap-anywhere ${showDesk ? 'font-heading text-(length:--text-xl)' : ''}`}
+            className={`m-0 wrap-anywhere ${showDesk ? 'font-heading text-(length:--text-xl)' : playerScene ? 'font-heading text-(length:--text-game-title) leading-(--line-heading)' : ''}`}
           >
             {room?.room.name ?? 'Загружаем комнату…'}
           </Title>
@@ -128,7 +132,7 @@ export const ActiveRoom = () => {
                 userId={session.user.id}
                 view={game}
                 connection={commands}
-                container={sidebar}
+                container={playerScene ? undefined : sidebar}
                 error={error}
               />
             )}
@@ -181,6 +185,16 @@ export const ActiveRoom = () => {
             }
           />
         </div>
+      ) : room && playerScene ? (
+        <GamePanel
+          key={roomId}
+          room={room}
+          userId={session.user.id}
+          view={game}
+          error={error}
+          connection={commands}
+          communication={<GameCommunication playerScene />}
+        />
       ) : room ? (
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8">
           <GamePanel
