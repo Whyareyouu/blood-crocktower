@@ -270,6 +270,59 @@ func TestCandidateSecretVoteMarksOnlyOwnSeat(t *testing.T) {
 			t.Fatal("чужой тайный голос раскрыт")
 		}
 	}
+	expireCandidateWindow(t, s)
+	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	applyOK(t, s, "st", true, Command{Kind: "advance"})
+	for _, viewer := range []struct {
+		id          string
+		storyteller bool
+		secret      bool
+		votes       int
+	}{{"1", false, true, 0}, {"", false, true, 0}, {"st", true, false, 1}} {
+		view := Project(s, viewer.id, viewer.storyteller)
+		last := view.History[len(view.History)-1]
+		if view.Phase != "night" || last.Kind != "ballot" || last.Secret != viewer.secret || last.Number != viewer.votes {
+			t.Fatalf("неверная проекция завершённого тайного голосования: %+v", last)
+		}
+	}
+}
+
+func TestTimedCandidateRoundKeepsTotalsAfterExecution(t *testing.T) {
+	s := candidateFixture(t)
+	nominateCandidate(t, s, "0", "1")
+	nominateCandidate(t, s, "1", "3")
+	attachProgram(s)
+	s.StartProgramTiming(time.Now())
+	if !AdvanceProgramTimer(s, s.Program.Timing.Window.ExpiresAt) {
+		t.Fatal("голосование не началось после обсуждения")
+	}
+	expireCandidateWindow(t, s)
+	for _, votes := range []struct {
+		nominee string
+		voters  []string
+	}{{"1", []string{"0"}}, {"3", []string{"0", "1", "2"}}} {
+		for _, voter := range votes.voters {
+			at := s.CandidateWindow.ExpiresAt.Add(-time.Second)
+			if err := ApplyProgramAt(s, voter, Command{Kind: "vote", TargetID: votes.nominee, Yes: true}, at); err != nil {
+				t.Fatal(err)
+			}
+		}
+		expireCandidateWindow(t, s)
+	}
+
+	view := Project(s, "0", false)
+	if view.Phase != "night" || s.ExecutedID != "3" || s.player("3").Alive || len(view.Nominees) != 0 {
+		t.Fatalf("после голосования не проведена казнь и не началась ночь: фаза %s, казнён %q", view.Phase, s.ExecutedID)
+	}
+	totals := map[string]int{}
+	for _, event := range view.History {
+		if event.Day == view.Day-1 && event.Kind == "ballot" && !event.Secret {
+			totals[event.TargetID] = event.Number
+		}
+	}
+	if len(totals) != 2 || totals["1"] != 1 || totals["3"] != 3 {
+		t.Fatalf("итоги голосования не сохранились ночью: %v", totals)
+	}
 }
 
 func TestCandidateDiscussionWithoutNominees(t *testing.T) {

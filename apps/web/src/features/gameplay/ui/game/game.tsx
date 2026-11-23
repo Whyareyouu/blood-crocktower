@@ -5,7 +5,8 @@ import { Form } from '@shared/ui';
 import { useRoleCatalog } from '@entities/role';
 import type { GameView, RoomView } from '@shared/api';
 import { Button, Select, Text } from '@shared/ui';
-import type { SubmitEvent } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
+import { cn } from '@shared/lib/utils';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ProgramTools } from '../../program-storyteller';
 import { ExpansionContest } from '../expansion-contest/expansion-contest';
@@ -15,6 +16,7 @@ import { PrivateCharacter } from '../private-character';
 import { StartPreparation } from '../start-preparation';
 import { GameResult } from '../game-result';
 import { GameTable } from '../game-table/game-table';
+import { CandidateVote } from '../game-table/candidate-vote';
 import { Nomination } from '../nomination/nomination';
 import { GameNotes } from '../game-notes/game-notes';
 import { PlayerActions } from '../player-actions';
@@ -26,6 +28,7 @@ const GamePanel = ({
   view,
   connection,
   compactWaiting = false,
+  communication,
   error,
 }: {
   room: RoomView;
@@ -33,6 +36,7 @@ const GamePanel = ({
   view: GameView | null | undefined;
   connection: GameCommandConnection;
   compactWaiting?: boolean;
+  communication?: ReactNode;
   error?: string;
 }) => {
   const { roleName } = useRoleCatalog();
@@ -78,6 +82,8 @@ const GamePanel = ({
   );
   const ballot = view.ballot;
   const self = view.self;
+  const voting = { userId, disabled: disabled || !!view.expansionContest, send };
+  const showVoteHud = !!communication && !!view.voteTimer;
 
   const handleExile = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -89,7 +95,10 @@ const GamePanel = ({
   };
 
   return (
-    <section className="grid min-w-0 gap-6" aria-labelledby="game-title">
+    <section
+      className={cn('grid min-w-0 gap-6', communication && 'gap-4')}
+      aria-labelledby="game-title"
+    >
       <div className="sr-only">
         <Title as="h3" variant="subsection" id="game-title" tabIndex={-1}>
           Партия
@@ -117,12 +126,21 @@ const GamePanel = ({
           disabled={disabled}
         />
       )}
-      <GameTable
-        roomId={room.room.id}
-        view={view}
-        showPhase={compactWaiting}
-        voting={{ userId, disabled: disabled || !!view.expansionContest, send }}
-      />
+      <div
+        className={cn(
+          'min-w-0',
+          communication && 'grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+        )}
+      >
+        <GameTable
+          roomId={room.room.id}
+          view={view}
+          showPhase={compactWaiting}
+          scene={!!communication}
+          voting={voting}
+        />
+        {communication}
+      </div>
       {room.room.mode === 'human_storyteller' && self?.nightCall && (
         <div
           className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-card p-4"
@@ -140,23 +158,34 @@ const GamePanel = ({
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Личные действия">
+      <div
+        className={cn('flex flex-wrap items-start gap-3', showVoteHud && 'max-lg:order-first')}
+        role="group"
+        aria-label="Действия игрока"
+      >
         {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
         {playing && <GameNotes />}
         {player && !view.expansionContest && (
           <>
-            <PlayerActions
-              view={view}
-              userId={userId}
-              script={room.room.script}
-              disabled={privateDisabled}
-              error={error}
-              send={send}
-            />
+            {(!showVoteHud || self?.dayAbility || self?.nightAction) && (
+              <PlayerActions
+                view={view}
+                userId={userId}
+                script={room.room.script}
+                disabled={privateDisabled}
+                error={error}
+                send={send}
+              />
+            )}
             <Nomination view={view} userId={userId} disabled={disabled} error={error} send={send} />
           </>
         )}
-        {playing && self && !view.deal && (
+        {showVoteHud && (
+          <div className="w-full sm:ms-auto sm:w-auto" aria-label="Голосование" role="group">
+            <CandidateVote view={view} controls={voting} hud />
+          </div>
+        )}
+        {!communication && playing && self && !view.deal && (
           <Text className="m-0 text-xs text-muted-foreground sm:ms-auto">Роль получена</Text>
         )}
       </div>

@@ -16,6 +16,7 @@ import { gamePhaseLabel, nextPhase } from '../../lib/constants';
 import type { Send } from '../../model/types';
 import { NightResolution } from '../night-resolution';
 import { CandidateRound } from '../game-table/candidate-round';
+import { CandidateVote } from '../game-table/candidate-vote';
 import { RegistrationForm } from '../registration-form';
 
 const stages = [
@@ -119,7 +120,12 @@ export const StorytellerRound = ({
           </Text>
         )}
       </section>
-      {view.voteTimer && <CandidateRound view={view} />}
+      {view.voteTimer && (
+        <>
+          <CandidateRound view={view} />
+          <CandidateVote view={view} />
+        </>
+      )}
       {night && queue.length > 0 && (
         <ol className="m-0 grid list-none gap-1 p-0" aria-label="Закрытая ночная очередь">
           {queue.map((step, index) => {

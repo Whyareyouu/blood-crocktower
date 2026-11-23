@@ -30,6 +30,7 @@ func (s *State) expansionProjectSecretBallot(v *View, userID string) {
 			}
 			if e.Kind == "ballot" {
 				e.Number = 0
+				e.Secret = true
 			}
 		}
 		kept = append(kept, e)

@@ -514,6 +514,7 @@ type GamePublicEvent struct {
 	Text     *string `json:"text,omitempty"`
 	Yes      *bool   `json:"yes,omitempty"`
 	Number   *int    `json:"number,omitempty"`
+	Secret   *bool   `json:"secret,omitempty"`
 }
 
 type GameBallot struct {

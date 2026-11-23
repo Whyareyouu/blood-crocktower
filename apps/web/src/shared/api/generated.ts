@@ -421,6 +421,7 @@ export interface GamePublicEvent {
   text?: string;
   yes?: boolean;
   number?: number;
+  secret?: boolean;
 }
 
 export interface GameBallot {

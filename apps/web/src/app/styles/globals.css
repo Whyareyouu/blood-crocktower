@@ -129,6 +129,7 @@
   --text-md: 1rem;
   --text-lead: 1.0625rem;
   --text-management-title: 1.25rem;
+  --text-game-title: clamp(1.625rem, 3.3vw, 2.5rem);
   --text-lg: 1.5rem;
   --text-xl: clamp(2rem, 5vw, 3.5rem);
   --line-body: 1.6;
