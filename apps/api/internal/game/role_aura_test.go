@@ -20,6 +20,7 @@ func TestRoleAuraUsesOnlyShownRoleType(t *testing.T) {
 		{"imp", "imp", "evil", "evil", "#8341b4"},
 		{"barista", "barista", "good", "good", "#b98a42"},
 		{"barista", "barista", "evil", "evil", "#b98a42"},
+		{"empath", "duchess", "good", "good", "#53b6ad"},
 		{"empath", "", "good", "good", ""},
 		{"empath", "unknown", "good", "good", ""},
 	} {

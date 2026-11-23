@@ -1,9 +1,9 @@
 import { LockKeyhole, TowerControl } from 'lucide-react';
-import { useEffect } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import { alignmentName, teams, useRoleCatalog } from '@entities/role';
 import type { GameSelf } from '@shared/api';
 import { Badge, Text, Title } from '@shared/ui';
-import { useRoleAura } from '../../model/use-role-aura';
+import { validAuraColor } from '../../lib/role-aura';
 import medallions from './medallions.png';
 import styles from './role-reveal.module.css';
 
@@ -23,27 +23,33 @@ export const RoleReveal = ({
   onRevealEnd?: () => void;
 }) => {
   const { roleDescription, roleName, allRoles } = useRoleCatalog();
-  const { stageRef, cardRef, canvasRef, hasAura } = useRoleAura(self.auraColor, withoutMotion);
+  const cardRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (focusOnMount) cardRef.current?.focus({ preventScroll: true });
   }, [cardRef, focusOnMount]);
 
+  const auraColor = validAuraColor(self.auraColor);
   const role = allRoles.find((item) => item.id === self.role);
   const team = role && teams[role.team];
   const artwork = self.role === 'imp' || self.role === 'ravenkeeper';
 
   return (
     <div
-      ref={stageRef}
       className={styles.stage}
       data-entering={entering}
       data-still={withoutMotion}
       data-compact={compact}
       onAnimationEnd={onRevealEnd}
     >
-      {hasAura && <canvas ref={canvasRef} className={styles.aura} aria-hidden="true" />}
-      <article ref={cardRef} className={styles.card} aria-label="Личная карта" tabIndex={-1}>
+      <article
+        ref={cardRef}
+        className={styles.card}
+        data-aura={!!auraColor}
+        style={auraColor ? ({ '--role-aura-color': auraColor } as CSSProperties) : undefined}
+        aria-label="Личная карта"
+        tabIndex={-1}
+      >
         <div
           className={styles.seal}
           data-artwork={artwork ? self.role : undefined}

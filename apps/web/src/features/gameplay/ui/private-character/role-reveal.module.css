@@ -1,26 +1,13 @@
 .stage {
   --aura-gutter: var(--role-aura-gutter);
 
-  position: relative;
-  isolation: isolate;
   width: min(100%, calc(var(--role-card-width) + var(--aura-gutter) * 2));
   margin-inline: auto;
   padding: var(--space-2xl) var(--aura-gutter);
-  overflow: clip;
-  contain: paint;
-}
-
-.aura {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: -1;
 }
 
 .stage[data-compact='true'] {
-  padding-block: var(--space-3);
+  padding-block: var(--space-md);
 }
 
 .stage[data-compact='true'] .seal {
@@ -39,6 +26,14 @@
   color: var(--paper-ink);
   text-align: center;
   box-shadow: var(--shadow-dialog);
+}
+
+.card[data-aura='true'] {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--role-aura-color) 68%, var(--paper-highlight)),
+    0 0 8px 2px var(--role-aura-color),
+    0 0 24px 5px color-mix(in srgb, var(--role-aura-color) 78%, transparent),
+    0 0 44px 10px color-mix(in srgb, var(--role-aura-color) 36%, transparent);
 }
 
 .badge {

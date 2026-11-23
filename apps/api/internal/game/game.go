@@ -885,6 +885,8 @@ func shownRoleAura(shownRole string) string {
 		return "#8341b4"
 	case "traveller":
 		return "#b98a42"
+	case "fabled":
+		return "#53b6ad"
 	default:
 		return ""
 	}
