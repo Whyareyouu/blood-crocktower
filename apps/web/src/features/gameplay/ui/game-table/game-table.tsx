@@ -23,6 +23,7 @@ import { gamePhaseLabel } from '../../lib/constants';
 import { useDeadlineClock } from '../../program-storyteller';
 import { CandidateRound } from './candidate-round';
 import { CandidateVote, type CandidateVoteControls } from './candidate-vote';
+import tableStyles from './game-table.module.css';
 import { seatColor } from './seat-color';
 import { VoteResults } from './vote-results';
 import styles from './night-turn-ring.module.css';
@@ -73,9 +74,11 @@ const GameSeat = ({
   const [open, setOpen] = useClientState(false);
 
   const angle = (player.seat / Math.max(count, 1)) * Math.PI * 2 - Math.PI / 2;
+  const radiusX = scene ? 50 : 36;
+  const radiusY = scene ? 50 : 40.5;
   const position = {
-    '--seat-x': `${50 + 36 * Math.cos(angle)}%`,
-    '--seat-y': `${50 + 40.5 * Math.sin(angle)}%`,
+    '--seat-x': `${50 + radiusX * Math.cos(angle)}%`,
+    '--seat-y': `${50 + radiusY * Math.sin(angle)}%`,
   } as CSSProperties;
   const avatarUrl = roomPlayerAvatarUrl(roomId, player.id);
   const inactive = !player.alive || player.exiled;
@@ -99,7 +102,7 @@ const GameSeat = ({
         'min-w-0 text-center',
         count <= 12 &&
           (scene
-            ? '@min-[33rem]:absolute @min-[33rem]:left-(--seat-x) @min-[33rem]:top-(--seat-y) @min-[33rem]:w-24 @min-[33rem]:-translate-x-1/2 @min-[33rem]:-translate-y-1/2'
+            ? tableStyles.circleSeat
             : '@min-[40rem]:absolute @min-[40rem]:left-(--seat-x) @min-[40rem]:top-(--seat-y) @min-[40rem]:w-26 @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2'),
       )}
     >
@@ -118,7 +121,7 @@ const GameSeat = ({
             className={cn(
               'relative grid place-items-center',
               scene
-                ? 'size-10 @min-[33rem]:size-13 @min-[43rem]:size-16'
+                ? ['size-10 @min-[33rem]:size-13 @min-[43rem]:size-16', tableStyles.portrait]
                 : 'size-13 @min-[40rem]:size-(--seat-portrait-size)',
             )}
             aria-hidden="true"
@@ -249,7 +252,7 @@ export const GameTable = ({
       className={cn(
         '@container relative min-w-0',
         scene &&
-          'rounded-xl border border-(--border) bg-[radial-gradient(ellipse_at_center,var(--surface-selected),var(--surface)_75%)] px-3 py-4 sm:px-5',
+          'rounded-xl border border-(--border) bg-[radial-gradient(circle_at_center,var(--surface-selected),var(--surface)_75%)] px-3 py-4 sm:px-5',
       )}
       aria-label="Городская площадь"
       data-game-scene={scene || undefined}
@@ -257,13 +260,7 @@ export const GameTable = ({
       <div
         className={cn(
           'relative grid gap-4',
-          ring &&
-            (scene
-              ? 'mx-auto w-full max-w-196 @min-[33rem]:min-h-112 @min-[43rem]:min-h-(--game-field-height)'
-              : '@min-[40rem]:min-h-154'),
-          scene &&
-            ring &&
-            "before:pointer-events-none @min-[33rem]:before:absolute @min-[33rem]:before:inset-x-[14%] @min-[33rem]:before:inset-y-[14%] @min-[33rem]:before:rounded-[50%] @min-[33rem]:before:border @min-[33rem]:before:border-link/25 @min-[33rem]:before:content-['']",
+          ring && (scene ? tableStyles.circleLayout : '@min-[40rem]:min-h-154'),
         )}
       >
         <div
@@ -298,7 +295,7 @@ export const GameTable = ({
             'grid gap-3 border-input p-3 sm:p-4',
             ring &&
               (scene
-                ? '@min-[33rem]:absolute @min-[33rem]:left-1/2 @min-[33rem]:top-1/2 @min-[33rem]:w-[min(20rem,46%)] @min-[33rem]:-translate-x-1/2 @min-[33rem]:-translate-y-1/2'
+                ? tableStyles.circleCenter
                 : '@min-[40rem]:absolute @min-[40rem]:left-1/2 @min-[40rem]:top-1/2 @min-[40rem]:w-[min(20rem,43%)] @min-[40rem]:-translate-x-1/2 @min-[40rem]:-translate-y-1/2'),
             scene && 'border-(--border)',
           )}
@@ -348,7 +345,7 @@ export const GameTable = ({
             className={cn(
               'm-0 grid list-none grid-cols-3 gap-2 p-0 @min-[24rem]:grid-cols-4',
               scene && 'grid-cols-4 gap-1 @min-[20rem]:grid-cols-5',
-              ring && (scene ? '@min-[33rem]:block' : '@min-[40rem]:block'),
+              ring && (scene ? tableStyles.seatCircle : '@min-[40rem]:block'),
             )}
             aria-label="Участники по местам"
           >

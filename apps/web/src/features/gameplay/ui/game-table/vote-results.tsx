@@ -28,7 +28,7 @@ export const VoteResults = ({ view, resultDay }: { view: GameView; resultDay: nu
         <Text className="m-0 text-xs text-muted-foreground">День {resultDay}</Text>
       </div>
       <ol
-        className="m-0 grid max-h-40 min-w-0 list-none gap-1 overflow-y-auto overscroll-contain p-1"
+        className="m-0 grid max-h-[var(--candidate-list-max-height,10rem)] min-w-0 list-none gap-1 overflow-y-auto overscroll-contain p-1"
         aria-label="Голоса по кандидатам"
         tabIndex={ballots.length > 3 ? 0 : undefined}
       >

@@ -1,0 +1,72 @@
+@container (width >= 33rem) {
+  .circleLayout {
+    --table-width: min(100cqw, 49rem);
+    --table-height: 34rem;
+    --table-inset: 7.5rem;
+    --table-diameter: min(
+      calc(var(--table-width) * 0.76),
+      calc(var(--table-height) - var(--table-inset))
+    );
+    --table-center-y: calc(50% - 1rem);
+    --scene-portrait-size: 3.25rem;
+
+    width: var(--table-width);
+    min-height: var(--table-height);
+    margin-inline: auto;
+  }
+
+  .seatCircle,
+  .circleCenter {
+    position: absolute;
+    top: var(--table-center-y);
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  .seatCircle {
+    display: block;
+    width: var(--table-diameter);
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .seatCircle::before {
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+    border-radius: 50%;
+    content: '';
+  }
+
+  .circleCenter {
+    --candidate-list-max-height: clamp(5rem, calc(var(--table-diameter) * 0.43 - 5.5rem), 10rem);
+
+    width: min(20rem, calc(var(--table-diameter) * 0.62));
+  }
+
+  .circleSeat {
+    position: absolute;
+    top: var(--seat-y);
+    left: var(--seat-x);
+    width: 6rem;
+    /* Совмещаем с контуром центр аватара с учётом отступа и рамки кнопки. */
+    translate: -50% calc(-0.5rem - 1px - var(--scene-portrait-size) / 2);
+    pointer-events: auto;
+  }
+
+  .circleSeat .portrait {
+    width: var(--scene-portrait-size);
+    height: var(--scene-portrait-size);
+    border-radius: 50%;
+    background-color: var(--surface);
+  }
+}
+
+@container (width >= 43rem) {
+  .circleLayout {
+    --table-height: max(35rem, var(--game-field-height));
+    --table-inset: 9rem;
+    --table-center-y: calc(50% - 1.25rem);
+    --scene-portrait-size: 4rem;
+  }
+}

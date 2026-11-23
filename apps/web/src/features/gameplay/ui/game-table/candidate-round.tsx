@@ -38,7 +38,7 @@ export const CandidateRound = ({ view }: { view: GameView }) => {
       </div>
       <ol
         ref={list}
-        className="relative m-0 grid max-h-40 min-w-0 list-none gap-1 overflow-y-auto overscroll-contain p-1"
+        className="relative m-0 grid max-h-[var(--candidate-list-max-height,10rem)] min-w-0 list-none gap-1 overflow-y-auto overscroll-contain p-1"
         aria-label="Номинанты по местам"
         tabIndex={candidates.length > 3 ? 0 : undefined}
       >

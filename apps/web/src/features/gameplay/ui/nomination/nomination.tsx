@@ -62,6 +62,7 @@ export const Nomination = ({
 
   const canTarget = (player: GamePublicPlayer) =>
     !nominated.has(player.id) && !player.exiled && !player.travelerRole;
+
   const paused = view.recoveryPaused || view.storytellerPaused || view.arbitration?.paused;
 
   const reason = view.winner
