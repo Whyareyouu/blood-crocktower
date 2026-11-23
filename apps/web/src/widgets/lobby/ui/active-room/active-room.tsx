@@ -49,6 +49,14 @@ export const ActiveRoom = () => {
   const storyteller =
     room?.room.mode === 'human_storyteller' && room.storytellerId === session.user.id;
   const showDesk = storyteller && !!game?.grimoire;
+  const programTimer = game?.winner ? undefined : game?.arbitration?.timer;
+  const storytellerTimer = !showDesk && game?.storytellerTimer;
+  const phaseDetail =
+    programTimer?.kind === 'discussion'
+      ? 'Обсуждение'
+      : programTimer?.kind === 'night_turn'
+        ? 'Ваш ход'
+        : undefined;
   const playerScene =
     !showDesk &&
     game?.players.some((player) => player.id === session.user.id) &&
@@ -72,7 +80,7 @@ export const ActiveRoom = () => {
       aria-labelledby="room-title"
       aria-busy={!room}
     >
-      <header className="grid grid-cols-1 items-center gap-x-4 gap-y-3 border-b border-(--border) pb-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-(--border) pb-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="min-w-0">
           <Title
             as="h2"
@@ -100,68 +108,68 @@ export const ActiveRoom = () => {
             </Text>
           )}
         </div>
-        {game?.arbitration?.timer && (
-          <div className="justify-self-center lg:col-start-2 lg:row-start-1">
-            <ProgramClock
-              view={game}
-              compact
-              discussionVote={{ roomId, userId: session.user.id, connection: commands }}
-            />
-          </div>
-        )}
-        {!showDesk && game?.storytellerTimer && (
-          <div className="justify-self-center lg:col-start-2 lg:row-start-1">
-            <StorytellerClock timer={game.storytellerTimer} />
-          </div>
-        )}
-        <div className="flex min-w-0 flex-wrap items-center gap-3 lg:col-start-3 lg:row-start-1">
-          {game && (
+        {game && (
+          <div className="col-span-2 row-start-2 flex w-fit max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-(--border) bg-card p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-self-center">
             <Text
-              className="m-0 flex min-w-0 flex-[1_1_10rem] items-center gap-2 text-base"
+              className="m-0 flex min-h-11 min-w-0 items-center gap-2 px-2 text-sm"
               role="status"
             >
-              {night && <Moon className="size-5 shrink-0 text-link" aria-hidden="true" />}
-              {daylight && <Sun className="size-5 shrink-0 text-link" aria-hidden="true" />}
+              {night && <Moon className="size-4 shrink-0 text-link" aria-hidden="true" />}
+              {daylight && <Sun className="size-4 shrink-0 text-link" aria-hidden="true" />}
               <span>
                 {gamePhaseLabel(phase, game.day)}
-                {paused && ' · На паузе'}
+                {phaseDetail && <span className="text-muted-foreground"> · {phaseDetail}</span>}
+                {paused && !programTimer && !storytellerTimer && ' · На паузе'}
               </span>
             </Text>
-          )}
-          <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
-            {room && game && (!showDesk || room.canSkipDevPhases) && (
-              <GameManagement
-                key={roomId}
-                room={room}
-                userId={session.user.id}
+            {programTimer ? (
+              <ProgramClock
                 view={game}
-                connection={commands}
-                container={playerScene ? undefined : sidebar}
-                error={error}
+                compact
+                discussionVote={{ roomId, userId: session.user.id, connection: commands }}
               />
-            )}
-            {online ? (
-              <div
-                className="grid size-11 place-items-center rounded-lg border border-input"
-                role="status"
-                title={connection}
-              >
-                <Wifi className="size-4" aria-hidden="true" />
-                <span className="sr-only">{connection}</span>
-              </div>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                title={connection}
-                aria-label={`${connection}. Повторить подключение`}
-                onClick={handleReconnect}
-              >
-                <WifiOff className="size-4!" aria-hidden="true" />
-              </Button>
+              storytellerTimer && (
+                <div className="px-2">
+                  <StorytellerClock timer={storytellerTimer} />
+                </div>
+              )
             )}
           </div>
+        )}
+        <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 lg:col-start-3">
+          {room && game && (!showDesk || room.canSkipDevPhases) && (
+            <GameManagement
+              key={roomId}
+              room={room}
+              userId={session.user.id}
+              view={game}
+              connection={commands}
+              container={playerScene ? undefined : sidebar}
+              error={error}
+            />
+          )}
+          {online ? (
+            <div
+              className="grid size-11 place-items-center rounded-lg border border-input"
+              role="status"
+              title={connection}
+            >
+              <Wifi className="size-4" aria-hidden="true" />
+              <span className="sr-only">{connection}</span>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              title={connection}
+              aria-label={`${connection}. Повторить подключение`}
+              onClick={handleReconnect}
+            >
+              <WifiOff className="size-4!" aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </header>
       {game?.manualRulings && !showDesk && (

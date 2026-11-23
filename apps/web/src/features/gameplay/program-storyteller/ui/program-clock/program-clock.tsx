@@ -33,6 +33,7 @@ export const ProgramClock = ({
   const showDiscussionVote =
     timer.kind === 'discussion' && view.phase === 'day' && voter && !voter.exiled;
   const threshold = arbitration?.endDayThreshold;
+  const tally = `${arbitration?.endDayVotes ?? 0} из ${threshold ?? 0}`;
   const voted = !!arbitration?.endDayVoted;
   const commands =
     discussionVote && bindGameCommands(discussionVote.roomId, view, discussionVote.connection);
@@ -43,35 +44,55 @@ export const ProgramClock = ({
     <div
       className={
         compact
-          ? 'grid justify-items-center text-center'
+          ? 'flex min-w-0 flex-wrap items-center justify-center gap-2'
           : 'flex flex-wrap items-center gap-x-4 gap-y-2'
       }
     >
-      <Text className={compact ? 'm-0 text-xs text-muted-foreground' : 'm-0'} role="status">
-        {compact && timer.kind === 'discussion' ? 'Обсуждение' : label}
-      </Text>
-      <Text className="m-0 tabular-nums" role="timer" aria-label={label}>
+      {!compact && (
+        <Text className="m-0" role="status">
+          {label}
+        </Text>
+      )}
+      <Text
+        className={
+          compact
+            ? 'm-0 px-2 font-semibold whitespace-nowrap text-link tabular-nums'
+            : 'm-0 tabular-nums'
+        }
+        role="timer"
+        aria-label={label}
+      >
         {running ? clock : 'На паузе'}
       </Text>
       {showDiscussionVote && threshold !== undefined && (
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-          <Text className="m-0 text-xs text-muted-foreground" role="status">
-            За завершение · {arbitration?.endDayVotes ?? 0} из {threshold}
+        <>
+          <Text
+            className={voter.alive && commands ? 'sr-only' : 'm-0 text-xs text-muted-foreground'}
+            role="status"
+          >
+            За завершение · {tally}
           </Text>
           {voter.alive && commands && (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
+              size="sm"
               className="text-sm"
               disabled={
                 commands.playDisabled || !running || remaining === 0 || !!view.expansionContest
               }
               onClick={handleVote}
             >
-              {voted ? 'Отозвать голос' : 'Голосовать за завершение'}
+              {voted ? 'Отозвать голос' : 'Голос за завершение'}
+              <span
+                className="shrink-0 border-s border-(--border-strong) ps-2 text-xs tabular-nums"
+                aria-hidden="true"
+              >
+                {tally}
+              </span>
             </Button>
           )}
-        </div>
+        </>
       )}
     </div>
   );
