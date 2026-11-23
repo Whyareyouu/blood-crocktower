@@ -59,7 +59,7 @@ export const ModeratorControls = ({
 
   return (
     <div className="grid gap-6">
-      {!arbitration.paused && (
+      {!arbitration.paused && view.phase !== 'role_deal' && (
         <section className="grid gap-4 border-t border-(--border) pt-6">
           <Text className="m-0 text-xs text-muted-foreground">Следующий шаг</Text>
           <Title as="h4" variant="subtitle" className="m-0 font-sans text-base">
@@ -92,7 +92,7 @@ export const ModeratorControls = ({
       )}
       {waitingForVote ? (
         <Text className="m-0 text-sm text-muted-foreground" role="status">
-          Идёт голосование об исправлении. Дождитесь результата.
+          Идёт голосование. Дождитесь результата.
         </Text>
       ) : arbitration.paused ? (
         <>
@@ -115,7 +115,7 @@ export const ModeratorControls = ({
         </>
       ) : (
         <Button type="button" variant="outline" disabled={disabled} onClick={handlePause}>
-          Техническая пауза
+          Поставить на паузу
         </Button>
       )}
     </div>

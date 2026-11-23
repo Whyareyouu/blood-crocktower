@@ -18,6 +18,7 @@ import (
 
 type socketOwner struct {
 	hash, userID string
+	roomID       string
 	events       chan struct{}
 }
 type socketHub struct {
@@ -42,7 +43,7 @@ func (h *socketHub) add(c *websocket.Conn, id auth.Identity) bool {
 	if h.closing || count >= 4 || len(h.connections) >= 256 {
 		return false
 	}
-	h.connections[c] = socketOwner{id.TokenHash, id.User.Id, make(chan struct{}, 1)}
+	h.connections[c] = socketOwner{hash: id.TokenHash, userID: id.User.Id, events: make(chan struct{}, 1)}
 	h.active.Add(1)
 	return true
 }
@@ -79,6 +80,39 @@ func (h *socketHub) connected(userID string) bool {
 		}
 	}
 	return false
+}
+
+func (h *socketHub) setRoom(c *websocket.Conn, roomID string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if owner, ok := h.connections[c]; ok {
+		owner.roomID = roomID
+		h.connections[c] = owner
+	}
+}
+
+func (h *socketHub) roomPlayers(roomID string) []string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	var players []string
+	for _, owner := range h.connections {
+		if owner.roomID == roomID {
+			players = append(players, owner.userID)
+		}
+	}
+	return players
+}
+
+func (h *socketHub) subscribedRooms() map[string]bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	rooms := map[string]bool{}
+	for _, owner := range h.connections {
+		if owner.roomID != "" {
+			rooms[owner.roomID] = true
+		}
+	}
+	return rooms
 }
 func (h *socketHub) revoke(hash string) {
 	h.mu.Lock()
@@ -269,6 +303,7 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 				case "rooms.subscribe":
 					permissionErr = nil
 					views.roomID = ""
+					s.sockets.setRoom(c, "")
 					views.conversationID = ""
 					views.rooms = true
 					delete(views.cache, "rooms")
@@ -276,6 +311,7 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 					permissionErr = s.options.Access.Room(commandCtx, identity.User.Id, message.Payload.RoomID, access.Participate)
 					if permissionErr == nil {
 						views.roomID = message.Payload.RoomID
+						s.sockets.setRoom(c, views.roomID)
 						views.conversationID = ""
 						delete(views.cache, "room")
 						delete(views.cache, "messages")
@@ -291,7 +327,7 @@ func (s *server) websocket(w http.ResponseWriter, r *http.Request) {
 				case "room.ready":
 					permissionErr = s.options.Access.Ready(commandCtx, identity.User.Id, message.Payload.RoomID, message.Payload.Ready)
 				case "game.command":
-					_, permissionErr = s.options.Access.GameCommand(commandCtx, identity.User.Id, message.Payload.RoomID, message.RequestID, message.Payload.Command)
+					_, permissionErr = s.gameCommand(commandCtx, identity.User.Id, message.Payload.RoomID, message.RequestID, message.Payload.Command)
 					if message.Payload.Command.Kind == "proposal_vote" {
 						// A rejected late vote may have committed the timeout.
 						s.sockets.changed()

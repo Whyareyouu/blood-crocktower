@@ -14,6 +14,7 @@ import (
 // It binds approval to the exact unprocessed step or public action.
 type Correction struct {
 	ProposalID string        `json:"proposalId"`
+	ProposerID string        `json:"proposerId,omitempty"`
 	Phase      string        `json:"phase"`
 	Day        int           `json:"day"`
 	NightIndex int           `json:"nightIndex"`
@@ -37,10 +38,14 @@ func (s *State) activeProposal() *Proposal {
 func (s *State) proposeCorrection(id string, c Command, now time.Time) error {
 	p := s.Program
 	text, reason := strings.TrimSpace(c.Text), strings.TrimSpace(c.Reason)
+	if c.Ability == "end_game" {
+		text = "Предложено завершить партию."
+	}
 	if s.Winner != "" || s.activeProposal() != nil || text == "" || reason == "" || len(p.Proposals) >= 100 || len(reason) > 8000 || utf8.RuneCountInString(reason) > 2000 {
 		return ErrInvalid
 	}
 	switch c.Ability {
+	case "end_game":
 	case "review", "rule_amendment":
 		// A public clarification annotates the record, never overrides abilities
 		// or evaluates hidden facts supplied in free text.
@@ -57,19 +62,29 @@ func (s *State) proposeCorrection(id string, c Command, now time.Time) error {
 	}
 	q := Proposal{ID: rand.Text(), Kind: c.Ability, Text: text, Reason: reason, Status: "pending", Eligible: []string{}, Votes: map[string]bool{}, StartedAt: now.UTC().Format(time.RFC3339Nano), ExpiresAt: now.Add(time.Minute).UTC().Format(time.RFC3339Nano)}
 	for _, player := range s.Players {
-		if player.ID != p.ModeratorID && player.Role != "" && player.PublicAlive && !player.Exiled {
+		eligible := player.PublicAlive
+		if q.Kind == "end_game" {
+			eligible = slices.Contains(c.Present, player.ID)
+		}
+		if player.ID != id && player.Role != "" && eligible && !player.Exiled {
 			q.Eligible = append(q.Eligible, player.ID)
 		}
 	}
 	q.Threshold = (len(q.Eligible) + 1) / 2
+	if q.Kind == "end_game" {
+		q.Threshold = len(q.Eligible)/2 + 1
+	}
 	var pending *PublicAction
 	if s.Pending != nil {
 		copy := *s.Pending
 		pending = &copy
 	}
-	p.Correction = &Correction{ProposalID: q.ID, Phase: s.Phase, Day: s.Day, NightIndex: s.NightIndex, Pending: pending, WasPaused: p.Paused}
+	p.Correction = &Correction{ProposalID: q.ID, ProposerID: id, Phase: s.Phase, Day: s.Day, NightIndex: s.NightIndex, Pending: pending, WasPaused: p.Paused}
 	p.Paused = true
 	p.Proposals = append(p.Proposals, q)
+	if q.Kind == "end_game" {
+		text += " Причина: " + reason
+	}
 	s.event("correction_proposed", id, "", text)
 	if len(q.Eligible) == 0 {
 		s.finishCorrection(&p.Proposals[len(p.Proposals)-1], "rejected", "Нет допущенных голосующих.")
@@ -79,7 +94,7 @@ func (s *State) proposeCorrection(id string, c Command, now time.Time) error {
 
 func (s *State) voteCorrection(id string, c Command, now time.Time) error {
 	q := s.activeProposal()
-	if q == nil || c.ProposalID != q.ID || id == s.Program.ModeratorID || !slices.Contains(q.Eligible, id) {
+	if q == nil || c.ProposalID != q.ID || !slices.Contains(q.Eligible, id) {
 		return ErrDenied
 	}
 	deadline, err := time.Parse(time.RFC3339Nano, q.ExpiresAt)
@@ -130,11 +145,17 @@ func (s *State) applyCorrection(q *Proposal) error {
 	// Close voting before reusing the existing command policy.
 	kind := q.Kind
 	message := "Предложение принято. Исправление применено."
-	if kind == "retry" {
+	switch kind {
+	case "retry":
 		message = "Предложение принято. Повтор шага разрешён."
+	case "end_game":
+		message = "Партия прервана по решению стола."
 	}
 	s.finishCorrection(q, "accepted", message)
 	switch kind {
+	case "end_game":
+		s.InterruptedReason = q.Reason
+		s.finishWithoutWinner()
 	case "review", "rule_amendment":
 		s.event("correction", p.ModeratorID, "", q.Text)
 	case "cancel":
@@ -157,11 +178,15 @@ func (s *State) applyCorrection(q *Proposal) error {
 func (s *State) finishCorrection(q *Proposal, status, text string) {
 	p := s.Program
 	q.Status = status
+	actor := p.ModeratorID
 	if p.Correction != nil {
 		p.Paused = p.Correction.WasPaused || p.Unresolved
+		if p.Correction.ProposerID != "" {
+			actor = p.Correction.ProposerID
+		}
 	}
 	p.Correction = nil
-	s.event("correction_"+status, p.ModeratorID, "", text)
+	s.event("correction_"+status, actor, "", text)
 }
 
 // ExpireCorrection is called under the same room transaction as player commands.
@@ -181,5 +206,6 @@ func ExpireCorrection(s *State, now time.Time) bool {
 	s.finishCorrection(q, "rejected", "За 60 секунд порог голосов не достигнут.")
 	s.syncProgramWindow(now)
 	s.syncCandidateWindow(now)
+	s.expansionPauseContest(s.RecoveryPaused || s.Program.Paused, now)
 	return true
 }

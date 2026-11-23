@@ -466,28 +466,29 @@ type GamePlayer struct {
 }
 
 type GameCommand struct {
-	Kind         string             `json:"kind"`
-	Ruling       *StorytellerRuling `json:"ruling,omitempty"`
-	CallID       *string            `json:"callId,omitempty"`
-	PlayerID     *string            `json:"playerId,omitempty"`
-	TargetID     *string            `json:"targetId,omitempty"`
-	SuccessorID  *string            `json:"successorId,omitempty"`
-	Targets      *[]string          `json:"targets,omitempty"`
-	Role         *string            `json:"role,omitempty"`
-	Number       *int               `json:"number,omitempty"`
-	Yes          *bool              `json:"yes,omitempty"`
-	Text         *string            `json:"text,omitempty"`
-	Registration *map[string]string `json:"registration,omitempty"`
-	Assignments  *[]GameAssignment  `json:"assignments,omitempty"`
-	RoleChoices  *[]string          `json:"roleChoices,omitempty"`
-	Bluffs       *[]string          `json:"bluffs,omitempty"`
-	RedHerring   *string            `json:"redHerring,omitempty"`
-	Ability      *string            `json:"ability,omitempty"`
-	Statements   *[]GameStatement   `json:"statements,omitempty"`
-	QuestionID   *string            `json:"questionId,omitempty"`
-	QuestionRole *string            `json:"questionRole,omitempty"`
-	ProposalID   *string            `json:"proposalId,omitempty"`
-	Reason       *string            `json:"reason,omitempty"`
+	Kind         string                `json:"kind"`
+	Ruling       *StorytellerRuling    `json:"ruling,omitempty"`
+	Durations    *GameProgramDurations `json:"durations,omitempty"`
+	CallID       *string               `json:"callId,omitempty"`
+	PlayerID     *string               `json:"playerId,omitempty"`
+	TargetID     *string               `json:"targetId,omitempty"`
+	SuccessorID  *string               `json:"successorId,omitempty"`
+	Targets      *[]string             `json:"targets,omitempty"`
+	Role         *string               `json:"role,omitempty"`
+	Number       *int                  `json:"number,omitempty"`
+	Yes          *bool                 `json:"yes,omitempty"`
+	Text         *string               `json:"text,omitempty"`
+	Registration *map[string]string    `json:"registration,omitempty"`
+	Assignments  *[]GameAssignment     `json:"assignments,omitempty"`
+	RoleChoices  *[]string             `json:"roleChoices,omitempty"`
+	Bluffs       *[]string             `json:"bluffs,omitempty"`
+	RedHerring   *string               `json:"redHerring,omitempty"`
+	Ability      *string               `json:"ability,omitempty"`
+	Statements   *[]GameStatement      `json:"statements,omitempty"`
+	QuestionID   *string               `json:"questionId,omitempty"`
+	QuestionRole *string               `json:"questionRole,omitempty"`
+	ProposalID   *string               `json:"proposalId,omitempty"`
+	Reason       *string               `json:"reason,omitempty"`
 }
 
 type GameNightStep struct {
@@ -657,6 +658,7 @@ type GameView struct {
 	SecretVoting      *bool                 `json:"secretVoting,omitempty"`
 	ExpansionContest  *GameExpansionContest `json:"expansionContest,omitempty"`
 	Result            *GameResult           `json:"result,omitempty"`
+	InterruptedReason *string               `json:"interruptedReason,omitempty"`
 	RecoveryPaused    *bool                 `json:"recoveryPaused,omitempty"`
 	NightTurnSeat     *int                  `json:"nightTurnSeat,omitempty"`
 	Phase             string                `json:"phase"`
@@ -836,23 +838,29 @@ type GameProposal struct {
 	ExpiresAt *string          `json:"expiresAt,omitempty"`
 }
 
+type GameProgramDurations struct {
+	DiscussionMinutes int `json:"discussionMinutes"`
+	NightTurnSeconds  int `json:"nightTurnSeconds"`
+}
+
 type GameArbitration struct {
-	Paused          bool            `json:"paused"`
-	Moderator       bool            `json:"moderator"`
-	ResumeAllowed   *bool           `json:"resumeAllowed,omitempty"`
-	Ready           bool            `json:"ready"`
-	Message         string          `json:"message"`
-	Proposals       []GameProposal  `json:"proposals"`
-	Orders          []GameCommand   `json:"orders"`
-	Consents        map[string]bool `json:"consents"`
-	Note            *string         `json:"note,omitempty"`
-	ServerTime      *string         `json:"serverTime,omitempty"`
-	Timed           *bool           `json:"timed,omitempty"`
-	NightInputOpen  *bool           `json:"nightInputOpen,omitempty"`
-	Timer           *GamePhaseTimer `json:"timer,omitempty"`
-	EndDayVotes     *int            `json:"endDayVotes,omitempty"`
-	EndDayThreshold *int            `json:"endDayThreshold,omitempty"`
-	EndDayVoted     *bool           `json:"endDayVoted,omitempty"`
+	Paused          bool                  `json:"paused"`
+	Moderator       bool                  `json:"moderator"`
+	ResumeAllowed   *bool                 `json:"resumeAllowed,omitempty"`
+	Ready           bool                  `json:"ready"`
+	Message         string                `json:"message"`
+	Proposals       []GameProposal        `json:"proposals"`
+	Orders          []GameCommand         `json:"orders"`
+	Consents        map[string]bool       `json:"consents"`
+	Note            *string               `json:"note,omitempty"`
+	ServerTime      *string               `json:"serverTime,omitempty"`
+	Timed           *bool                 `json:"timed,omitempty"`
+	Durations       *GameProgramDurations `json:"durations,omitempty"`
+	NightInputOpen  *bool                 `json:"nightInputOpen,omitempty"`
+	Timer           *GamePhaseTimer       `json:"timer,omitempty"`
+	EndDayVotes     *int                  `json:"endDayVotes,omitempty"`
+	EndDayThreshold *int                  `json:"endDayThreshold,omitempty"`
+	EndDayVoted     *bool                 `json:"endDayVoted,omitempty"`
 }
 
 type CatalogNight struct {

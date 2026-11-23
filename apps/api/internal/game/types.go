@@ -33,6 +33,8 @@ type Player struct {
 	SlayerUsed  bool   `json:"slayerUsed"`
 }
 type Command struct {
+	Present      []string           `json:"-"`
+	Durations    *ProgramDurations  `json:"durations,omitempty"`
 	CallID       string             `json:"callId,omitempty"`
 	Ruling       *StorytellerRuling `json:"ruling,omitempty"`
 	ProposalID   string             `json:"proposalId,omitempty"`
@@ -94,6 +96,7 @@ type Ballot struct {
 	Threshold   int             `json:"threshold"`
 }
 type State struct {
+	InterruptedReason       string            `json:"interruptedReason,omitempty"`
 	Storyteller             *StorytellerState `json:"storyteller,omitempty"`
 	independentAbilityOwner string
 	fictionalAbilityOwner   string
@@ -186,6 +189,7 @@ type RevealedPlayer struct {
 }
 
 type View struct {
+	InterruptedReason string                `json:"interruptedReason,omitempty"`
 	StorytellerPaused bool                  `json:"storytellerPaused,omitempty"`
 	ManualRulings     bool                  `json:"manualRulings,omitempty"`
 	StorytellerTimer  *VoteTimerView        `json:"storytellerTimer,omitempty"`

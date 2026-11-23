@@ -1,6 +1,9 @@
 package game
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 const (
 	programNightTurn   = 15 * time.Second
@@ -10,17 +13,68 @@ const (
 )
 
 type ProgramTiming struct {
-	Window      *ProgramWindow  `json:"window,omitempty"`
-	Interrupted *ProgramWindow  `json:"interrupted,omitempty"`
-	DayVotes    map[string]bool `json:"dayVotes,omitempty"`
+	Durations   ProgramDurations `json:"durations"`
+	Window      *ProgramWindow   `json:"window,omitempty"`
+	Interrupted *ProgramWindow   `json:"interrupted,omitempty"`
+	DayVotes    map[string]bool  `json:"dayVotes,omitempty"`
 }
 
 type ProgramWindow struct {
-	Kind      string    `json:"kind"`
-	BallotID  string    `json:"ballotId,omitempty"`
-	ExpiresAt time.Time `json:"expiresAt"`
-	PausedAt  time.Time `json:"pausedAt"`
-	PlayerID  string    `json:"playerId,omitempty"`
+	Length    time.Duration `json:"length,omitempty"`
+	Kind      string        `json:"kind"`
+	BallotID  string        `json:"ballotId,omitempty"`
+	ExpiresAt time.Time     `json:"expiresAt"`
+	PausedAt  time.Time     `json:"pausedAt"`
+	PlayerID  string        `json:"playerId,omitempty"`
+}
+
+type ProgramDurations struct {
+	DiscussionMinutes int `json:"discussionMinutes"`
+	NightTurnSeconds  int `json:"nightTurnSeconds"`
+}
+
+func (t *ProgramTiming) durations() ProgramDurations {
+	d := t.Durations
+	if d.DiscussionMinutes == 0 {
+		d.DiscussionMinutes = int(programDiscussion / time.Minute)
+	}
+	if d.NightTurnSeconds == 0 {
+		d.NightTurnSeconds = int(programNightTurn / time.Second)
+	}
+	return d
+}
+
+func (s *State) setProgramDurations(id string, d *ProgramDurations, now time.Time) error {
+	t := s.Program.Timing
+	if d == nil || t == nil || s.RecoveryPaused || s.activeProposal() != nil ||
+		d.DiscussionMinutes < 15 || d.DiscussionMinutes > 30 ||
+		d.NightTurnSeconds < 15 || d.NightTurnSeconds > 60 || d.NightTurnSeconds%5 != 0 {
+		return ErrInvalid
+	}
+	if *d == t.durations() {
+		return nil
+	}
+	t.Durations = *d
+	for _, w := range []*ProgramWindow{t.Window, t.Interrupted} {
+		if w == nil || w.Kind != "discussion" {
+			continue
+		}
+		length := w.Length
+		if length == 0 {
+			length = programDiscussion
+		}
+		clock := now
+		if !w.PausedAt.IsZero() {
+			clock = w.PausedAt
+		}
+		updated := time.Duration(d.DiscussionMinutes) * time.Minute
+		if updated > length && clock.Before(w.ExpiresAt) {
+			w.ExpiresAt = w.ExpiresAt.Add(updated - length)
+			w.Length = updated
+		}
+	}
+	s.event("program_timer", id, "", fmt.Sprintf("Время изменено: обсуждение — %d мин, ночной ход — %d с.", d.DiscussionMinutes, d.NightTurnSeconds))
+	return nil
 }
 
 type PhaseTimerView struct {
@@ -58,15 +112,16 @@ func (s *State) syncProgramWindow(now time.Time) {
 	var kind, ballotID string
 	var owner string
 	var duration time.Duration
+	durations := timing.durations()
 	switch s.Phase {
 	case "first_night", "night":
-		kind, duration = "night_turn", programNightTurn
+		kind, duration = "night_turn", time.Duration(durations.NightTurnSeconds)*time.Second
 		owner, _ = s.currentNightAction()
 		if owner == "" && !s.RecoveryPaused {
 			return
 		}
 	case "day":
-		kind, duration = "discussion", programDiscussion
+		kind, duration = "discussion", time.Duration(durations.DiscussionMinutes)*time.Minute
 	case "nominations":
 		kind, duration = "nominations", programNominations
 	case "voting":
@@ -89,7 +144,7 @@ func (s *State) syncProgramWindow(now time.Time) {
 		}
 		w = timing.Interrupted
 		if w == nil || w.Kind != kind {
-			w = &ProgramWindow{Kind: kind, BallotID: ballotID, ExpiresAt: now.Add(duration), PlayerID: owner}
+			w = &ProgramWindow{Kind: kind, BallotID: ballotID, ExpiresAt: now.Add(duration), PlayerID: owner, Length: duration}
 		} else {
 			timing.Interrupted = nil
 		}
@@ -263,6 +318,8 @@ func (s *State) projectProgramTiming(view *ArbitrationView, id string, now time.
 		return
 	}
 	view.Timed = true
+	durations := timing.durations()
+	view.Durations = &durations
 	view.NightInputOpen = s.nightInputOpen(id, now)
 	view.Message = ""
 	if view.Paused {

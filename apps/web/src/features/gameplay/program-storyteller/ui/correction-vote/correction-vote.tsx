@@ -17,6 +17,7 @@ export const CorrectionVote = ({
   send: Send;
 }) => {
   const active = proposal.status === 'pending' && !!proposal.id;
+  const ending = proposal.kind === 'end_game';
   const remaining = useDeadlineClock(proposal.expiresAt, view.arbitration?.serverTime, active);
 
   const eligible = proposal.eligible ?? [];
@@ -32,7 +33,7 @@ export const CorrectionVote = ({
 
   const status = {
     pending: proposal.id ? 'Идёт голосование' : 'Требуется повторная публикация предложения',
-    accepted: 'Принято, исправление применено',
+    accepted: ending ? 'Партия прервана' : 'Принято, исправление применено',
     rejected: 'Отклонено',
     failed: 'Исправление не прошло повторную проверку; партия на паузе',
   }[proposal.status];
@@ -56,10 +57,17 @@ export const CorrectionVote = ({
             {remaining > 0 ? `Осталось ${remaining} с.` : 'Сервер подводит итоги.'} После ответа
             всех участников голосование завершится досрочно.
           </Text>
-          <Text>Партия приостановлена. Отключившиеся участники учитываются.</Text>
+          <Text>
+            {ending
+              ? 'Партия приостановлена. Список голосующих зафиксирован при открытии голосования.'
+              : 'Партия приостановлена. Отключившиеся участники учитываются.'}
+          </Text>
           <Text>Голосуют: {eligible.map(nameOf).join(', ')}.</Text>
           {canVote ? (
-            <div className={'flex flex-wrap gap-3'} aria-label="Ваш голос за исправление">
+            <div
+              className="flex flex-wrap gap-3"
+              aria-label={ending ? 'Ваш голос за завершение партии' : 'Ваш голос за исправление'}
+            >
               <Button
                 onClick={handleYes}
                 disabled={disabled || remaining === 0}

@@ -373,8 +373,9 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "expansion_ability" | "expansion_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "storyteller_pause" | "storyteller_resume" | "storyteller_timer" | "storyteller_rules" | "storyteller_notes" | "storyteller_marker" | "storyteller_call" | "storyteller_call_ack" | "storyteller_ruling" | "storyteller_correct" | "storyteller_invite" | "storyteller_accept" | "storyteller_cancel_invite" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "expansion_ability" | "expansion_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "storyteller_pause" | "storyteller_resume" | "storyteller_timer" | "storyteller_rules" | "storyteller_notes" | "storyteller_marker" | "storyteller_call" | "storyteller_call_ack" | "storyteller_ruling" | "storyteller_correct" | "storyteller_invite" | "storyteller_accept" | "storyteller_cancel_invite" | "moderator_leave" | "program_timer" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
   ruling?: StorytellerRuling;
+  durations?: GameProgramDurations;
   callId?: string;
   playerId?: string;
   targetId?: string;
@@ -564,6 +565,7 @@ export interface GameView {
   secretVoting?: boolean;
   expansionContest?: GameExpansionContest;
   result?: GameResult;
+  interruptedReason?: string;
   recoveryPaused?: boolean;
   nightTurnSeat?: number;
   phase: string;
@@ -727,7 +729,7 @@ export interface GameStatement {
 }
 
 export interface GameProposal {
-  kind: "review" | "rule_amendment" | "retry" | "cancel";
+  kind: "review" | "rule_amendment" | "retry" | "cancel" | "end_game";
   text: string;
   status: "pending" | "accepted" | "rejected" | "failed";
   id?: string;
@@ -737,6 +739,11 @@ export interface GameProposal {
   votes?: Record<string, boolean>;
   startedAt?: string;
   expiresAt?: string;
+}
+
+export interface GameProgramDurations {
+  discussionMinutes: number;
+  nightTurnSeconds: number;
 }
 
 export interface GameArbitration {
@@ -751,6 +758,7 @@ export interface GameArbitration {
   note?: string;
   serverTime?: string;
   timed?: boolean;
+  durations?: GameProgramDurations;
   nightInputOpen?: boolean;
   timer?: GamePhaseTimer;
   endDayVotes?: number;

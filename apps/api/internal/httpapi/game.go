@@ -15,6 +15,14 @@ import (
 
 var gameRequestID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
+func (s *server) gameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command) (*game.View, error) {
+	var present []string
+	if c.Kind == "moderator_leave" || c.Kind == "propose" && c.Ability == "end_game" {
+		present = s.sockets.roomPlayers(roomID)
+	}
+	return s.options.Access.GameCommand(ctx, userID, roomID, requestID, c, present...)
+}
+
 func (s *server) gameRoutes(mux *http.ServeMux) {
 	register := func(pattern string, handler func(http.ResponseWriter, *http.Request, auth.Identity)) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -78,7 +86,7 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 		if !decodeJSON(w, r, "GameCommand", &c) {
 			return
 		}
-		view, err := s.options.Access.GameCommand(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
+		view, err := s.gameCommand(r.Context(), id.User.Id, r.PathValue("roomId"), r.Header.Get("Idempotency-Key"), c)
 		if errors.Is(err, access.ErrConflict) {
 			switch c.Kind {
 			case "proposal_vote":
@@ -88,6 +96,9 @@ func (s *server) gameRoutes(mux *http.ServeMux) {
 				return
 			case "retry_step":
 				apiError(w, http.StatusConflict, contracts.ErrorCodeConflict, "Шаг пока нельзя повторить. Проверьте игровые действия. Если идёт голосование об исправлении, дождитесь результата.")
+				return
+			case "moderator_leave":
+				apiError(w, http.StatusConflict, contracts.ErrorCodeConflict, "Для передачи полномочий нужен другой игрок, подключённый к комнате.")
 				return
 			}
 		}

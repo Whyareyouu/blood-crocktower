@@ -75,6 +75,7 @@ func (s *server) sendViews(ctx context.Context, c *websocket.Conn, token, userID
 		}
 		v.roomID = ""
 		v.conversationID = ""
+		s.sockets.setRoom(c, "")
 		return wsjson.Write(ctx, c, contracts.Error{Version: 1, Type: "error", Payload: lobbyError(err)})
 	}
 	if v.rooms {

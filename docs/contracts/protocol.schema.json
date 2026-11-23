@@ -1573,12 +1573,15 @@
             "storyteller_invite",
             "storyteller_accept",
             "storyteller_cancel_invite",
+            "moderator_leave",
+            "program_timer",
             "dev_skip_day",
             "dev_skip_night",
             "dev_finish_game"
           ]
         },
         "ruling": { "$ref": "#/$defs/StorytellerRuling" },
+        "durations": { "$ref": "#/$defs/GameProgramDurations" },
         "callId": { "type": "string", "maxLength": 100 },
         "playerId": {
           "type": "string",
@@ -2173,6 +2176,11 @@
         "expansionContest": {"$ref": "#/$defs/GameExpansionContest"},
         "result": {
           "$ref": "#/$defs/GameResult"
+        },
+        "interruptedReason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
         },
         "recoveryPaused": {
           "type": "boolean"
@@ -2939,7 +2947,8 @@
             "review",
             "rule_amendment",
             "retry",
-            "cancel"
+            "cancel",
+            "end_game"
           ]
         },
         "text": {
@@ -2992,6 +3001,15 @@
           "type": "string",
           "format": "date-time"
         }
+      }
+    },
+    "GameProgramDurations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discussionMinutes", "nightTurnSeconds"],
+      "properties": {
+        "discussionMinutes": { "type": "integer", "minimum": 15, "maximum": 30 },
+        "nightTurnSeconds": { "type": "integer", "minimum": 15, "maximum": 60, "multipleOf": 5 }
       }
     },
     "GameArbitration": {
@@ -3054,6 +3072,9 @@
         },
         "timed": {
           "type": "boolean"
+        },
+        "durations": {
+          "$ref": "#/$defs/GameProgramDurations"
         },
         "nightInputOpen": {
           "type": "boolean",

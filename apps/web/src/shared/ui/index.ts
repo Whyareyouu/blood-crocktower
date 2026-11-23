@@ -21,3 +21,4 @@ export * from './message';
 export * from './avatar';
 export * from './popover';
 export * from './progress';
+export * from './slider';

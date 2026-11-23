@@ -74,6 +74,16 @@ export const WatchRoom = () => {
       {data?.room.state === 'paused' && (
         <Text role="status">Партия на технической паузе. Дождитесь решения ведущего.</Text>
       )}
+      {data?.game.interruptedReason && (
+        <section className="grid gap-2 rounded-xl bg-card p-4" role="status">
+          <Title as="h2" variant="section" className="m-0">
+            Партия прервана
+          </Title>
+          <Text className="m-0 whitespace-pre-wrap wrap-anywhere">
+            {data.game.interruptedReason}
+          </Text>
+        </section>
+      )}
       {data?.storytellerInvitation && (
         <div className="grid justify-items-start gap-3 rounded-xl border border-(--border) bg-card p-4">
           <Title as="h2" variant="section" className="m-0">

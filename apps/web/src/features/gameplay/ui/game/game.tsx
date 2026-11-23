@@ -9,6 +9,7 @@ import type { ReactNode, SubmitEvent } from 'react';
 import { cn } from '@shared/lib/utils';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
 import { ProgramTools } from '../../program-storyteller';
+import { CorrectionVote } from '../../program-storyteller/ui/correction-vote';
 import { ExpansionContest } from '../expansion-contest/expansion-contest';
 import { GameBallotPanel } from '../game-ballot-panel';
 import { DuchessVisit } from '../public-abilities';
@@ -66,7 +67,17 @@ const GamePanel = ({
     );
 
   if (view.phase === 'finished' && !view.winner) {
-    return <Text role="status">Тестовая партия завершена принудительно.</Text>;
+    return view.interruptedReason ? (
+      <section className="grid gap-2 rounded-xl bg-card p-4" role="status">
+        <Title as="h3" variant="section" className="m-0">
+          Партия прервана
+        </Title>
+        <Text className="m-0 whitespace-pre-wrap wrap-anywhere">{view.interruptedReason}</Text>
+        <Text className="m-0 text-sm text-muted-foreground">Победитель не определён.</Text>
+      </section>
+    ) : (
+      <Text role="status">Тестовая партия завершена принудительно.</Text>
+    );
   }
 
   const name = (id?: string) => view.players.find((p) => p.id === id)?.name ?? '—';
@@ -85,6 +96,9 @@ const GamePanel = ({
   const voting = { userId, disabled: disabled || !!view.expansionContest, send };
   const showVoteHud = !!communication && !!view.voteTimer;
   const tableActions = playing && day && !finished && !view.expansionContest;
+  const endProposal = view.arbitration?.proposals.find(
+    (proposal) => proposal.kind === 'end_game' && proposal.status === 'pending' && proposal.id,
+  );
 
   const handleExile = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -107,6 +121,17 @@ const GamePanel = ({
       </div>
       {view.result && view.winner && (
         <GameResult result={view.result} winner={view.winner} players={view.players} />
+      )}
+      {endProposal && (
+        <ul aria-label="Голосование о завершении партии">
+          <CorrectionVote
+            proposal={endProposal}
+            view={view}
+            userId={userId}
+            disabled={connection.disabled}
+            send={send}
+          />
+        </ul>
       )}
       {view.recoveryPaused && (
         <div

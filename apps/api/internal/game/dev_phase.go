@@ -11,15 +11,20 @@ func FinishDevGame(s *State) error {
 	if q := s.activeProposal(); q != nil {
 		s.finishCorrection(q, "rejected", "Голосование закрыто при завершении тестовой партии.")
 	}
+	s.finishWithoutWinner()
+	s.event("dev_finish_game", "", "", "Тестовая партия завершена принудительно.")
+	return nil
+}
+
+func (s *State) finishWithoutWinner() {
 	s.Phase = "finished"
 	s.RecoveryPaused = false
 	s.Pending, s.Ballot, s.CandidateWindow = nil, nil, nil
+	s.Contest = nil
 	if s.Program != nil {
 		s.Program.Paused, s.Program.Unresolved, s.Program.BlockedStep = false, false, false
 		s.Program.Timing = nil
 	}
-	s.event("dev_finish_game", "", "", "Тестовая партия завершена принудительно.")
-	return nil
 }
 
 // SkipDevPhase advances the test clock without resolving outstanding player

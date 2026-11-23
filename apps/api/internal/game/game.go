@@ -757,6 +757,7 @@ func Project(s *State, userID string, storyteller bool) View {
 		storyteller = false
 	}
 	v := View{RecoveryPaused: s.RecoveryPaused, Phase: s.Phase, Day: s.Day, Players: []PublicPlayer{}, History: append([]PublicEvent{}, s.History...), Ballot: s.Ballot, BlockID: s.BlockID, BlockVotes: s.BlockVotes, Tied: s.Tied, Winner: s.Winner, Pending: s.Pending}
+	v.InterruptedReason = s.InterruptedReason
 	v.StorytellerPaused = s.StorytellerPaused()
 	v.ManualRulings = s.Storyteller != nil && s.Storyteller.ManualRulings
 	v.StorytellerTimer = s.storytellerTimer(time.Now())

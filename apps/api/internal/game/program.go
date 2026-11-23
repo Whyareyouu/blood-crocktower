@@ -48,22 +48,23 @@ type Proposal struct {
 }
 
 type ArbitrationView struct {
-	ServerTime      string          `json:"serverTime"`
-	Paused          bool            `json:"paused"`
-	Moderator       bool            `json:"moderator"`
-	ResumeAllowed   *bool           `json:"resumeAllowed,omitempty"`
-	Ready           bool            `json:"ready"`
-	Message         string          `json:"message"`
-	Proposals       []Proposal      `json:"proposals"`
-	Orders          []Command       `json:"orders"`
-	Note            string          `json:"note,omitempty"`
-	Consents        map[string]bool `json:"consents"`
-	Timed           bool            `json:"timed,omitempty"`
-	NightInputOpen  bool            `json:"nightInputOpen,omitempty"`
-	Timer           *PhaseTimerView `json:"timer,omitempty"`
-	EndDayVotes     int             `json:"endDayVotes,omitempty"`
-	EndDayThreshold int             `json:"endDayThreshold,omitempty"`
-	EndDayVoted     bool            `json:"endDayVoted,omitempty"`
+	ServerTime      string            `json:"serverTime"`
+	Paused          bool              `json:"paused"`
+	Moderator       bool              `json:"moderator"`
+	ResumeAllowed   *bool             `json:"resumeAllowed,omitempty"`
+	Ready           bool              `json:"ready"`
+	Message         string            `json:"message"`
+	Proposals       []Proposal        `json:"proposals"`
+	Orders          []Command         `json:"orders"`
+	Note            string            `json:"note,omitempty"`
+	Consents        map[string]bool   `json:"consents"`
+	Timed           bool              `json:"timed,omitempty"`
+	Durations       *ProgramDurations `json:"durations,omitempty"`
+	NightInputOpen  bool              `json:"nightInputOpen,omitempty"`
+	Timer           *PhaseTimerView   `json:"timer,omitempty"`
+	EndDayVotes     int               `json:"endDayVotes,omitempty"`
+	EndDayThreshold int               `json:"endDayThreshold,omitempty"`
+	EndDayVoted     bool              `json:"endDayVoted,omitempty"`
 }
 
 const blindPause = "Партия на паузе. Проверьте свой ход или уточните формулировку. Неразрешимый вопрос требует согласованного исправления."
@@ -92,7 +93,7 @@ func (s *State) programView(id string) *ArbitrationView {
 }
 
 func (s *State) programResumeAllowed() bool {
-	return !s.Program.Unresolved && s.activeProposal() == nil && (s.Deal == nil || s.Deal.TurnID == "")
+	return !s.Program.Unresolved && s.activeProposal() == nil
 }
 
 func NewProgram(script string, players []Player, moderatorID string) (*State, error) {
@@ -311,14 +312,8 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	if s == nil || s.Program == nil {
 		return ErrDenied
 	}
-	if s.RecoveryPaused {
-		if err := resumeRecovery(s, actorID, actorID == s.Program.ModeratorID, c); err != nil {
-			return err
-		}
-		s.restoreCandidateDiscussion()
-		s.settleTimedProgram(Command{}, now)
-		s.syncCandidateWindow(now)
-		return nil
+	if s.Phase == "finished" {
+		return ErrInvalid
 	}
 	data, err := json.Marshal(s)
 	if err != nil {
@@ -327,6 +322,25 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	var next State
 	if err = json.Unmarshal(data, &next); err != nil {
 		return err
+	}
+	if handled, err := next.programManagement(actorID, c, now); handled {
+		if err == nil {
+			*s = next
+		}
+		return err
+	}
+	if next.RecoveryPaused {
+		if q := next.activeProposal(); q != nil && q.Kind == "end_game" {
+			return ErrInvalid
+		}
+		if err := resumeRecovery(&next, actorID, actorID == next.Program.ModeratorID, c); err != nil {
+			return err
+		}
+		next.restoreCandidateDiscussion()
+		next.settleTimedProgram(Command{}, now)
+		next.syncCandidateWindow(now)
+		*s = next
+		return nil
 	}
 	if next.Contest != nil && c.Kind != "pause" && c.Kind != "resume" {
 		if err = next.expansionContestCommand(actorID, false, c, now); err == nil {
@@ -346,6 +360,51 @@ func ApplyProgramAt(s *State, actorID string, c Command, now time.Time) error {
 	next.settleTimedProgram(c, now)
 	next.syncCandidateWindow(now)
 	*s = next
+	return nil
+}
+
+func (s *State) programManagement(id string, c Command, now time.Time) (bool, error) {
+	q := s.activeProposal()
+	endProposal := c.Kind == "propose" && c.Ability == "end_game"
+	endVote := c.Kind == "proposal_vote" && q != nil && q.Kind == "end_game"
+	if !endProposal && !endVote && c.Kind != "moderator_leave" && c.Kind != "program_timer" {
+		return false, nil
+	}
+	if s.player(id) == nil || (!endVote && id != s.Program.ModeratorID) {
+		return true, ErrDenied
+	}
+	var err error
+	switch {
+	case endProposal:
+		err = s.proposeCorrection(id, c, now)
+	case endVote:
+		err = s.voteCorrection(id, c, now)
+	case c.Kind == "program_timer":
+		err = s.setProgramDurations(id, c.Durations, now)
+	case c.Kind == "moderator_leave":
+		err = s.transferProgramModerator(id, c.Present)
+	}
+	if err == nil && s.Phase != "finished" {
+		s.syncProgramWindow(now)
+		s.syncCandidateWindow(now)
+		s.expansionPauseContest(s.RecoveryPaused || s.Program.Paused, now)
+	}
+	return true, err
+}
+
+func (s *State) transferProgramModerator(id string, present []string) error {
+	var next *Player
+	for i := range s.Players {
+		p := &s.Players[i]
+		if p.ID != id && slices.Contains(present, p.ID) && (next == nil || p.Seat < next.Seat) {
+			next = p
+		}
+	}
+	if next == nil {
+		return invalid("Для передачи полномочий нужен другой игрок, подключённый к комнате.")
+	}
+	s.Program.ModeratorID = next.ID
+	s.event("moderator_transferred", id, next.ID, "Полномочия модератора переданы игроку "+next.Name+".")
 	return nil
 }
 
@@ -381,7 +440,10 @@ func (s *State) programCommandAt(id string, c Command, now time.Time) error {
 	if actor == nil || (actor.Exiled && !moderator) {
 		return ErrDenied
 	}
-	if s.Deal != nil && s.Deal.TurnID != "" {
+	if s.Deal != nil && s.Deal.TurnID != "" && c.Kind != "pause" && c.Kind != "resume" {
+		if p.Paused {
+			return ErrInvalid
+		}
 		return s.takeRoleCard(id, c)
 	}
 	if s.activeProposal() != nil {

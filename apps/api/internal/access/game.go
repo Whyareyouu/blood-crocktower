@@ -253,7 +253,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 	return result, err
 }
 
-func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command) (*game.View, error) {
+func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command, present ...string) (*game.View, error) {
 	switch c.Kind {
 	case "storyteller_invite", "storyteller_accept", "storyteller_cancel_invite":
 		return p.storytellerHandoff(ctx, userID, roomID, requestID, c)
@@ -318,6 +318,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 				commandErr = game.SkipDevPhase(record.State, c.Kind, now)
 			}
 		} else if r.Mode == contracts.ModeProgramStoryteller {
+			c.Present = present
 			commandErr = game.ApplyProgramAt(record.State, userID, c, now)
 		} else {
 			commandErr = game.ApplyAt(record.State, userID, isStoryteller(r, member), c, now)

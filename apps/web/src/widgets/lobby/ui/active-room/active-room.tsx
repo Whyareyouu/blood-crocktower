@@ -26,6 +26,7 @@ export const ActiveRoom = () => {
     action,
     change,
     roomId,
+    selectRoom,
     game,
     locationRef,
     gameEpochRef,
@@ -42,6 +43,8 @@ export const ActiveRoom = () => {
       setGame(view);
     }
   };
+
+  const handleBackToLobby = () => selectRoom('');
 
   if (waiting) return <WaitingRoom />;
   const commands = { disabled: blocked, action, change, onView: handleGameView };
@@ -117,7 +120,7 @@ export const ActiveRoom = () => {
               {night && <Moon className="size-4 shrink-0 text-link" aria-hidden="true" />}
               {daylight && <Sun className="size-4 shrink-0 text-link" aria-hidden="true" />}
               <span>
-                {gamePhaseLabel(phase, game.day)}
+                {game.interruptedReason ? 'Партия прервана' : gamePhaseLabel(phase, game.day)}
                 {phaseDetail && <span className="text-muted-foreground"> · {phaseDetail}</span>}
                 {paused && !programTimer && !storytellerTimer && ' · На паузе'}
               </span>
@@ -147,7 +150,13 @@ export const ActiveRoom = () => {
               connection={commands}
               container={playerScene ? undefined : sidebar}
               error={error}
+              onModeratorLeave={handleBackToLobby}
             />
+          )}
+          {game?.interruptedReason && (
+            <Button type="button" variant="outline" onClick={handleBackToLobby}>
+              В каталог
+            </Button>
           )}
           {online ? (
             <div

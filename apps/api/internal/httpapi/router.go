@@ -61,11 +61,13 @@ func (s *server) startGameTimers() {
 		defer close(s.timersDone)
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
+		absences := moderatorAbsences{}
+		var handoffCheck time.Time
 		for {
 			select {
 			case <-ctx.Done():
 				return
-			case <-ticker.C:
+			case now := <-ticker.C:
 				check, stop := context.WithTimeout(ctx, 5*time.Second)
 				corrections, err := s.options.Access.ExpireCorrections(check)
 				stop()
@@ -78,7 +80,17 @@ func (s *server) startGameTimers() {
 				if err != nil && ctx.Err() == nil {
 					slog.Error("Не удалось проверить сроки игровых фаз")
 				}
-				if corrections || phases {
+				handoffs := false
+				if !now.Before(handoffCheck) {
+					handoffCheck = now.Add(5 * time.Second)
+					check, stop = context.WithTimeout(ctx, 5*time.Second)
+					handoffs, err = s.checkModeratorHandoffs(check, absences, now)
+					stop()
+					if err != nil && ctx.Err() == nil {
+						slog.Error("Не удалось проверить передачу полномочий модератора")
+					}
+				}
+				if corrections || phases || handoffs {
 					s.sockets.changed()
 				}
 			}

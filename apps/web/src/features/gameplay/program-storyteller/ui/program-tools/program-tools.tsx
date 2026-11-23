@@ -7,7 +7,10 @@ import { CorrectionVote } from '../correction-vote';
 
 const ProgramTools = ({ view, disabled, send, userId }: Props) => {
   const arbitration = view.arbitration;
-  if (!arbitration || view.winner || view.phase === 'role_deal') return null;
+  if (!arbitration || view.winner) return null;
+  const proposals = arbitration.proposals.filter(
+    (proposal) => proposal.kind !== 'end_game' || proposal.status !== 'pending' || !proposal.id,
+  );
   const night = ['first_night', 'night'].includes(view.phase);
   const visitors = night
     ? view.players.filter(
@@ -15,7 +18,7 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
       )
     : [];
   const canCancelPending = view.pending?.playerId === userId;
-  if (!visitors.length && !canCancelPending && !arbitration.proposals.length) return null;
+  if (!visitors.length && !canCancelPending && !proposals.length) return null;
 
   const frozen =
     disabled ||
@@ -69,9 +72,9 @@ const ProgramTools = ({ view, disabled, send, userId }: Props) => {
           Отозвать мою неразрешённую публичную заявку
         </Button>
       )}
-      {arbitration.proposals.length > 0 && (
+      {proposals.length > 0 && (
         <ol aria-label="Предложения об исправлениях">
-          {arbitration.proposals.map((proposal, i) => (
+          {proposals.map((proposal, i) => (
             <CorrectionVote
               key={proposal.id ?? i}
               proposal={proposal}
