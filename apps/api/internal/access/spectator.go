@@ -12,19 +12,15 @@ import (
 // Spectate не создаёт членство и всегда использует проекцию без личности.
 // Даже участник или Рассказчик видит здесь только публичные сведения.
 type SpectatorView struct {
-	Room     contracts.RoomSummary `json:"room"`
-	Game     game.View             `json:"game"`
-	Messages contracts.MessageList `json:"messages"`
+	StorytellerInvitation bool                  `json:"storytellerInvitation,omitempty"`
+	Room                  contracts.RoomSummary `json:"room"`
+	Game                  game.View             `json:"game"`
+	Messages              contracts.MessageList `json:"messages"`
 }
 
 func (p *Policy) Spectate(ctx context.Context, userID, roomID string) (SpectatorView, error) {
 	result := SpectatorView{Messages: contracts.MessageList{Messages: []contracts.Message{}}}
 	err := p.withRoom(ctx, roomID, func(tx *gorm.DB, r Room) error {
-		if r.PasswordHash != "" {
-			if _, err := membership(tx, userID, roomID); err != nil {
-				return err
-			}
-		}
 		if r.State != contracts.RoomStateRunning && r.State != contracts.RoomStatePaused && r.State != contracts.RoomStateFinished {
 			return ErrDenied
 		}
@@ -37,6 +33,13 @@ func (p *Policy) Spectate(ctx context.Context, userID, roomID string) (Spectator
 				return ErrDenied
 			}
 			return err
+		}
+		result.StorytellerInvitation = userID != "" && r.Mode == contracts.ModeHumanStoryteller &&
+			record.State.StorytellerPaused() && record.State.Storyteller.HandoffID == userID
+		if r.PasswordHash != "" && !result.StorytellerInvitation {
+			if _, err := membership(tx, userID, roomID); err != nil {
+				return err
+			}
 		}
 		view := game.Project(record.State, "", false)
 		// Арбитраж содержит персональные действия и не входит в режим зрителя.

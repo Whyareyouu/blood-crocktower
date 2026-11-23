@@ -129,8 +129,11 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
   const rememberRoomInEffect = useEffectEvent(rememberRoom);
   const onExpiredInEffect = useEffectEvent(onExpired);
   const selectRoomInEffect = useEffectEvent(selectRoom);
+  const showStorytellerInvitation = useEffectEvent(setWatchRoomId);
   useEffect(() => {
     const controller = new AbortController();
+    const invitation = window.location.hash.match(/^#storyteller\/([A-Za-z0-9_-]{1,128})$/)?.[1];
+    if (invitation) showStorytellerInvitation(invitation);
     api<RoomList>('/users/me/rooms', { signal: controller.signal })
       .then((list) => {
         if (controller.signal.aborted) return;

@@ -371,7 +371,9 @@ export interface GamePlayer {
 }
 
 export interface GameCommand {
-  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "expansion_ability" | "expansion_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
+  kind: "configure" | "advance" | "night_choice" | "night_resolve" | "expansion_ability" | "expansion_resolve" | "claim" | "nominate" | "resolve_nomination" | "slayer" | "resolve_slayer" | "vote" | "count_vote" | "admit_traveler" | "exile" | "donate_vote" | "fabled" | "fabled_action" | "traveler_action" | "gossip" | "moonchild" | "bmr_resolve" | "ability" | "resolve_ability" | "juggle" | "reaction" | "madness" | "arbitrary_deaths" | "abnormal" | "fiddler_vote" | "fiddler_resolve" | "duchess_visit" | "rule_query" | "pause" | "resume" | "propose" | "cancel_pending" | "voice_claim" | "night_ready" | "clear_orders" | "reaction_choice" | "retry_step" | "visit_consent" | "proposal_vote" | "take_card" | "end_day_vote" | "storyteller_pause" | "storyteller_resume" | "storyteller_timer" | "storyteller_rules" | "storyteller_notes" | "storyteller_marker" | "storyteller_call" | "storyteller_call_ack" | "storyteller_ruling" | "storyteller_correct" | "storyteller_invite" | "storyteller_accept" | "storyteller_cancel_invite" | "dev_skip_day" | "dev_skip_night" | "dev_finish_game";
+  ruling?: StorytellerRuling;
+  callId?: string;
   playerId?: string;
   targetId?: string;
   successorId?: string;
@@ -445,6 +447,7 @@ export interface GamePublicPlayer {
 }
 
 export interface GameSelf {
+  nightCall?: NightCall;
   bansheeActivated?: boolean;
   auraColor?: string;
   role: string;
@@ -471,7 +474,54 @@ export interface GameNightAction {
   optional?: boolean;
 }
 
+export interface StorytellerRuling {
+  effect: "execute" | "death" | "revive" | "poison" | "drunk" | "protect" | "clear_poison" | "clear_drunk" | "clear_protect" | "character" | "information" | "note";
+  phase: string;
+  day: number;
+  alive: boolean;
+  name?: string;
+  until?: "dawn" | "dusk" | "removed";
+  role?: string;
+  side?: "good" | "evil";
+  survives?: boolean;
+}
+
+export interface NightCall {
+  id: string;
+  playerId: string;
+  step: number;
+  acknowledged?: boolean;
+}
+
+export interface StorytellerDecision {
+  id: number;
+  day: number;
+  phase: string;
+  kind: string;
+  targetId?: string;
+  name?: string;
+  reason?: string;
+  outcome?: string;
+  corrects?: number;
+}
+
+export interface StorytellerEffect {
+  targetId: string;
+  kind: string;
+  until: string;
+}
+
+export interface StorytellerDesk {
+  notes?: string;
+  markers?: Record<string, string>;
+  journal?: Array<StorytellerDecision>;
+  nightCall?: NightCall;
+  handoffLogin?: string;
+}
+
 export interface GameGrimoire {
+  desk?: StorytellerDesk;
+  manualEffects?: Array<StorytellerEffect>;
   expansionNotes?: Array<string>;
   information: Record<string, Array<GameInformation>>;
   players: Array<GamePlayer>;
@@ -505,6 +555,9 @@ export interface GameExpansionContest {
 }
 
 export interface GameView {
+  storytellerPaused?: boolean;
+  manualRulings?: boolean;
+  storytellerTimer?: GameVoteTimer;
   secretVoting?: boolean;
   expansionContest?: GameExpansionContest;
   result?: GameResult;
@@ -533,6 +586,7 @@ export interface GameView {
 }
 
 export interface StartGame {
+  manualRulings?: boolean;
   assignments?: Array<GameAssignment>;
   bluffs?: Array<string>;
   redHerring?: string;
@@ -787,6 +841,7 @@ export interface GameNominee {
 }
 
 export interface SpectatorView {
+  storytellerInvitation?: boolean;
   room: RoomSummary;
   game: GameView;
   messages: MessageList;

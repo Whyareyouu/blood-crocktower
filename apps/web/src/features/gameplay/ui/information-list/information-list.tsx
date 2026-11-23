@@ -1,7 +1,7 @@
 import { useRoleCatalog } from '@entities/role';
 import type { GameInformation } from '@shared/api';
 import { Badge, Card, Text, Title } from '@shared/ui';
-import { GrimoirePlayers } from '../grimoire-players';
+import { GrimoireSnapshot } from '../grimoire-players/grimoire-snapshot';
 
 export const InformationList = ({
   information,
@@ -31,12 +31,12 @@ export const InformationList = ({
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <Badge variant="outline">День {info.day}</Badge>
               <Title as="h3" className="text-base">
-                {roleName(info.role)}
+                {info.role === 'storyteller' ? 'Рассказчик' : roleName(info.role)}
               </Title>
             </div>
           ) : (
             <>
-              День {info.day} · {roleName(info.role)}
+              День {info.day} · {info.role === 'storyteller' ? 'Рассказчик' : roleName(info.role)}
             </>
           )}
           {info.text && (
@@ -78,7 +78,7 @@ export const InformationList = ({
               <summary className={'min-h-11 cursor-pointer py-2 text-link'}>
                 Увиденный Гримуар
               </summary>
-              <GrimoirePlayers players={info.grimoire} />
+              <GrimoireSnapshot players={info.grimoire} />
               {info.redHerring && <Text>Ложная цель Гадалки: {name(info.redHerring)}.</Text>}
             </details>
           )}

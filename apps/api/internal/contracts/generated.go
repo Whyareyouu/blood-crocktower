@@ -465,6 +465,8 @@ type GamePlayer struct {
 
 type GameCommand struct {
 	Kind         string             `json:"kind"`
+	Ruling       *StorytellerRuling `json:"ruling,omitempty"`
+	CallID       *string            `json:"callId,omitempty"`
 	PlayerID     *string            `json:"playerId,omitempty"`
 	TargetID     *string            `json:"targetId,omitempty"`
 	SuccessorID  *string            `json:"successorId,omitempty"`
@@ -538,6 +540,7 @@ type GamePublicPlayer struct {
 }
 
 type GameSelf struct {
+	NightCall        *NightCall                  `json:"nightCall,omitempty"`
 	BansheeActivated *bool                       `json:"bansheeActivated,omitempty"`
 	AuraColor        *string                     `json:"auraColor,omitempty"`
 	Role             string                      `json:"role"`
@@ -564,7 +567,54 @@ type GameNightAction struct {
 	Optional    *bool     `json:"optional,omitempty"`
 }
 
+type StorytellerRuling struct {
+	Effect   string  `json:"effect"`
+	Phase    string  `json:"phase"`
+	Day      int     `json:"day"`
+	Alive    bool    `json:"alive"`
+	Name     *string `json:"name,omitempty"`
+	Until    *string `json:"until,omitempty"`
+	Role     *string `json:"role,omitempty"`
+	Side     *string `json:"side,omitempty"`
+	Survives *bool   `json:"survives,omitempty"`
+}
+
+type NightCall struct {
+	Id           string `json:"id"`
+	PlayerID     string `json:"playerId"`
+	Step         int    `json:"step"`
+	Acknowledged *bool  `json:"acknowledged,omitempty"`
+}
+
+type StorytellerDecision struct {
+	Id       int     `json:"id"`
+	Day      int     `json:"day"`
+	Phase    string  `json:"phase"`
+	Kind     string  `json:"kind"`
+	TargetID *string `json:"targetId,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	Reason   *string `json:"reason,omitempty"`
+	Outcome  *string `json:"outcome,omitempty"`
+	Corrects *int    `json:"corrects,omitempty"`
+}
+
+type StorytellerEffect struct {
+	TargetID string `json:"targetId"`
+	Kind     string `json:"kind"`
+	Until    string `json:"until"`
+}
+
+type StorytellerDesk struct {
+	Notes        *string                `json:"notes,omitempty"`
+	Markers      *map[string]string     `json:"markers,omitempty"`
+	Journal      *[]StorytellerDecision `json:"journal,omitempty"`
+	NightCall    *NightCall             `json:"nightCall,omitempty"`
+	HandoffLogin *string                `json:"handoffLogin,omitempty"`
+}
+
 type GameGrimoire struct {
+	Desk           *StorytellerDesk             `json:"desk,omitempty"`
+	ManualEffects  *[]StorytellerEffect         `json:"manualEffects,omitempty"`
 	ExpansionNotes *[]string                    `json:"expansionNotes,omitempty"`
 	Information    map[string][]GameInformation `json:"information"`
 	Players        []GamePlayer                 `json:"players"`
@@ -598,37 +648,41 @@ type GameExpansionContest struct {
 }
 
 type GameView struct {
-	SecretVoting     *bool                 `json:"secretVoting,omitempty"`
-	ExpansionContest *GameExpansionContest `json:"expansionContest,omitempty"`
-	Result           *GameResult           `json:"result,omitempty"`
-	RecoveryPaused   *bool                 `json:"recoveryPaused,omitempty"`
-	NightTurnSeat    *int                  `json:"nightTurnSeat,omitempty"`
-	Phase            string                `json:"phase"`
-	Day              int                   `json:"day"`
-	Players          []GamePublicPlayer    `json:"players"`
-	History          []GamePublicEvent     `json:"history"`
-	Ballot           *GameBallot           `json:"ballot,omitempty"`
-	VoteTimer        *GameVoteTimer        `json:"voteTimer,omitempty"`
-	Pending          *GamePublicAction     `json:"pending,omitempty"`
-	BlockID          *string               `json:"blockId,omitempty"`
-	BlockVotes       int                   `json:"blockVotes"`
-	Tied             bool                  `json:"tied"`
-	Winner           *string               `json:"winner,omitempty"`
-	Self             *GameSelf             `json:"self,omitempty"`
-	Grimoire         *GameGrimoire         `json:"grimoire,omitempty"`
-	Fabled           *[]string             `json:"fabled,omitempty"`
-	Fiddler          *[]string             `json:"fiddler,omitempty"`
-	Arbitration      *GameArbitration      `json:"arbitration,omitempty"`
-	CandidateVoting  *bool                 `json:"candidateVoting,omitempty"`
-	Nominees         *[]GameNominee        `json:"nominees,omitempty"`
-	VoteTargetID     *string               `json:"voteTargetId,omitempty"`
-	Deal             *GameRoleDeal         `json:"deal,omitempty"`
+	StorytellerPaused *bool                 `json:"storytellerPaused,omitempty"`
+	ManualRulings     *bool                 `json:"manualRulings,omitempty"`
+	StorytellerTimer  *GameVoteTimer        `json:"storytellerTimer,omitempty"`
+	SecretVoting      *bool                 `json:"secretVoting,omitempty"`
+	ExpansionContest  *GameExpansionContest `json:"expansionContest,omitempty"`
+	Result            *GameResult           `json:"result,omitempty"`
+	RecoveryPaused    *bool                 `json:"recoveryPaused,omitempty"`
+	NightTurnSeat     *int                  `json:"nightTurnSeat,omitempty"`
+	Phase             string                `json:"phase"`
+	Day               int                   `json:"day"`
+	Players           []GamePublicPlayer    `json:"players"`
+	History           []GamePublicEvent     `json:"history"`
+	Ballot            *GameBallot           `json:"ballot,omitempty"`
+	VoteTimer         *GameVoteTimer        `json:"voteTimer,omitempty"`
+	Pending           *GamePublicAction     `json:"pending,omitempty"`
+	BlockID           *string               `json:"blockId,omitempty"`
+	BlockVotes        int                   `json:"blockVotes"`
+	Tied              bool                  `json:"tied"`
+	Winner            *string               `json:"winner,omitempty"`
+	Self              *GameSelf             `json:"self,omitempty"`
+	Grimoire          *GameGrimoire         `json:"grimoire,omitempty"`
+	Fabled            *[]string             `json:"fabled,omitempty"`
+	Fiddler           *[]string             `json:"fiddler,omitempty"`
+	Arbitration       *GameArbitration      `json:"arbitration,omitempty"`
+	CandidateVoting   *bool                 `json:"candidateVoting,omitempty"`
+	Nominees          *[]GameNominee        `json:"nominees,omitempty"`
+	VoteTargetID      *string               `json:"voteTargetId,omitempty"`
+	Deal              *GameRoleDeal         `json:"deal,omitempty"`
 }
 
 type StartGame struct {
-	Assignments *[]GameAssignment `json:"assignments,omitempty"`
-	Bluffs      *[]string         `json:"bluffs,omitempty"`
-	RedHerring  *string           `json:"redHerring,omitempty"`
+	ManualRulings *bool             `json:"manualRulings,omitempty"`
+	Assignments   *[]GameAssignment `json:"assignments,omitempty"`
+	Bluffs        *[]string         `json:"bluffs,omitempty"`
+	RedHerring    *string           `json:"redHerring,omitempty"`
 }
 
 type GameCommandPayload struct {
@@ -902,9 +956,10 @@ type GameNominee struct {
 }
 
 type SpectatorView struct {
-	Room     RoomSummary `json:"room"`
-	Game     GameView    `json:"game"`
-	Messages MessageList `json:"messages"`
+	StorytellerInvitation *bool       `json:"storytellerInvitation,omitempty"`
+	Room                  RoomSummary `json:"room"`
+	Game                  GameView    `json:"game"`
+	Messages              MessageList `json:"messages"`
 }
 
 type GameRoleDeal struct {

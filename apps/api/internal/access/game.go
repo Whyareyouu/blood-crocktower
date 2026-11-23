@@ -37,9 +37,10 @@ type GameReceipt struct {
 }
 
 type StartGame struct {
-	Assignments []game.Assignment `json:"assignments,omitempty"`
-	Bluffs      []string          `json:"bluffs,omitempty"`
-	RedHerring  string            `json:"redHerring,omitempty"`
+	ManualRulings bool              `json:"manualRulings,omitempty"`
+	Assignments   []game.Assignment `json:"assignments,omitempty"`
+	Bluffs        []string          `json:"bluffs,omitempty"`
+	RedHerring    string            `json:"redHerring,omitempty"`
 }
 
 func isStoryteller(r Room, member Membership) bool {
@@ -182,7 +183,7 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 		if r.State != contracts.RoomStateWaiting {
 			return ErrConflict
 		}
-		if r.Mode == contracts.ModeProgramStoryteller && (len(c.Assignments) > 0 || len(c.Bluffs) > 0 || c.RedHerring != "") {
+		if r.Mode == contracts.ModeProgramStoryteller && (c.ManualRulings || len(c.Assignments) > 0 || len(c.Bluffs) > 0 || c.RedHerring != "") {
 			return ErrInvalid
 		}
 		var members []Membership
@@ -221,6 +222,9 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 			return ErrInvalid
 		}
 		state.CandidateVoting = true
+		if c.ManualRulings {
+			state.Storyteller = &game.StorytellerState{ManualRulings: true}
+		}
 		state.EnableRoleDeal()
 		if err := p.advanceDevRoleDeal(state); err != nil {
 			return err
@@ -250,6 +254,10 @@ func (p *Policy) StartGame(ctx context.Context, userID, roomID, requestID string
 }
 
 func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID string, c game.Command) (*game.View, error) {
+	switch c.Kind {
+	case "storyteller_invite", "storyteller_accept", "storyteller_cancel_invite":
+		return p.storytellerHandoff(ctx, userID, roomID, requestID, c)
+	}
 	devCommand := c.Kind == "dev_skip_day" || c.Kind == "dev_skip_night" || c.Kind == "dev_finish_game"
 	if devCommand && !p.devMode {
 		return nil, ErrDenied

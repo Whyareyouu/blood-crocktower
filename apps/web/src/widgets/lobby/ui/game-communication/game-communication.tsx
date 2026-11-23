@@ -6,7 +6,11 @@ import { useLobbyContext } from '../../model/context';
 import { Chat } from '../chat';
 import { ConversationTab } from '../conversation-tab';
 
-export const GameCommunication = () => {
+export const GameCommunication = ({
+  initialTab = 'public',
+}: {
+  initialTab?: 'public' | 'private';
+}) => {
   const {
     room,
     roomId,
@@ -23,7 +27,7 @@ export const GameCommunication = () => {
     messages,
     publicMessages,
   } = useLobbyContext();
-  const [tab, setTab] = useClientState('public');
+  const [tab, setTab] = useClientState<string>(initialTab);
 
   const handleTab = (value: unknown) => {
     setTab(String(value));

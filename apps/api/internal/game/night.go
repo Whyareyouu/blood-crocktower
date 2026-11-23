@@ -611,6 +611,12 @@ func (s *State) deathPrevented(p *Player, cause string) bool {
 	if p == nil || !p.Alive {
 		return true
 	}
+	if cause != "assassin" && s.storytellerEffect(p, "protect") {
+		return true
+	}
+	if cause == "execution" && s.Storyteller != nil && s.Storyteller.SparedExecutionID == p.ID {
+		return true
+	}
 	if cause == "demon" && (s.expansionPrincessProtects() || s.isNight() && s.Expansion != nil && s.Expansion.Days["lycanthrope-suppress"] == s.Day) {
 		return true
 	}

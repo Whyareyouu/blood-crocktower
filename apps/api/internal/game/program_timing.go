@@ -213,7 +213,9 @@ func AdvanceProgramTimer(s *State, now time.Time) bool {
 		if s.RecoveryPaused || !s.Contest.PausedAt.IsZero() || now.Before(s.Contest.ExpiresAt) {
 			return false
 		}
+		phase, day := s.Phase, s.Day
 		s.expansionResolveContest()
+		s.syncStoryteller(now, phase, day)
 		if s.Program != nil {
 			s.settleTimedProgram(Command{}, now)
 		}
