@@ -235,7 +235,7 @@ export const GameTable = ({
           'relative grid gap-4',
           ring &&
             (scene
-              ? 'mx-auto w-full max-w-196 @min-[33rem]:min-h-112 @min-[43rem]:min-h-130'
+              ? 'mx-auto w-full max-w-196 @min-[33rem]:min-h-112 @min-[43rem]:min-h-(--game-field-height)'
               : '@min-[40rem]:min-h-154'),
           scene &&
             ring &&

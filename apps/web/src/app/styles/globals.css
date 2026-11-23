@@ -164,6 +164,7 @@
   --account-max-width: 67rem;
   --profile-dialog-width: 47.5rem;
   --game-max-width: 100rem;
+  --game-field-height: max(32.5rem, calc(100dvh - 29rem));
   --seat-portrait-size: 4.5rem;
   --text-measure: 70ch;
   --focus-width: 2px;
