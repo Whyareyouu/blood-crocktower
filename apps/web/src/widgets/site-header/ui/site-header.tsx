@@ -34,7 +34,7 @@ export const SiteHeader = () => {
         className={
           compact
             ? 'flex min-h-18 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 min-[371px]:gap-x-5 min-[371px]:px-5 min-[761px]:min-h-21 min-[761px]:gap-x-16 min-[761px]:px-8 min-[1251px]:px-16'
-            : 'mx-auto grid max-w-(--content-max-width) items-center gap-3 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+            : 'mx-auto grid max-w-(--content-max-width) items-center gap-3 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [body:has([data-active-game])_&]:max-w-(--game-max-width) md:[body:has([data-active-game])_&]:px-10'
         }
       >
         <Link
