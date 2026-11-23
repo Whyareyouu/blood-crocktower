@@ -77,6 +77,9 @@
   --evil: #e5a0ad;
   --good-surface: #20232f;
   --evil-surface: #2b1e29;
+  --profile-avatar-surface: #3c2c3d;
+  --account-dialog-overlay: #151318c7;
+  --result-victory: #a7c9b1;
   --parchment: #ebd5aa;
   --paper-highlight: color-mix(in srgb, var(--parchment) 80%, white);
   --paper-ink: #2d211b;
@@ -157,6 +160,8 @@
   --field-max-width: 26.25rem;
   --dialog-max-width: 34rem;
   --content-max-width: 75rem;
+  --account-max-width: 67rem;
+  --profile-dialog-width: 47.5rem;
   --game-max-width: 100rem;
   --seat-portrait-size: 4.5rem;
   --text-measure: 70ch;

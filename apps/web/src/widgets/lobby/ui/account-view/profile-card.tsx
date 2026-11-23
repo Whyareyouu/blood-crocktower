@@ -1,30 +1,40 @@
 import { ProfileEditor, useProfile } from '@features/authentication';
-import { Avatar, AvatarFallback, Button, Card, Text, Title } from '@shared/ui';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  Card,
+  ClocktowerIcon,
+  Text,
+  Title,
+} from '@shared/ui';
+import { Moon } from 'lucide-react';
 import { useLobbyContext } from '../../model/context';
 
-export const ProfileCard = ({
-  onLogout,
-  logoutPending,
-}: {
-  onLogout: () => Promise<void>;
-  logoutPending: boolean;
-}) => {
+export const ProfileCard = () => {
   const { session } = useLobbyContext();
   const { profile, isPending, error, retry } = useProfile(session.user.id);
 
   return (
-    <Card className="flex-row flex-wrap items-center gap-6 md:p-8" aria-busy={isPending}>
-      {profile ? (
-        <ProfileEditor profile={profile} />
-      ) : (
-        <Avatar className="size-24">
-          <AvatarFallback className="font-heading text-2xl" aria-hidden="true">
-            {session.user.login.slice(0, 1).toLocaleUpperCase('ru')}
-          </AvatarFallback>
-        </Avatar>
-      )}
-      <div className="order-1 min-w-0 grow">
-        <Title as="h2" id="profile-title">
+    <Card
+      className="relative isolate flex-col items-start gap-3 bg-linear-[110deg,var(--surface-selected),var(--surface)] p-5 min-[371px]:flex-row min-[371px]:gap-4 min-[371px]:p-6 min-[701px]:items-center min-[701px]:gap-6 min-[701px]:p-8"
+      aria-busy={isPending}
+    >
+      <Avatar className="size-16 border border-solid border-input min-[701px]:size-24">
+        {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt="" />}
+        <AvatarFallback className="bg-(--profile-avatar-surface) text-link">
+          <Moon className="size-8 min-[701px]:size-11" strokeWidth={1.5} aria-hidden="true" />
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 grow">
+        <Text className="m-0 mb-1 pe-10 text-xs font-semibold tracking-widest text-link uppercase">
+          Профиль игрока
+        </Text>
+        <Title
+          as="h2"
+          className="mb-2 leading-snug min-[371px]:pe-10 min-[701px]:text-[length:var(--space-xl)]"
+        >
           {profile?.displayName ?? session.user.login}
         </Title>
         {isPending ? (
@@ -41,31 +51,33 @@ export const ProfileCard = ({
         ) : (
           profile && (
             <>
-              <Text className="mb-0 whitespace-pre-wrap text-muted-foreground">
-                {profile.description || 'Житель Вранского Леса'}
-              </Text>
-              <Text className="text-sm text-muted-foreground">
+              {profile.description && (
+                <Text className="m-0 whitespace-pre-wrap text-foreground max-[700px]:text-sm">
+                  {profile.description}
+                </Text>
+              )}
+              <Text className="m-0 mt-3 text-xs text-muted-foreground">
                 В городе с{' '}
                 <time dateTime={profile.createdAt}>
                   {new Intl.DateTimeFormat('ru-RU', {
-                    dateStyle: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
                     timeZone: 'Europe/Moscow',
-                  }).format(new Date(profile.createdAt))}
+                  })
+                    .format(new Date(profile.createdAt))
+                    .replace(/\sг\.$/, '')}
                 </time>
               </Text>
             </>
           )
         )}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        className="order-3"
-        onClick={onLogout}
-        loading={logoutPending}
-      >
-        {logoutPending ? 'Выходим…' : 'Выйти из аккаунта'}
-      </Button>
+      {profile && <ProfileEditor profile={profile} />}
+      <ClocktowerIcon
+        className="pointer-events-none absolute end-22.5 bottom-0 -z-10 hidden h-35 w-20 text-(--border) opacity-60 min-[701px]:block"
+        aria-hidden="true"
+      />
     </Card>
   );
 };
