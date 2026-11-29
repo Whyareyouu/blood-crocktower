@@ -253,11 +253,18 @@ func (s *State) useManualNightAbility(id string, c Command) error {
 	s.Choices[id] = choice
 	// The human Storyteller still controls discretionary decisions, including
 	// false information, registration, and the choice of a Demon successor.
-	switch step.Role {
-	case "poisoner", "monk", "butler", "courtier", "devilsadvocate", "exorcist", "witch", "cerenovus", "pithag", "philosopher", "snakecharmer", "assassin", "godfather", "zombuul", "pukka", "po", "lunatic", "fanggu", "nodashii", "vortox", "bureaucrat", "thief", "bonecollector":
+	if nightChoiceResolvesStep(step.Role) {
 		return s.resolveNightStep(step, Command{Targets: choice.Targets, Role: choice.Role, Yes: choice.Yes})
+	}
+	return nil
+}
+
+func nightChoiceResolvesStep(role string) bool {
+	switch role {
+	case "poisoner", "monk", "butler", "courtier", "devilsadvocate", "exorcist", "witch", "cerenovus", "pithag", "philosopher", "snakecharmer", "assassin", "godfather", "zombuul", "pukka", "po", "lunatic", "fanggu", "nodashii", "vortox", "bureaucrat", "thief", "bonecollector":
+		return true
 	default:
-		return nil
+		return false
 	}
 }
 

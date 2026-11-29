@@ -525,7 +525,14 @@ export interface StorytellerDesk {
   handoffLogin?: string;
 }
 
+export interface StorytellerNightChoice {
+  playerId: string;
+  action: GameNightAction;
+  automatic?: boolean;
+}
+
 export interface GameGrimoire {
+  nightChoice?: StorytellerNightChoice;
   desk?: StorytellerDesk;
   manualEffects?: Array<StorytellerEffect>;
   expansionNotes?: Array<string>;

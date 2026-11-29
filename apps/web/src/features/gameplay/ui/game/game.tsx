@@ -93,8 +93,11 @@ const GamePanel = ({
   );
   const ballot = view.ballot;
   const self = view.self;
+  const nightCall =
+    !finished && room.room.mode === 'human_storyteller' ? self?.nightCall : undefined;
   const voting = { userId, disabled: disabled || !!view.expansionContest, send };
   const showVoteHud = !finished && !!communication && !!view.voteTimer;
+  const urgent = showVoteHud || (!!nightCall && !nightCall.acknowledged);
   const tableActions = playing && day && !finished && !view.expansionContest;
   const endProposal = view.arbitration?.proposals.find(
     (proposal) => proposal.kind === 'end_game' && proposal.status === 'pending' && proposal.id,
@@ -106,12 +109,12 @@ const GamePanel = ({
   };
 
   const handleAcknowledge = () => {
-    if (self?.nightCall) send({ kind: 'storyteller_call_ack', callId: self.nightCall.id });
+    if (nightCall) send({ kind: 'storyteller_call_ack', callId: nightCall.id });
   };
 
   return (
     <section
-      className={cn('grid min-w-0 gap-6', communication && 'gap-4')}
+      className={cn('grid min-w-0 gap-6', communication && 'gap-4', urgent && 'max-lg:pb-48')}
       aria-labelledby="game-title"
     >
       <div className="sr-only">
@@ -157,6 +160,45 @@ const GamePanel = ({
           disabled={disabled}
         />
       )}
+      {playing && view.phase === 'preparation' && !view.deal && !self && (
+        <Text role="status" className="m-0 rounded-xl border border-(--border) bg-card p-4">
+          Рассказчик готовит состав партии. Раздача начнётся после его сохранения.
+        </Text>
+      )}
+      {(nightCall || showVoteHud) && (
+        <div
+          aria-label={showVoteHud ? 'Голосование' : 'Ночной вызов'}
+          role="group"
+          className={cn(
+            'grid min-w-0 gap-2 border border-(--border) bg-card p-3 lg:rounded-xl',
+            urgent
+              ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:overflow-y-auto max-lg:max-h-[50dvh] max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+              : 'rounded-xl',
+          )}
+        >
+          {nightCall && (
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+              <Text className="m-0" role="status">
+                {nightCall.acknowledged
+                  ? 'Вы подтвердили вызов Рассказчика.'
+                  : 'Рассказчик позвал вас для ночного хода.'}
+              </Text>
+              {!nightCall.acknowledged && (
+                <Button
+                  type="button"
+                  variant="default"
+                  className="min-h-11 max-sm:w-full"
+                  disabled={disabled}
+                  onClick={handleAcknowledge}
+                >
+                  Подтвердить вызов
+                </Button>
+              )}
+            </div>
+          )}
+          {showVoteHud && <CandidateVote view={view} controls={voting} hud />}
+        </div>
+      )}
       <div
         className={cn(
           'min-w-0',
@@ -174,28 +216,7 @@ const GamePanel = ({
         />
         {communication}
       </div>
-      {!finished && room.room.mode === 'human_storyteller' && self?.nightCall && (
-        <div
-          className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-card p-4"
-          role="status"
-        >
-          <Text className="m-0">
-            {self.nightCall.acknowledged
-              ? 'Вы подтвердили вызов Рассказчика.'
-              : 'Рассказчик позвал вас для ночного хода.'}
-          </Text>
-          {!self.nightCall.acknowledged && (
-            <Button type="button" variant="default" disabled={disabled} onClick={handleAcknowledge}>
-              Подтвердить вызов
-            </Button>
-          )}
-        </div>
-      )}
-      <div
-        className={cn('flex flex-wrap items-start gap-3', showVoteHud && 'max-lg:order-first')}
-        role="group"
-        aria-label="Действия игрока"
-      >
+      <div className="flex flex-wrap items-start gap-3" role="group" aria-label="Действия игрока">
         {self && (
           <PrivateCharacter
             key={self.role}
@@ -205,7 +226,9 @@ const GamePanel = ({
             roomId={room.room.id}
           />
         )}
-        {playing && <GameNotes />}
+        {playing && (
+          <GameNotes key={`${userId}:${room.room.id}`} userId={userId} roomId={room.room.id} />
+        )}
         {player && !finished && !view.expansionContest && (
           <>
             {(!showVoteHud || self?.dayAbility || self?.nightAction) && (
@@ -223,11 +246,6 @@ const GamePanel = ({
         )}
         {tableActions && view.fabled?.includes('duchess') && (
           <DuchessVisit disabled={disabled} send={send} />
-        )}
-        {showVoteHud && (
-          <div className="w-full sm:ms-auto sm:w-auto" aria-label="Голосование" role="group">
-            <CandidateVote view={view} controls={voting} hud />
-          </div>
         )}
         {!communication && playing && self && !view.deal && (
           <Text className="m-0 text-xs text-muted-foreground sm:ms-auto">Роль получена</Text>

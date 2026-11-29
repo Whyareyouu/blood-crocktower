@@ -162,7 +162,14 @@ type Self struct {
 	DayAbility          string                 `json:"dayAbility,omitempty"`
 	ArtistQuestions     []ArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
+type StorytellerNightChoice struct {
+	PlayerID  string      `json:"playerId"`
+	Action    NightAction `json:"action"`
+	Automatic bool        `json:"automatic,omitempty"`
+}
+
 type Grimoire struct {
+	NightChoice    *StorytellerNightChoice  `json:"nightChoice,omitempty"`
 	Desk           *StorytellerDesk         `json:"desk,omitempty"`
 	ManualEffects  []StorytellerEffect      `json:"manualEffects,omitempty"`
 	ExpansionNotes []string                 `json:"expansionNotes,omitempty"`

@@ -96,9 +96,20 @@ func TestStorytellerPauseTimerAndNightCall(t *testing.T) {
 		}
 	}
 	apply("st", true, Command{Kind: "storyteller_timer", Number: 60}, 0)
+	if Project(s, "1", false).NightTurnSeat != 0 {
+		t.Fatal("Игрок увидел место до адресного вызова")
+	}
 	apply("st", true, Command{Kind: "storyteller_call", TargetID: "1"}, 0)
 	if Project(s, "0", false).Self.NightCall != nil || Project(s, "1", false).Self.NightCall == nil {
 		t.Fatal("ночной вызов не адресован владельцу шага")
+	}
+	if Project(s, "0", false).NightTurnSeat != 0 || Project(s, "", false).NightTurnSeat != 0 ||
+		Project(s, "1", false).NightTurnSeat != 2 || Project(s, "st", true).NightTurnSeat != 2 {
+		t.Fatal("Номер ночного места раскрылся вне адресного вызова и Гримуара")
+	}
+	if choice := Project(s, "st", true).Grimoire.NightChoice; choice == nil || !choice.Automatic ||
+		choice.PlayerID != "1" || choice.Action.Targets != 1 {
+		t.Fatalf("Ведущий не получил параметры выбора Монаха: %+v", choice)
 	}
 	ack := Command{Kind: "storyteller_call_ack", CallID: s.currentNightCall().ID}
 	if err := Apply(s, "0", false, ack); !errors.Is(err, ErrDenied) {

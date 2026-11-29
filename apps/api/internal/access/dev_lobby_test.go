@@ -16,9 +16,9 @@ func TestDevLobbyDisabledBeforeDatabaseAccess(t *testing.T) {
 
 func TestDevRoleDealStopsForRealPlayer(t *testing.T) {
 	state := &game.State{Players: []game.Player{
-		{ID: devPlayerPrefix + "1", Seat: 0},
-		{ID: "human", Seat: 1},
-		{ID: devPlayerPrefix + "2", Seat: 2},
+		{ID: devPlayerPrefix + "1", Seat: 0, Role: "chef"},
+		{ID: "human", Seat: 1, Role: "monk"},
+		{ID: devPlayerPrefix + "2", Seat: 2, Role: "imp"},
 	}}
 	state.EnableRoleDeal()
 	if err := New(nil).advanceDevRoleDeal(state); err != nil || len(state.Deal.Taken) != 0 {

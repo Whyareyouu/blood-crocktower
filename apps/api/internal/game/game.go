@@ -352,7 +352,11 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 	if !storyteller && (actor == nil || actor.Exiled) {
 		return ErrDenied
 	}
-	if s.Deal != nil && s.Deal.TurnID != "" && !(storyteller && c.Kind == "configure" && len(s.Deal.Taken) == 0) {
+	dealReady := s.Deal != nil && s.rolesAssigned()
+	if c.Kind == "take_card" && s.Deal != nil && !dealReady {
+		return invalid("Дождитесь, пока Рассказчик сохранит состав партии.")
+	}
+	if dealReady && s.Deal.TurnID != "" && !(storyteller && c.Kind == "configure" && len(s.Deal.Taken) == 0) {
 		return s.takeRoleCard(actorID, c)
 	}
 	if c.Kind == "claim" {
@@ -417,10 +421,18 @@ func (s *State) apply(actorID string, storyteller bool, c Command) error {
 		if !storyteller {
 			return ErrDenied
 		}
-		if s.Phase != "preparation" {
+		if s.Phase != "preparation" || dealReady && len(s.Deal.Taken) > 0 {
 			return invalid("Подготовка уже завершена.")
 		}
-		return s.configure(c.Assignments, c.Bluffs, c.RedHerring)
+		if err := s.configure(c.Assignments, c.Bluffs, c.RedHerring); err != nil {
+			return err
+		}
+		if s.Deal != nil && !dealReady {
+			// Старые лобби могли записать выборы до назначения ролей.
+			// Такие карты ещё никому не показывались.
+			s.EnableRoleDeal()
+		}
+		return nil
 	case "advance":
 		if !storyteller {
 			return ErrDenied
@@ -802,14 +814,23 @@ func Project(s *State, userID string, storyteller bool) View {
 	if s.CandidateVoting && v.Phase == "nominations" {
 		v.Phase = "day"
 	}
-	if s.Phase != "finished" {
+	dealReady := s.Deal == nil || s.Phase != "preparation" || s.rolesAssigned()
+	if s.Phase != "finished" && dealReady {
 		v.Deal = s.Deal
 		if s.Deal != nil && s.Deal.TurnID != "" {
 			v.Phase = "role_deal"
 		}
 	}
-	if userID != "" && v.Contest == nil {
-		v.NightTurnSeat = s.publicNightTurnSeat()
+	if v.Contest == nil {
+		if s.Program != nil && userID != "" {
+			v.NightTurnSeat = s.publicNightTurnSeat()
+		} else if s.Program == nil && s.isNight() && !s.RecoveryPaused {
+			call := s.currentNightCall()
+			if step, ok := s.currentNightStep(); ok && s.validNightStep(step) &&
+				(storyteller || call != nil && call.PlayerID == userID) {
+				v.NightTurnSeat = s.player(step.PlayerID).Seat + 1
+			}
+		}
 	}
 	v.Nominees = append([]Nominee{}, s.Nominees...)
 	if s.CandidateVoting && v.Phase == "day" && s.Pending != nil && s.Pending.Kind == "nomination" {
@@ -882,6 +903,13 @@ func Project(s *State, userID string, storyteller bool) View {
 	}
 	if storyteller {
 		v.Grimoire = &Grimoire{Players: s.Players, NightQueue: s.NightQueue, NightIndex: s.NightIndex, Choices: s.Choices, Bluffs: s.Bluffs, RedHerring: s.RedHerring, Information: s.Information}
+		if step, ok := s.currentNightStep(); s.isNight() && ok && s.validNightStep(step) {
+			if owner, action := s.nightAction(step); owner != "" {
+				v.Grimoire.NightChoice = &StorytellerNightChoice{
+					PlayerID: owner, Action: action, Automatic: nightChoiceResolvesStep(step.Role),
+				}
+			}
+		}
 		v.Grimoire.BMR = s.BMR
 		v.Grimoire.SNV = s.SNV
 		v.Grimoire.Extra = s.Extra
@@ -900,8 +928,8 @@ func Project(s *State, userID string, storyteller bool) View {
 			}
 		}
 	}
-	if s.Deal != nil && s.Deal.TurnID != "" {
-		if _, picked := s.Deal.Taken[userID]; !picked {
+	if s.Deal != nil && (!dealReady || s.Deal.TurnID != "") {
+		if _, picked := s.Deal.Taken[userID]; !dealReady || !picked {
 			v.Self = nil
 		}
 	}

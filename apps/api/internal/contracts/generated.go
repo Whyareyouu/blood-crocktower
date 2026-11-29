@@ -618,7 +618,14 @@ type StorytellerDesk struct {
 	HandoffLogin *string                `json:"handoffLogin,omitempty"`
 }
 
+type StorytellerNightChoice struct {
+	PlayerID  string          `json:"playerId"`
+	Action    GameNightAction `json:"action"`
+	Automatic *bool           `json:"automatic,omitempty"`
+}
+
 type GameGrimoire struct {
+	NightChoice    *StorytellerNightChoice      `json:"nightChoice,omitempty"`
 	Desk           *StorytellerDesk             `json:"desk,omitempty"`
 	ManualEffects  *[]StorytellerEffect         `json:"manualEffects,omitempty"`
 	ExpansionNotes *[]string                    `json:"expansionNotes,omitempty"`

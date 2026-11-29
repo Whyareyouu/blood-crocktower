@@ -6,6 +6,7 @@ import type { GameView, RoomView } from '@shared/api';
 import { useClientState } from '@shared/model';
 import { Button, Select, Tabs, TabsContent, TabsList, TabsTrigger, Text, Title } from '@shared/ui';
 import { bindGameCommands, type GameCommandConnection } from '../../model/game-commands';
+import type { Send } from '../../model/types';
 import { GrimoirePlayers } from '../grimoire-players';
 import { InformationList } from '../information-list';
 import { PrivateReminders } from '../private-reminders';
@@ -59,9 +60,10 @@ export const StorytellerPanel = ({
   const finished = !!view.winner;
   const disabled = playDisabled || finished;
   const night = ['first_night', 'night'].includes(view.phase);
-  const canConfigure =
-    view.phase === 'preparation' ||
-    (view.phase === 'role_deal' && Object.keys(view.deal?.taken ?? {}).length === 0);
+  const awaitingSetup =
+    view.phase === 'preparation' && grimoire.players.some((player) => !player.role);
+  const canEditSetup =
+    view.phase === 'role_deal' && Object.keys(view.deal?.taken ?? {}).length === 0;
   const current = night ? grimoire.nightQueue?.[grimoire.nightIndex] : undefined;
   const selected =
     grimoire.players.find((player) => player.id === selectedId && !player.exiled) ??
@@ -95,6 +97,8 @@ export const StorytellerPanel = ({
     setSelectedId(event.currentTarget.value);
 
   const handleRules = () => send({ kind: 'storyteller_rules', yes: !view.manualRulings });
+
+  const handleSetup: Send = (command) => send(command, () => deskHeading.current?.focus());
 
   return (
     <div className="grid min-w-0 gap-4">
@@ -186,7 +190,18 @@ export const StorytellerPanel = ({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="round">
-              <StorytellerRound view={view} grimoire={grimoire} send={send} disabled={disabled} />
+              {awaitingSetup ? (
+                <Setup
+                  view={view}
+                  grimoire={grimoire}
+                  script={room.room.script}
+                  disabled={disabled}
+                  send={handleSetup}
+                  submitLabel="Сохранить состав и открыть раздачу"
+                />
+              ) : (
+                <StorytellerRound view={view} grimoire={grimoire} send={send} disabled={disabled} />
+              )}
             </TabsContent>
             <TabsContent value="rulings" className="grid gap-3">
               <label className="grid gap-2 rounded-lg border border-(--border) bg-secondary p-3 text-sm">
@@ -228,7 +243,7 @@ export const StorytellerPanel = ({
               )}
             </TabsContent>
             <TabsContent value="tools" className="grid gap-4">
-              {canConfigure && (
+              {(awaitingSetup || canEditSetup) && (
                 <div className="grid gap-3 rounded-lg border border-(--border) bg-secondary p-3">
                   <Text className="m-0 text-sm">
                     Ручные исключения позволяют отдельно разрешать казнь, воскрешение и авторские
@@ -247,7 +262,7 @@ export const StorytellerPanel = ({
                   </Button>
                 </div>
               )}
-              {canConfigure && (
+              {canEditSetup && (
                 <details>
                   <summary className="min-h-11 cursor-pointer py-2 text-link">
                     Расклад, блефы и ложная цель

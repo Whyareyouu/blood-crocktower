@@ -2233,6 +2233,25 @@
         }
       }
     },
+    "StorytellerNightChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "action"
+      ],
+      "properties": {
+        "playerId": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/GameNightAction"
+        },
+        "automatic": {
+          "type": "boolean"
+        }
+      }
+    },
     "GameGrimoire": {
       "type": "object",
       "additionalProperties": false,
@@ -2246,6 +2265,9 @@
         "redHerring"
       ],
       "properties": {
+        "nightChoice": {
+          "$ref": "#/$defs/StorytellerNightChoice"
+        },
         "desk": {
           "$ref": "#/$defs/StorytellerDesk"
         },

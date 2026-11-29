@@ -332,7 +332,7 @@ func (p *Policy) GameCommand(ctx context.Context, userID, roomID, requestID stri
 		if c.Kind == "resume" && record.State.Program != nil && record.State.Program.Timing == nil {
 			record.State.StartProgramTiming(now)
 		}
-		if c.Kind == "take_card" {
+		if c.Kind == "take_card" || c.Kind == "configure" {
 			if err := p.advanceDevRoleDeal(record.State); err != nil {
 				return err
 			}

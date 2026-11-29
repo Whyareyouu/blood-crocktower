@@ -2,7 +2,18 @@ package game
 
 func (s *State) EnableRoleDeal() {
 	s.Deal = &RoleDeal{Taken: map[string]int{}, Total: len(s.Players)}
-	s.updateDealTurn()
+	if s.rolesAssigned() {
+		s.updateDealTurn()
+	}
+}
+
+func (s *State) rolesAssigned() bool {
+	for _, player := range s.Players {
+		if player.Role == "" {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *State) updateDealTurn() {

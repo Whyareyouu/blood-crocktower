@@ -78,6 +78,7 @@ export const StorytellerRound = ({
   const night = ['first_night', 'night'].includes(view.phase);
   const queue = grimoire.nightQueue ?? [];
   const current = night ? queue[grimoire.nightIndex] : undefined;
+  const automatic = grimoire.nightChoice?.automatic === true;
 
   const person = (id?: string) => view.players.find((p) => p.id === id);
 
@@ -109,6 +110,11 @@ export const StorytellerRound = ({
         <Title as="h4" variant="subtitle" className="m-0">
           {gamePhaseLabel(view.phase, view.day)}
         </Title>
+        {view.phase === 'role_deal' && view.deal && (
+          <Text className="m-0 text-sm" role="status">
+            Карты выбрали {Object.keys(view.deal.taken).length} из {view.deal.total}.
+          </Text>
+        )}
         {view.phase === 'execution' && view.blockId && !view.tied && (
           <Text className="m-0 text-sm">
             На плахе {person(view.blockId)?.name} · голосов {view.blockVotes}.
@@ -158,9 +164,22 @@ export const StorytellerRound = ({
       )}
       {current && (
         <div className="grid gap-2">
+          <Text className="m-0 text-sm" role="status">
+            {automatic
+              ? 'Ход завершится автоматически после выбора игрока.'
+              : 'Для завершения хода требуется решение Рассказчика.'}
+          </Text>
           <Dialog key={`${view.day}:${grimoire.nightIndex}`}>
-            <DialogTrigger render={<Button type="button" variant="default" disabled={disabled} />}>
-              Разрешить ночной ход
+            <DialogTrigger
+              render={
+                <Button
+                  type="button"
+                  variant={automatic ? 'outline' : 'default'}
+                  disabled={disabled}
+                />
+              }
+            >
+              {automatic ? 'Разрешить ход вручную' : 'Разрешить ночной ход'}
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -181,6 +200,11 @@ export const StorytellerRound = ({
             </Text>
           )}
         </div>
+      )}
+      {night && !current && (
+        <Text className="m-0 text-sm" role="status">
+          Ночная очередь завершена.
+        </Text>
       )}
       {resolve && (
         <Dialog key={`${resolve.kind}:${resolve.playerId}:${resolve.targetId}`}>
