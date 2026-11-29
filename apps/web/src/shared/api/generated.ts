@@ -78,6 +78,7 @@ export interface Participant {
 export interface RoomView {
   room: RoomSummary;
   participants: Array<Participant>;
+  avatarVersions?: Record<string, string>;
   canFillDevLobby?: boolean;
   canSkipDevPhases?: boolean;
   devMode?: boolean;
@@ -451,6 +452,7 @@ export interface GamePublicPlayer {
 }
 
 export interface GameSelf {
+  informationRevision?: number;
   nightCall?: NightCall;
   bansheeActivated?: boolean;
   auraColor?: string;
@@ -547,6 +549,7 @@ export interface GameRevealedPlayer {
 }
 
 export interface GameResult {
+  reason?: string;
   players: Array<GameRevealedPlayer>;
 }
 
@@ -854,6 +857,7 @@ export interface GameNominee {
 export interface SpectatorView {
   storytellerInvitation?: boolean;
   devMode?: boolean;
+  avatarVersions?: Record<string, string>;
   room: RoomSummary;
   game: GameView;
   messages: MessageList;

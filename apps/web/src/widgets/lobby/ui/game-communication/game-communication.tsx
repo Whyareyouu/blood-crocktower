@@ -1,9 +1,10 @@
 import { MessagesSquare } from 'lucide-react';
-import { useEffect, useId } from 'react';
+import { useId } from 'react';
 import { PublicHistory } from '@features/gameplay';
 import { useClientState } from '@shared/model';
 import { Tabs, TabsList, TabsTrigger, TabsContent, Text, Title } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
+import { useConversationReadMarkers } from '../../model/use-conversation-read-markers';
 import { Chat } from '../chat';
 import { PrivateConversations } from './private-conversations';
 
@@ -17,7 +18,6 @@ export const GameCommunication = ({
   const {
     room,
     roomId,
-    session,
     game,
     blocked,
     action,
@@ -26,29 +26,15 @@ export const GameCommunication = ({
     conversationId,
     conversations,
     connectionEpoch,
-    messages,
     publicMessages,
   } = useLobbyContext();
   const [tab, setTab] = useClientState<string>(initialTab);
-  const [seen, setSeen] = useClientState<Record<string, string>>({});
   const noticeId = useId();
 
   const devMode = !!room?.devMode;
   const activeTab = tab === 'history' && !devMode ? 'public' : tab;
   const label = devMode ? 'Общение и журнал' : 'Общение';
-  const currentIncoming =
-    activeTab === 'private' && conversationId
-      ? messages?.messages.findLast((message) => message.sender.id !== session.user.id)?.id
-      : undefined;
-
-  useEffect(() => {
-    if (!currentIncoming) return;
-    setSeen((previous) =>
-      previous[conversationId] === currentIncoming
-        ? previous
-        : { ...previous, [conversationId]: currentIncoming },
-    );
-  }, [conversationId, currentIncoming, setSeen]);
+  const { seen, currentIncoming } = useConversationReadMarkers(activeTab === 'private');
 
   const unread = new Set<string>();
   for (const { id, latestIncomingMessageId } of conversations.conversations) {
@@ -60,7 +46,6 @@ export const GameCommunication = ({
       unread.add(id);
     }
   }
-  const participantIds = new Set(room?.participants.map(({ user }) => user.id));
   const triggerClass = playerScene ? 'flex-none basis-auto px-1 text-sm' : 'basis-20 px-2 text-sm';
 
   const handleTab = (value: unknown) => {
@@ -121,7 +106,7 @@ export const GameCommunication = ({
             key={`${roomId}:public:${connectionEpoch}`}
             title="Общий чат"
             showTitle={false}
-            gameLayout={{ roomId, participantIds }}
+            gameLayout={{ roomId, avatarVersions: room?.avatarVersions }}
             list={publicMessages}
             disabled={blocked}
             path={`/rooms/${roomId}/messages`}

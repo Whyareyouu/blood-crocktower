@@ -135,6 +135,7 @@ type State struct {
 	ExecutedID              string                   `json:"executedId,omitempty"`
 	ExecutedDiedID          string                   `json:"executedDiedId,omitempty"`
 	Winner                  string                   `json:"winner,omitempty"`
+	VictoryReason           string                   `json:"victoryReason,omitempty"`
 	RavenkeeperID           string                   `json:"ravenkeeperId,omitempty"`
 	RavenkeeperImpaired     bool                     `json:"ravenkeeperImpaired"`
 }
@@ -149,16 +150,17 @@ type PublicPlayer struct {
 	GhostVote    bool   `json:"ghostVote"`
 }
 type Self struct {
-	NightCall        *NightCall             `json:"nightCall,omitempty"`
-	BansheeActivated bool                   `json:"bansheeActivated,omitempty"`
-	Role             string                 `json:"role"`
-	Alignment        string                 `json:"alignment"`
-	AuraColor        string                 `json:"auraColor,omitempty"`
-	Information      []Information          `json:"information"`
-	Choice           *Command               `json:"choice,omitempty"`
-	NightAction      *NightAction           `json:"nightAction,omitempty"`
-	DayAbility       string                 `json:"dayAbility,omitempty"`
-	ArtistQuestions  []ArtistQuestionOption `json:"artistQuestions,omitempty"`
+	NightCall           *NightCall             `json:"nightCall,omitempty"`
+	BansheeActivated    bool                   `json:"bansheeActivated,omitempty"`
+	Role                string                 `json:"role"`
+	Alignment           string                 `json:"alignment"`
+	AuraColor           string                 `json:"auraColor,omitempty"`
+	Information         []Information          `json:"information"`
+	InformationRevision int                    `json:"informationRevision"`
+	Choice              *Command               `json:"choice,omitempty"`
+	NightAction         *NightAction           `json:"nightAction,omitempty"`
+	DayAbility          string                 `json:"dayAbility,omitempty"`
+	ArtistQuestions     []ArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
 type Grimoire struct {
 	Desk           *StorytellerDesk         `json:"desk,omitempty"`
@@ -179,6 +181,7 @@ type Grimoire struct {
 // Result discloses the final composition, never the closed game journal or messages.
 type Result struct {
 	Players []RevealedPlayer `json:"players"`
+	Reason  string           `json:"reason,omitempty"`
 }
 
 type RevealedPlayer struct {

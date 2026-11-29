@@ -85,7 +85,7 @@ func (s *State) expansionTownDayCommand(p *Player, c Command) (bool, error) {
 		correct++
 	}
 	if correct == len(guesses) {
-		s.finish("good")
+		s.finish("good", "Аль-Сахер угадал роли всех злых игроков, кроме Странников.")
 	}
 	return true, nil
 }

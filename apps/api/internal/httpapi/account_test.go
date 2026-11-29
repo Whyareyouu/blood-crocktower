@@ -62,6 +62,15 @@ func TestProfilePersistenceAndIsolation(t *testing.T) {
 	expectLobby(t, other, h, "GET", avatarPath, "", 403, "APIError")
 	expectLobby(t, user, h, "GET", otherAvatarPath, "", 403, "APIError")
 	expectLobby(t, other, h, "PUT", roomPath+"/members/me", `{"password":"table-password"}`, 200, "RoomView")
+	roomData = expectLobby(t, other, h, "GET", roomPath, "", 200, "RoomView")
+	room = contracts.RoomView{}
+	if err := json.Unmarshal(roomData, &room); err != nil {
+		t.Fatal(err)
+	}
+	_, version, _ := strings.Cut(*profile.AvatarUrl, "?v=")
+	if room.AvatarVersions == nil || len(*room.AvatarVersions) != 1 || (*room.AvatarVersions)[profile.User.Id] != version {
+		t.Fatal("Комната должна сообщать только о существующих аватарах", string(roomData))
+	}
 	if w := other.request(h, "GET", avatarPath, ""); w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
 		t.Fatal("аватар участника недоступен за столом", w.Code)
 	}
@@ -93,5 +102,9 @@ func TestProfilePersistenceAndIsolation(t *testing.T) {
 	}
 	if w := user.request(h, "GET", "/api/v1/users/me/avatar", ""); w.Code != 404 {
 		t.Fatal("удалённое фото доступно", w.Code)
+	}
+	roomData = expectLobby(t, other, h, "GET", roomPath, "", 200, "RoomView")
+	if strings.Contains(string(roomData), "avatarVersions") {
+		t.Fatal("Комната сообщает об удалённом аватаре", string(roomData))
 	}
 }

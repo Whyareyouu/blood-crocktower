@@ -20,7 +20,7 @@ export const Chat = ({
   showTitle?: boolean;
   gameLayout?: {
     roomId: string;
-    participantIds: ReadonlySet<string>;
+    avatarVersions?: Record<string, string>;
     hideEmpty?: boolean;
   };
   list: MessageList | null;
@@ -75,8 +75,12 @@ export const Chat = ({
               entry={m}
               compact={!!gameLayout}
               avatarUrl={
-                gameLayout?.participantIds.has(m.sender.id)
-                  ? roomPlayerAvatarUrl(gameLayout.roomId, m.sender.id)
+                gameLayout
+                  ? roomPlayerAvatarUrl(
+                      gameLayout.roomId,
+                      m.sender.id,
+                      gameLayout.avatarVersions?.[m.sender.id],
+                    )
                   : undefined
               }
             />

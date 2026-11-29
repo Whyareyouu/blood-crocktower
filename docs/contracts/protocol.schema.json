@@ -327,6 +327,13 @@
             "$ref": "#/$defs/Participant"
           }
         },
+        "avatarVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
         "canFillDevLobby": { "type": "boolean" },
         "canSkipDevPhases": { "type": "boolean" },
         "devMode": { "type": "boolean" },
@@ -1902,6 +1909,10 @@
         "information"
       ],
       "properties": {
+        "informationRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
         "nightCall": { "$ref": "#/$defs/NightCall" },
         "bansheeActivated": {"type": "boolean"},
         "auraColor": {
@@ -2129,13 +2140,17 @@
       }
     },
     "GameResult": {
-      "description": "Итог для участников после победы: только окончательные роли и стороны. Закрытый журнал и переписки не раскрываются.",
+      "description": "Итог для участников после победы: причина победы, окончательные роли и стороны. Закрытый журнал и переписки не раскрываются.",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "players"
       ],
       "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
         "players": {
           "type": "array",
           "items": {
@@ -3434,6 +3449,13 @@
       "properties": {
         "storytellerInvitation": { "type": "boolean" },
         "devMode": { "type": "boolean" },
+        "avatarVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
         "room": {
           "$ref": "#/$defs/RoomSummary"
         },

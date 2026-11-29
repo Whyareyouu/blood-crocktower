@@ -167,7 +167,7 @@ func (s *State) expansionMinionExecutionWin(p *Player) bool {
 		return false
 	}
 	if s.ability(p) == "goblin" && s.active(p) && s.Expansion.Days["goblin|"+p.ID] == s.Day {
-		s.finish(p.Alignment)
+		s.finish(p.Alignment, "Казнён Гоблин, объявивший свою роль.")
 		return true
 	}
 	for i := len(s.History) - 1; i >= 0; i-- {
@@ -184,7 +184,7 @@ func (s *State) expansionMinionExecutionWin(p *Player) bool {
 			if p.Alignment == "evil" {
 				winner = "good"
 			}
-			s.finish(winner)
+			s.finish(winner, "Казнён игрок, которого выбрал и номинировал Страшила.")
 			return true
 		}
 		break

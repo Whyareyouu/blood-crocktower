@@ -5,20 +5,20 @@ import { Avatar, AvatarFallback, AvatarImage, Button, Text } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
 import { Chat } from '../chat';
 
-const ContactAvatar = ({ user, roomId }: { user: User; roomId?: string }) => (
+const ContactAvatar = ({ user, avatarUrl }: { user: User; avatarUrl?: string }) => (
   <Avatar className="size-8 shrink-0 border border-(--border)" aria-hidden="true">
-    {roomId && <AvatarImage src={roomPlayerAvatarUrl(roomId, user.id)} alt="" />}
+    {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
     <AvatarFallback>{Array.from(user.login)[0]?.toLocaleUpperCase('ru')}</AvatarFallback>
   </Avatar>
 );
 
 const ContactButton = ({
   user,
-  roomId,
+  avatarUrl,
   unread,
 }: {
   user: User;
-  roomId?: string;
+  avatarUrl?: string;
   unread: boolean;
 }) => {
   const { blocked, privateChat } = useLobbyContext();
@@ -34,7 +34,7 @@ const ContactButton = ({
       className="w-full justify-start px-2 text-start focus-visible:-outline-offset-2"
       onClick={handleOpen}
     >
-      <ContactAvatar user={user} roomId={roomId} />
+      <ContactAvatar user={user} avatarUrl={avatarUrl} />
       <span className="min-w-0 wrap-anywhere">{user.login}</span>
       {unread && (
         <>
@@ -74,7 +74,7 @@ export const PrivateConversations = ({ unread }: { unread: ReadonlySet<string> }
   const participants = (room?.participants ?? []).toSorted(
     (a, b) => (a.seat ?? Number.MAX_SAFE_INTEGER) - (b.seat ?? Number.MAX_SAFE_INTEGER),
   );
-  const participantIds = new Set(participants.map((participant) => participant.user.id));
+  const avatarVersions = room?.avatarVersions;
   const contacts = new Map(
     participants.map((participant) => [participant.user.id, participant.user]),
   );
@@ -114,7 +114,7 @@ export const PrivateConversations = ({ unread }: { unread: ReadonlySet<string> }
           </Button>
           <ContactAvatar
             user={recipient}
-            roomId={participantIds.has(recipient.id) ? roomId : undefined}
+            avatarUrl={roomPlayerAvatarUrl(roomId, recipient.id, avatarVersions?.[recipient.id])}
           />
           <Text className="m-0 min-w-0 font-semibold wrap-anywhere">{recipient.login}</Text>
         </div>
@@ -122,7 +122,7 @@ export const PrivateConversations = ({ unread }: { unread: ReadonlySet<string> }
           key={`${roomId}:${conversationId}:${connectionEpoch}`}
           title="Приватная беседа"
           showTitle={false}
-          gameLayout={{ roomId, participantIds, hideEmpty: true }}
+          gameLayout={{ roomId, avatarVersions, hideEmpty: true }}
           list={messages}
           disabled={blocked}
           path={`/conversations/${conversationId}/messages`}
@@ -149,7 +149,7 @@ export const PrivateConversations = ({ unread }: { unread: ReadonlySet<string> }
             <li key={user.id}>
               <ContactButton
                 user={user}
-                roomId={participantIds.has(user.id) ? roomId : undefined}
+                avatarUrl={roomPlayerAvatarUrl(roomId, user.id, avatarVersions?.[user.id])}
                 unread={unreadContacts.has(user.id)}
               />
             </li>

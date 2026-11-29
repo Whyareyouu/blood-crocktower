@@ -94,7 +94,7 @@ const GamePanel = ({
   const ballot = view.ballot;
   const self = view.self;
   const voting = { userId, disabled: disabled || !!view.expansionContest, send };
-  const showVoteHud = !!communication && !!view.voteTimer;
+  const showVoteHud = !finished && !!communication && !!view.voteTimer;
   const tableActions = playing && day && !finished && !view.expansionContest;
   const endProposal = view.arbitration?.proposals.find(
     (proposal) => proposal.kind === 'end_game' && proposal.status === 'pending' && proposal.id,
@@ -120,7 +120,12 @@ const GamePanel = ({
         </Title>
       </div>
       {view.result && view.winner && (
-        <GameResult result={view.result} winner={view.winner} players={view.players} />
+        <GameResult
+          result={view.result}
+          winner={view.winner}
+          players={view.players}
+          day={view.day}
+        />
       )}
       {endProposal && (
         <ul aria-label="Голосование о завершении партии">
@@ -160,6 +165,7 @@ const GamePanel = ({
       >
         <GameTable
           roomId={room.room.id}
+          avatarVersions={room.avatarVersions}
           view={view}
           showPhase={compactWaiting}
           scene={!!communication}
@@ -168,7 +174,7 @@ const GamePanel = ({
         />
         {communication}
       </div>
-      {room.room.mode === 'human_storyteller' && self?.nightCall && (
+      {!finished && room.room.mode === 'human_storyteller' && self?.nightCall && (
         <div
           className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-card p-4"
           role="status"
@@ -190,9 +196,17 @@ const GamePanel = ({
         role="group"
         aria-label="Действия игрока"
       >
-        {self && <PrivateCharacter key={self.role} self={self} players={view.players} />}
+        {self && (
+          <PrivateCharacter
+            key={self.role}
+            self={self}
+            players={view.players}
+            userId={userId}
+            roomId={room.room.id}
+          />
+        )}
         {playing && <GameNotes />}
-        {player && !view.expansionContest && (
+        {player && !finished && !view.expansionContest && (
           <>
             {(!showVoteHud || self?.dayAbility || self?.nightAction) && (
               <PlayerActions

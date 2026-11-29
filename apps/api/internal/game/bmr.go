@@ -767,9 +767,9 @@ func (s *State) bmrAfterKill(p *Player, cause string, wasHealthy bool) {
 func (s *State) bmrAfterExecute(p *Player) {
 	if s.BMR != nil && s.BMR.MastermindID != "" && s.BMR.MastermindDay == s.Day && s.bmrVictory() {
 		if p.Alignment == "good" {
-			s.finish("evil")
+			s.finish("evil", "В дополнительный день Кукловода казнён добрый игрок.")
 		} else {
-			s.finish("good")
+			s.finish("good", "В дополнительный день Кукловода казнён злой игрок.")
 		}
 	}
 }
@@ -786,7 +786,7 @@ func (s *State) bmrDusk() error {
 	}
 	b := s.bmr()
 	if b.MastermindDay == s.Day && b.MastermindID != "" && s.bmrVictory() {
-		s.finish("good")
+		s.finish("good", "Дополнительный день Кукловода закончился без казни.")
 		return nil
 	}
 	s.bmrRolloverDay()

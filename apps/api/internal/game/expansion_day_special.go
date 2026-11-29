@@ -64,7 +64,7 @@ func (s *State) expansionCultCommand(p *Player, c Command) (bool, error) {
 				return true, nil
 			}
 		}
-		s.finish(owner.Alignment)
+		s.finish(owner.Alignment, "Все добрые игроки присоединились к культу.")
 	}
 	return true, nil
 }

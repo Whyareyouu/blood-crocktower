@@ -17,6 +17,7 @@ type SpectatorView struct {
 	Room                  contracts.RoomSummary `json:"room"`
 	Game                  game.View             `json:"game"`
 	Messages              contracts.MessageList `json:"messages"`
+	AvatarVersions        map[string]string     `json:"avatarVersions,omitempty"`
 }
 
 func (p *Policy) ReadTableAvatar(ctx context.Context, userID, roomID, playerID string) error {
@@ -84,6 +85,15 @@ func (p *Policy) Spectate(ctx context.Context, userID, roomID string) (Spectator
 		view.Arbitration = nil
 		result.Game = view
 		result.Room = summary(r, len(view.Players))
+		var memberIDs []string
+		if err := tx.Model(&Membership{}).Where(&Membership{RoomID: roomID}).Pluck("user_id", &memberIDs).Error; err != nil {
+			return err
+		}
+		var err error
+		result.AvatarVersions, err = avatarVersions(tx, memberIDs)
+		if err != nil {
+			return err
+		}
 		var messages []ChatMessage
 		if err := tx.Preload("Sender").Where(map[string]any{"room_id": roomID, "conversation_id": ""}).Order("ordinal DESC").Limit(50).Find(&messages).Error; err != nil {
 			return err

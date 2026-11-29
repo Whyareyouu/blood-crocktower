@@ -49,7 +49,7 @@ const NightTurnRing = ({ expiresAt, serverTime }: { expiresAt: string; serverTim
 
 const GameSeat = ({
   player,
-  roomId,
+  avatarUrl,
   count,
   voted,
   scene,
@@ -60,7 +60,7 @@ const GameSeat = ({
   donation,
 }: {
   player: GamePublicPlayer;
-  roomId: string;
+  avatarUrl?: string;
   count: number;
   voted: boolean;
   scene: boolean;
@@ -80,7 +80,6 @@ const GameSeat = ({
     '--seat-x': `${50 + radiusX * Math.cos(angle)}%`,
     '--seat-y': `${50 + radiusY * Math.sin(angle)}%`,
   } as CSSProperties;
-  const avatarUrl = roomPlayerAvatarUrl(roomId, player.id);
   const inactive = !player.alive || player.exiled;
   const life = player.exiled ? 'Изгнан' : player.alive ? 'Жив' : 'Мёртв';
   const seatStatus = [
@@ -137,7 +136,7 @@ const GameSeat = ({
                 currentNominee && 'ring-2 ring-link ring-offset-2 ring-offset-card',
               )}
             >
-              <AvatarImage src={avatarUrl} alt="" />
+              {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
               <AvatarFallback>{player.name.slice(0, 1).toLocaleUpperCase('ru')}</AvatarFallback>
             </Avatar>
             {voted && (
@@ -165,7 +164,10 @@ const GameSeat = ({
               {player.seat + 1}
             </span>
           </span>
-          <span className="block max-w-full truncate text-xs" title={player.name}>
+          <span
+            className="block max-w-full text-xs whitespace-normal wrap-anywhere @min-[33rem]:truncate"
+            title={player.name}
+          >
             {player.name}
           </span>
           {scene && seatStatus && (
@@ -182,7 +184,7 @@ const GameSeat = ({
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{player.name}</DialogTitle>
+            <DialogTitle className="wrap-anywhere">{player.name}</DialogTitle>
             <DialogDescription>
               Место {player.seat + 1} · {life}
             </DialogDescription>
@@ -212,6 +214,7 @@ const GameSeat = ({
 export const GameTable = ({
   view,
   roomId,
+  avatarVersions,
   showPhase = true,
   scene = false,
   voting,
@@ -219,6 +222,7 @@ export const GameTable = ({
 }: {
   view: GameView;
   roomId: string;
+  avatarVersions?: Record<string, string>;
   showPhase?: boolean;
   scene?: boolean;
   voting?: CandidateVoteControls;
@@ -355,7 +359,7 @@ export const GameTable = ({
                 <GameSeat
                   key={player.id}
                   player={player}
-                  roomId={roomId}
+                  avatarUrl={roomPlayerAvatarUrl(roomId, player.id, avatarVersions?.[player.id])}
                   count={seats}
                   scene={scene}
                   ownSeat={scene && player.id === voting?.userId}

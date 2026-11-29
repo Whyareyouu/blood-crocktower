@@ -1,6 +1,7 @@
 'use client';
 
 import type { AuthMode } from '@features/authentication';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Lobby, RoomBrowser } from '@widgets/lobby';
 import { AccountPanel, useAccount } from '@features/authentication';
@@ -15,6 +16,7 @@ const AccountWorkspace = ({
   account: boolean;
   invite?: string;
 }) => {
+  const router = useRouter();
   const { loading, busy, heading, session, logout, authenticate, error, expire } = useAccount(
     mode ?? 'login',
   );
@@ -23,13 +25,18 @@ const AccountWorkspace = ({
 
   useEffect(() => {
     if (!userId) return;
+    if (mode) {
+      const query = invite ? `?invite=${encodeURIComponent(invite)}` : '';
+      router.replace(`/${query}${window.location.hash}`);
+      return;
+    }
     const frame = requestAnimationFrame(() => document.getElementById('main-content')?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [userId]);
+  }, [invite, mode, router, userId]);
 
   return (
     <>
-      {session ? (
+      {session && !mode ? (
         <Lobby
           session={session}
           onExpired={expire}

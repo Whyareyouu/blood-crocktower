@@ -56,7 +56,7 @@ func TestExpansionHereticReversesVictoryAfterDeath(t *testing.T) {
 		s := snvFixture("heretic", "imp", "poisoner", "chef", "artist")
 		s.player("0").Alive, s.player("0").PublicAlive = false, false
 		s.player("0").Poisoned = impaired
-		s.finish("good")
+		s.finish("good", "За столом не осталось живых Демонов.")
 		if (s.Winner == "evil") == impaired || s.History[len(s.History)-1].Text != s.Winner {
 			t.Fatal("Итог должен учитывать действующего Еретика после его смерти")
 		}

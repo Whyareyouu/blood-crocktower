@@ -99,7 +99,7 @@ export const WatchRoom = () => {
       )}
       {data && (
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
-          <GameTable roomId={watchRoomId} view={data.game} />
+          <GameTable roomId={watchRoomId} view={data.game} avatarVersions={data.avatarVersions} />
           <aside className="min-w-0 rounded-xl bg-card p-4 sm:p-6">
             <Tabs key={String(!!data.devMode)} defaultValue="chat">
               <TabsList variant="line" aria-label="Публичное наблюдение">

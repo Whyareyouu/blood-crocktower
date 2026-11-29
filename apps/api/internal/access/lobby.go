@@ -85,11 +85,20 @@ func roomView(db *gorm.DB, r Room) (contracts.RoomView, error) {
 		return result, err
 	}
 	count := 0
+	userIDs := make([]string, 0, len(members))
 	for _, m := range members {
 		if m.Player {
 			count++
 		}
+		userIDs = append(userIDs, m.UserID)
 		result.Participants = append(result.Participants, contracts.Participant{User: contracts.User{Id: m.User.ID, Login: m.User.Login}, Seat: m.Seat, Ready: m.Ready, PublicAlive: true})
+	}
+	avatars, err := avatarVersions(db, userIDs)
+	if err != nil {
+		return result, err
+	}
+	if len(avatars) > 0 {
+		result.AvatarVersions = &avatars
 	}
 	{
 		var record GameRecord
@@ -110,6 +119,21 @@ func roomView(db *gorm.DB, r Room) (contracts.RoomView, error) {
 	}
 	result.Room = summary(r, count)
 	return result, nil
+}
+
+func avatarVersions(db *gorm.DB, userIDs []string) (map[string]string, error) {
+	versions := make(map[string]string)
+	if len(userIDs) == 0 {
+		return versions, nil
+	}
+	var profiles []auth.Profile
+	err := db.Select("user_id", "avatar_version").
+		Where(map[string]any{"user_id": userIDs}).
+		Where(clause.Neq{Column: "avatar_version", Value: ""}).Find(&profiles).Error
+	for _, profile := range profiles {
+		versions[profile.UserID] = profile.AvatarVersion
+	}
+	return versions, err
 }
 
 // Все изменения одной комнаты и защищённые чтения используют одну блокировку.

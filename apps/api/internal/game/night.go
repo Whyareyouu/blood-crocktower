@@ -709,7 +709,7 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 		if p.Alignment == "evil" {
 			winner = "good"
 		}
-		s.finish(winner)
+		s.finish(winner, "Сработала способность казнённого Святого.")
 		return nil
 	}
 	s.bmrAfterKill(p, cause, wasHealthy)
@@ -721,7 +721,11 @@ func (s *State) kill(p *Player, cause string, selfKill bool, successorID string)
 	s.expansionEvilInformationDeath(p, wasHealthy)
 	s.expansionPlagueDeath(p, wasHealthy)
 	s.expansionHatterDeath(p, wasHealthy)
-	s.checkVictory()
+	executedDemonRole := ""
+	if cause == "execution" && RoleType(wasRole) == "demon" {
+		executedDemonRole = wasRole
+	}
+	s.checkVictoryAfterDeath(executedDemonRole)
 	return nil
 }
 func (s *State) endPersistent(id, role string) {

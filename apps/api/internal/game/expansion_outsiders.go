@@ -222,7 +222,7 @@ func (s *State) expansionOutsiderCommand(actor *Player, storyteller bool, c Comm
 					if target.Alignment == "evil" {
 						winner = "good"
 					}
-					s.finish(winner)
+					s.finish(winner, "Приспешник угадал, кто был Дамочкой.")
 				}
 			}
 			return true, nil

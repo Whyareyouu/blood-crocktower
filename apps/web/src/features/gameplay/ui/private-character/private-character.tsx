@@ -1,8 +1,8 @@
 import { BookOpen } from 'lucide-react';
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import type { GameInformation, GamePublicPlayer, GameSelf } from '@shared/api';
 import { cn } from '@shared/lib/utils';
-import { useClientState } from '@shared/model';
+import { useClientState, useReadMarkers } from '@shared/model';
 import {
   Button,
   Dialog,
@@ -37,21 +37,29 @@ const displayInformation = (information: GameInformation[]) => {
 export const PrivateCharacter = ({
   self,
   players,
+  roomId,
+  userId,
 }: {
   self: GameSelf;
   players: GamePublicPlayer[];
+  roomId: string;
+  userId: string;
 }) => {
   const [open, setOpen] = useClientState(false);
   const [opened, setOpened] = useClientState(false);
   const [entering, setEntering] = useClientState(false);
   const [tab, setTab] = useClientState('role');
-  const [seenInformation, setSeenInformation] = useClientState('[]');
+  const { seen, markRead } = useReadMarkers(userId, roomId, 'information');
   const noticeId = useId();
 
   const information = self.information ?? [];
-  const informationSnapshot = JSON.stringify(information);
-  const unread = information.length > 0 && informationSnapshot !== seenInformation;
+  const revision = self.informationRevision ?? 2 * information.length;
+  const unread = revision > Number(seen.information ?? 0);
   const showUnread = unread && !(open && tab === 'information');
+
+  useEffect(() => {
+    if (open && tab === 'information' && unread) markRead('information', String(revision));
+  }, [markRead, open, revision, tab, unread]);
 
   const name = (id?: string) => players.find((player) => player.id === id)?.name ?? '—';
 
@@ -65,19 +73,16 @@ export const PrivateCharacter = ({
   const handleOpenChange = (value: boolean) => {
     if (value && unread) {
       setTab('information');
-      setSeenInformation(informationSnapshot);
     } else if (value) {
       setTab('role');
       showRole();
     } else {
-      if (tab === 'information') setSeenInformation(informationSnapshot);
       setEntering(false);
     }
     setOpen(value);
   };
 
   const handleTab = (value: unknown) => {
-    if (tab === 'information' || value === 'information') setSeenInformation(informationSnapshot);
     if (value === 'role') showRole();
     else setEntering(false);
     setTab(String(value));

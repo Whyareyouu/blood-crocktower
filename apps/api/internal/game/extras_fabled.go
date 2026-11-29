@@ -251,7 +251,7 @@ func (s *State) fabledContestCommand(actor *Player, st bool, c Command) (bool, e
 		} else if counts[b] > counts[a] {
 			winner = s.player(b).Alignment
 		}
-		s.finish(winner)
+		s.finish(winner, "Партию решило голосование Скрипача.")
 		return true, nil
 	default:
 		return true, invalid("Во время состязания Скрипача доступны только его голосование и заявления.")

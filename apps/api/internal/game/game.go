@@ -615,7 +615,7 @@ func (s *State) advance() error {
 		if s.ExecutedID == "" && s.aliveCount() == 3 {
 			for _, p := range s.Players {
 				if s.ability(&p) == "mayor" && s.active(&p) {
-					s.finish(p.Alignment)
+					s.finish(p.Alignment, "Способность Мэра сработала: день с тремя живыми закончился без казни.")
 					return nil
 				}
 			}
@@ -706,8 +706,12 @@ func (s *State) beginNight() {
 	s.expansionPlagueNight()
 	s.buildNight(false)
 }
-func (s *State) finish(winner string) {
-	winner = s.expansionOutsiderWinner(winner)
+func (s *State) finish(winner, reason string) {
+	if adjusted := s.expansionOutsiderWinner(winner); adjusted != winner {
+		winner = adjusted
+		reason += " Способность Еретика поменяла победившую сторону."
+	}
+	s.VictoryReason = reason
 	if !s.suppressVictory && s.Script == "experimental" && s.Contest == nil {
 		for i := range s.Players {
 			p := &s.Players[i]
@@ -729,6 +733,10 @@ func (s *State) finalizeWinner(winner string) {
 	s.event("victory", "", "", winner)
 }
 func (s *State) checkVictory() {
+	s.checkVictoryAfterDeath("")
+}
+
+func (s *State) checkVictoryAfterDeath(executedDemonRole string) {
 	if s.Winner != "" || s.suppressVictory || s.Contest != nil {
 		return
 	}
@@ -743,10 +751,37 @@ func (s *State) checkVictory() {
 	}
 	if !demon && !s.snvBlocksGoodWin() && !s.expansionAwaitSummoning() && !s.expansionHasAtheist() &&
 		(!s.expansionBabyConfigured() || s.Expansion.Targets["lilmonsta-holder"] != "") {
-		s.finish("good")
+		reason := "За столом не осталось живых Демонов."
+		if executedDemonRole != "" {
+			reason = demonExecutionReason(executedDemonRole)
+		}
+		s.finish("good", reason)
 	} else if s.aliveCount() <= 2 {
-		s.finish("evil")
+		s.finish("evil", "В живых осталось не больше двух игроков.")
 	}
+}
+
+func demonExecutionReason(role string) string {
+	return fmt.Sprintf("Казнён последний Демон — %s.", roleRussianName(role))
+}
+
+func (s *State) resultReason() string {
+	if s.VictoryReason != "" {
+		return s.VictoryReason
+	}
+	// Ранее сохранённые партии не содержат причины. В базовом сценарии
+	// победу добра после казни Демона можно восстановить по состоянию.
+	if s.Script == "trouble_brewing" && s.Winner == "good" {
+		if p := s.player(s.ExecutedDiedID); p != nil && !p.Alive && RoleType(p.Role) == "demon" {
+			for i := range s.Players {
+				if q := &s.Players[i]; q.Alive && !q.Exiled && s.expansionIsDemon(q) {
+					return ""
+				}
+			}
+			return demonExecutionReason(p.Role)
+		}
+	}
+	return ""
 }
 
 // Project builds an allow-list DTO. Life changes are published with the day or
@@ -786,7 +821,7 @@ func Project(s *State, userID string, storyteller bool) View {
 	// Stage 9: reveal only the final roles and sides to room members after victory.
 	// Keep choices, private information and chat permissions unchanged.
 	if s.Phase == "finished" && s.Winner != "" {
-		v.Result = &Result{Players: []RevealedPlayer{}}
+		v.Result = &Result{Players: []RevealedPlayer{}, Reason: s.resultReason()}
 		for _, p := range s.Players {
 			v.Result.Players = append(v.Result.Players, RevealedPlayer{ID: p.ID, Role: p.Role, ShownRole: p.ShownRole, Alignment: p.Alignment})
 		}
@@ -828,7 +863,11 @@ func Project(s *State, userID string, storyteller bool) View {
 		v.Self.AuraColor = shownRoleAura(v.Self.Role)
 		v.Self.BansheeActivated = s.expansionBansheeAnnounced(p)
 		v.Self.NightAction = s.availableNightAction(userID, time.Now())
-		v.Self.Information = append(v.Self.Information, s.expansionWidowPreview(p, time.Now())...)
+		preview := s.expansionWidowPreview(p, time.Now())
+		// Постоянные сведения добавляются в конец, а временный просмотр
+		// Вдовы занимает промежуточную ревизию до сохранения её хода.
+		v.Self.InformationRevision = 2*len(v.Self.Information) + len(preview)
+		v.Self.Information = append(v.Self.Information, preview...)
 		v.Self.DayAbility = s.dayAbility(p)
 		if v.Contest != nil {
 			v.Self.NightAction, v.Self.DayAbility = nil, ""

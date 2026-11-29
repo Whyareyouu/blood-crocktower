@@ -671,7 +671,7 @@ func (s *State) snvAfterDeath(p *Player, cause string) error {
 		for id, target := range x.Twins {
 			q := s.player(id)
 			if q != nil && s.snvAbility(q) == "eviltwin" && (((q.Alive || id == p.ID) && s.healthy(q)) || s.snvCanActDead(q)) && (target == p.ID || id == p.ID) && p.Alignment == "good" {
-				s.finish("evil")
+				s.finish("evil", "Казнён добрый близнец.")
 				return nil
 			}
 		}
@@ -781,7 +781,7 @@ func (s *State) snvReaction(p *Player, role string, c Command) error {
 			if p.Alignment == "evil" {
 				winner = "good"
 			}
-			s.finish(winner)
+			s.finish(winner, "Олух выбрал игрока, определившегося злым.")
 		}
 	default:
 		return invalid("Неизвестное последствие смерти.")
@@ -820,7 +820,7 @@ func (s *State) snvPending() bool {
 
 func (s *State) snvDusk() error {
 	if s.snvVortox() && s.ExecutedID == "" {
-		s.finish("evil")
+		s.finish("evil", "При Вортоксе день закончился без казни.")
 	}
 	return nil
 }

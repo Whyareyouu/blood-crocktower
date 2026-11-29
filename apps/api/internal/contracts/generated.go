@@ -111,6 +111,7 @@ type Participant struct {
 type RoomView struct {
 	Room              RoomSummary            `json:"room"`
 	Participants      []Participant          `json:"participants"`
+	AvatarVersions    *map[string]string     `json:"avatarVersions,omitempty"`
 	CanFillDevLobby   *bool                  `json:"canFillDevLobby,omitempty"`
 	CanSkipDevPhases  *bool                  `json:"canSkipDevPhases,omitempty"`
 	DevMode           *bool                  `json:"devMode,omitempty"`
@@ -544,16 +545,17 @@ type GamePublicPlayer struct {
 }
 
 type GameSelf struct {
-	NightCall        *NightCall                  `json:"nightCall,omitempty"`
-	BansheeActivated *bool                       `json:"bansheeActivated,omitempty"`
-	AuraColor        *string                     `json:"auraColor,omitempty"`
-	Role             string                      `json:"role"`
-	Alignment        string                      `json:"alignment"`
-	Information      []GameInformation           `json:"information"`
-	Choice           *GameCommand                `json:"choice,omitempty"`
-	NightAction      *GameNightAction            `json:"nightAction,omitempty"`
-	DayAbility       *string                     `json:"dayAbility,omitempty"`
-	ArtistQuestions  *[]GameArtistQuestionOption `json:"artistQuestions,omitempty"`
+	InformationRevision *int                        `json:"informationRevision,omitempty"`
+	NightCall           *NightCall                  `json:"nightCall,omitempty"`
+	BansheeActivated    *bool                       `json:"bansheeActivated,omitempty"`
+	AuraColor           *string                     `json:"auraColor,omitempty"`
+	Role                string                      `json:"role"`
+	Alignment           string                      `json:"alignment"`
+	Information         []GameInformation           `json:"information"`
+	Choice              *GameCommand                `json:"choice,omitempty"`
+	NightAction         *GameNightAction            `json:"nightAction,omitempty"`
+	DayAbility          *string                     `json:"dayAbility,omitempty"`
+	ArtistQuestions     *[]GameArtistQuestionOption `json:"artistQuestions,omitempty"`
 }
 
 type GameArtistQuestionOption struct {
@@ -640,6 +642,7 @@ type GameRevealedPlayer struct {
 }
 
 type GameResult struct {
+	Reason  *string              `json:"reason,omitempty"`
 	Players []GameRevealedPlayer `json:"players"`
 }
 
@@ -967,11 +970,12 @@ type GameNominee struct {
 }
 
 type SpectatorView struct {
-	StorytellerInvitation *bool       `json:"storytellerInvitation,omitempty"`
-	DevMode               *bool       `json:"devMode,omitempty"`
-	Room                  RoomSummary `json:"room"`
-	Game                  GameView    `json:"game"`
-	Messages              MessageList `json:"messages"`
+	StorytellerInvitation *bool              `json:"storytellerInvitation,omitempty"`
+	DevMode               *bool              `json:"devMode,omitempty"`
+	AvatarVersions        *map[string]string `json:"avatarVersions,omitempty"`
+	Room                  RoomSummary        `json:"room"`
+	Game                  GameView           `json:"game"`
+	Messages              MessageList        `json:"messages"`
 }
 
 type GameRoleDeal struct {

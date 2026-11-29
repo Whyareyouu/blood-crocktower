@@ -10,10 +10,12 @@ export const GameResult = ({
   result,
   winner,
   players,
+  day,
 }: {
   result: Result;
   winner: string;
   players: GamePublicPlayer[];
+  day: number;
 }) => {
   const { roleName } = useRoleCatalog();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -28,6 +30,11 @@ export const GameResult = ({
       <Title as="h3" variant="section" id="result-title" tabIndex={-1} ref={heading}>
         Итог партии · победило {winner === 'good' ? 'добро' : 'зло'}
       </Title>
+      {result.reason && (
+        <Text className="font-semibold">
+          День {day}. {result.reason}
+        </Text>
+      )}
       <Text>
         Раскрыт окончательный состав, включая смены ролей и сторон. Личные беседы остаются доступны
         только их участникам.

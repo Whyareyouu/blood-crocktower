@@ -95,7 +95,7 @@ export const useLobby = ({ session, onExpired }: { session: Session; onExpired: 
     setPublicMessages(null);
     setConversations({ conversations: [] });
     setError('');
-    window.history.replaceState(null, '', id ? `#${id}` : window.location.pathname);
+    window.history.replaceState(null, '', `${window.location.pathname}${id ? `#${id}` : ''}`);
     requestAnimationFrame(() =>
       (id ? heading.current : document.getElementById('rooms-title'))?.focus(),
     );

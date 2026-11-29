@@ -1,7 +1,10 @@
-import { Home } from '@pages/home';
+import { Home, parseRoomInvite } from '@pages/home';
 
 export const dynamic = 'force-dynamic';
 
-const Page = () => <Home />;
+const Page = async ({ searchParams }: PageProps<'/'>) => {
+  const { invite } = await searchParams;
+  return <Home invite={parseRoomInvite(invite)} />;
+};
 
 export default Page;

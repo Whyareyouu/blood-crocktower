@@ -17,6 +17,7 @@ import {
   Title,
 } from '@shared/ui';
 import { useLobbyContext } from '../../model/context';
+import { useConversationReadMarkers } from '../../model/use-conversation-read-markers';
 import { scripts, modes } from '../../lib/constants';
 import { WaitingSeat } from './waiting-seat';
 import { Chat } from '../chat';
@@ -49,6 +50,7 @@ export const WaitingRoom = () => {
   } = useLobbyContext();
 
   const [inviteStatus, setInviteStatus] = useClientState('');
+  useConversationReadMarkers(true);
 
   const handleCopyInvite = async () => {
     const invite = new URL('/login', window.location.origin);

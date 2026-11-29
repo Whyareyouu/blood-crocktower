@@ -184,7 +184,7 @@ func (s *State) expansionAtheistCommand(p *Player, storyteller bool, c Command) 
 		if s.expansionHasAtheist() {
 			winner = "good"
 		}
-		s.finish(winner)
+		s.finish(winner, "Рассказчик казнён.")
 	}
 	return true, nil
 }

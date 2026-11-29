@@ -20,10 +20,11 @@ func TestResultRevealsOnlyFinalCompositionAfterVictory(t *testing.T) {
 		// The final composition includes role/alignment changes and exiled Travellers.
 		s.Players[2].Role, s.Players[2].ShownRole, s.Players[2].Alignment = "beggar", "beggar", "evil"
 		s.Players[2].Exiled = true
-		s.finish("good")
+		s.finish("good", "За столом не осталось живых Демонов.")
 		for _, id := range []string{"0", "2", "4"} {
 			view := Project(s, id, false)
-			if view.Result == nil || len(view.Result.Players) != len(s.Players) || view.Grimoire != nil {
+			if view.Result == nil || len(view.Result.Players) != len(s.Players) || view.Grimoire != nil ||
+				view.Result.Reason != "За столом не осталось живых Демонов." {
 				t.Fatal("Участник не получил безопасный итог")
 			}
 			for i, p := range s.Players {
@@ -43,5 +44,20 @@ func TestResultRevealsOnlyFinalCompositionAfterVictory(t *testing.T) {
 				t.Fatal("Проекция изменила серверное состояние")
 			}
 		}
+	}
+}
+
+func TestResultExplainsDecisiveDemonExecution(t *testing.T) {
+	s := fixture(t, "chef", "ravenkeeper", "washerwoman", "spy", "imp")
+	s.Script, s.Phase, s.Day = "trouble_brewing", "execution", 2
+	s.execute(s.player("4"))
+	const reason = "Казнён последний Демон — Бес."
+	if view := Project(s, "0", false); view.Winner != "good" || view.Result == nil || view.Result.Reason != reason {
+		t.Fatalf("Причина победы после казни: %+v", view.Result)
+	}
+
+	s.VictoryReason = ""
+	if result := Project(s, "0", false).Result; result.Reason != reason {
+		t.Fatalf("Причина победы из старой записи: %+v", result)
 	}
 }

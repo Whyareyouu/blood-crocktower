@@ -188,7 +188,7 @@ func TestExpansionPolitician(t *testing.T) {
 	attachProgram(s)
 	s.Program.ModeratorID = "1"
 	s.player("0").Alive = false
-	s.finish("evil")
+	s.finish("evil", "В живых осталось два игрока.")
 	v := Project(s, "1", true)
 	if v.Winner != "" || v.Result != nil || v.Grimoire != nil || !v.Contest.CanAct || len(v.Contest.Targets) != 5 || Project(s, "2", false).Contest.CanAct {
 		t.Fatal("Решение модератора раскрыло скрытые данные")
