@@ -1,0 +1,44 @@
+{
+  "name": "blood-on-the-clocktower",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=10 <11"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-git.mjs",
+    "dev": "concurrently --kill-others --names web,api \"pnpm dev:web\" \"pnpm dev:api\"",
+    "dev:web": "node scripts/dev-web.mjs dev apps/web",
+    "dev:api": "node scripts/go.mjs run ./cmd/api",
+    "db:migrate": "node scripts/go.mjs run ./cmd/migrate",
+    "build:web": "pnpm --filter @blood/web build",
+    "build:api": "node scripts/go.mjs build ./...",
+    "lint": "pnpm --filter @blood/web lint",
+    "typecheck": "pnpm --filter @blood/web typecheck",
+    "test:conventions": "node --test scripts/commitlint.test.mjs",
+    "test:api": "node scripts/go.mjs test ./...",
+    "vet:api": "node scripts/go.mjs vet ./...",
+    "check:contracts": "node scripts/check-contracts.mjs",
+    "generate:contracts": "node scripts/check-contracts.mjs --write",
+    "check:rules": "node scripts/check-rules.mjs",
+    "test:rules": "node --test scripts/check-rules.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:auth": "node scripts/smoke-auth.mjs",
+    "check": "pnpm test:conventions && pnpm check:rules && pnpm test:rules && pnpm check:contracts && pnpm check:web-architecture && pnpm lint && pnpm format:check:web && pnpm typecheck && pnpm test:web && pnpm test:api && pnpm vet:api",
+    "check:web-architecture": "node scripts/check-web-architecture.mjs",
+    "format:web": "pnpm --filter @blood/web format",
+    "format:check:web": "pnpm --filter @blood/web format:check",
+    "test:web": "node --test scripts/web-state.test.mjs scripts/api-refresh.test.mjs scripts/account-statistics.test.mjs scripts/role-aura.test.mjs"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/lint": "21.2.4",
+    "@commitlint/load": "21.2.4",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "concurrently": "10.0.7"
+  }
+}

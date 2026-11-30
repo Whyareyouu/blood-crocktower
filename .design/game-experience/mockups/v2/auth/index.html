@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Вход · Кровь на часовой башне</title>
+    <link rel="stylesheet" href="style.module.css" />
+    <script type="module" src="preview.mjs"></script>
+  </head>
+  <body>
+    <main class="catalogue">
+      <img src="../01-games-play.png" alt="" />
+      <nav aria-label="Просмотр макетов">
+        <button type="button" data-open="login">Войти</button>
+        <button type="button" data-open="register">Регистрация</button>
+      </nav>
+    </main>
+    <dialog aria-labelledby="auth-title">
+      <button class="close" type="button" aria-label="Закрыть окно авторизации">
+        <span>Закрыть</span>
+        <span class="close-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </span>
+      </button>
+      <div class="stage">
+        <section class="auth">
+          <div class="brand" aria-label="Кровь на часовой башне">
+            <svg viewBox="0 0 44 68" fill="none" aria-hidden="true">
+              <g
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M22 3v7m-6 11 6-12 6 12m-14 0h16m-12 0v7m8-7v7m-14 2 10-4 10 4m-20 1h20M12 64V32h20v32M9 33h26M15 64V49h14v15"
+                />
+                <circle cx="22" cy="40" r="5.5" />
+                <path d="M22 36v4h3" />
+              </g>
+            </svg>
+            <span>Кровь на<br />часовой башне</span>
+          </div>
+          <h1 id="auth-title">Войти в аккаунт</h1>
+          <p class="switch login-only">
+            Ещё нет аккаунта? <button type="button" data-open="register">Зарегистрироваться</button>
+          </p>
+          <form novalidate>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="Введите e-mail"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="password">Пароль</label>
+              <div class="password">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Введите пароль от аккаунта"
+                  required
+                />
+                <button
+                  type="button"
+                  class="eye"
+                  aria-label="Показать пароль"
+                  aria-pressed="false"
+                  data-password="password"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2C10.5 5.1 11.2 5 12 5c6 0 10 7 10 7a17 17 0 0 1-3.1 3.7M6.1 6.1C3.5 8 2 12 2 12s4 7 10 7c1.7 0 3.3-.5 4.7-1.3"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <p class="hint register-only">От 12 символов</p>
+            </div>
+            <div class="field register-only">
+              <label class="visually-hidden" for="repeat">Повторите пароль</label>
+              <div class="password">
+                <input
+                  id="repeat"
+                  name="repeat"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Повторите пароль"
+                />
+                <button
+                  type="button"
+                  class="eye"
+                  aria-label="Показать повтор пароля"
+                  aria-pressed="false"
+                  data-password="repeat"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2C10.5 5.1 11.2 5 12 5c6 0 10 7 10 7a17 17 0 0 1-3.1 3.7M6.1 6.1C3.5 8 2 12 2 12s4 7 10 7c1.7 0 3.3-.5 4.7-1.3"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button class="primary" type="submit">Войти</button>
+            <div class="consents register-only">
+              <label class="consent"
+                ><input type="checkbox" name="age" /><span>Мне исполнилось 18 лет</span></label
+              >
+              <label class="consent"
+                ><input type="checkbox" name="terms" /><span
+                  >Я принимаю
+                  <button class="legal" type="button">Пользовательское соглашение</button></span
+                ></label
+              >
+              <label class="consent"
+                ><input type="checkbox" name="privacy" /><span
+                  >Я даю
+                  <button class="legal" type="button">
+                    согласие на обработку персональных данных
+                  </button>
+                  в соответствии с
+                  <button class="legal" type="button">Политикой конфиденциальности</button></span
+                ></label
+              >
+            </div>
+            <p class="recovery login-only">
+              Забыли пароль?
+              <button
+                type="button"
+                data-info="Восстановление пароля показано только как элемент макета."
+              >
+                Восстановить <span aria-hidden="true">↗</span>
+              </button>
+            </p>
+            <p class="switch register-only">
+              Уже есть аккаунт? <button type="button" data-open="login">Войти</button>
+            </p>
+            <p class="notice" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </dialog>
+  </body>
+</html>

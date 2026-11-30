@@ -1,0 +1,23 @@
+.game-panel {
+  margin-top: var(--space-xl);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-md);
+}
+.game-panel h4 {
+  margin: var(--space-md) 0 var(--space-sm);
+}
+.game-panel details {
+  margin: var(--space-md) 0;
+}
+.game-panel form {
+  max-width: 780px;
+}
+.game-panel form + form {
+  margin-top: var(--space-lg);
+}
+.game-panel dt {
+  margin-top: 14px;
+}
+.game-panel dd {
+  margin: var(--space-xs) 0 0;
+}

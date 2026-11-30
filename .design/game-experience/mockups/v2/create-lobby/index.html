@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Создать лобби · Кровь на часовой башне</title>
+    <link rel="stylesheet" href="../auth/style.module.css" />
+    <link rel="stylesheet" href="style.module.css" />
+    <script type="module" src="preview.mjs"></script>
+  </head>
+  <body>
+    <main class="catalogue">
+      <img src="../01-games-play.png" alt="" />
+      <nav aria-label="Просмотр макета"><button id="open" type="button">Создать лобби</button></nav>
+    </main>
+    <dialog aria-labelledby="create-title">
+      <div class="shell">
+        <header class="wizard-header">
+          <button class="back" type="button" aria-label="Вернуться на предыдущий шаг">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>Назад
+          </button>
+          <h1 id="create-title" tabindex="-1">Создать лобби</h1>
+          <button class="dismiss" type="button" aria-label="Закрыть создание лобби">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+          <ol class="steps" aria-label="Шаги создания лобби">
+            <li data-step="1"><span class="step-number">1</span><span>Сценарий</span></li>
+            <li data-step="2"><span class="step-number">2</span><span>Ведение</span></li>
+            <li data-step="3"><span class="step-number">3</span><span>Лобби</span></li>
+          </ol>
+        </header>
+        <form novalidate>
+          <section class="panel" data-panel="1" aria-labelledby="script-title">
+            <div class="section-heading">
+              <h2 id="script-title">Какую историю сыграем?</h2>
+              <p>Сценарий определяет персонажей и их способности.</p>
+            </div>
+            <fieldset class="script-grid">
+              <legend class="sr-only">Выберите сценарий</legend>
+              <label class="script-card">
+                <input type="radio" name="script" value="trouble_brewing" checked />
+                <span class="card-art clouds" aria-hidden="true">
+                  <svg viewBox="0 0 160 120">
+                    <circle class="orbit" cx="80" cy="60" r="48" />
+                    <circle class="orbit" cx="80" cy="60" r="38" />
+                    <path
+                      d="M42 73h75a17 17 0 0 0-5-33 22 22 0 0 0-42-7 16 16 0 0 0-25 17 12 12 0 0 0-3 23Z"
+                    />
+                    <path d="m78 73-10 15h16l-7 16m-25-22-5 9m57-9-5 9" />
+                  </svg>
+                </span>
+                <span class="script-content"
+                  ><span class="eyebrow">Для первой партии</span><strong>Тучи сгущаются</strong
+                  ><span class="description"
+                    >Проверяйте сведения, ищите противоречия и вычисляйте Демона.</span
+                  ><span class="card-bottom"
+                    ><span>Базовый сценарий</span
+                    ><span class="selection" aria-hidden="true"></span></span
+                ></span>
+              </label>
+              <label class="script-card">
+                <input type="radio" name="script" value="sects_and_violets" />
+                <span class="card-art flowers" aria-hidden="true">
+                  <svg viewBox="0 0 160 120">
+                    <circle class="orbit" cx="80" cy="60" r="48" />
+                    <circle class="orbit" cx="80" cy="60" r="38" />
+                    <path
+                      d="M80 55C46 18 42 60 69 65c-35 14-7 42 11 12 18 30 46 2 11-12 27-5 23-47-11-10Z"
+                    />
+                    <circle cx="80" cy="66" r="8" />
+                    <path
+                      d="M80 78v28m0-10c-15 0-19-10-19-10 14-1 19 10 19 10Zm0-9c15 0 19-10 19-10-14-1-19 10-19 10Z"
+                    />
+                  </svg>
+                </span>
+                <span class="script-content"
+                  ><span class="eyebrow">Для опытных игроков</span><strong>Секты и Вистерии</strong
+                  ><span class="description"
+                    >Меняющиеся персонажи, ложные сведения и безумие. Доверять сложнее.</span
+                  ><span class="card-bottom"
+                    ><span>Больше загадок</span
+                    ><span class="selection" aria-hidden="true"></span></span
+                ></span>
+              </label>
+              <label class="script-card">
+                <input type="radio" name="script" value="bad_moon_rising" />
+                <span class="card-art moon" aria-hidden="true">
+                  <svg viewBox="0 0 160 120">
+                    <circle class="orbit" cx="80" cy="60" r="48" />
+                    <circle class="orbit" cx="80" cy="60" r="38" />
+                    <path d="M93 24a36 36 0 1 0 24 56A33 33 0 0 1 93 24Z" />
+                    <path d="m108 30 2 7 7 2-7 2-2 7-2-7-7-2 7-2Zm12 28h5m-2.5-2.5v5" />
+                  </svg>
+                </span>
+                <span class="script-content"
+                  ><span class="eyebrow">Для опытных игроков</span
+                  ><strong>Восход кровавой луны</strong
+                  ><span class="description"
+                    >Неожиданные смерти и спасения. Разберитесь, что происходит по ночам.</span
+                  ><span class="card-bottom"
+                    ><span>Больше риска</span
+                    ><span class="selection" aria-hidden="true"></span></span
+                ></span>
+              </label>
+            </fieldset>
+          </section>
+          <section class="panel" data-panel="2" aria-labelledby="mode-title" hidden>
+            <div class="section-heading">
+              <h2 id="mode-title">Кто поведёт игру?</h2>
+              <p>От способа ведения зависит ваша роль в партии.</p>
+            </div>
+            <fieldset class="mode-grid">
+              <legend class="sr-only">Способ ведения</legend>
+              <label class="mode-card"
+                ><input type="radio" name="mode" value="human" checked /><span class="mode-top"
+                  ><strong>Человек-Рассказчик</strong
+                  ><span class="selection" aria-hidden="true"></span></span
+                ><span class="description"
+                  >Вы ведёте партию: готовите состав, проводите ночи и помогаете игрокам.</span
+                ><span class="mode-tag">Ваша роль — Рассказчик</span></label
+              >
+              <label class="mode-card"
+                ><input type="radio" name="mode" value="auto" /><span class="mode-top"
+                  ><strong>Автоматическое ведение</strong
+                  ><span class="selection" aria-hidden="true"></span></span
+                ><span class="description"
+                  >Программа проводит партию. Вы играете вместе со всеми и управляете её
+                  темпом.</span
+                ><span class="mode-tag">Ваша роль — игрок-модератор</span></label
+              >
+            </fieldset>
+            <p class="context-note" id="mode-note">
+              Вам доступен Гримуар. Рассказчик не занимает игровое место.
+            </p>
+            <div class="settings-row">
+              <div>
+                <label for="capacity">Максимум игроков</label>
+                <p>Можно начать с неполным лобби, когда все готовы.</p>
+              </div>
+              <div class="capacity-field">
+                <div class="stepper">
+                  <button type="button" id="minus" aria-label="Уменьшить максимум игроков">−</button
+                  ><input
+                    id="capacity"
+                    name="capacity"
+                    type="number"
+                    required
+                    min="5"
+                    max="15"
+                    value="15"
+                    aria-describedby="capacity-help"
+                  /><button type="button" id="plus" aria-label="Увеличить максимум игроков">
+                    +
+                  </button>
+                </div>
+                <span id="capacity-help">От 5 до 15</span>
+              </div>
+            </div>
+          </section>
+          <section class="panel" data-panel="3" aria-labelledby="lobby-title" hidden>
+            <div class="section-heading">
+              <h2 id="lobby-title">Осталось собрать компанию</h2>
+              <p>Назовите лобби и выберите, как к нему присоединиться.</p>
+            </div>
+            <div class="name-field">
+              <div class="label-line">
+                <label for="room-name">Название лобби</label><span id="name-count">0 / 80</span>
+              </div>
+              <input
+                id="room-name"
+                name="roomName"
+                required
+                maxlength="80"
+                placeholder="Например, Вечер в Равенсвуде"
+                aria-describedby="name-error"
+              />
+              <p id="name-error" class="error" hidden>Введите название лобби — до 80 символов.</p>
+            </div>
+            <fieldset class="visibility-field">
+              <legend>Доступ в лобби</legend>
+              <div class="segmented">
+                <label
+                  ><input type="radio" name="visibility" value="public" checked /><span
+                    >Публичное</span
+                  ></label
+                ><label
+                  ><input type="radio" name="visibility" value="private" /><span
+                    >Приватное
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="6" y="10" width="12" height="10" rx="2" />
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></span
+                ></label>
+              </div>
+              <p id="visibility-note">Видно в списке игр. Присоединиться может любой.</p>
+            </fieldset>
+            <div class="password-field" hidden>
+              <label for="room-password">Пароль лобби</label>
+              <div class="password-control">
+                <input
+                  id="room-password"
+                  name="roomPassword"
+                  type="password"
+                  autocomplete="off"
+                  aria-describedby="password-error"
+                /><button
+                  id="show-password"
+                  type="button"
+                  aria-label="Показать пароль"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <p id="password-error" class="error" hidden>
+                Задайте пароль и передайте его участникам.
+              </p>
+            </div>
+            <div class="summary">
+              <span class="summary-label">Ваша партия</span
+              ><strong id="summary-script">Тучи сгущаются</strong>
+              <div>
+                <span id="summary-mode">Человек-Рассказчик</span
+                ><span class="summary-dot" aria-hidden="true">·</span
+                ><span id="summary-capacity">До 15 игроков</span>
+              </div>
+            </div>
+          </section>
+          <p class="notice" role="status"></p>
+          <footer class="wizard-footer">
+            <span class="footer-context">Настройки можно изменить до создания лобби</span
+            ><button class="primary" type="submit">
+              <span id="next-label">Продолжить</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>

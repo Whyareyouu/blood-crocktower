@@ -1,0 +1,1144 @@
+[
+  {
+    "id": "chef",
+    "nameRu": "Повар",
+    "nameEn": "Chef",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт число соседствующих пар злых игроков.",
+    "exceptionsRu": ["В цепочке из трёх злых игроков учитываются две пары; круг замыкается."],
+    "url": "https://wiki.bloodontheclocktower.com/Chef"
+  },
+  {
+    "id": "empath",
+    "nameRu": "Эмпат",
+    "nameEn": "Empath",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь узнаёт число злых среди двух ближайших живых соседей.",
+    "exceptionsRu": ["Мёртвые соседи пропускаются; информация определяется в момент действия."],
+    "url": "https://wiki.bloodontheclocktower.com/Empath"
+  },
+  {
+    "id": "fortuneteller",
+    "nameRu": "Гадалка",
+    "nameEn": "Fortune Teller",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь выбирает двух игроков и узнаёт, есть ли среди них Демон. Один добрый игрок определяется для неё как Демон.",
+    "exceptionsRu": [
+      "Ложная цель назначается при подготовке; смерть этой цели не прекращает её регистрацию."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Fortune_Teller"
+  },
+  {
+    "id": "investigator",
+    "nameRu": "Сыщик",
+    "nameEn": "Investigator",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Приспешника.",
+    "exceptionsRu": [
+      "Проверяется регистрация, а не только фактический тип роли; Отшельник может дать ложное совпадение."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Investigator"
+  },
+  {
+    "id": "librarian",
+    "nameRu": "Библиотекарь",
+    "nameEn": "Librarian",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Изгоя, либо узнаёт, что Изгоев нет.",
+    "exceptionsRu": [
+      "Ноль означает отсутствие Изгоев в партии; учитывается возможная ложная регистрация."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Librarian"
+  },
+  {
+    "id": "mayor",
+    "nameRu": "Мэр",
+    "nameEn": "Mayor",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Если живы только три игрока и казни не было, его команда побеждает. При его ночной смерти вместо него может умереть другой.",
+    "exceptionsRu": [
+      "Рассказчик решает о перенаправлении; казнь мёртвого всё равно считается казнью и мешает победе Мэра."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Mayor"
+  },
+  {
+    "id": "monk",
+    "nameRu": "Монах",
+    "nameEn": "Monk",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает другого игрока: этой ночью тот защищён от Демона.",
+    "exceptionsRu": [
+      "Защита распространяется на способность Демона, а не на все причины смерти; себя выбрать нельзя."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Monk"
+  },
+  {
+    "id": "ravenkeeper",
+    "nameRu": "Смотритель воронов",
+    "nameEn": "Ravenkeeper",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Если умирает ночью, просыпается, выбирает игрока и узнаёт его роль.",
+    "exceptionsRu": [
+      "Причиной может быть любая ночная смерть, а не только Демон; способность разрешается после собственной смерти."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Ravenkeeper"
+  },
+  {
+    "id": "slayer",
+    "nameRu": "Истребитель",
+    "nameEn": "Slayer",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру днём публично выбирает игрока; если выбран Демон, тот умирает.",
+    "exceptionsRu": [
+      "Любой может заявить такое действие для блефа; неудача не подтверждает настоящую роль заявителя."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Slayer"
+  },
+  {
+    "id": "soldier",
+    "nameRu": "Солдат",
+    "nameEn": "Soldier",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Защищён от Демона.",
+    "exceptionsRu": ["Смерть от казни и способностей других типов не предотвращается."],
+    "url": "https://wiki.bloodontheclocktower.com/Soldier"
+  },
+  {
+    "id": "undertaker",
+    "nameRu": "Гробовщик",
+    "nameEn": "Undertaker",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, узнаёт роль игрока, умершего сегодня от казни.",
+    "exceptionsRu": ["Казнь без смерти не даёт роли; изгнание не является казнью."],
+    "url": "https://wiki.bloodontheclocktower.com/Undertaker"
+  },
+  {
+    "id": "virgin",
+    "nameRu": "Девственница",
+    "nameEn": "Virgin",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "При первой номинации против неё, если номинатор Горожанин, он немедленно казнён.",
+    "exceptionsRu": [
+      "Первая номинация расходует способность и при не-Горожанине; немедленная казнь завершает обычные номинации дня."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Virgin"
+  },
+  {
+    "id": "washerwoman",
+    "nameRu": "Прачка",
+    "nameEn": "Washerwoman",
+    "edition": "tb",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт, что один из двух игроков имеет названную роль Горожанина.",
+    "exceptionsRu": [
+      "Второй показанный игрок может иметь любой тип роли; Шпион может регистрироваться Горожанином."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Washerwoman"
+  },
+  {
+    "id": "butler",
+    "nameRu": "Дворецкий",
+    "nameEn": "Butler",
+    "edition": "tb",
+    "team": "outsider",
+    "abilityRu": "Каждую ночь выбирает другого игрока; завтра может голосовать только когда выбранный тоже голосует.",
+    "exceptionsRu": [
+      "Проверка идёт во время подсчёта голосов по кругу; роль не раскрывается публичной ошибкой о запрете голосовать."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Butler"
+  },
+  {
+    "id": "drunk",
+    "nameRu": "Пьяница",
+    "nameEn": "Drunk",
+    "edition": "tb",
+    "team": "outsider",
+    "abilityRu": "Не знает, что является Пьяницей, и считает себя одной из ролей Горожан.",
+    "exceptionsRu": [
+      "Настоящая роль Изгой; жетон и показанная способность Горожанина не дают её реального действия."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Drunk"
+  },
+  {
+    "id": "recluse",
+    "nameRu": "Отшельник",
+    "nameEn": "Recluse",
+    "edition": "tb",
+    "team": "outsider",
+    "abilityRu": "Может определяться злым, Приспешником или Демоном, даже будучи мёртвым.",
+    "exceptionsRu": [
+      "Ложная регистрация не меняет настоящую сторону или роль и определяется отдельно для проверки."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Recluse"
+  },
+  {
+    "id": "saint",
+    "nameRu": "Святой",
+    "nameEn": "Saint",
+    "edition": "tb",
+    "team": "outsider",
+    "abilityRu": "Если умирает от казни, его команда проигрывает.",
+    "exceptionsRu": ["Казнь без смерти и смерть от иной причины не вызывают поражение."],
+    "url": "https://wiki.bloodontheclocktower.com/Saint"
+  },
+  {
+    "id": "baron",
+    "nameRu": "Барон",
+    "nameEn": "Baron",
+    "edition": "tb",
+    "team": "minion",
+    "abilityRu": "При подготовке в партии на двух Изгоев больше.",
+    "exceptionsRu": [
+      "Дополнительные Изгои заменяют Горожан; смерть или отравление Барона не отменяют подготовку."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Baron"
+  },
+  {
+    "id": "poisoner",
+    "nameRu": "Отравитель",
+    "nameEn": "Poisoner",
+    "edition": "tb",
+    "team": "minion",
+    "abilityRu": "Каждую ночь выбирает игрока: тот отравлен этой ночью и следующим днём.",
+    "exceptionsRu": [
+      "Отравление скрыто от цели; длительный эффект заканчивается при утрате способности источником."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Poisoner"
+  },
+  {
+    "id": "scarletwoman",
+    "nameRu": "Блудница",
+    "nameEn": "Scarlet Woman",
+    "edition": "tb",
+    "team": "minion",
+    "abilityRu": "При смерти Демона становится Демоном, если до смерти живы хотя бы пять обычных игроков.",
+    "exceptionsRu": [
+      "Странники не входят в порог; способность действует при любой причине смерти Демона."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Scarlet_Woman"
+  },
+  {
+    "id": "spy",
+    "nameRu": "Шпион",
+    "nameEn": "Spy",
+    "edition": "tb",
+    "team": "minion",
+    "abilityRu": "Каждую ночь видит Гримуар; может определяться добрым, Горожанином или Изгоем, даже после смерти.",
+    "exceptionsRu": [
+      "Доступ выдаётся только обладателю действующей способности; это не полномочие создателя комнаты."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Spy"
+  },
+  {
+    "id": "imp",
+    "nameRu": "Бес",
+    "nameEn": "Imp",
+    "edition": "tb",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает жертву, которая умирает; если так убивает себя, живой Приспешник становится Бесом.",
+    "exceptionsRu": [
+      "Новый Бес не нападает повторно в эту же ночь; выбранный мёртвый игрок повторно не умирает."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Imp"
+  },
+  {
+    "id": "beggar",
+    "nameRu": "Нищий",
+    "nameEn": "Beggar",
+    "edition": "tb",
+    "team": "traveller",
+    "abilityRu": "Для голосования за казнь должен потратить жетон голоса. Если мёртвый отдаёт ему жетон, узнаёт сторону дарителя. Всегда трезв и здоров.",
+    "exceptionsRu": [
+      "При изгнании голосует свободно; передача жетона добровольна. При смерти накопленные жетоны теряются, остаётся один обычный посмертный голос."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Beggar"
+  },
+  {
+    "id": "bureaucrat",
+    "nameRu": "Бюрократ",
+    "nameEn": "Bureaucrat",
+    "edition": "tb",
+    "team": "traveller",
+    "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается за три.",
+    "exceptionsRu": [
+      "Один поднятый голос даёт вес три; не создаёт дополнительные посмертные жетоны."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Bureaucrat"
+  },
+  {
+    "id": "gunslinger",
+    "nameRu": "Стрелок",
+    "nameEn": "Gunslinger",
+    "edition": "tb",
+    "team": "traveller",
+    "abilityRu": "Каждый день после первого подсчёта голосов может выбрать одного из голосовавших: тот умирает.",
+    "exceptionsRu": [
+      "Выбираются реально голосовавшие при первом подсчёте, независимо от результата номинации."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Gunslinger"
+  },
+  {
+    "id": "scapegoat",
+    "nameRu": "Козёл отпущения",
+    "nameEn": "Scapegoat",
+    "edition": "tb",
+    "team": "traveller",
+    "abilityRu": "Если игрок его стороны казнён, может быть казнён вместо него.",
+    "exceptionsRu": [
+      "Это замена казнённого по решению Рассказчика; изгнание заменой не считается."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Scapegoat"
+  },
+  {
+    "id": "thief",
+    "nameRu": "Вор",
+    "nameEn": "Thief",
+    "edition": "tb",
+    "team": "traveller",
+    "abilityRu": "Каждую ночь выбирает другого игрока: завтра его голос считается отрицательным.",
+    "exceptionsRu": ["Изменяется вес голоса на казни; изгнание проводится отдельно."],
+    "url": "https://wiki.bloodontheclocktower.com/Thief"
+  },
+  {
+    "id": "chambermaid",
+    "nameRu": "Горничная",
+    "nameEn": "Chambermaid",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь выбирает двух других живых игроков и узнаёт, сколько из них просыпались этой ночью из-за своей способности.",
+    "exceptionsRu": [
+      "Начальное знакомство злых не считается пробуждением из-за способности; себя выбирать нельзя."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Chambermaid"
+  },
+  {
+    "id": "courtier",
+    "nameRu": "Придворный",
+    "nameEn": "Courtier",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру ночью выбирает роль: её обладатель пьян три ночи и три дня.",
+    "exceptionsRu": ["Выбирается роль, а не игрок; если роли нет, попытка всё равно потрачена."],
+    "url": "https://wiki.bloodontheclocktower.com/Courtier"
+  },
+  {
+    "id": "exorcist",
+    "nameRu": "Экзорцист",
+    "nameEn": "Exorcist",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает игрока, отличного от прошлого выбора; выбранный Демон узнаёт Экзорциста и не просыпается этой ночью.",
+    "exceptionsRu": [
+      "Запрещён повтор подряд; пассивная часть способности Демона не отключается одним запретом пробуждения."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Exorcist"
+  },
+  {
+    "id": "fool",
+    "nameRu": "Дурак",
+    "nameEn": "Fool",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Первый раз, когда должен умереть, остаётся жив.",
+    "exceptionsRu": ["Защита одноразовая; казнь при предотвращённой смерти всё равно состоялась."],
+    "url": "https://wiki.bloodontheclocktower.com/Fool"
+  },
+  {
+    "id": "gambler",
+    "nameRu": "Игрок",
+    "nameEn": "Gambler",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает игрока и угадывает его роль; при ошибке сам умирает.",
+    "exceptionsRu": [
+      "При верной догадке смерть от этой способности не происходит; можно выбирать себя и мёртвых."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Gambler"
+  },
+  {
+    "id": "gossip",
+    "nameRu": "Сплетник",
+    "nameEn": "Gossip",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждый день может публично сделать утверждение; если оно истинно, этой ночью умирает игрок.",
+    "exceptionsRu": [
+      "Жертву выбирает Рассказчик; публичный блеф доступен и игрокам без этой роли."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Gossip"
+  },
+  {
+    "id": "grandmother",
+    "nameRu": "Бабушка",
+    "nameEn": "Grandmother",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт доброго игрока и его роль; если Демон убивает этого игрока, тоже умирает.",
+    "exceptionsRu": ["Смерть внука от казни или иной способности не запускает это последствие."],
+    "url": "https://wiki.bloodontheclocktower.com/Grandmother"
+  },
+  {
+    "id": "innkeeper",
+    "nameRu": "Трактирщик",
+    "nameEn": "Innkeeper",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает двух игроков: ночью они не могут умереть, но один пьян до заката.",
+    "exceptionsRu": [
+      "Пьяного выбирает Рассказчик; защита ограничена ночью, а опьянение продолжается днём."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Innkeeper"
+  },
+  {
+    "id": "minstrel",
+    "nameRu": "Менестрель",
+    "nameEn": "Minstrel",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Когда Приспешник умирает от казни, все остальные игроки, кроме Странников, пьяны до завтрашнего заката.",
+    "exceptionsRu": ["Сам Менестрель исключён; казнь без смерти не запускает эффект."],
+    "url": "https://wiki.bloodontheclocktower.com/Minstrel"
+  },
+  {
+    "id": "pacifist",
+    "nameRu": "Пацифист",
+    "nameEn": "Pacifist",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Казнённые добрые игроки могут остаться живы.",
+    "exceptionsRu": ["Решение принимает Рассказчик; казнь и смерть различаются."],
+    "url": "https://wiki.bloodontheclocktower.com/Pacifist"
+  },
+  {
+    "id": "professor",
+    "nameRu": "Профессор",
+    "nameEn": "Professor",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру ночью, кроме первой, выбирает мёртвого игрока; Горожанин воскресает.",
+    "exceptionsRu": ["Выбор мёртвого не-Горожанина расходует попытку, но не воскрешает его."],
+    "url": "https://wiki.bloodontheclocktower.com/Professor"
+  },
+  {
+    "id": "sailor",
+    "nameRu": "Моряк",
+    "nameEn": "Sailor",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь выбирает живого игрока: до заката либо выбранный, либо сам Моряк пьян. Моряк не может умереть.",
+    "exceptionsRu": ["Рассказчик выбирает, кто пьян; пьяный Моряк теряет защиту от смерти."],
+    "url": "https://wiki.bloodontheclocktower.com/Sailor"
+  },
+  {
+    "id": "tealady",
+    "nameRu": "Чайная леди",
+    "nameEn": "Tea Lady",
+    "edition": "bmr",
+    "team": "townsfolk",
+    "abilityRu": "Если оба ближайших живых соседа добрые, они не могут умереть.",
+    "exceptionsRu": [
+      "Мёртвые места пропускаются; при изменении стороны или жизни соседа защита пересчитывается сразу."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Tea_Lady"
+  },
+  {
+    "id": "goon",
+    "nameRu": "Наёмник",
+    "nameEn": "Goon",
+    "edition": "bmr",
+    "team": "outsider",
+    "abilityRu": "Каждую ночь первый игрок, выбравший его своей способностью, пьян до заката; Наёмник принимает его сторону.",
+    "exceptionsRu": [
+      "Выбор Рассказчиком не является выбором игрока; после первого срабатывания остальные выборы этой ночи не вызывают эффект снова."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Goon"
+  },
+  {
+    "id": "lunatic",
+    "nameRu": "Безумец",
+    "nameEn": "Lunatic",
+    "edition": "bmr",
+    "team": "outsider",
+    "abilityRu": "Считает себя Демоном, хотя им не является; настоящий Демон знает его и его ночные выборы.",
+    "exceptionsRu": [
+      "Показанная роль отделена от настоящей; нападения Безумца сами по себе не убивают."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Lunatic"
+  },
+  {
+    "id": "moonchild",
+    "nameRu": "Дитя луны",
+    "nameEn": "Moonchild",
+    "edition": "bmr",
+    "team": "outsider",
+    "abilityRu": "Когда узнаёт о своей смерти, публично выбирает живого игрока; если тот был добрым, ночью он умирает.",
+    "exceptionsRu": ["Ночная смерть отложена; важна сторона в момент выбора."],
+    "url": "https://wiki.bloodontheclocktower.com/Moonchild"
+  },
+  {
+    "id": "tinker",
+    "nameRu": "Лудильщик",
+    "nameEn": "Tinker",
+    "edition": "bmr",
+    "team": "outsider",
+    "abilityRu": "Может умереть в любой момент.",
+    "exceptionsRu": [
+      "Время выбирает Рассказчик; существующая защита от смерти всё равно применяется, если нет явного обхода."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Tinker"
+  },
+  {
+    "id": "assassin",
+    "nameRu": "Ассасин",
+    "nameEn": "Assassin",
+    "edition": "bmr",
+    "team": "minion",
+    "abilityRu": "Один раз за игру ночью, кроме первой, выбирает игрока: тот умирает, даже если не мог умереть.",
+    "exceptionsRu": [
+      "Обходит защиту от смерти, но само действие не работает при опьянении или отравлении Ассасина."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Assassin"
+  },
+  {
+    "id": "devilsadvocate",
+    "nameRu": "Адвокат дьявола",
+    "nameEn": "Devil's Advocate",
+    "edition": "bmr",
+    "team": "minion",
+    "abilityRu": "Каждую ночь выбирает живого игрока, отличного от прошлого выбора: при завтрашней казни тот не умирает.",
+    "exceptionsRu": [
+      "Запрет касается последовательных ночных выборов; предотвращается смерть, но не факт казни."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Devil's_Advocate"
+  },
+  {
+    "id": "godfather",
+    "nameRu": "Крёстный отец",
+    "nameEn": "Godfather",
+    "edition": "bmr",
+    "team": "minion",
+    "abilityRu": "В начале знает роли Изгоев в партии. Если днём умер Изгой, ночью выбирает жертву, которая умирает. При подготовке Изгоев на одного больше или меньше.",
+    "exceptionsRu": [
+      "Дневная смерть Изгоя даёт одно ночное действие, даже если таких смертей было несколько; изменение состава только при подготовке."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Godfather"
+  },
+  {
+    "id": "mastermind",
+    "nameRu": "Кукловод",
+    "nameEn": "Mastermind",
+    "edition": "bmr",
+    "team": "minion",
+    "abilityRu": "Если Демон умер от казни, которая должна завершить игру, игра длится ещё один день; команда казнённого в этот день проигрывает.",
+    "exceptionsRu": [
+      "Учитывается казнь даже без смерти; если в дополнительный день казни нет, добро побеждает."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Mastermind"
+  },
+  {
+    "id": "po",
+    "nameRu": "По",
+    "nameEn": "Po",
+    "edition": "bmr",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, может выбрать жертву; если прошлый выбор был пропуском, этой ночью выбирает троих.",
+    "exceptionsRu": [
+      "Осознанный пропуск заряжает три атаки даже у пьяного или отравленного По; без пробуждения заряд не возникает и не тратится. При трёх атаках повторный пропуск запрещён."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Po"
+  },
+  {
+    "id": "pukka",
+    "nameRu": "Пукка",
+    "nameEn": "Pukka",
+    "edition": "bmr",
+    "team": "demon",
+    "abilityRu": "Каждую ночь выбирает игрока и отравляет его; предыдущая отравленная жертва умирает и затем становится здоровой.",
+    "exceptionsRu": [
+      "В первую ночь только назначается первая жертва; смерть следующей ночи предшествует снятию отравления."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Pukka"
+  },
+  {
+    "id": "shabaloth",
+    "nameRu": "Шабалот",
+    "nameEn": "Shabaloth",
+    "edition": "bmr",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает двух жертв, которые умирают; один мёртвый из выбранных прошлой ночью может воскреснуть.",
+    "exceptionsRu": [
+      "Воскрешение решает Рассказчик; цели и порядок нападений сохраняются для следующей ночи."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Shabaloth"
+  },
+  {
+    "id": "zombuul",
+    "nameRu": "Зомбул",
+    "nameEn": "Zombuul",
+    "edition": "bmr",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, если днём никто не умер, выбирает жертву. Первый раз вместо смерти остаётся живым, но определяется мёртвым.",
+    "exceptionsRu": [
+      "Фактическая и публичная жизнь различаются; повторная казнь публично мёртвого может убить настоящего Демона."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Zombuul"
+  },
+  {
+    "id": "apprentice",
+    "nameRu": "Ученик",
+    "nameEn": "Apprentice",
+    "edition": "bmr",
+    "team": "traveller",
+    "abilityRu": "В свою первую ночь получает способность Горожанина, если добрый, либо Приспешника, если злой.",
+    "exceptionsRu": [
+      "Способность назначает Рассказчик; роль остаётся Странником и публично известна."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Apprentice"
+  },
+  {
+    "id": "bishop",
+    "nameRu": "Епископ",
+    "nameEn": "Bishop",
+    "edition": "bmr",
+    "team": "traveller",
+    "abilityRu": "Номинировать может только Рассказчик; каждый день он должен номинировать хотя бы одного игрока противоположной Епископу стороны.",
+    "exceptionsRu": ["Ограничивается право номинации; сторона Епископа остаётся скрытой."],
+    "url": "https://wiki.bloodontheclocktower.com/Bishop"
+  },
+  {
+    "id": "judge",
+    "nameRu": "Судья",
+    "nameEn": "Judge",
+    "edition": "bmr",
+    "team": "traveller",
+    "abilityRu": "Один раз за игру при номинации другого игрока может принудительно провести или отклонить текущую казнь.",
+    "exceptionsRu": ["Собственная номинация Судьи не подходит; это не замена процедуры изгнания."],
+    "url": "https://wiki.bloodontheclocktower.com/Judge"
+  },
+  {
+    "id": "matron",
+    "nameRu": "Матрона",
+    "nameEn": "Matron",
+    "edition": "bmr",
+    "team": "traveller",
+    "abilityRu": "Каждый день может до трёх раз поменять местами пару игроков; игроки не могут отходить от мест ради приватной беседы.",
+    "exceptionsRu": [
+      "Пересадка меняет соседство сразу; запрет касается отхода от мест, а не автоматического раскрытия приватных сообщений."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Matron"
+  },
+  {
+    "id": "voudon",
+    "nameRu": "Вудуист",
+    "nameEn": "Voudon",
+    "edition": "bmr",
+    "team": "traveller",
+    "abilityRu": "Голосовать могут только он и мёртвые; мёртвым не нужны жетоны голоса, а порог в половину живых не требуется.",
+    "exceptionsRu": [
+      "Правило казни отличается от обычного; отдельная процедура изгнания Странников сохраняется."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Voudon"
+  },
+  {
+    "id": "artist",
+    "nameRu": "Художник",
+    "nameEn": "Artist",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру днём приватно задаёт Рассказчику вопрос с ответом да или нет.",
+    "exceptionsRu": [
+      "Истинность произвольного вопроса требует разбора; программный режим не обещает понимания любого текста."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Artist"
+  },
+  {
+    "id": "clockmaker",
+    "nameRu": "Часовщик",
+    "nameEn": "Clockmaker",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "В начале игры узнаёт расстояние по кругу от Демона до ближайшего Приспешника.",
+    "exceptionsRu": [
+      "Считается кратчайшее расстояние в обоих направлениях; мёртвые места не пропускаются."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Clockmaker"
+  },
+  {
+    "id": "dreamer",
+    "nameRu": "Сновидец",
+    "nameEn": "Dreamer",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь выбирает игрока, кроме себя и Странников, и узнаёт добрую и злую роли: одна из них верна.",
+    "exceptionsRu": [
+      "Можно выбрать мёртвого; при ложной регистрации нужно согласовать показанную пару с правилами регистрации."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Dreamer"
+  },
+  {
+    "id": "flowergirl",
+    "nameRu": "Цветочница",
+    "nameEn": "Flowergirl",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, узнаёт, голосовал ли сегодня Демон.",
+    "exceptionsRu": ["Учитываются игровые голосования по номинациям, а не изгнание Странника."],
+    "url": "https://wiki.bloodontheclocktower.com/Flowergirl"
+  },
+  {
+    "id": "juggler",
+    "nameRu": "Жонглёр",
+    "nameEn": "Juggler",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "В свой первый день публично угадывает роли не более пяти игроков; ночью узнаёт число верных догадок.",
+    "exceptionsRu": [
+      "Это первый день с этой способностью, а не обязательно первый день всей партии; проверяется регистрация."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Juggler"
+  },
+  {
+    "id": "mathematician",
+    "nameRu": "Математик",
+    "nameEn": "Mathematician",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь узнаёт, у скольких игроков с рассвета способности сработали ненормально из-за способности другого персонажа.",
+    "exceptionsRu": [
+      "Считаются игроки, а не число сбоев; одно лишь отравление без ненормального результата не увеличивает число."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Mathematician"
+  },
+  {
+    "id": "oracle",
+    "nameRu": "Оракул",
+    "nameEn": "Oracle",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, узнаёт число злых среди мёртвых игроков.",
+    "exceptionsRu": ["Проверяется текущая сторона мёртвых, включая смены стороны и регистрацию."],
+    "url": "https://wiki.bloodontheclocktower.com/Oracle"
+  },
+  {
+    "id": "philosopher",
+    "nameRu": "Философ",
+    "nameEn": "Philosopher",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру ночью выбирает добрую роль и получает её способность; если роль уже в партии, её обладатель пьян.",
+    "exceptionsRu": [
+      "Философ получает способность, сохраняя свою роль; опьянение связано с действующей способностью Философа."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Philosopher"
+  },
+  {
+    "id": "sage",
+    "nameRu": "Мудрец",
+    "nameEn": "Sage",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Если Демон убивает его, узнаёт двух игроков, среди которых находится Демон.",
+    "exceptionsRu": [
+      "Смерть от иной причины не даёт информации; срабатывание связано с моментом убийства."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Sage"
+  },
+  {
+    "id": "savant",
+    "nameRu": "Эрудит",
+    "nameEn": "Savant",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждый день может приватно получить у Рассказчика два утверждения: одно истинное и одно ложное.",
+    "exceptionsRu": [
+      "Нужна оценка истинности обоих утверждений; свободный текст не должен автоматически получать выдуманную оценку."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Savant"
+  },
+  {
+    "id": "seamstress",
+    "nameRu": "Швея",
+    "nameEn": "Seamstress",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Один раз за игру ночью выбирает двух других игроков и узнаёт, одинаковые ли у них стороны.",
+    "exceptionsRu": [
+      "Мёртвых выбирать можно; себя выбирать нельзя; учитывается регистрация сторон."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Seamstress"
+  },
+  {
+    "id": "snakecharmer",
+    "nameRu": "Заклинатель змей",
+    "nameEn": "Snake Charmer",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь выбирает живого игрока; если это Демон, меняется с ним ролями и сторонами, а прежний Демон становится отравленным.",
+    "exceptionsRu": [
+      "Отравлен именно новый Заклинатель змей; обычные сведения злой команды при смене роли не выдаются."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Snake_Charmer"
+  },
+  {
+    "id": "towncrier",
+    "nameRu": "Глашатай",
+    "nameEn": "Town Crier",
+    "edition": "snv",
+    "team": "townsfolk",
+    "abilityRu": "Каждую ночь, кроме первой, узнаёт, выдвигал ли сегодня номинацию Приспешник.",
+    "exceptionsRu": [
+      "Номинация считается независимо от числа набранных голосов и последующей казни."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Town_Crier"
+  },
+  {
+    "id": "barber",
+    "nameRu": "Цирюльник",
+    "nameEn": "Barber",
+    "edition": "snv",
+    "team": "outsider",
+    "abilityRu": "Если умер сегодня или ночью, Демон может выбрать двух игроков, кроме другого Демона, и поменять их ролями.",
+    "exceptionsRu": ["Меняются роли, а не стороны; Демон вправе отказаться от обмена."],
+    "url": "https://wiki.bloodontheclocktower.com/Barber"
+  },
+  {
+    "id": "klutz",
+    "nameRu": "Олух",
+    "nameEn": "Klutz",
+    "edition": "snv",
+    "team": "outsider",
+    "abilityRu": "Когда узнаёт о своей смерти, публично выбирает живого игрока; если тот злой, команда Олуха проигрывает.",
+    "exceptionsRu": [
+      "Триггер — получение известия о смерти; выбранный должен быть жив в момент выбора."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Klutz"
+  },
+  {
+    "id": "mutant",
+    "nameRu": "Мутант",
+    "nameEn": "Mutant",
+    "edition": "snv",
+    "team": "outsider",
+    "abilityRu": "Если убеждает других, что является Изгоем, может быть казнён.",
+    "exceptionsRu": [
+      "Помешательство оценивается по поведению человеком, а не по одному ключевому слову; казнь по решению Рассказчика."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Mutant"
+  },
+  {
+    "id": "sweetheart",
+    "nameRu": "Милашка",
+    "nameEn": "Sweetheart",
+    "edition": "snv",
+    "team": "outsider",
+    "abilityRu": "При смерти один игрок становится пьяным с этого момента.",
+    "exceptionsRu": [
+      "Эффект специально сохраняется после смерти источника; жертву выбирает Рассказчик."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Sweetheart"
+  },
+  {
+    "id": "cerenovus",
+    "nameRu": "Цереновус",
+    "nameEn": "Cerenovus",
+    "edition": "snv",
+    "team": "minion",
+    "abilityRu": "Каждую ночь выбирает игрока и добрую роль; завтра цель должна убеждать других, что имеет эту роль, иначе может быть казнена.",
+    "exceptionsRu": [
+      "Оценка помешательства требует трактовки; казнь не обязана произойти автоматически."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Cerenovus"
+  },
+  {
+    "id": "eviltwin",
+    "nameRu": "Злой близнец",
+    "nameEn": "Evil Twin",
+    "edition": "snv",
+    "team": "minion",
+    "abilityRu": "Знает игрока противоположной стороны, и тот знает его. Казнь доброго близнеца даёт победу злу; пока оба живы, добро не может победить.",
+    "exceptionsRu": [
+      "В первую ночь оба узнают личности и роли друг друга; смерть Демона не даёт добру победу, пока блокировка действует."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Evil_Twin"
+  },
+  {
+    "id": "pithag",
+    "nameRu": "Яга",
+    "nameEn": "Pit-Hag",
+    "edition": "snv",
+    "team": "minion",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает игрока и роль: если этой роли нет в партии, игрок становится ею; если создан Демон, смерти этой ночи определяет Рассказчик.",
+    "exceptionsRu": [
+      "Выбор уже присутствующей роли разрешён, но ничего не меняет; наличие роли не раскрывается ошибкой. Сторона при смене роли сохраняется."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Pit-Hag"
+  },
+  {
+    "id": "witch",
+    "nameRu": "Ведьма",
+    "nameEn": "Witch",
+    "edition": "snv",
+    "team": "minion",
+    "abilityRu": "Каждую ночь выбирает игрока: если завтра тот номинирует, он умирает. При трёх живых игроках способность утрачивается.",
+    "exceptionsRu": [
+      "Смерть номинатора не отменяет уже начатую номинацию; Странники не учитываются в пороге трёх."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Witch"
+  },
+  {
+    "id": "fanggu",
+    "nameRu": "Фан Гу",
+    "nameEn": "Fang Gu",
+    "edition": "snv",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Первый убитый этой способностью Изгой вместо смерти становится злым Фан Гу, а прежний Демон умирает. При подготовке на одного Изгоя больше.",
+    "exceptionsRu": [
+      "Переход к Изгою возможен только один раз за всю партию, без сброса при смене роли или смерти; новый Демон той же ночью повторно не нападает."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Fang_Gu"
+  },
+  {
+    "id": "nodashii",
+    "nameRu": "Но Даши",
+    "nameEn": "No Dashii",
+    "edition": "snv",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает жертву, которая умирает; два ближайших Горожанина по разные стороны от него отравлены.",
+    "exceptionsRu": [
+      "При поиске соседей пропускаются роли других типов; после смены ролей соседство пересчитывается."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/No_Dashii"
+  },
+  {
+    "id": "vigormortis",
+    "nameRu": "Вигормортис",
+    "nameEn": "Vigormortis",
+    "edition": "snv",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Убитые им Приспешники сохраняют способности и отравляют по одному соседнему Горожанину. При подготовке на одного Изгоя меньше.",
+    "exceptionsRu": [
+      "Сохранение способности зависит от действующей способности Вигормортиса; соседние Горожане определяются отдельно для каждого Приспешника."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Vigormortis"
+  },
+  {
+    "id": "vortox",
+    "nameRu": "Вортокс",
+    "nameEn": "Vortox",
+    "edition": "snv",
+    "team": "demon",
+    "abilityRu": "Каждую ночь, кроме первой, убивает выбранного. Информация от способностей Горожан ложна. Если днём никого не казнили, зло побеждает.",
+    "exceptionsRu": [
+      "Требуется казнь, а не обязательно смерть; ложность информации отличается от произвольной информации пьяного."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Vortox"
+  },
+  {
+    "id": "barista",
+    "nameRu": "Бариста",
+    "nameEn": "Barista",
+    "edition": "snv",
+    "team": "traveller",
+    "abilityRu": "Каждую ночь до заката один игрок либо трезв, здоров и получает правдивую информацию, либо действует своей способностью дважды; он узнаёт какой эффект получил.",
+    "exceptionsRu": [
+      "Цель и вариант выбирает Рассказчик; это два разных действия способности, а не удвоение произвольного числового результата."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Barista"
+  },
+  {
+    "id": "bonecollector",
+    "nameRu": "Собиратель костей",
+    "nameEn": "Bone Collector",
+    "edition": "snv",
+    "team": "traveller",
+    "abilityRu": "Один раз за игру ночью, кроме первой, выбирает мёртвого игрока: тот получает способность до заката.",
+    "exceptionsRu": [
+      "Игрок остаётся мёртвым; восстановление способности не является воскрешением."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Bone_Collector"
+  },
+  {
+    "id": "butcher",
+    "nameRu": "Мясник",
+    "nameEn": "Butcher",
+    "edition": "snv",
+    "team": "traveller",
+    "abilityRu": "Каждый день после первой казни может номинировать ещё раз.",
+    "exceptionsRu": [
+      "Даёт дополнительную номинацию после казни и возможность дополнительной казни этого дня."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Butcher"
+  },
+  {
+    "id": "deviant",
+    "nameRu": "Чудак",
+    "nameEn": "Deviant",
+    "edition": "snv",
+    "team": "traveller",
+    "abilityRu": "Если сегодня был смешным, не может умереть от изгнания.",
+    "exceptionsRu": [
+      "Рассказчик оценивает условие; защита не распространяется на казнь или ночное убийство."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Deviant"
+  },
+  {
+    "id": "harlot",
+    "nameRu": "Куртизанка",
+    "nameEn": "Harlot",
+    "edition": "snv",
+    "team": "traveller",
+    "abilityRu": "Каждую ночь, кроме первой, выбирает живого игрока; с его согласия узнаёт его роль, но оба могут умереть.",
+    "exceptionsRu": ["Без согласия информация не выдаётся; смерть пары определяется Рассказчиком."],
+    "url": "https://wiki.bloodontheclocktower.com/Harlot"
+  },
+  {
+    "id": "angel",
+    "nameRu": "Ангел",
+    "nameEn": "Angel",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "С главным виновником смерти новичка может произойти что-то плохое.",
+    "exceptionsRu": [
+      "Новички и возможные последствия объявляются Рассказчиком; это помощь реальным людям, а не скрытая роль игрока."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Angel"
+  },
+  {
+    "id": "buddhist",
+    "nameRu": "Буддист",
+    "nameEn": "Buddhist",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Первые две минуты каждого дня опытные игроки не могут говорить.",
+    "exceptionsRu": ["Состав опытных определяется заранее; отсчёт ведётся по серверному времени."],
+    "url": "https://wiki.bloodontheclocktower.com/Buddhist"
+  },
+  {
+    "id": "djinn",
+    "nameRu": "Джинн",
+    "nameEn": "Djinn",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Применяется особое правило Джинна, известное всем игрокам.",
+    "exceptionsRu": [
+      "Конкретное правило должно быть опубликовано; оно не даёт права придумывать скрытые изменения задним числом."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Djinn"
+  },
+  {
+    "id": "doomsayer",
+    "nameRu": "Предвестник",
+    "nameEn": "Doomsayer",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Когда живы не менее четырёх игроков, каждый живой один раз за игру может публично пожелать смерти игрока своей стороны.",
+    "exceptionsRu": [
+      "Жертву выбирает Рассказчик; сторона желающего не раскрывается способом выбора жертвы."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Doomsayer"
+  },
+  {
+    "id": "duchess",
+    "nameRu": "Герцогиня",
+    "nameEn": "Duchess",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Днём трое игроков могут посетить Рассказчика; следующей ночью каждый узнаёт число злых среди посетителей, но один получает ложное число.",
+    "exceptionsRu": [
+      "Требуется тройка посетителей; ровно один получает ложь, два остальных получают истину."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Duchess"
+  },
+  {
+    "id": "fibbin",
+    "nameRu": "Врун",
+    "nameEn": "Fibbin",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Один раз за игру один добрый игрок может получить неверную информацию.",
+    "exceptionsRu": [
+      "Срабатывание выбирает Рассказчик; не меняет сторону или настоящую роль получателя."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Fibbin"
+  },
+  {
+    "id": "fiddler",
+    "nameRu": "Скрипач",
+    "nameEn": "Fiddler",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Один раз за игру Демон тайно выбирает игрока противоположной стороны; все игроки выбирают, кто из этих двоих победит.",
+    "exceptionsRu": [
+      "При равенстве побеждает зло; способности и жетоны посмертных голосов не влияют на это специальное завершение."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Fiddler"
+  },
+  {
+    "id": "hellslibrarian",
+    "nameRu": "Адский библиотекарь",
+    "nameEn": "Hell's Librarian",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "С говорящим после просьбы Рассказчика соблюдать тишину может произойти что-то плохое.",
+    "exceptionsRu": ["Условие требует явной просьбы о тишине; последствия определяет Рассказчик."],
+    "url": "https://wiki.bloodontheclocktower.com/Hell's_Librarian"
+  },
+  {
+    "id": "revolutionary",
+    "nameRu": "Революционер",
+    "nameEn": "Revolutionary",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Два соседних игрока объявлены одной стороны; один раз за игру один из них определяется ложно.",
+    "exceptionsRu": [
+      "Настоящие стороны пары одинаковы; исключение касается регистрации, а не смены стороны."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Revolutionary"
+  },
+  {
+    "id": "sentinel",
+    "nameRu": "Страж",
+    "nameEn": "Sentinel",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "При подготовке Изгоев может быть на одного больше или меньше.",
+    "exceptionsRu": ["Изменение только при подготовке и с сохранением общего числа игроков."],
+    "url": "https://wiki.bloodontheclocktower.com/Sentinel"
+  },
+  {
+    "id": "spiritofivory",
+    "nameRu": "Дух слоновой кости",
+    "nameEn": "Spirit of Ivory",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "В партии не может быть более одного дополнительного злого игрока.",
+    "exceptionsRu": [
+      "Ограничено текущее число дополнительных злых относительно начального состава, а не суммарное число обращений за партию; смерть злого не делает его добрым."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Spirit_of_Ivory"
+  },
+  {
+    "id": "toymaker",
+    "nameRu": "Игрушечник",
+    "nameEn": "Toymaker",
+    "edition": "fabled",
+    "team": "fabled",
+    "abilityRu": "Демон может пропустить нападение и обязан сделать это хотя бы один раз за игру; злые получают обычные начальные сведения.",
+    "exceptionsRu": [
+      "Применяется в том числе для малой партии, где без этого правила сведения злым не выдаются."
+    ],
+    "url": "https://wiki.bloodontheclocktower.com/Toymaker"
+  }
+]

@@ -1,0 +1,231 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../../../app';
+@source '../../';
+
+@theme inline {
+  --spacing: var(--space-xs);
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--action);
+  --color-primary-hover: var(--action-hover);
+  --color-primary-foreground: var(--action-text);
+  --color-secondary: var(--surface-selected);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-soft);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface-selected);
+  --color-accent-foreground: var(--text);
+  --color-link: var(--accent);
+  --color-destructive: var(--error);
+  --color-border: var(--control-border);
+  --color-input: var(--control-border);
+  --color-ring: var(--focus);
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-story);
+  --font-weight-normal: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --text-xs: var(--text-sm);
+  --text-sm: var(--text-caption);
+  --text-base: var(--text-md);
+  --text-2xl: var(--text-lg);
+  --radius-md: var(--radius-12);
+  --radius-lg: var(--control-radius);
+  --radius-xl: var(--radius-panel);
+}
+
+:root {
+  color-scheme: dark;
+  --plum-950: #17141d;
+  --plum-900: #1d1923;
+  --plum-850: #231e29;
+  --plum-800: #32212c;
+  --plum-700: #443949;
+  --plum-500: #887d90;
+  --parchment-100: #eee3cd;
+  --neutral-300: #bbb3be;
+  --burgundy-600: #922d43;
+  --burgundy-500: #a1364e;
+  --gold-300: #d2b786;
+  --gold-200: #e6c57d;
+  --background: var(--plum-950);
+  --surface: var(--plum-850);
+  --surface-soft: var(--plum-900);
+  --surface-selected: var(--plum-800);
+  --text: var(--parchment-100);
+  --muted: var(--neutral-300);
+  --accent: var(--gold-300);
+  --focus: var(--gold-200);
+  --border: var(--plum-700);
+  --control-border: var(--plum-500);
+  --border-strong: var(--control-border);
+  --action: var(--burgundy-600);
+  --action-hover: var(--burgundy-500);
+  --action-text: var(--parchment-100);
+  --grimoire: var(--surface-soft);
+  --glow: var(--surface-selected);
+  --shadow: #0a090c;
+  --overlay: #100b17ed;
+  --error: #ffb5a5;
+  --good: #9fbde4;
+  --evil: #e5a0ad;
+  --good-surface: #20232f;
+  --evil-surface: #2b1e29;
+  --profile-avatar-surface: #3c2c3d;
+  --account-dialog-overlay: #151318c7;
+  --result-victory: #a7c9b1;
+  --parchment: #ebd5aa;
+  --paper-highlight: color-mix(in srgb, var(--parchment) 80%, white);
+  --paper-ink: #2d211b;
+  --paper-muted: #584733;
+  --paper-border: #b18b4c;
+  --role-badge-townsfolk: #19583e;
+  --role-badge-outsider: #704d0b;
+  --role-badge-minion: #633179;
+  --role-badge-demon: #8b2436;
+  --role-badge-traveller: #285361;
+  --role-badge-fabled: #634732;
+  --role-badge-good: #244e82;
+  --role-badge-evil: #842448;
+  --role-deal-card-back: #302237;
+  --role-deal-card-glow: #534053;
+  --role-deal-card-shadow: #211827;
+  --role-deal-card-edge: #93754d;
+  --role-deal-card-foil: #ead09d;
+  --aura-good: #3f9d65;
+  --aura-evil: #8341b4;
+  --seat-number-text: var(--plum-950);
+  --seat-color-1: #7da2ff;
+  --seat-color-2: #eec46a;
+  --seat-color-3: #83d5ad;
+  --seat-color-4: #f69a86;
+  --seat-color-5: #b6a9ef;
+  --seat-color-6: #7bcfdf;
+  --seat-color-7: #c7d47f;
+  --seat-color-8: #f59bdc;
+  --seat-color-9: #efa575;
+  --seat-color-10: #99bce0;
+  --seat-color-11: #99d08a;
+  --seat-color-12: #e5a4ad;
+  --seat-color-13: #bdcaf3;
+  --seat-color-14: #e4d89d;
+  --seat-color-15: #77c1af;
+  --seat-color-16: #d2a1e3;
+  --seat-color-17: #e697a2;
+  --seat-color-18: #8bdacb;
+  --seat-color-19: #e8b7db;
+  --seat-color-20: #b8c5ca;
+
+  --font-ui: var(--font-golos), 'Segoe UI', Arial, sans-serif;
+  --font-story: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --text-sm: 0.8125rem;
+  --text-caption: 0.875rem;
+  --text-md: 1rem;
+  --text-lead: 1.0625rem;
+  --text-management-title: 1.25rem;
+  --text-game-title: clamp(1.625rem, 3.3vw, 2.5rem);
+  --text-lg: 1.5rem;
+  --text-xl: clamp(2rem, 5vw, 3.5rem);
+  --line-body: 1.6;
+  --line-control: 1.4;
+  --line-heading: 1.2;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-md: 1.25rem;
+  --space-lg: 1.5rem;
+  --space-7: 1.75rem;
+  --space-xl: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-2xl: 3rem;
+  --space-16: 4rem;
+  --control-height: 2.75rem;
+  --control-height-lg: 3rem;
+  --control-radius: 0.875rem;
+  --radius-4: 0.25rem;
+  --radius-6: 0.375rem;
+  --radius-12: 0.75rem;
+  --radius-panel: 1.5rem;
+  --field-max-width: 26.25rem;
+  --dialog-max-width: 34rem;
+  --content-max-width: 75rem;
+  --account-max-width: 67rem;
+  --profile-dialog-width: 47.5rem;
+  --game-max-width: 100rem;
+  --game-field-height: max(32.5rem, calc(100dvh - 29rem));
+  --seat-portrait-size: 4.5rem;
+  --text-measure: 70ch;
+  --focus-width: 2px;
+  --focus-offset: 4px;
+  --layer-skip: 10;
+  --layer-dialog: 20;
+  --duration-feedback: 150ms;
+  --duration-role-reveal: 450ms;
+  --ease-role-reveal: cubic-bezier(0.2, 0, 0, 1);
+  --role-dialog-width: 58rem;
+  --role-dialog-height: 48rem;
+  --role-card-width: 21rem;
+  --role-aura-gutter: 6rem;
+  --role-seal-size: 13rem;
+  --role-card-radius: 1.75rem;
+  --role-deal-card-radius: 0.5625rem;
+  --text-role-title: 2.125rem;
+  --ease-feedback: ease-out;
+  --opacity-disabled: 0.55;
+  --shadow-dialog: 0 var(--space-lg) var(--space-16) var(--shadow);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+:where(button, input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+/* Основной контейнер принимает фокус при навигации, но не является контролом. */
+main#main-content:focus-visible {
+  outline: none;
+}
+:where(main, section, form, fieldset) {
+  min-width: 0;
+}
+::selection {
+  background: var(--accent);
+  color: var(--background);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

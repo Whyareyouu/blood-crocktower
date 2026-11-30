@@ -1,0 +1,3795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blood.local/contracts/protocol-v1.schema.json",
+  "title": "Сетевые DTO и WebSocket v1",
+  "description": "Аккаунты, комнаты, общение и ручной режим «Туч сгущаются». Персональные проекции игрового состояния.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ClientMessage"
+    },
+    {
+      "$ref": "#/$defs/ServerMessage"
+    }
+  ],
+  "$defs": {
+    "Health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "not_ready"
+          ]
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "stage"
+      ],
+      "properties": {
+        "service": {
+          "type": "string",
+          "const": "blood-api"
+        },
+        "stage": {
+          "type": "string",
+          "const": "game"
+        }
+      }
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "invalid_request",
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "rate_limited",
+        "unsupported_version",
+        "internal_error",
+        "access_expired"
+      ]
+    },
+    "APIError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "login"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "login": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32
+        }
+      }
+    },
+    "Credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "login",
+        "password"
+      ],
+      "properties": {
+        "login": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 128
+        }
+      }
+    },
+    "Session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "csrfToken"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "csrfToken": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        }
+      }
+    },
+    "Script": {
+      "type": "string",
+      "enum": [
+        "trouble_brewing",
+        "bad_moon_rising",
+        "sects_and_violets",
+        "experimental"
+      ]
+    },
+    "Mode": {
+      "type": "string",
+      "enum": [
+        "human_storyteller",
+        "program_storyteller"
+      ]
+    },
+    "RoomState": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "running",
+        "paused",
+        "finished"
+      ]
+    },
+    "CreateRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "script",
+        "mode",
+        "capacity"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "script": {
+          "$ref": "#/$defs/Script"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 20
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      }
+    },
+    "JoinRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      }
+    },
+    "RoomSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "script",
+        "mode",
+        "creator",
+        "capacity",
+        "playerCount",
+        "state",
+        "joinable",
+        "private"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "script": {
+          "$ref": "#/$defs/Script"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "creator": {
+          "$ref": "#/$defs/User"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 20
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "state": {
+          "$ref": "#/$defs/RoomState"
+        },
+        "private": {
+          "type": "boolean"
+        },
+        "joinable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "RoomList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rooms"
+      ],
+      "properties": {
+        "rooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RoomSummary"
+          }
+        }
+      }
+    },
+    "Participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "ready",
+        "connected",
+        "publicAlive"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "seat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "publicAlive": {
+          "type": "boolean"
+        },
+        "travellerRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "RoomView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room",
+        "participants",
+        "travellerRequests"
+      ],
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/RoomSummary"
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Participant"
+          }
+        },
+        "avatarVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "canFillDevLobby": {
+          "type": "boolean"
+        },
+        "canSkipDevPhases": {
+          "type": "boolean"
+        },
+        "devMode": {
+          "type": "boolean"
+        },
+        "storytellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "travellerRequests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TravellerApplication"
+          }
+        }
+      }
+    },
+    "SelfView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "information"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "shownRoleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "shownAlignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        },
+        "information": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "Message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sender",
+        "text",
+        "sentAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "sender": {
+          "$ref": "#/$defs/User"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SendMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "MessageList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "messages"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Message"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "Conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "roomId",
+        "members"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/User"
+          }
+        },
+        "latestIncomingMessageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "ConversationList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversations"
+      ],
+      "properties": {
+        "conversations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Conversation"
+          }
+        }
+      }
+    },
+    "CreateConversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participantId"
+      ],
+      "properties": {
+        "participantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "SubscribeRoomsPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {}
+    },
+    "SubscribeRoomPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "SubscribeConversationPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId"
+      ],
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "SetReadyPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "ready"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "ready": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SetSeatPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "seat"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "seat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        }
+      }
+    },
+    "SendRoomMessagePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "text"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "SendPrivateMessagePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "text"
+      ],
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "PingPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {}
+    },
+    "AckPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {}
+    },
+    "RoomSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/RoomView"
+        }
+      }
+    },
+    "SelfSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/SelfView"
+        }
+      }
+    },
+    "RoomsSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/RoomList"
+        }
+      }
+    },
+    "ConversationSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/MessageList"
+        }
+      }
+    },
+    "PongPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serverTime"
+      ],
+      "properties": {
+        "serverTime": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "GamePhaseTimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "night_turn",
+            "discussion",
+            "nominations",
+            "voting"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверный срок текущего окна. На паузе поле отсутствует."
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Очередь по публичной рассадке. Поле присутствует только в ночном окне."
+        }
+      }
+    },
+    "GameVoteTimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serverTime",
+        "durationSeconds"
+      ],
+      "properties": {
+        "serverTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "SubscribeRooms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "rooms.subscribe"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SubscribeRoomsPayload"
+        }
+      }
+    },
+    "SubscribeRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.subscribe"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SubscribeRoomPayload"
+        }
+      }
+    },
+    "SubscribeConversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "conversation.subscribe"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SubscribeConversationPayload"
+        }
+      }
+    },
+    "SetReady": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.ready"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SetReadyPayload"
+        }
+      }
+    },
+    "SetSeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.seat"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SetSeatPayload"
+        }
+      }
+    },
+    "SendRoomMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.message.send"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SendRoomMessagePayload"
+        }
+      }
+    },
+    "SendPrivateMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "conversation.message.send"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/SendPrivateMessagePayload"
+        }
+      }
+    },
+    "Ping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "ping"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/PingPayload"
+        }
+      }
+    },
+    "Ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "ack"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/AckPayload"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "error"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/APIError"
+        }
+      }
+    },
+    "RoomsSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "rooms.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/RoomsSnapshotPayload"
+        }
+      }
+    },
+    "RoomSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/RoomSnapshotPayload"
+        }
+      }
+    },
+    "SelfSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "self.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/SelfSnapshotPayload"
+        }
+      }
+    },
+    "ConversationSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "conversation.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/ConversationSnapshotPayload"
+        }
+      }
+    },
+    "Pong": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "pong"
+        },
+        "payload": {
+          "$ref": "#/$defs/PongPayload"
+        }
+      }
+    },
+    "ClientMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SubscribeRooms"
+        },
+        {
+          "$ref": "#/$defs/SubscribeRoom"
+        },
+        {
+          "$ref": "#/$defs/SubscribeConversation"
+        },
+        {
+          "$ref": "#/$defs/SetReady"
+        },
+        {
+          "$ref": "#/$defs/SetSeat"
+        },
+        {
+          "$ref": "#/$defs/SendRoomMessage"
+        },
+        {
+          "$ref": "#/$defs/SendPrivateMessage"
+        },
+        {
+          "$ref": "#/$defs/Ping"
+        },
+        {
+          "$ref": "#/$defs/GameCommandMessage"
+        }
+      ]
+    },
+    "ServerMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Ack"
+        },
+        {
+          "$ref": "#/$defs/Error"
+        },
+        {
+          "$ref": "#/$defs/RoomsSnapshot"
+        },
+        {
+          "$ref": "#/$defs/RoomSnapshot"
+        },
+        {
+          "$ref": "#/$defs/SelfSnapshot"
+        },
+        {
+          "$ref": "#/$defs/ConversationSnapshot"
+        },
+        {
+          "$ref": "#/$defs/Pong"
+        },
+        {
+          "$ref": "#/$defs/RoomMessagesSnapshot"
+        },
+        {
+          "$ref": "#/$defs/ConversationListSnapshot"
+        },
+        {
+          "$ref": "#/$defs/GameSnapshot"
+        }
+      ]
+    },
+    "CSRFToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "csrfToken"
+      ],
+      "properties": {
+        "csrfToken": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        }
+      }
+    },
+    "TravellerApplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "requestedAt"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "TravellerRequestList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomIds"
+      ],
+      "properties": {
+        "roomIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      }
+    },
+    "ReadyChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ready"
+      ],
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SeatChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seat"
+      ],
+      "properties": {
+        "seat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        }
+      }
+    },
+    "RoomMessagesSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/MessageList"
+        }
+      }
+    },
+    "RoomMessagesSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.messages.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/RoomMessagesSnapshotPayload"
+        }
+      }
+    },
+    "ConversationListSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "view": {
+          "$ref": "#/$defs/ConversationList"
+        }
+      }
+    },
+    "ConversationListSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "room.conversations.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/ConversationListSnapshotPayload"
+        }
+      }
+    },
+    "GameAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "role"
+      ],
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "shownRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        }
+      }
+    },
+    "GamePlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "seat",
+        "role",
+        "shownRole",
+        "alignment",
+        "alive",
+        "publicAlive",
+        "ghostVote",
+        "poisoned",
+        "protected",
+        "virginUsed",
+        "slayerUsed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "seat": {
+          "type": "integer"
+        },
+        "colorSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Исходный номер места после изменения рассадки."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "shownRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "alignment": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "alive": {
+          "type": "boolean"
+        },
+        "publicAlive": {
+          "type": "boolean"
+        },
+        "ghostVote": {
+          "type": "boolean"
+        },
+        "poisoned": {
+          "type": "boolean"
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "masterId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "virginUsed": {
+          "type": "boolean"
+        },
+        "slayerUsed": {
+          "type": "boolean"
+        },
+        "exiled": {
+          "type": "boolean"
+        },
+        "drunk": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "configure",
+            "advance",
+            "night_choice",
+            "night_resolve",
+            "expansion_ability",
+            "expansion_resolve",
+            "claim",
+            "nominate",
+            "resolve_nomination",
+            "slayer",
+            "resolve_slayer",
+            "vote",
+            "count_vote",
+            "admit_traveler",
+            "exile",
+            "donate_vote",
+            "fabled",
+            "fabled_action",
+            "traveler_action",
+            "gossip",
+            "moonchild",
+            "bmr_resolve",
+            "ability",
+            "resolve_ability",
+            "juggle",
+            "reaction",
+            "madness",
+            "arbitrary_deaths",
+            "abnormal",
+            "fiddler_vote",
+            "fiddler_resolve",
+            "duchess_visit",
+            "rule_query",
+            "pause",
+            "resume",
+            "propose",
+            "cancel_pending",
+            "voice_claim",
+            "night_ready",
+            "clear_orders",
+            "reaction_choice",
+            "retry_step",
+            "visit_consent",
+            "proposal_vote",
+            "take_card",
+            "end_day_vote",
+            "storyteller_pause",
+            "storyteller_resume",
+            "storyteller_timer",
+            "storyteller_rules",
+            "storyteller_notes",
+            "storyteller_marker",
+            "storyteller_call",
+            "storyteller_call_ack",
+            "storyteller_ruling",
+            "storyteller_correct",
+            "storyteller_invite",
+            "storyteller_accept",
+            "storyteller_cancel_invite",
+            "moderator_leave",
+            "program_timer",
+            "dev_skip_day",
+            "dev_skip_night",
+            "dev_finish_game"
+          ]
+        },
+        "ruling": {
+          "$ref": "#/$defs/StorytellerRuling"
+        },
+        "durations": {
+          "$ref": "#/$defs/GameProgramDurations"
+        },
+        "callId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "successorId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "number": {
+          "type": "integer"
+        },
+        "yes": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "registration": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxProperties": 100
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameAssignment"
+          },
+          "maxItems": 10000
+        },
+        "roleChoices": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "bluffs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        },
+        "redHerring": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "ability": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameStatement"
+          },
+          "maxItems": 2
+        },
+        "questionId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "questionRole": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "proposalId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "GameNightStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "role"
+      ],
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "GameInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "role"
+      ],
+      "properties": {
+        "day": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        },
+        "learnedRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "number": {
+          "type": "integer"
+        },
+        "yes": {
+          "type": "boolean"
+        },
+        "grimoire": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GamePlayer"
+          },
+          "maxItems": 10000
+        },
+        "redHerring": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "bluffs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        }
+      }
+    },
+    "GamePublicEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "kind"
+      ],
+      "properties": {
+        "day": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "yes": {
+          "type": "boolean"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "secret": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameBallot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nominatorId",
+        "nomineeId",
+        "order",
+        "index",
+        "hands",
+        "counted",
+        "votes",
+        "threshold"
+      ],
+      "properties": {
+        "nominatorId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "nomineeId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        },
+        "index": {
+          "type": "integer"
+        },
+        "hands": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "maxProperties": 100
+        },
+        "counted": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "maxProperties": 100
+        },
+        "votes": {
+          "type": "integer"
+        },
+        "threshold": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "GamePublicPlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "seat",
+        "alive",
+        "ghostVote"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "seat": {
+          "type": "integer"
+        },
+        "colorSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Исходный номер места после изменения рассадки."
+        },
+        "alive": {
+          "type": "boolean"
+        },
+        "ghostVote": {
+          "type": "boolean"
+        },
+        "travelerRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "exiled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameSelf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "alignment",
+        "information"
+      ],
+      "properties": {
+        "informationRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nightCall": {
+          "$ref": "#/$defs/NightCall"
+        },
+        "bansheeActivated": {
+          "type": "boolean"
+        },
+        "auraColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Цвет ауры разрешённой стороны. Только владельцу назначенной карты; отсутствие отключает эффект."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "alignment": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "information": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameInformation"
+          },
+          "maxItems": 10000
+        },
+        "choice": {
+          "$ref": "#/$defs/GameCommand"
+        },
+        "nightAction": {
+          "$ref": "#/$defs/GameNightAction"
+        },
+        "dayAbility": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "artistQuestions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameArtistQuestionOption"
+          }
+        }
+      }
+    },
+    "GameArtistQuestionOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "needsPlayer": {
+          "type": "boolean"
+        },
+        "needsRole": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameNightAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ability",
+        "targets"
+      ],
+      "properties": {
+        "ability": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "character",
+            "good",
+            "demon",
+            "minions",
+            "evil_team"
+          ]
+        },
+        "roleOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "StorytellerRuling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effect",
+        "phase",
+        "day",
+        "alive"
+      ],
+      "properties": {
+        "effect": {
+          "type": "string",
+          "enum": [
+            "execute",
+            "death",
+            "revive",
+            "poison",
+            "drunk",
+            "protect",
+            "clear_poison",
+            "clear_drunk",
+            "clear_protect",
+            "character",
+            "information",
+            "note"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alive": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "until": {
+          "type": "string",
+          "enum": [
+            "dawn",
+            "dusk",
+            "removed"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        },
+        "survives": {
+          "type": "boolean"
+        }
+      }
+    },
+    "NightCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "playerId",
+        "step"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "playerId": {
+          "type": "string"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acknowledged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "StorytellerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "day",
+        "phase",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "day": {
+          "type": "integer"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "corrects": {
+          "type": "integer"
+        }
+      }
+    },
+    "StorytellerEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetId",
+        "kind",
+        "until"
+      ],
+      "properties": {
+        "targetId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string"
+        }
+      }
+    },
+    "StorytellerDesk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "notes": {
+          "type": "string"
+        },
+        "markers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "journal": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StorytellerDecision"
+          }
+        },
+        "nightCall": {
+          "$ref": "#/$defs/NightCall"
+        },
+        "handoffLogin": {
+          "type": "string"
+        }
+      }
+    },
+    "StorytellerNightChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "action"
+      ],
+      "properties": {
+        "playerId": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/GameNightAction"
+        },
+        "automatic": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameGrimoire": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "information",
+        "players",
+        "nightQueue",
+        "nightIndex",
+        "choices",
+        "bluffs",
+        "redHerring"
+      ],
+      "properties": {
+        "nightChoice": {
+          "$ref": "#/$defs/StorytellerNightChoice"
+        },
+        "desk": {
+          "$ref": "#/$defs/StorytellerDesk"
+        },
+        "manualEffects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StorytellerEffect"
+          }
+        },
+        "expansionNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "information": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/GameInformation"
+            },
+            "maxItems": 10000
+          },
+          "maxProperties": 100
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GamePlayer"
+          },
+          "maxItems": 10000
+        },
+        "nightQueue": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameNightStep"
+          },
+          "maxItems": 10000
+        },
+        "nightIndex": {
+          "type": "integer"
+        },
+        "choices": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GameCommand"
+          },
+          "maxProperties": 100
+        },
+        "bluffs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "maxItems": 10000
+        },
+        "redHerring": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "bmr": {
+          "$ref": "#/$defs/BMRState"
+        },
+        "snv": {
+          "$ref": "#/$defs/SNVState"
+        },
+        "extra": {
+          "$ref": "#/$defs/ExtraState"
+        }
+      }
+    },
+    "GameRevealedPlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "shownRole",
+        "alignment"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "shownRole": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        }
+      }
+    },
+    "GameResult": {
+      "description": "Итог для участников после победы: причина победы, окончательные роли и стороны. Закрытый журнал и переписки не раскрываются.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "players"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameRevealedPlayer"
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "GameExpansionContest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "expiresAt",
+        "targets",
+        "canAct"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "psychopath",
+            "boomdandy",
+            "politician"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20
+        },
+        "canAct": {
+          "type": "boolean"
+        },
+        "paused": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "day",
+        "players",
+        "history",
+        "blockVotes",
+        "tied"
+      ],
+      "properties": {
+        "storytellerPaused": {
+          "type": "boolean"
+        },
+        "manualRulings": {
+          "type": "boolean"
+        },
+        "storytellerTimer": {
+          "$ref": "#/$defs/GameVoteTimer"
+        },
+        "secretVoting": {
+          "type": "boolean"
+        },
+        "expansionContest": {
+          "$ref": "#/$defs/GameExpansionContest"
+        },
+        "result": {
+          "$ref": "#/$defs/GameResult"
+        },
+        "interruptedReason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "recoveryPaused": {
+          "type": "boolean"
+        },
+        "nightTurnSeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "day": {
+          "type": "integer"
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GamePublicPlayer"
+          },
+          "maxItems": 10000
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GamePublicEvent"
+          },
+          "maxItems": 10000
+        },
+        "ballot": {
+          "$ref": "#/$defs/GameBallot"
+        },
+        "voteTimer": {
+          "$ref": "#/$defs/GameVoteTimer"
+        },
+        "pending": {
+          "$ref": "#/$defs/GamePublicAction"
+        },
+        "blockId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "blockVotes": {
+          "type": "integer"
+        },
+        "tied": {
+          "type": "boolean"
+        },
+        "winner": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "self": {
+          "$ref": "#/$defs/GameSelf"
+        },
+        "grimoire": {
+          "$ref": "#/$defs/GameGrimoire"
+        },
+        "fabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "fiddler": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "arbitration": {
+          "$ref": "#/$defs/GameArbitration"
+        },
+        "candidateVoting": {
+          "type": "boolean"
+        },
+        "nominees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameNominee"
+          },
+          "maxItems": 20
+        },
+        "voteTargetId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "deal": {
+          "$ref": "#/$defs/GameRoleDeal"
+        }
+      }
+    },
+    "StartGame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "manualRulings": {
+          "type": "boolean"
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameAssignment"
+          },
+          "maxItems": 20
+        },
+        "bluffs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "maxItems": 3
+        },
+        "redHerring": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "GameCommandPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "command"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "command": {
+          "$ref": "#/$defs/GameCommand"
+        }
+      }
+    },
+    "GameCommandMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "requestId",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "game.command"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/GameCommandPayload"
+        }
+      }
+    },
+    "GameSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "viewRevision",
+        "view"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "viewRevision": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "view": {
+          "$ref": "#/$defs/GameView"
+        }
+      }
+    },
+    "GameSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "game.snapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/GameSnapshotPayload"
+        }
+      }
+    },
+    "GamePublicAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "playerId",
+        "targetId"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "BMRState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dayDeath",
+        "outsiderDayDeath",
+        "previousDayDeath",
+        "previousOutsiderDeath"
+      ],
+      "properties": {
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BMREffect"
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "last": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "grandchildren": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "poCharged": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "shabaloth": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        },
+        "pukka": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "woke": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "goonChosen": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "zombuulDead": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "dayDeath": {
+          "type": "boolean"
+        },
+        "outsiderDayDeath": {
+          "type": "boolean"
+        },
+        "previousDayDeath": {
+          "type": "boolean"
+        },
+        "previousOutsiderDeath": {
+          "type": "boolean"
+        },
+        "moonchild": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "moonchildGood": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "moonchildPending": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "gossip": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "pacifistSaved": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "mastermindId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mastermindDay": {
+          "type": "integer"
+        }
+      }
+    },
+    "BMREffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "sourceRole",
+        "target",
+        "kind",
+        "untilDusk"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sourceRole": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "untilDusk": {
+          "type": "integer"
+        }
+      }
+    },
+    "SNVState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abilities",
+        "used",
+        "firstDay",
+        "curses",
+        "madness",
+        "twins",
+        "sweetheart",
+        "snakePoison",
+        "vigormortis",
+        "reactions",
+        "deathImpaired",
+        "guesses",
+        "guessDay",
+        "abnormal",
+        "abnormalDay",
+        "votes",
+        "nominations",
+        "fangGuJumped",
+        "arbitraryNight"
+      ],
+      "properties": {
+        "abilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "firstDay": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "curses": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "madness": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "twins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "sweetheart": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "snakePoison": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "vigormortis": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "reactions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "deathImpaired": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "guesses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/GameAssignment"
+            }
+          }
+        },
+        "guessDay": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "abnormal": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "abnormalDay": {
+          "type": "integer"
+        },
+        "votes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "nominations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SNVSelection"
+          }
+        },
+        "fangGuJumped": {
+          "type": "boolean"
+        },
+        "arbitraryNight": {
+          "type": "integer"
+        }
+      }
+    },
+    "SNVSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "day"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "day": {
+          "type": "integer"
+        }
+      }
+    },
+    "ExtraState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "used",
+        "daily",
+        "targets",
+        "abilities",
+        "tokens",
+        "toymakerSkipped"
+      ],
+      "properties": {
+        "fabled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "daily": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "abilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "sober": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "double": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "bone": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "funny": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "duchess": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "duchessLiar": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "revolutionary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "fiddler": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "toymakerSkipped": {
+          "type": "boolean"
+        },
+        "fabledState": {
+          "$ref": "#/$defs/FabledState"
+        },
+        "initialEvil": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "exileReturnPhase": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "FabledState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duchessDay",
+        "duchessResolvedDay",
+        "registrationUsed"
+      ],
+      "properties": {
+        "duchessDay": {
+          "type": "integer"
+        },
+        "duchessResolvedDay": {
+          "type": "integer"
+        },
+        "fibbinTarget": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fibbinKind": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fibbinAnswer": {
+          "$ref": "#/$defs/GameInformation"
+        },
+        "revolutionaryAlignment": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "registrationUsed": {
+          "type": "boolean"
+        },
+        "registrationPlayerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "fiddlerVotes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "GameStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "playerId",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "role",
+            "alignment",
+            "alive",
+            "executed"
+          ]
+        },
+        "playerId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "not": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GameProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text",
+        "status"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "review",
+            "rule_amendment",
+            "retry",
+            "cancel",
+            "end_game"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected",
+            "failed"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "eligible": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "votes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "maxProperties": 20
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "GameProgramDurations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discussionMinutes",
+        "nightTurnSeconds"
+      ],
+      "properties": {
+        "discussionMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 30
+        },
+        "nightTurnSeconds": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 60,
+          "multipleOf": 5
+        }
+      }
+    },
+    "GameArbitration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paused",
+        "moderator",
+        "ready",
+        "message",
+        "proposals",
+        "orders",
+        "consents"
+      ],
+      "properties": {
+        "paused": {
+          "type": "boolean"
+        },
+        "moderator": {
+          "type": "boolean"
+        },
+        "resumeAllowed": {
+          "type": "boolean",
+          "description": "Доступность снятия текущей паузы программы. Поле доступно модератору и не описывает причину паузы."
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameProposal"
+          },
+          "maxItems": 100
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GameCommand"
+          },
+          "maxItems": 8
+        },
+        "consents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "serverTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timed": {
+          "type": "boolean"
+        },
+        "durations": {
+          "$ref": "#/$defs/GameProgramDurations"
+        },
+        "nightInputOpen": {
+          "type": "boolean",
+          "description": "Доступность ночного ввода для получателя."
+        },
+        "timer": {
+          "$ref": "#/$defs/GamePhaseTimer"
+        },
+        "endDayVotes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endDayThreshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endDayVoted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CatalogNight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "firstNight": {
+          "type": "integer"
+        },
+        "otherNight": {
+          "type": "integer"
+        }
+      }
+    },
+    "CatalogReminder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "labelRu"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "labelRu": {
+          "type": "string"
+        }
+      }
+    },
+    "CatalogSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "CatalogAbilityType": {
+      "type": "string",
+      "enum": [
+        "active",
+        "passive",
+        "mixed"
+      ]
+    },
+    "CatalogImplementationStatus": {
+      "type": "string",
+      "enum": [
+        "implemented",
+        "not_implemented"
+      ]
+    },
+    "CatalogAdaptationLevel": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "CatalogRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nameEn",
+        "nameRu",
+        "edition",
+        "team",
+        "abilityType",
+        "abilityRu",
+        "setup",
+        "night",
+        "reminders",
+        "exceptionsRu",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nameEn": {
+          "type": "string"
+        },
+        "nameRu": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string"
+        },
+        "team": {
+          "type": "string"
+        },
+        "abilityType": {
+          "$ref": "#/$defs/CatalogAbilityType"
+        },
+        "implementationStatus": {
+          "$ref": "#/$defs/CatalogImplementationStatus"
+        },
+        "adaptationLevel": {
+          "$ref": "#/$defs/CatalogAdaptationLevel"
+        },
+        "abilityRu": {
+          "type": "string"
+        },
+        "setup": {
+          "type": "boolean"
+        },
+        "night": {
+          "$ref": "#/$defs/CatalogNight"
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogReminder"
+          }
+        },
+        "exceptionsRu": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/CatalogSource"
+        }
+      }
+    },
+    "CatalogMechanic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "RulesCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulesetVersion",
+        "roles",
+        "mechanics"
+      ],
+      "properties": {
+        "rulesetVersion": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogRole"
+          }
+        },
+        "mechanics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogMechanic"
+          }
+        }
+      }
+    },
+    "ProfileUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName",
+        "description",
+        "characterGender"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "characterGender": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "female",
+            "male"
+          ]
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 6990508
+        }
+      }
+    },
+    "UserProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "displayName",
+        "description",
+        "characterGender",
+        "createdAt"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "characterGender": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "female",
+            "male"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "pattern": "^/api/v1/users/me/avatar\\?v=[a-f0-9]{64}$"
+        }
+      }
+    },
+    "AccountHistoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room",
+        "finishedAt",
+        "participation",
+        "winner"
+      ],
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/RoomSummary"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "participation": {
+          "type": "string",
+          "enum": [
+            "player",
+            "storyteller",
+            "spectator"
+          ]
+        },
+        "winner": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "good",
+            "evil"
+          ]
+        }
+      }
+    },
+    "AccountHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountHistoryEntry"
+          }
+        }
+      }
+    },
+    "GameNominee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nominatorId",
+        "nomineeId",
+        "votes",
+        "completed"
+      ],
+      "properties": {
+        "nominatorId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "nomineeId": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "votes": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SpectatorView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room",
+        "game",
+        "messages"
+      ],
+      "properties": {
+        "storytellerInvitation": {
+          "type": "boolean"
+        },
+        "devMode": {
+          "type": "boolean"
+        },
+        "avatarVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "room": {
+          "$ref": "#/$defs/RoomSummary"
+        },
+        "game": {
+          "$ref": "#/$defs/GameView"
+        },
+        "messages": {
+          "$ref": "#/$defs/MessageList"
+        }
+      }
+    },
+    "GameRoleDeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taken",
+        "total"
+      ],
+      "properties": {
+        "taken": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "maxProperties": 20
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 20
+        },
+        "turnId": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    }
+  }
+}

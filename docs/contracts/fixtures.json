@@ -1,0 +1,915 @@
+[
+  {
+    "name": "Готовность",
+    "schema": "Health",
+    "value": {
+      "status": "ok"
+    },
+    "valid": true
+  },
+  {
+    "name": "Состояние каркаса",
+    "schema": "Status",
+    "value": {
+      "service": "blood-api",
+      "stage": "game"
+    },
+    "valid": true
+  },
+  {
+    "name": "Вход",
+    "schema": "Credentials",
+    "value": {
+      "login": "alice",
+      "password": "test-password-only"
+    },
+    "valid": true
+  },
+  {
+    "name": "Создание приватного лобби с автоматическим ведущим",
+    "schema": "CreateRoom",
+    "value": {
+      "name": "98765432",
+      "script": "sects_and_violets",
+      "mode": "program_storyteller",
+      "capacity": 15,
+      "password": "987654321"
+    },
+    "valid": true
+  },
+  {
+    "name": "Комната",
+    "schema": "RoomView",
+    "value": {
+      "room": {
+        "id": "room-1",
+        "name": "Вранский лес",
+        "script": "trouble_brewing",
+        "mode": "program_storyteller",
+        "creator": {
+          "id": "user-1",
+          "login": "alice"
+        },
+        "capacity": 10,
+        "playerCount": 1,
+        "state": "waiting",
+        "joinable": true,
+        "private": false
+      },
+      "participants": [
+        {
+          "user": {
+            "id": "user-1",
+            "login": "alice"
+          },
+          "seat": 0,
+          "ready": false,
+          "connected": true,
+          "publicAlive": true
+        }
+      ],
+      "travellerRequests": []
+    },
+    "valid": true
+  },
+  {
+    "name": "Подписка на каталог",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "rooms.subscribe",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": true
+  },
+  {
+    "name": "Подписка на комнату",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "room.subscribe",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Подписка на приватную беседу",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "conversation.subscribe",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "conversationId": "conversation-1"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Готовность игрока",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "room.ready",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "ready": true
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Место игрока",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "room.seat",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "seat": 19
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Общий чат",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "room.message.send",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "text": "Добрый вечер"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Приватный чат",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "conversation.message.send",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "conversationId": "conversation-1",
+        "text": "Привет"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Проверка связи",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ping",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": true
+  },
+  {
+    "name": "Подтверждение",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "ack",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": true
+  },
+  {
+    "name": "Безопасная ошибка",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "error",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "code": "forbidden",
+        "message": "Действие недоступно"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Снимок каталога",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "rooms.snapshot",
+      "payload": {
+        "viewRevision": "1",
+        "view": {
+          "rooms": [
+            {
+              "id": "room-1",
+              "name": "Вранский лес",
+              "script": "trouble_brewing",
+              "mode": "program_storyteller",
+              "creator": {
+                "id": "user-1",
+                "login": "alice"
+              },
+              "capacity": 10,
+              "playerCount": 1,
+              "state": "waiting",
+              "joinable": true,
+              "private": false
+            }
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Снимок комнаты",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "room.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "10",
+        "view": {
+          "room": {
+            "id": "room-1",
+            "name": "Вранский лес",
+            "script": "trouble_brewing",
+            "mode": "program_storyteller",
+            "creator": {
+              "id": "user-1",
+              "login": "alice"
+            },
+            "capacity": 10,
+            "playerCount": 1,
+            "state": "waiting",
+            "joinable": true,
+            "private": false
+          },
+          "participants": [
+            {
+              "user": {
+                "id": "user-1",
+                "login": "alice"
+              },
+              "seat": 0,
+              "ready": false,
+              "connected": true,
+              "publicAlive": true
+            }
+          ],
+          "travellerRequests": []
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Личная информация",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "self.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "2",
+        "view": {
+          "userId": "user-1",
+          "shownRoleId": "washerwoman",
+          "shownAlignment": "good",
+          "information": []
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Приватная история",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "conversation.snapshot",
+      "payload": {
+        "conversationId": "conversation-1",
+        "viewRevision": "3",
+        "view": {
+          "messages": []
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Время сервера",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "pong",
+      "payload": {
+        "serverTime": "2026-11-17T00:00:00Z"
+      }
+    },
+    "valid": true
+  },
+  {
+    "name": "Короткий пароль",
+    "schema": "Credentials",
+    "value": {
+      "login": "alice",
+      "password": "123"
+    },
+    "valid": false
+  },
+  {
+    "name": "Внешний номер события запрещён",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "rooms.snapshot",
+      "eventId": 50,
+      "payload": {
+        "viewRevision": "1",
+        "view": {
+          "rooms": []
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Тайная роль отсутствует в публичном DTO",
+    "schema": "RoomView",
+    "value": {
+      "room": {
+        "id": "room-1",
+        "name": "Вранский лес",
+        "script": "trouble_brewing",
+        "mode": "program_storyteller",
+        "creator": {
+          "id": "user-1",
+          "login": "alice"
+        },
+        "capacity": 10,
+        "playerCount": 1,
+        "state": "waiting",
+        "joinable": true,
+        "private": false
+      },
+      "participants": [
+        {
+          "user": {
+            "id": "user-1",
+            "login": "alice"
+          },
+          "seat": 0,
+          "ready": false,
+          "connected": true,
+          "publicAlive": true,
+          "actualRoleId": "imp"
+        }
+      ],
+      "travellerRequests": []
+    },
+    "valid": false
+  },
+  {
+    "name": "Гримуар отсутствует в публичном DTO",
+    "schema": "RoomView",
+    "value": {
+      "room": {
+        "id": "room-1",
+        "name": "Вранский лес",
+        "script": "trouble_brewing",
+        "mode": "program_storyteller",
+        "creator": {
+          "id": "user-1",
+          "login": "alice"
+        },
+        "capacity": 10,
+        "playerCount": 1,
+        "state": "waiting",
+        "joinable": true,
+        "private": false
+      },
+      "participants": [
+        {
+          "user": {
+            "id": "user-1",
+            "login": "alice"
+          },
+          "seat": 0,
+          "ready": false,
+          "connected": true,
+          "publicAlive": true
+        }
+      ],
+      "grimoire": {
+        "players": []
+      },
+      "travellerRequests": []
+    },
+    "valid": false
+  },
+  {
+    "name": "Неизвестная команда",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "game.kill",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "Неподдерживаемая версия",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 2,
+      "type": "ping",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "requestId обязателен",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ping",
+      "payload": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "Идентификатор команды UUID",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ping",
+      "requestId": "not-a-uuid",
+      "payload": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "Серверный ответ не клиентская команда",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ack",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {}
+    },
+    "valid": false
+  },
+  {
+    "name": "Чужое тело команды запрещено",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ping",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "role": "imp"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Числовая ревизия запрещена",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "rooms.snapshot",
+      "payload": {
+        "viewRevision": 100,
+        "view": {
+          "rooms": []
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Отрицательная ревизия запрещена",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "rooms.snapshot",
+      "payload": {
+        "viewRevision": "-1",
+        "view": {
+          "rooms": []
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Граница рассадки",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "room.seat",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "seat": 20
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Пустое сообщение",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "conversation.message.send",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "conversationId": "conversation-1",
+        "text": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Примитив вместо пустого payload",
+    "schema": "ClientMessage",
+    "value": {
+      "version": 1,
+      "type": "ping",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": 123
+    },
+    "valid": false
+  },
+  {
+    "name": "Некорректное время сервера",
+    "schema": "ServerMessage",
+    "value": {
+      "version": 1,
+      "type": "pong",
+      "payload": {
+        "serverTime": "2026-99-99TgarbageZ"
+      }
+    },
+    "valid": false
+  },
+  {
+    "name": "Игровая команда требует явного типа действия",
+    "schema": "ClientMessage",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "kind": "claim",
+          "text": "Я Монах"
+        }
+      }
+    }
+  },
+  {
+    "name": "Игровая команда без kind запрещена",
+    "schema": "ClientMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "text": "Я Монах"
+        }
+      }
+    }
+  },
+  {
+    "name": "Игровая команда не принимает полномочия клиента",
+    "schema": "ClientMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.command",
+      "requestId": "123e4567-e89b-42d3-a456-426614174000",
+      "payload": {
+        "roomId": "room-1",
+        "command": {
+          "kind": "advance",
+          "storyteller": true
+        }
+      }
+    }
+  },
+  {
+    "name": "Публичная игровая площадка не содержит настоящей роли",
+    "schema": "ServerMessage",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "type": "game.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "1",
+        "view": {
+          "phase": "day",
+          "day": 1,
+          "players": [
+            {
+              "id": "player",
+              "name": "Игрок",
+              "seat": 1,
+              "alive": true,
+              "ghostVote": true
+            }
+          ],
+          "history": [],
+          "blockVotes": 0,
+          "tied": false
+        }
+      }
+    }
+  },
+  {
+    "name": "Настоящая роль запрещена в публичном игроке",
+    "schema": "ServerMessage",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "type": "game.snapshot",
+      "payload": {
+        "roomId": "room-1",
+        "viewRevision": "1",
+        "view": {
+          "phase": "day",
+          "day": 1,
+          "players": [
+            {
+              "id": "player",
+              "name": "Игрок",
+              "seat": 1,
+              "alive": true,
+              "ghostVote": true,
+              "role": "imp"
+            }
+          ],
+          "history": [],
+          "blockVotes": 0,
+          "tied": false
+        }
+      }
+    }
+  },
+  {
+    "name": "Готовый вопрос Художника об игроке и роли",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "questionId": "player_role",
+      "targetId": "player",
+      "questionRole": "witch"
+    }
+  },
+  {
+    "name": "Формальный вопрос Художника в программном режиме",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "statements": [
+        {
+          "kind": "role",
+          "playerId": "player",
+          "value": "imp",
+          "not": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "Неподдерживаемое вычисление в утверждении запрещено",
+    "schema": "GameCommand",
+    "valid": false,
+    "value": {
+      "kind": "ability",
+      "role": "artist",
+      "statements": [
+        {
+          "kind": "eval",
+          "playerId": "player",
+          "value": "return true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Скрытые решения отсутствуют в арбитраже",
+    "schema": "GameArbitration",
+    "valid": false,
+    "value": {
+      "paused": false,
+      "moderator": true,
+      "ready": false,
+      "message": "Общая трактовка",
+      "proposals": [],
+      "orders": [],
+      "consents": {},
+      "decisions": {
+        "secret": true
+      }
+    }
+  },
+  {
+    "name": "Ночной выбор с заявленной и выбранной способностью",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "night_choice",
+      "ability": "philosopher",
+      "role": "artist",
+      "targets": []
+    }
+  },
+  {
+    "name": "Согласие на визит без подтверждения настоящей роли",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "visit_consent",
+      "targetId": "player",
+      "yes": true
+    }
+  },
+  {
+    "name": "Голос за исправление",
+    "schema": "GameCommand",
+    "valid": true,
+    "value": {
+      "kind": "proposal_vote",
+      "proposalId": "proposal",
+      "yes": true
+    }
+  },
+  {
+    "name": "Публичное голосование за исправление",
+    "schema": "GameProposal",
+    "valid": true,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z"
+    }
+  },
+  {
+    "name": "Закрытый контекст отсутствует в предложении",
+    "schema": "GameProposal",
+    "valid": false,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z",
+      "nightIndex": 3
+    }
+  },
+  {
+    "name": "Недопустимый срок голосования",
+    "schema": "GameProposal",
+    "valid": false,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "pending",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "tomorrow"
+    }
+  },
+  {
+    "name": "Завершённое голосование",
+    "schema": "GameProposal",
+    "valid": true,
+    "value": {
+      "id": "proposal",
+      "kind": "cancel",
+      "text": "Отменить публичную заявку",
+      "reason": "Ошибка выбора",
+      "status": "rejected",
+      "eligible": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "threshold": 2,
+      "votes": {
+        "one": true
+      },
+      "startedAt": "2026-11-18T12:00:00Z",
+      "expiresAt": "2026-11-18T12:01:00Z"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: #3f9d65",
+    "schema": "GameSelf",
+    "valid": true,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#3f9d65"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: #8341B4",
+    "schema": "GameSelf",
+    "valid": true,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#8341B4"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: red",
+    "schema": "GameSelf",
+    "valid": false,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "red"
+    }
+  },
+  {
+    "name": "Цвет личной ауры: #123456; background:url(secret)",
+    "schema": "GameSelf",
+    "valid": false,
+    "value": {
+      "role": "empath",
+      "alignment": "good",
+      "information": [],
+      "auraColor": "#123456; background:url(secret)"
+    }
+  }
+]

@@ -1,0 +1,14 @@
+.root {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 10;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  transform: translateY(-200%);
+}
+.root:focus {
+  transform: translateY(0);
+}
