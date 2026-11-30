@@ -129,20 +129,29 @@ func TestWebSocketOriginAuthorizationAndRevocation(t *testing.T) {
 	if data := exchange(t, c, command("room.subscribe", `{"roomId":"mine"}`)); strings.Contains(string(data), `"forbidden"`) {
 		t.Fatal("своё членство не учтено")
 	}
+	// ACK приходит раньше первоначальных снимков подписки.
+	readLive(t, c, func(kind string, _ json.RawMessage) bool {
+		return kind == contracts.ConversationListSnapshotType
+	})
 	if err := db.Delete(&member).Error; err != nil {
 		t.Fatal(err)
 	}
 	if data := exchange(t, c, command("room.subscribe", `{"roomId":"mine"}`)); !strings.Contains(string(data), `"forbidden"`) {
 		t.Fatal("права не перепроверены после удаления членства")
 	}
+	// Отзыв доступа к действующей подписке приходит отдельным сообщением.
+	readLive(t, c, func(kind string, payload json.RawMessage) bool {
+		var denial contracts.APIError
+		return kind == contracts.ErrorType && json.Unmarshal(payload, &denial) == nil && denial.Code == contracts.ErrorCodeForbidden
+	})
 	if w := b.request(h, "POST", "/api/v1/auth/logout", ""); w.Code != 204 {
 		t.Fatal("выход не выполнен")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	_, _, err = c.Read(ctx)
+	_, data, err := c.Read(ctx)
 	if websocket.CloseStatus(err) != 4401 {
-		t.Fatalf("выход не закрыл WS с 4401: %v", err)
+		t.Fatalf("выход не закрыл WS с 4401: %v, кадр %s", err, data)
 	}
 }
 
